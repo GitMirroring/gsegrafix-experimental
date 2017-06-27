@@ -36,7 +36,7 @@
 #include "Dialogs.h"
 #include "EditMenu.h"
 #include "gsegraf.h"
-
+#include "gse-ui.h"
 
 /* Declare external variables */
 extern char *window_title;
@@ -388,8 +388,8 @@ void FreeMemory ( void )
    pango_font_description_free(gse_context.font_title);
    if ( G_IS_OBJECT(gse_context.pixbuf_window) )
       g_object_unref(gse_context.pixbuf_window);
-   if ( G_IS_OBJECT(gse_context.pixbuf_logo) )
-      g_object_unref(gse_context.pixbuf_logo);
+   if ( G_IS_OBJECT(gse_user_interface.pixbuf_logo) )
+      g_object_unref(gse_user_interface.pixbuf_logo);
    if ( G_IS_OBJECT(gse_context.pixbuf_xlabel) )
       g_object_unref(gse_context.pixbuf_xlabel);
    if ( G_IS_OBJECT(gse_context.pixbuf_ylabel) )

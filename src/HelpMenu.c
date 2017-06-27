@@ -32,6 +32,7 @@
 
 #include <gnome.h>
 #include "gsegraf.h"
+#include "gse-ui.h"
 
 void * xmalloc ( size_t size );
 void   RequestDialog ( const char *prompt_str, const char *text_str,
@@ -221,7 +222,7 @@ void HelpCallback ( GtkEntry *entry_box )
    }
 
 
-void AboutHandler ( void )
+void AboutHandler ()
    {
    /* Declare variables */
    const char *authors[] = { "S. A. Buckner <http://savannah.gnu.org/projects/gsegrafix>", NULL };
@@ -252,7 +253,7 @@ void AboutHandler ( void )
                          "authors", authors,
                          "documenters", documenters,
                          "license", license,
-                         "logo", gse_context.pixbuf_logo,
+                         "logo", gse_user_interface.pixbuf_logo,
                          NULL);
 
    return;

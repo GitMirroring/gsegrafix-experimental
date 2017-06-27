@@ -35,8 +35,10 @@
 #include "Misc.h"
 #include "CreateMenuBar.h"
 #include "gsegraf.h"
+#include "gse-ui.h"
 
 struct gse_ctx gse_context;
+struct gse_ui gse_user_interface;
 
 /* Declare external variables */
 const char app_id[] = "gsegraf";
@@ -81,8 +83,8 @@ int main ( int argc, char *argv[] )
                                              NULL);
    if ( filename_logo != NULL )
       {
-      gse_context.pixbuf_logo = gdk_pixbuf_new_from_file(filename_logo, NULL);
-      gtk_window_set_default_icon(gse_context.pixbuf_logo);
+      gse_user_interface.pixbuf_logo = gdk_pixbuf_new_from_file(filename_logo, NULL);
+      gtk_window_set_default_icon(gse_user_interface.pixbuf_logo);
       free(filename_logo);
       }
 
@@ -138,7 +140,7 @@ int main ( int argc, char *argv[] )
 
 
    /* Create menu bar */
-   CreateMenuBar();
+   CreateMenuBar(&gse_context);
 
 
    /* Create antialiased canvas */

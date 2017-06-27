@@ -200,7 +200,6 @@ double font_size_date_time,
   
   /* Declare pixbufs */
   GdkPixbuf *pixbuf_window,
-    *pixbuf_logo,
     *pixbuf_xlabel,
     *pixbuf_ylabel,
     *pixbuf_zlabel,
