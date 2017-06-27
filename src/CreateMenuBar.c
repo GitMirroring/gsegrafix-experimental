@@ -110,7 +110,8 @@ void CreateMenuBar (struct gse_ctx *context)
 
    /* Create copy submenu item */
    copy_menu_item = gtk_image_menu_item_new_from_stock(GTK_STOCK_COPY, NULL);
-   g_signal_connect(copy_menu_item, "activate", G_CALLBACK(EditCopyHandler), NULL);
+   g_signal_connect_swapped (copy_menu_item, "activate",
+			     G_CALLBACK(EditCopyHandler), context);
    gtk_menu_shell_append(GTK_MENU_SHELL(edit_menu), copy_menu_item);
 
 

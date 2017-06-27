@@ -34,22 +34,20 @@
 #include "gsegraf.h"
 #include "gse-ui.h"
 
-void EditCopyHandler ( void )
-   {
-   /* Declare variables */
-   GtkClipboard *clipboard;
-
-
-   /* Load pixbuf */
-   GetWindowPixbuf(&gse_context);
-
-
+void
+EditCopyHandler (struct gse_ctx *context)
+{
+  /* Declare variables */
+  GtkClipboard *clipboard;
+  
+  
+  /* Load pixbuf */
+  GetWindowPixbuf(context);
+  
    /* Save pixbuf to clipboard */
-   clipboard = gtk_clipboard_get(GDK_NONE);
-   gtk_clipboard_set_image(clipboard, gse_user_interface.pixbuf_window);
-
-   return;
-   }
+  clipboard = gtk_clipboard_get(GDK_NONE);
+  gtk_clipboard_set_image(clipboard, gse_user_interface.pixbuf_window);
+}
 
 
 void
