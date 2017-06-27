@@ -67,7 +67,7 @@
 
 #include <gtk/gtk.h>
 
-static void ViewAxesCallback (GtkEntry *entry_box, struct gse_ctx *context);
+static void ViewAxesCallback (GtkEntry *entry_box, gpointer);
 
 /* 
    Populate and display  the dialog box which enables the user
@@ -153,8 +153,9 @@ ViewAxesHandler (struct gse_ctx *context)
 static void ViewRotateCallback (GtkEntry *entry_box, gpointer ud);
 
 static void
-ViewAxesCallback (GtkEntry *entry_box, struct gse_ctx *context)
-   {
+ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
+{
+  struct gse_ctx *context = ud;
    /* Declare variables */
    int i, iplot, nplots, index_plot_types, flag;
    double xmin = 0.0,
@@ -712,7 +713,6 @@ ViewCoordsDisplayHandler (struct gse_ctx *context)
    int iplot, nplots, icount_color, icount_contour;
    GtkWidget *window;
    GdkCursor *cursor;
-
 
    /* Reset flag */
    window = (GtkWidget *) gse_user_interface.window;
