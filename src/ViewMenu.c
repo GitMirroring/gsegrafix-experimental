@@ -328,7 +328,7 @@ ViewAxesCallback (GtkEntry *entry_box, struct gse_ctx *context)
       flag = 0;
       if ( context->coords_display_flag == 1 )
          {
-         ViewCoordsDisplayHandler();
+         ViewCoordsDisplayHandler(context);
          flag = 1;
          }
       gtk_object_destroy(GTK_OBJECT (context->group));
@@ -384,7 +384,7 @@ ViewAxesCallback (GtkEntry *entry_box, struct gse_ctx *context)
 
          /* Restart coordinates display */
          if ( flag == 1 )
-            ViewCoordsDisplayHandler();
+            ViewCoordsDisplayHandler(context);
          }
 
       else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
@@ -754,8 +754,9 @@ ViewLabelCallback (struct gse_ctx *context, int inc)
    }
 
 
-void ViewCoordsDisplayHandler ( void )
-   {
+void
+ViewCoordsDisplayHandler (struct gse_ctx *context)
+{
    /* Declare variables */
    int iplot, nplots, icount_color, icount_contour;
    GtkWidget *window;
@@ -763,61 +764,61 @@ void ViewCoordsDisplayHandler ( void )
 
 
    /* Reset flag */
-   window = (GtkWidget *) gse_context.p_window_data->window;
-   if ( gse_context.coords_display_flag == 0 )
+   window = (GtkWidget *) context->p_window_data->window;
+   if ( context->coords_display_flag == 0 )
       {
       /* Get number of color and contour plots */
-      nplots = gse_context.p_plot_param->nplots;
-      gse_context.plot_type_data = xmalloc(nplots*sizeof(int));
+      nplots = context->p_plot_param->nplots;
+      context->plot_type_data = xmalloc(nplots*sizeof(int));
       icount_color = 0;
       icount_contour = 0;
       for ( iplot=1; iplot<=nplots; iplot++ )
          {
-         if ( strcmp(&gse_context.plot_types[(iplot-1)*10], "color") == 0 )
+         if ( strcmp(&context->plot_types[(iplot-1)*10], "color") == 0 )
             {
             icount_color++;
-            gse_context.plot_type_data[iplot-1] = icount_color;
+            context->plot_type_data[iplot-1] = icount_color;
             }
-         else if ( strcmp(&gse_context.plot_types[(iplot-1)*10], "contour") == 0 )
+         else if ( strcmp(&context->plot_types[(iplot-1)*10], "contour") == 0 )
             {
             icount_contour++;
-            gse_context.plot_type_data[iplot-1] = -icount_contour;
+            context->plot_type_data[iplot-1] = -icount_contour;
             }
          else
-            gse_context.plot_type_data[iplot-1] = 0;
+            context->plot_type_data[iplot-1] = 0;
          }
 
       /* Set cursor and initialize text canvas item */
-      gse_context.coords_display_flag = 1;
-      gse_context.itotal_plots = 1;
-      gse_context.icolor_plots = 1;
-      gse_context.icontour_plots = 1;
+      context->coords_display_flag = 1;
+      context->itotal_plots = 1;
+      context->icolor_plots = 1;
+      context->icontour_plots = 1;
       cursor = gdk_cursor_new(GDK_CROSSHAIR);
       gdk_window_set_cursor((GdkWindow *) window->window, cursor);
-      gse_context.text_plot_data = gnome_canvas_item_new(gse_context.group,
+      context->text_plot_data = gnome_canvas_item_new(context->group,
                                              GNOME_TYPE_CANVAS_TEXT,
                                              "x", 10.0,
                                              "y", 10.0,
                                              "anchor", GTK_ANCHOR_NORTH_WEST,
                                              "justification", GTK_JUSTIFY_LEFT,
-                                             "font-desc", gse_context.font_text,
-                                             "fill_color_rgba", gse_context.canvas_fg_color,
+                                             "font-desc", context->font_text,
+                                             "fill_color_rgba", context->canvas_fg_color,
                                              NULL);
-      gse_context.text_xy_coords_data = gnome_canvas_item_new(gse_context.group,
+      context->text_xy_coords_data = gnome_canvas_item_new(context->group,
                                                   GNOME_TYPE_CANVAS_TEXT,
                                                   "x", 10.0,
-                                                  "y", gse_context.p_window_data->height - gse_context.height_menu_bar - 10.0,
+                                                  "y", context->p_window_data->height - context->height_menu_bar - 10.0,
                                                   "anchor", GTK_ANCHOR_SOUTH_WEST,
                                                   "justification", GTK_JUSTIFY_LEFT,
-                                                  "font-desc", gse_context.font_text,
-                                                  "fill_color_rgba", gse_context.canvas_fg_color,
+                                                  "font-desc", context->font_text,
+                                                  "fill_color_rgba", context->canvas_fg_color,
                                                   NULL);
-      gse_context.text_z_coords_data = gnome_canvas_item_new(gse_context.group,
+      context->text_z_coords_data = gnome_canvas_item_new(context->group,
                                                  GNOME_TYPE_CANVAS_TEXT,
                                                  "anchor", GTK_ANCHOR_NORTH,
                                                  "justification", GTK_JUSTIFY_CENTER,
-                                                 "font-desc", gse_context.font_text,
-                                                 "fill_color_rgba", gse_context.canvas_fg_color,
+                                                 "font-desc", context->font_text,
+                                                 "fill_color_rgba", context->canvas_fg_color,
                                                  NULL);
 
 
@@ -830,21 +831,21 @@ void ViewCoordsDisplayHandler ( void )
       gtk_widget_set_sensitive(about_menu_item, FALSE);
       }
 
-   else if ( gse_context.coords_display_flag == 1 )
+   else if ( context->coords_display_flag == 1 )
       {
-      gse_context.coords_display_flag = 0;
-      gse_context.itotal_plots = 1;
-      gse_context.icolor_plots = 1;
-      gse_context.icontour_plots = 1;
-      free(gse_context.plot_type_data);
+      context->coords_display_flag = 0;
+      context->itotal_plots = 1;
+      context->icolor_plots = 1;
+      context->icontour_plots = 1;
+      free(context->plot_type_data);
       if ( gdk_pointer_is_grabbed() == TRUE )
          gdk_pointer_ungrab(GDK_CURRENT_TIME);
-      if ( G_IS_OBJECT(GTK_OBJECT(gse_context.text_plot_data)) )
-         gtk_object_destroy(GTK_OBJECT(gse_context.text_plot_data));
-      if ( G_IS_OBJECT(GTK_OBJECT(gse_context.text_xy_coords_data)) )
-         gtk_object_destroy(GTK_OBJECT(gse_context.text_xy_coords_data));
-      if ( G_IS_OBJECT(GTK_OBJECT(gse_context.text_z_coords_data)) )
-         gtk_object_destroy(GTK_OBJECT(gse_context.text_z_coords_data));
+      if ( G_IS_OBJECT(GTK_OBJECT(context->text_plot_data)) )
+         gtk_object_destroy(GTK_OBJECT(context->text_plot_data));
+      if ( G_IS_OBJECT(GTK_OBJECT(context->text_xy_coords_data)) )
+         gtk_object_destroy(GTK_OBJECT(context->text_xy_coords_data));
+      if ( G_IS_OBJECT(GTK_OBJECT(context->text_z_coords_data)) )
+         gtk_object_destroy(GTK_OBJECT(context->text_z_coords_data));
       gdk_window_set_cursor((GdkWindow *) window->window, NULL);
       gtk_widget_set_sensitive(save_as_menu_item, TRUE);
       gtk_widget_set_sensitive(print_preview_menu_item, TRUE);
@@ -858,7 +859,8 @@ void ViewCoordsDisplayHandler ( void )
    }
 
 
-void ViewCoordsDisplayCallback ( int inc )
+void
+ViewCoordsDisplayCallback (struct gse_ctx *context, int inc )
    {
    int i, nplots, nxvalues, nyvalues,
        nx, ny, xindex, yindex, zindex;
@@ -870,32 +872,32 @@ void ViewCoordsDisplayCallback ( int inc )
 
 
    /* Initialize pointers */
-   gse_context.xy_coords_data[0] = NULL;
-   gse_context.xy_coords_data[1] = NULL;
-   gse_context.z_coords_data = NULL;
+   context->xy_coords_data[0] = NULL;
+   context->xy_coords_data[1] = NULL;
+   context->z_coords_data = NULL;
 
 
-   /* Check gse_context.itotal_plots value */
-   nplots = gse_context.p_plot_param->nplots;
-   gse_context.itotal_plots = gse_context.itotal_plots + inc;
-   if ( gse_context.itotal_plots < 1 )
-      gse_context.itotal_plots = 1;
-   else if ( gse_context.itotal_plots > nplots )
-      gse_context.itotal_plots = nplots;
+   /* Check context->itotal_plots value */
+   nplots = context->p_plot_param->nplots;
+   context->itotal_plots = context->itotal_plots + inc;
+   if ( context->itotal_plots < 1 )
+      context->itotal_plots = 1;
+   else if ( context->itotal_plots > nplots )
+      context->itotal_plots = nplots;
 
 
    /* Get plot box minimum and maximum values */
-   x1_box = gse_context.p_plot_box_data->xmin;
-   x2_box = gse_context.p_plot_box_data->xmax;
-   y1_box = gse_context.p_plot_box_data->ymin;
-   y2_box = gse_context.p_plot_box_data->ymax;
+   x1_box = context->p_plot_box_data->xmin;
+   x2_box = context->p_plot_box_data->xmax;
+   y1_box = context->p_plot_box_data->ymin;
+   y2_box = context->p_plot_box_data->ymax;
 
 
    /* Get plot-circle location and radius */
-   if ( gse_context.flag_polar == 1 )
+   if ( context->flag_polar == 1 )
       {
-      window_width  = gse_context.p_window_data->width;
-      window_height = gse_context.p_window_data->height;
+      window_width  = context->p_window_data->width;
+      window_height = context->p_window_data->height;
       xorigin = 0.375*window_width;
       yorigin = 0.500*window_height;
       if ( window_width >= window_height )
@@ -905,58 +907,58 @@ void ViewCoordsDisplayCallback ( int inc )
       }
 
 
-   if ( gse_context.flag_2d_rect == 1 )
+   if ( context->flag_2d_rect == 1 )
       {
       /* Get axis minimum and maximum values for 2d rectangular coordinates */
-      if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
+      if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
          {
-         nxvalues = gse_context.p_ticklabels->nxvalues;
-         xmin = gse_context.p_ticklabels->xvalues[0];
-         xmax = gse_context.p_ticklabels->xvalues[nxvalues-1];
-         nyvalues = gse_context.p_ticklabels->nyvalues;
-         ymin = gse_context.p_ticklabels->yvalues[0];
-         ymax = gse_context.p_ticklabels->yvalues[nyvalues-1];
-         xmin = xmin - gse_context.p_ticklabels->xoffset1;
-         xmax = xmax + gse_context.p_ticklabels->xoffset2;
-         ymin = ymin - gse_context.p_ticklabels->yoffset1;
-         ymax = ymax + gse_context.p_ticklabels->yoffset2;
+         nxvalues = context->p_ticklabels->nxvalues;
+         xmin = context->p_ticklabels->xvalues[0];
+         xmax = context->p_ticklabels->xvalues[nxvalues-1];
+         nyvalues = context->p_ticklabels->nyvalues;
+         ymin = context->p_ticklabels->yvalues[0];
+         ymax = context->p_ticklabels->yvalues[nyvalues-1];
+         xmin = xmin - context->p_ticklabels->xoffset1;
+         xmax = xmax + context->p_ticklabels->xoffset2;
+         ymin = ymin - context->p_ticklabels->yoffset1;
+         ymax = ymax + context->p_ticklabels->yoffset2;
          }
 
-      else if ( strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0 )
+      else if ( strcmp(context->p_plot_param->axis_type, "semilogx") == 0 )
          {
-         nxvalues = gse_context.p_ticklabels->nxvalues;
-         xmin = floor(gse_context.p_ticklabels->xvalues[0]);
-         xmax = ceil(gse_context.p_ticklabels->xvalues[nxvalues-1]);
+         nxvalues = context->p_ticklabels->nxvalues;
+         xmin = floor(context->p_ticklabels->xvalues[0]);
+         xmax = ceil(context->p_ticklabels->xvalues[nxvalues-1]);
          nxvalues = roundint(xmax - xmin + 1.0);
-         nyvalues = gse_context.p_ticklabels->nyvalues;
-         ymin = gse_context.p_ticklabels->yvalues[0];
-         ymax = gse_context.p_ticklabels->yvalues[nyvalues-1];
-         ymin = ymin - gse_context.p_ticklabels->yoffset1;
-         ymax = ymax + gse_context.p_ticklabels->yoffset2;
+         nyvalues = context->p_ticklabels->nyvalues;
+         ymin = context->p_ticklabels->yvalues[0];
+         ymax = context->p_ticklabels->yvalues[nyvalues-1];
+         ymin = ymin - context->p_ticklabels->yoffset1;
+         ymax = ymax + context->p_ticklabels->yoffset2;
          }
 
-      else if ( strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0 )
+      else if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 )
          {
-         nxvalues = gse_context.p_ticklabels->nxvalues;
-         xmin = gse_context.p_ticklabels->xvalues[0];
-         xmax = gse_context.p_ticklabels->xvalues[nxvalues-1];
-         nyvalues = gse_context.p_ticklabels->nyvalues;
-         ymin = floor(gse_context.p_ticklabels->yvalues[0]);
-         ymax = ceil(gse_context.p_ticklabels->yvalues[nyvalues-1]);
+         nxvalues = context->p_ticklabels->nxvalues;
+         xmin = context->p_ticklabels->xvalues[0];
+         xmax = context->p_ticklabels->xvalues[nxvalues-1];
+         nyvalues = context->p_ticklabels->nyvalues;
+         ymin = floor(context->p_ticklabels->yvalues[0]);
+         ymax = ceil(context->p_ticklabels->yvalues[nyvalues-1]);
          nyvalues = roundint(ymax - ymin + 1.0);
-         xmin = xmin - gse_context.p_ticklabels->xoffset1;
-         xmax = xmax + gse_context.p_ticklabels->xoffset2;
+         xmin = xmin - context->p_ticklabels->xoffset1;
+         xmax = xmax + context->p_ticklabels->xoffset2;
          }
 
-      else if ( strcmp(gse_context.p_plot_param->axis_type, "loglog") == 0 )
+      else if ( strcmp(context->p_plot_param->axis_type, "loglog") == 0 )
          {
-         nxvalues = gse_context.p_ticklabels->nxvalues;
-         xmin = floor(gse_context.p_ticklabels->xvalues[0]);
-         xmax = ceil(gse_context.p_ticklabels->xvalues[nxvalues-1]);
+         nxvalues = context->p_ticklabels->nxvalues;
+         xmin = floor(context->p_ticklabels->xvalues[0]);
+         xmax = ceil(context->p_ticklabels->xvalues[nxvalues-1]);
          nxvalues = roundint(xmax - xmin + 1.0);
-         nyvalues = gse_context.p_ticklabels->nyvalues;
-         ymin = floor(gse_context.p_ticklabels->yvalues[0]);
-         ymax = ceil(gse_context.p_ticklabels->yvalues[nyvalues-1]);
+         nyvalues = context->p_ticklabels->nyvalues;
+         ymin = floor(context->p_ticklabels->yvalues[0]);
+         ymax = ceil(context->p_ticklabels->yvalues[nyvalues-1]);
          nyvalues = roundint(ymax - ymin + 1.0);
          }
 
@@ -965,101 +967,101 @@ void ViewCoordsDisplayCallback ( int inc )
       yscale = (y2_box - y1_box)/(ymax - ymin);
       }
 
-   else if ( gse_context.flag_polar == 1 )
+   else if ( context->flag_polar == 1 )
       {
       /* Get axis minimum and maximum values for polar coordinates */
-      nyvalues = gse_context.p_ticklabels->nyvalues;
-      rmin = gse_context.p_ticklabels->yvalues[0];
-      rmax = gse_context.p_ticklabels->yvalues[nyvalues-1];
-      rmin = rmin - gse_context.p_ticklabels->yoffset1;
-      rmax = rmax + gse_context.p_ticklabels->yoffset2;
+      nyvalues = context->p_ticklabels->nyvalues;
+      rmin = context->p_ticklabels->yvalues[0];
+      rmax = context->p_ticklabels->yvalues[nyvalues-1];
+      rmin = rmin - context->p_ticklabels->yoffset1;
+      rmax = rmax + context->p_ticklabels->yoffset2;
       rscale = radius/(rmax - rmin);
       }
 
 
    /* Get mouse coordinates */
-   if ( gse_context.flag_2d_rect == 1 )
+   if ( context->flag_2d_rect == 1 )
       {
-      x = xmin + (gse_context.xmouse - x1_box)/xscale;
-      y = ymin - (gse_context.ymouse - y2_box)/yscale;
+      x = xmin + (context->xmouse - x1_box)/xscale;
+      y = ymin - (context->ymouse - y2_box)/yscale;
       if ( x < xmin || x > xmax || y < ymin || y > ymax )
          return;
       else
          {
-         if ( gse_context.flag_logx == 1 )
+         if ( context->flag_logx == 1 )
             x = pow(10.0, x);
-         else if ( gse_context.flag_logy == 1 )
+         else if ( context->flag_logy == 1 )
             y = pow(10.0, y);
-         else if ( gse_context.flag_loglog == 1 )
+         else if ( context->flag_loglog == 1 )
             {
             x = pow(10.0, x);
             y = pow(10.0, y);
             }
-         gse_context.xy_coords_data[0] = &x;
-         gse_context.xy_coords_data[1] = &y;
+         context->xy_coords_data[0] = &x;
+         context->xy_coords_data[1] = &y;
          }
 
       /* Interpolate z-axis data for color plots */
-      if ( gse_context.plot_type_data[gse_context.itotal_plots-1] > 0 )
+      if ( context->plot_type_data[context->itotal_plots-1] > 0 )
          {
          xindex = 0;
          yindex = 0;
          zindex = 0;
          nx = 0;
          ny = 0;
-         gse_context.icolor_plots = gse_context.plot_type_data[gse_context.itotal_plots-1];
-         for ( i=1; i<=gse_context.icolor_plots; i++ )
+         context->icolor_plots = context->plot_type_data[context->itotal_plots-1];
+         for ( i=1; i<=context->icolor_plots; i++ )
             {
             xindex = xindex + nx;
             yindex = yindex + ny;
             zindex = zindex + nx*ny;
-            nx = gse_context.nxcolor[i-1];
-            ny = gse_context.nycolor[i-1];
+            nx = context->nxcolor[i-1];
+            ny = context->nycolor[i-1];
             }
-         if ( gse_context.xcolor[xindex] <= x && x <= gse_context.xcolor[xindex+nx-1] &&
-              gse_context.ycolor[yindex] <= y && y <= gse_context.ycolor[yindex+ny-1] )
+         if ( context->xcolor[xindex] <= x && x <= context->xcolor[xindex+nx-1] &&
+              context->ycolor[yindex] <= y && y <= context->ycolor[yindex+ny-1] )
             {
-            interp2(nx, ny, 1, &gse_context.xcolor[xindex], &gse_context.ycolor[yindex], &gse_context.zcolor[zindex], &x, &y, &z);
-            gse_context.z_coords_data = &z;
+            interp2(nx, ny, 1, &context->xcolor[xindex], &context->ycolor[yindex], &context->zcolor[zindex], &x, &y, &z);
+            context->z_coords_data = &z;
             }
          else
-	   gse_context.z_coords_data = NULL;
+	   context->z_coords_data = NULL;
          return;
          }
 
       /* Interpolate z-axis data for contour plots */
-      else if ( gse_context.plot_type_data[gse_context.itotal_plots-1] < 0 )
+      else if ( context->plot_type_data[context->itotal_plots-1] < 0 )
          {
          xindex = 0;
          yindex = 0;
          zindex = 0;
          nx = 0;
          ny = 0;
-         gse_context.icontour_plots = -gse_context.plot_type_data[gse_context.itotal_plots-1];
-         for ( i=1; i<=gse_context.icontour_plots; i++ )
+         context->icontour_plots = -context->plot_type_data[context->itotal_plots-1];
+         for ( i=1; i<=context->icontour_plots; i++ )
             {
             xindex = xindex + nx;
             yindex = yindex + ny;
             zindex = zindex + nx*ny;
-            nx = gse_context.nxcontour[i-1];
-            ny = gse_context.nycontour[i-1];
+            nx = context->nxcontour[i-1];
+            ny = context->nycontour[i-1];
             }
-         if ( gse_context.xcontour[xindex] <= x && x <= gse_context.xcontour[xindex+nx-1] &&
-              gse_context.ycontour[yindex] <= y && y <= gse_context.ycontour[yindex+ny-1] )
+         if ( context->xcontour[xindex] <= x && x <= context->xcontour[xindex+nx-1] &&
+              context->ycontour[yindex] <= y && y <= context->ycontour[yindex+ny-1] )
             {
-            interp2(nx, ny, 1, &gse_context.xcontour[xindex], &gse_context.ycontour[yindex], &gse_context.zcontour[zindex], &x, &y, &z);
-            gse_context.z_coords_data = &z;
+            interp2(nx, ny, 1, &context->xcontour[xindex], &context->ycontour[yindex], &context->zcontour[zindex], &x, &y, &z);
+            context->z_coords_data = &z;
             }
          else
-	   gse_context.z_coords_data = NULL;
+	   context->z_coords_data = NULL;
          return;
          }
       }
 
-   else if ( gse_context.flag_polar == 1 )
+   else if ( context->flag_polar == 1 )
       {
-      rx = gse_context.xmouse - xorigin;
-      ry = gse_context.ymouse - yorigin;
+      rx = context->xmouse - xorigin;
+      ry = context->ymouse - yorigin;
       r = rmin + sqrt(rx*rx + ry*ry)/rscale;
       if ( r > rmax )
          return;
@@ -1071,8 +1073,8 @@ void ViewCoordsDisplayCallback ( int inc )
          theta = atan2(-ry, rx)/deg2rad;
       if ( theta < 0.0 )
          theta = theta + 360.0;
-      gse_context.xy_coords_data[0] = &theta;
-      gse_context.xy_coords_data[1] = &r;
+      context->xy_coords_data[0] = &theta;
+      context->xy_coords_data[1] = &r;
       return;
       }
    }

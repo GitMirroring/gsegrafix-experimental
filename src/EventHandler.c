@@ -89,7 +89,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
                if ( context->contour_labels_flag == 1 )
 		 ViewLabelCallback(context, 1);
                else if ( context->coords_display_flag == 1 )
-                  ViewCoordsDisplayCallback(1);
+		 ViewCoordsDisplayCallback(context, 1);
                }
             }
 
@@ -101,7 +101,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
                if ( context->contour_labels_flag == 1 )
 		 ViewLabelCallback(context, -1);
                else if ( context->coords_display_flag == 1 )
-                  ViewCoordsDisplayCallback(-1);
+		 ViewCoordsDisplayCallback(context, -1);
                }
             }
 
@@ -198,7 +198,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
             flag = 0;
             if ( context->coords_display_flag == 1 )
                {
-               ViewCoordsDisplayHandler();
+               ViewCoordsDisplayHandler(context);
                flag = 1;
                }
 
@@ -216,7 +216,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
 
             /* Restart coordinates display */
             if ( flag == 1 )
-               ViewCoordsDisplayHandler();
+               ViewCoordsDisplayHandler(context);
             }
 
          break;
@@ -320,7 +320,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
             context->ymouse = ((GdkEventMotion*) event)->y;
 
             /* Write plot type to plot window */
-            ViewCoordsDisplayCallback(0);
+            ViewCoordsDisplayCallback(context, 0);
             memset(string, 0, sizeof(string));
             if ( context->plot_type_data[context->itotal_plots-1] > 0 )
                snprintf(string, sizeof(string), "color plot %d",
@@ -369,7 +369,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
             flag = 0;
             if ( context->coords_display_flag == 1 )
                {
-               ViewCoordsDisplayHandler();
+		 ViewCoordsDisplayHandler (context);
                flag = 1;
                }
 
@@ -397,7 +397,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
 
             /* Restart coordinates display */
             if ( flag == 1 )
-               ViewCoordsDisplayHandler();
+               ViewCoordsDisplayHandler(context);
             }
 
          break;
@@ -468,7 +468,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
          flag = 0;
          if ( context->coords_display_flag == 1 )
             {
-            ViewCoordsDisplayHandler();
+            ViewCoordsDisplayHandler(context);
             flag = 1;
             }
 
@@ -487,7 +487,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
 
          /* Restart coordinates display */
          if ( flag == 1 )
-            ViewCoordsDisplayHandler();
+            ViewCoordsDisplayHandler (context);
 
          break;
 

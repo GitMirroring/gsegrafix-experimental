@@ -128,7 +128,7 @@ void CreateMenuBar (struct gse_ctx *context)
    gtk_menu_shell_append(GTK_MENU_SHELL(view_menu), label_menu_item);
 
    xy_coords_menu_item = gtk_menu_item_new_with_mnemonic("_Display Coordinates");
-   g_signal_connect(xy_coords_menu_item, "activate", G_CALLBACK(ViewCoordsDisplayHandler), NULL);
+   g_signal_connect_swapped (xy_coords_menu_item, "activate", G_CALLBACK(ViewCoordsDisplayHandler), context);
    gtk_menu_shell_append(GTK_MENU_SHELL(view_menu), xy_coords_menu_item);
 
 
