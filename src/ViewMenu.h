@@ -1,6 +1,8 @@
 #include <gtk/gtk.h>
-/* ViewMenu.c */
-void     ViewAxesHandler ( void );
+
+struct gse_ctx;
+
+void     ViewAxesHandler (struct gse_ctx *context);
 void     ViewAxesCallback ( GtkEntry *entry_box );
 void     ViewRotateHandler ( void );
 void     ViewRotateCallback ( GtkEntry *entry_box );

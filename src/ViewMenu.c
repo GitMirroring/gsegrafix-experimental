@@ -66,7 +66,12 @@
 
 
 
-void ViewAxesHandler ( void )
+/* 
+   Populate and display  the dialog box which enables the user
+   to change the axes. 
+*/
+void
+ViewAxesHandler (struct gse_ctx *context)
    {
    /* Declare variables */
    int nxvalues, nyvalues, nzvalues, iplot, nplots, index_plot_types, flag;
@@ -80,34 +85,34 @@ void ViewAxesHandler ( void )
 
 
    /* Get old axis data */
-   nxvalues = gse_context.p_ticklabels->nxvalues;
-   nyvalues = gse_context.p_ticklabels->nyvalues;
-   nzvalues = gse_context.p_ticklabels->nzvalues;
-   xmin = gse_context.p_ticklabels->xvalues[0];
-   xmax = gse_context.p_ticklabels->xvalues[nxvalues-1];
-   ymin = gse_context.p_ticklabels->yvalues[0];
-   ymax = gse_context.p_ticklabels->yvalues[nyvalues-1];
-   zmin = gse_context.p_ticklabels->zvalues[0];
-   zmax = gse_context.p_ticklabels->zvalues[nzvalues-1];
-   xmin = xmin - gse_context.p_ticklabels->xoffset1;
-   xmax = xmax + gse_context.p_ticklabels->xoffset2;
-   ymin = ymin - gse_context.p_ticklabels->yoffset1;
-   ymax = ymax + gse_context.p_ticklabels->yoffset2;
-   zmin = zmin - gse_context.p_ticklabels->zoffset1;
-   zmax = zmax + gse_context.p_ticklabels->zoffset2;
+   nxvalues = context->p_ticklabels->nxvalues;
+   nyvalues = context->p_ticklabels->nyvalues;
+   nzvalues = context->p_ticklabels->nzvalues;
+   xmin = context->p_ticklabels->xvalues[0];
+   xmax = context->p_ticklabels->xvalues[nxvalues-1];
+   ymin = context->p_ticklabels->yvalues[0];
+   ymax = context->p_ticklabels->yvalues[nyvalues-1];
+   zmin = context->p_ticklabels->zvalues[0];
+   zmax = context->p_ticklabels->zvalues[nzvalues-1];
+   xmin = xmin - context->p_ticklabels->xoffset1;
+   xmax = xmax + context->p_ticklabels->xoffset2;
+   ymin = ymin - context->p_ticklabels->yoffset1;
+   ymax = ymax + context->p_ticklabels->yoffset2;
+   zmin = zmin - context->p_ticklabels->zoffset1;
+   zmax = zmax + context->p_ticklabels->zoffset2;
 
 
    /* Get axis-data string */
    memset(string, 0, sizeof(string));
-   if (strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
+   if (strcmp(context->p_plot_param->axis_type, "linear") == 0 )
       {
-      nplots = gse_context.p_plot_param->nplots;
+      nplots = context->p_plot_param->nplots;
       index_plot_types = 0;
       flag = 0;
       for ( iplot=1; iplot<=nplots; iplot++ )
          {
-         if ( strcmp(&gse_context.plot_types[index_plot_types], "contour") == 0 ||
-              strcmp(&gse_context.plot_types[index_plot_types], "color")   == 0 )
+         if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 ||
+              strcmp(&context->plot_types[index_plot_types], "color")   == 0 )
             flag = 1;
          index_plot_types = index_plot_types + 10;
          }
@@ -119,23 +124,23 @@ void ViewAxesHandler ( void )
          snprintf(string, sizeof(string), "%g %g %g %g", xmin, xmax, ymin, ymax);
       }
 
-   else if ( strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0 )
+   else if ( strcmp(context->p_plot_param->axis_type, "semilogx") == 0 )
       snprintf(string, sizeof(string), "%g %g %g %g",
               pow(10.0, floor(xmin)), pow(10.0, ceil(xmax)), ymin, ymax);
 
-   else if ( strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0 )
+   else if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 )
       snprintf(string, sizeof(string), "%g %g %g %g",
               xmin, xmax, pow(10.0, floor(ymin)), pow(10.0, ceil(ymax)));
 
-   else if ( strcmp(gse_context.p_plot_param->axis_type, "loglog") == 0 )
+   else if ( strcmp(context->p_plot_param->axis_type, "loglog") == 0 )
       snprintf(string, sizeof(string), "%g %g %g %g",
               pow(10.0, floor(xmin)), pow(10.0, ceil(xmax)),
               pow(10.0, floor(ymin)), pow(10.0, ceil(ymax)));
 
-   else if ( strcmp(gse_context.p_plot_param->axis_type, "polar") == 0 )
+   else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
       snprintf(string, sizeof(string), "%g %g", ymin, ymax);
 
-   else if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
+   else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
       snprintf(string, sizeof(string), "%g %g %g %g %g %g",
               xmin, xmax, ymin, ymax, zmin, zmax);
 
