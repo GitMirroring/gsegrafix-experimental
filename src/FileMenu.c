@@ -89,26 +89,26 @@ void FileOK ( GtkWidget *file_chooser )
    /* Get filename */
    if ( file_chooser != NULL )
       {
-      free(gse_context.save_filename);
-      gse_context.save_filename = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(file_chooser));
+      free(gse_user_interface.save_filename);
+      gse_user_interface.save_filename = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(file_chooser));
       }
 
 
    /* Save plot to file */
-   if ( (fptr = fopen(gse_context.save_filename, "w")) == NULL )
+   if ( (fptr = fopen(gse_user_interface.save_filename, "w")) == NULL )
       {
-      free(gse_context.save_filename);
+      free(gse_user_interface.save_filename);
       if ( file_chooser != NULL )
          gtk_widget_destroy(file_chooser);
       ErrorDialog(error_str[0]);
       return;
       }
 
-   else if ( (type = strrchr(gse_context.save_filename, '.')) == NULL )
+   else if ( (type = strrchr(gse_user_interface.save_filename, '.')) == NULL )
       {
       fclose(fptr);
-      remove(gse_context.save_filename);
-      free(gse_context.save_filename);
+      remove(gse_user_interface.save_filename);
+      free(gse_user_interface.save_filename);
       if ( file_chooser != NULL )
          gtk_widget_destroy(file_chooser);
       ErrorDialog(error_str[1]);
@@ -120,8 +120,8 @@ void FileOK ( GtkWidget *file_chooser )
              strcmp(type,  ".png") != 0 )
       {
       fclose(fptr);
-      remove(gse_context.save_filename);
-      free(gse_context.save_filename);
+      remove(gse_user_interface.save_filename);
+      free(gse_user_interface.save_filename);
       if ( file_chooser != NULL )
          gtk_widget_destroy(file_chooser);
       ErrorDialog(error_str[2]);
@@ -142,7 +142,7 @@ void FileOK ( GtkWidget *file_chooser )
 
       /* Save window pixbuf to file */
       type++;
-      gdk_pixbuf_save(gse_user_interface.pixbuf_window, gse_context.save_filename, type, NULL, NULL);
+      gdk_pixbuf_save(gse_user_interface.pixbuf_window, gse_user_interface.save_filename, type, NULL, NULL);
       return;
       }
    }
@@ -359,7 +359,7 @@ void FreeMemory ( void )
    free(gse_context.stemvalues);
    free(gse_context.meshcolors);
    free(gse_context.contourcolors);
-   free(gse_context.save_filename);
+   free(gse_user_interface.save_filename);
    free(gse_context.background_image_file);
    free(gse_context.ndata);
    free(gse_context.xdata);

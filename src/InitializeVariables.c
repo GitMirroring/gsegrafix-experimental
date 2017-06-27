@@ -146,7 +146,6 @@ void InitializeVariables ( void )
    gse_context.ylabel                = NULL;
    gse_context.zlabel                = NULL;
    gse_context.title                 = NULL;
-   gse_context.save_filename         = NULL;
    gse_context.background_image_file = NULL;
    gse_context.ndata                 = NULL;
    gse_context.xdata                 = NULL;

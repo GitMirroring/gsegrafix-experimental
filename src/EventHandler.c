@@ -33,7 +33,7 @@
 #include "DrawGraph.h"
 
 #include "gsegraf.h"
-
+#include "gse-ui.h"
 
 /* Event handler */
 gboolean
@@ -413,7 +413,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
             flag_button1 = 0;
 
             /* Save plot */
-            if ( context->save_filename != NULL )
+            if ( gse_user_interface.save_filename != NULL )
                FileOK(NULL);
 
             /* Signal plot complete */

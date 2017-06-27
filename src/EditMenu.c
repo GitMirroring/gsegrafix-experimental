@@ -79,7 +79,7 @@ void GetWindowPixbuf ( void )
 
    /* Load window image into pixbuf */
    width_image   = gse_context.p_window_data->width;
-   height_image  = gse_context.p_window_data->height -gse_context.height_menu_bar;
+   height_image  = gse_context.p_window_data->height - gse_context.height_menu_bar;
    xoffset_image = 0;
    yoffset_image = 0;
    gse_user_interface.pixbuf_window = gdk_pixbuf_get_from_drawable(NULL,

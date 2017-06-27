@@ -193,7 +193,7 @@ double font_size_date_time,
 
   char *font_name;
 
-  char *save_filename, *background_image_file;
+  char *background_image_file;
 
   char *title;
   char *stemflags;

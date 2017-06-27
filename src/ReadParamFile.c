@@ -32,7 +32,7 @@
 #include <locale.h>
 #include <math.h>
 #include "gsegraf.h"
-
+#include "gse-ui.h"
 
 void ReadParamFile ( void )
    {
@@ -1007,8 +1007,8 @@ void ReadParamFile ( void )
          size = strlen(&gse_context.line[10]);
          if ( (string = get_string(&gse_context.line[10], &i1_str, &i2_str, &size, 0)) != NULL )
             {
-            gse_context.save_filename = xmalloc(size + 1);
-            strcpy(gse_context.save_filename, string);
+            gse_user_interface.save_filename = xmalloc(size + 1);
+            strcpy(gse_user_interface.save_filename, string);
             gse_context.close_flag = 1;
             }
          }
@@ -1018,8 +1018,8 @@ void ReadParamFile ( void )
          size = strlen(&gse_context.line[4]);
          if ( (string = get_string(&gse_context.line[4], &i1_str, &i2_str, &size, 0)) != NULL )
             {
-            gse_context.save_filename = xmalloc(size + 1);
-            strcpy(gse_context.save_filename, string);
+            gse_user_interface.save_filename = xmalloc(size + 1);
+            strcpy(gse_user_interface.save_filename, string);
             }
          }
 
