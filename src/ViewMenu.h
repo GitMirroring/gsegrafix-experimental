@@ -3,9 +3,7 @@
 struct gse_ctx;
 
 void     ViewAxesHandler (struct gse_ctx *context);
-
-void     ViewRotateHandler ( void );
-void     ViewRotateCallback ( GtkEntry *entry_box );
+void     ViewRotateHandler (struct gse_ctx *context);
 void     ViewLabelHandler ( void );
 void     ViewLabelCallback ( int inc );
 void     ViewCoordsDisplayHandler ( void );

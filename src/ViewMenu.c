@@ -175,6 +175,7 @@ ViewAxesHandler (struct gse_ctx *context)
   gtk_widget_destroy (dialog);
 }
 
+static void ViewRotateCallback (GtkEntry *entry_box, struct gse_ctx *context);
 
 static void
 ViewAxesCallback (GtkEntry *entry_box, struct gse_ctx *context)
@@ -439,36 +440,58 @@ ViewAxesCallback (GtkEntry *entry_box, struct gse_ctx *context)
    }
 
 
-void ViewRotateHandler ( void )
-   {
-   /* Declare variables */
-   double phi, theta;
-   char string[31];
-   const char prompt[] = "Enter plot orientation angles:\n"
-                         "   azimuth angle (deg) (direction of positive x axis)\n"
-                         "   elevation angle (deg) (orientation of x-y plane)\n"
-                         "   0 \xE2\x89\xA4 elevation \xE2\x89\xA4 90 degrees";
+void
+ViewRotateHandler (struct gse_ctx *context)
+{
+  /* Declare variables */
+  double phi, theta;
+  char string[31];
+  const char prompt[] = "Enter plot orientation angles:\n"
+    "   azimuth angle (deg) (direction of positive x axis)\n"
+    "   elevation angle (deg) (orientation of x-y plane)\n"
+    "   0 \xE2\x89\xA4 elevation \xE2\x89\xA4 90 degrees";
 
-
-   /* Create dialog box */
-   memset(string, 0, sizeof(string));
-   if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
-      {
+  /* Create dialog box */
+  memset(string, 0, sizeof(string));
+  if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+    {
       /* Get view-direction-data string */
-      phi   = gse_context.p_plot_param_3d->phi;
-      theta = gse_context.p_plot_param_3d->theta;
+      phi   = context->p_plot_param_3d->phi;
+      theta = context->p_plot_param_3d->theta;
       snprintf(string, sizeof(string), "%g %g", phi, theta);
-
+       
       /* Open dialog box */
-      RequestDialog(prompt, string, ViewRotateCallback);
-      }
+      GtkWidget *dialog = gtk_dialog_new_with_buttons (_("Question"),
+						       NULL,
+						       GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
+						       _("_OK"),   GTK_RESPONSE_ACCEPT,
+						       _("_Cancel"),  GTK_RESPONSE_REJECT,
+						       NULL);
 
-   return;
+      GtkWidget *content_area = gtk_dialog_get_content_area (GTK_DIALOG (dialog));
+      GtkWidget *label = gtk_label_new (prompt);
+      GtkWidget *entry = gtk_entry_new ();
+      gtk_entry_set_text (GTK_ENTRY (entry), string);
+
+      gtk_container_add (GTK_CONTAINER (content_area), label);
+      gtk_container_add (GTK_CONTAINER (content_area), entry); 
+
+      gtk_widget_show_all (content_area);
+   
+
+      int response = gtk_dialog_run (GTK_DIALOG (dialog));
+
+      if (response == GTK_RESPONSE_ACCEPT)
+	{
+	  ViewRotateCallback (GTK_ENTRY (entry), context);
+	}
+      gtk_widget_destroy (dialog);
+    }
    }
 
-
-void ViewRotateCallback ( GtkEntry *entry_box )
-   {
+static void
+ViewRotateCallback (GtkEntry *entry_box, struct gse_ctx *context)
+{
    /* Declare variables */
    double phi, theta;
    char *string = NULL;
@@ -495,19 +518,19 @@ void ViewRotateCallback ( GtkEntry *entry_box )
 
       if ( theta >= 0.0 && theta <= 90.0 )
          {
-         /* Destroy old canvas gse_context.group */
-         gtk_object_destroy(GTK_OBJECT(gse_context.group));
+         /* Destroy old canvas context->group */
+         gtk_object_destroy(GTK_OBJECT(context->group));
 
-         /* Create new canvas gse_context.group */
-         gse_context.group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(gse_context.group_root,
+         /* Create new canvas context->group */
+         context->group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(context->group_root,
                                                           GNOME_TYPE_CANVAS_GROUP,
                                                           "x", 0.0,
                                                           "y", 0.0,
                                                           NULL));
 
          /* Draw plot */
-         gse_context.p_plot_param_3d->phi = phi;
-         gse_context.p_plot_param_3d->theta = theta;
+         context->p_plot_param_3d->phi = phi;
+         context->p_plot_param_3d->theta = theta;
          Initialize3d();
          DrawGrid3d();
          DrawTickMarks3d();
@@ -527,9 +550,6 @@ void ViewRotateCallback ( GtkEntry *entry_box )
          return;
          }
       }
-
-   else
-      return;
    }
 
 
@@ -545,7 +565,8 @@ extern GtkWidget *save_as_menu_item,
                  *xy_coords_menu_item,
                  *help_menu_item,
                  *about_menu_item;
-int ncolor_plots, ncontour_plots;
+
+static int ncolor_plots, ncontour_plots;
 
 
 void ViewLabelHandler ( void )

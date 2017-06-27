@@ -113,16 +113,18 @@ void CreateMenuBar (struct gse_ctx *context)
 
    /* Create view submenu items */
    axes_menu_item = gtk_menu_item_new_with_mnemonic("_Axis Limits");
-   g_signal_connect_swapped (axes_menu_item, "activate", G_CALLBACK(ViewAxesHandler),
-		    context);
+   g_signal_connect_swapped (axes_menu_item, "activate",
+			     G_CALLBACK(ViewAxesHandler), context);
    gtk_menu_shell_append(GTK_MENU_SHELL(view_menu), axes_menu_item);
 
    rotate_menu_item = gtk_menu_item_new_with_mnemonic("_Rotate 3d Axes");
-   g_signal_connect(rotate_menu_item, "activate", G_CALLBACK(ViewRotateHandler), NULL);
+   g_signal_connect_swapped (rotate_menu_item, "activate",
+			     G_CALLBACK(ViewRotateHandler), context);
    gtk_menu_shell_append(GTK_MENU_SHELL(view_menu), rotate_menu_item);
 
    label_menu_item = gtk_menu_item_new_with_mnemonic("_Label Contours");
-   g_signal_connect(label_menu_item, "activate", G_CALLBACK(ViewLabelHandler), NULL);
+   g_signal_connect_swapped (label_menu_item, "activate", G_CALLBACK(ViewLabelHandler),
+		    context);
    gtk_menu_shell_append(GTK_MENU_SHELL(view_menu), label_menu_item);
 
    xy_coords_menu_item = gtk_menu_item_new_with_mnemonic("_Display Coordinates");
