@@ -14,7 +14,7 @@
 *
 * Functions for View menu items.
 *
-* Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
+* Copyright Â© 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
 * This file is part of GSEGrafix, a scientific and engineering plotting program.
@@ -64,7 +64,9 @@
 #include <math.h>
 #include "gsegraf.h"
 
+#include <gtk/gtk.h>
 
+static void ViewAxesCallback ( GtkEntry *entry_box );
 
 /* 
    Populate and display  the dialog box which enables the user
@@ -72,87 +74,110 @@
 */
 void
 ViewAxesHandler (struct gse_ctx *context)
-   {
-   /* Declare variables */
-   int nxvalues, nyvalues, nzvalues, iplot, nplots, index_plot_types, flag;
-   double xmin, xmax, ymin, ymax, zmin, zmax;
-   char string[101];
-   const char prompt[] = "Enter new axis minimum and maximum values:\n"
-                         "   2d rectangular plots: xmin xmax ymin ymax\n"
-                         "   2d polar plots: rmin rmax\n"
-                         "   2d contour and color plots: xmin xmax ymin ymax zmin zmax\n"
-                         "   3d plots: xmin xmax ymin ymax zmin zmax";
+{
+  /* Declare variables */
+  int nxvalues, nyvalues, nzvalues, iplot, nplots, index_plot_types, flag;
+  double xmin, xmax, ymin, ymax, zmin, zmax;
+  char string[101];
+  const char prompt[] = "Enter new axis minimum and maximum values:\n"
+    "   2d rectangular plots: xmin xmax ymin ymax\n"
+    "   2d polar plots: rmin rmax\n"
+    "   2d contour and color plots: xmin xmax ymin ymax zmin zmax\n"
+    "   3d plots: xmin xmax ymin ymax zmin zmax";
 
 
-   /* Get old axis data */
-   nxvalues = context->p_ticklabels->nxvalues;
-   nyvalues = context->p_ticklabels->nyvalues;
-   nzvalues = context->p_ticklabels->nzvalues;
-   xmin = context->p_ticklabels->xvalues[0];
-   xmax = context->p_ticklabels->xvalues[nxvalues-1];
-   ymin = context->p_ticklabels->yvalues[0];
-   ymax = context->p_ticklabels->yvalues[nyvalues-1];
-   zmin = context->p_ticklabels->zvalues[0];
-   zmax = context->p_ticklabels->zvalues[nzvalues-1];
-   xmin = xmin - context->p_ticklabels->xoffset1;
-   xmax = xmax + context->p_ticklabels->xoffset2;
-   ymin = ymin - context->p_ticklabels->yoffset1;
-   ymax = ymax + context->p_ticklabels->yoffset2;
-   zmin = zmin - context->p_ticklabels->zoffset1;
-   zmax = zmax + context->p_ticklabels->zoffset2;
+  /* Get old axis data */
+  nxvalues = context->p_ticklabels->nxvalues;
+  nyvalues = context->p_ticklabels->nyvalues;
+  nzvalues = context->p_ticklabels->nzvalues;
+  xmin = context->p_ticklabels->xvalues[0];
+  xmax = context->p_ticklabels->xvalues[nxvalues-1];
+  ymin = context->p_ticklabels->yvalues[0];
+  ymax = context->p_ticklabels->yvalues[nyvalues-1];
+  zmin = context->p_ticklabels->zvalues[0];
+  zmax = context->p_ticklabels->zvalues[nzvalues-1];
+  xmin = xmin - context->p_ticklabels->xoffset1;
+  xmax = xmax + context->p_ticklabels->xoffset2;
+  ymin = ymin - context->p_ticklabels->yoffset1;
+  ymax = ymax + context->p_ticklabels->yoffset2;
+  zmin = zmin - context->p_ticklabels->zoffset1;
+  zmax = zmax + context->p_ticklabels->zoffset2;
 
 
-   /* Get axis-data string */
-   memset(string, 0, sizeof(string));
-   if (strcmp(context->p_plot_param->axis_type, "linear") == 0 )
-      {
+  /* Get axis-data string */
+  memset(string, 0, sizeof(string));
+  if (strcmp(context->p_plot_param->axis_type, "linear") == 0 )
+    {
       nplots = context->p_plot_param->nplots;
       index_plot_types = 0;
       flag = 0;
       for ( iplot=1; iplot<=nplots; iplot++ )
-         {
-         if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 ||
-              strcmp(&context->plot_types[index_plot_types], "color")   == 0 )
+	{
+	  if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 ||
+	       strcmp(&context->plot_types[index_plot_types], "color")   == 0 )
             flag = 1;
-         index_plot_types = index_plot_types + 10;
-         }
+	  index_plot_types = index_plot_types + 10;
+	}
 
       if ( flag == 1 )
-         snprintf(string, sizeof(string), "%g %g %g %g %g %g",
-                  xmin, xmax, ymin, ymax, zmin, zmax);
+	snprintf(string, sizeof(string), "%g %g %g %g %g %g",
+		 xmin, xmax, ymin, ymax, zmin, zmax);
       else
-         snprintf(string, sizeof(string), "%g %g %g %g", xmin, xmax, ymin, ymax);
-      }
+	snprintf(string, sizeof(string), "%g %g %g %g", xmin, xmax, ymin, ymax);
+    }
 
-   else if ( strcmp(context->p_plot_param->axis_type, "semilogx") == 0 )
-      snprintf(string, sizeof(string), "%g %g %g %g",
-              pow(10.0, floor(xmin)), pow(10.0, ceil(xmax)), ymin, ymax);
+  else if ( strcmp(context->p_plot_param->axis_type, "semilogx") == 0 )
+    snprintf(string, sizeof(string), "%g %g %g %g",
+	     pow(10.0, floor(xmin)), pow(10.0, ceil(xmax)), ymin, ymax);
 
-   else if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 )
-      snprintf(string, sizeof(string), "%g %g %g %g",
-              xmin, xmax, pow(10.0, floor(ymin)), pow(10.0, ceil(ymax)));
+  else if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 )
+    snprintf(string, sizeof(string), "%g %g %g %g",
+	     xmin, xmax, pow(10.0, floor(ymin)), pow(10.0, ceil(ymax)));
 
-   else if ( strcmp(context->p_plot_param->axis_type, "loglog") == 0 )
-      snprintf(string, sizeof(string), "%g %g %g %g",
-              pow(10.0, floor(xmin)), pow(10.0, ceil(xmax)),
-              pow(10.0, floor(ymin)), pow(10.0, ceil(ymax)));
+  else if ( strcmp(context->p_plot_param->axis_type, "loglog") == 0 )
+    snprintf(string, sizeof(string), "%g %g %g %g",
+	     pow(10.0, floor(xmin)), pow(10.0, ceil(xmax)),
+	     pow(10.0, floor(ymin)), pow(10.0, ceil(ymax)));
 
-   else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
-      snprintf(string, sizeof(string), "%g %g", ymin, ymax);
+  else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
+    snprintf(string, sizeof(string), "%g %g", ymin, ymax);
 
-   else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
-      snprintf(string, sizeof(string), "%g %g %g %g %g %g",
-              xmin, xmax, ymin, ymax, zmin, zmax);
-
-
-   /* Open dialog box */
-   RequestDialog(prompt, string, ViewAxesCallback);
-
-   return;
-   }
+  else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+    snprintf(string, sizeof(string), "%g %g %g %g %g %g",
+	     xmin, xmax, ymin, ymax, zmin, zmax);
 
 
-void ViewAxesCallback ( GtkEntry *entry_box )
+  /* Open dialog box */
+  GtkWidget *dialog = gtk_dialog_new_with_buttons (_("Question"),
+						   NULL,
+						   GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
+						   _("_OK"),   GTK_RESPONSE_ACCEPT,
+						   _("_Cancel"),  GTK_RESPONSE_REJECT,
+						   NULL);
+
+  GtkWidget *content_area = gtk_dialog_get_content_area (GTK_DIALOG (dialog));
+  GtkWidget *label = gtk_label_new (prompt);
+  GtkWidget *entry = gtk_entry_new ();
+  gtk_entry_set_text (GTK_ENTRY (entry), string);
+
+  gtk_container_add (GTK_CONTAINER (content_area), label);
+  gtk_container_add (GTK_CONTAINER (content_area), entry); 
+
+  gtk_widget_show_all (content_area);
+   
+
+  int response = gtk_dialog_run (GTK_DIALOG (dialog));
+
+  if (response == GTK_RESPONSE_ACCEPT)
+    {
+      ViewAxesCallback (GTK_ENTRY (entry));
+    }
+  gtk_widget_destroy (dialog);
+}
+
+
+static void
+ViewAxesCallback ( GtkEntry *entry_box )
    {
    /* Declare variables */
    int i, iplot, nplots, index_plot_types, flag;
