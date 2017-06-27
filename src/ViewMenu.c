@@ -66,7 +66,7 @@
 
 #include <gtk/gtk.h>
 
-static void ViewAxesCallback ( GtkEntry *entry_box );
+static void ViewAxesCallback (GtkEntry *entry_box, struct gse_ctx *context);
 
 /* 
    Populate and display  the dialog box which enables the user
@@ -170,14 +170,14 @@ ViewAxesHandler (struct gse_ctx *context)
 
   if (response == GTK_RESPONSE_ACCEPT)
     {
-      ViewAxesCallback (GTK_ENTRY (entry));
+      ViewAxesCallback (GTK_ENTRY (entry), context);
     }
   gtk_widget_destroy (dialog);
 }
 
 
 static void
-ViewAxesCallback ( GtkEntry *entry_box )
+ViewAxesCallback (GtkEntry *entry_box, struct gse_ctx *context)
    {
    /* Declare variables */
    int i, iplot, nplots, index_plot_types, flag;
@@ -206,15 +206,15 @@ ViewAxesCallback ( GtkEntry *entry_box )
    if ( string != NULL )
       {
       /* Get new axis limits */
-      if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
+      if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
          {
-         nplots = gse_context.p_plot_param->nplots;
+         nplots = context->p_plot_param->nplots;
          index_plot_types = 0;
          flag = 0;
          for ( iplot=1; iplot<=nplots; iplot++ )
             {
-            if ( strcmp(&gse_context.plot_types[index_plot_types], "contour") == 0 ||
-                 strcmp(&gse_context.plot_types[index_plot_types], "color")   == 0 )
+            if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 ||
+                 strcmp(&context->plot_types[index_plot_types], "color")   == 0 )
                flag = 1;
             index_plot_types = index_plot_types + 10;
             }
@@ -238,7 +238,7 @@ ViewAxesCallback ( GtkEntry *entry_box )
             }
          }
 
-      else if ( strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0 )
+      else if ( strcmp(context->p_plot_param->axis_type, "semilogx") == 0 )
          {
          if ( sscanf(string, "%lf %lf %lf %lf", &xmin, &xmax, &ymin, &ymax) != 4 )
             {
@@ -256,7 +256,7 @@ ViewAxesCallback ( GtkEntry *entry_box )
          xmax = log10(fabs(xmax));
          }
 
-      else if ( strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0 )
+      else if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 )
          {
          if ( sscanf(string, "%lf %lf %lf %lf", &xmin, &xmax, &ymin, &ymax) != 4 )
             {
@@ -274,7 +274,7 @@ ViewAxesCallback ( GtkEntry *entry_box )
          ymax = log10(fabs(ymax));
          }
 
-      else if ( strcmp(gse_context.p_plot_param->axis_type, "loglog") == 0 )
+      else if ( strcmp(context->p_plot_param->axis_type, "loglog") == 0 )
          {
          if ( sscanf(string, "%lf %lf %lf %lf", &xmin, &xmax, &ymin, &ymax) != 4 )
             {
@@ -295,7 +295,7 @@ ViewAxesCallback ( GtkEntry *entry_box )
          ymax = log10(fabs(ymax));
          }
 
-      else if ( strcmp(gse_context.p_plot_param->axis_type, "polar") == 0 )
+      else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
          {
          if ( sscanf(string, "%lf %lf", &ymin, &ymax) != 2 )
             {
@@ -304,7 +304,7 @@ ViewAxesCallback ( GtkEntry *entry_box )
             }
          }
 
-      else if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
+      else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
          {
          if ( sscanf(string, "%lf %lf %lf %lf %lf %lf",
                      &xmin, &xmax, &ymin, &ymax, &zmin, &zmax) != 6 )
@@ -323,18 +323,18 @@ ViewAxesCallback ( GtkEntry *entry_box )
          }
 
 
-      /* Destroy old canvas gse_context.group */
+      /* Destroy old canvas context->group */
       flag = 0;
-      if ( gse_context.coords_display_flag == 1 )
+      if ( context->coords_display_flag == 1 )
          {
          ViewCoordsDisplayHandler();
          flag = 1;
          }
-      gtk_object_destroy(GTK_OBJECT (gse_context.group));
+      gtk_object_destroy(GTK_OBJECT (context->group));
 
 
-      /* Create new canvas gse_context.group */
-      gse_context.group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(gse_context.group_root,
+      /* Create new canvas context->group */
+      context->group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(context->group_root,
                                                        GNOME_TYPE_CANVAS_GROUP,
                                                        "x", 0.0,
                                                        "y", 0.0,
@@ -342,31 +342,31 @@ ViewAxesCallback ( GtkEntry *entry_box )
 
 
       /* Redraw plot */
-      if ( strcmp(gse_context.p_plot_param->axis_type, "linear")   == 0 ||
-           strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0 ||
-           strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0 ||
-           strcmp(gse_context.p_plot_param->axis_type, "loglog")   == 0 )
+      if ( strcmp(context->p_plot_param->axis_type, "linear")   == 0 ||
+           strcmp(context->p_plot_param->axis_type, "semilogx") == 0 ||
+           strcmp(context->p_plot_param->axis_type, "semilogy") == 0 ||
+           strcmp(context->p_plot_param->axis_type, "loglog")   == 0 )
          {
          /* Get new axis limits */
          for ( i=1; i<=6; i++ )
-            gse_context.axis_limits[i-1] = 1;
-         gse_context.p_plot_param->axis_limits[0] = xmin;
-         gse_context.p_plot_param->axis_limits[1] = xmax;
-         gse_context.p_plot_param->axis_limits[2] = ymin;
-         gse_context.p_plot_param->axis_limits[3] = ymax;
-         gse_context.p_plot_param->axis_limits[4] = zmin;
-         gse_context.p_plot_param->axis_limits[5] = zmax;
+            context->axis_limits[i-1] = 1;
+         context->p_plot_param->axis_limits[0] = xmin;
+         context->p_plot_param->axis_limits[1] = xmax;
+         context->p_plot_param->axis_limits[2] = ymin;
+         context->p_plot_param->axis_limits[3] = ymax;
+         context->p_plot_param->axis_limits[4] = zmin;
+         context->p_plot_param->axis_limits[5] = zmax;
 
          /* Draw plot */
          AxisLimits(0);
-         if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 &&
-              strcmp(gse_context.p_plot_param->axis_scale, "equal") == 0 )
+         if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 &&
+              strcmp(context->p_plot_param->axis_scale, "equal") == 0 )
             AxesEqual(0);
          DrawBackgroundImage();
          DrawGrid2d();
          DrawGridLog();
          PlotData2d();
-         if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
+         if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
             {
             PlotRectangles();
             PlotEllipses();
@@ -386,13 +386,13 @@ ViewAxesCallback ( GtkEntry *entry_box )
             ViewCoordsDisplayHandler();
          }
 
-      else if ( strcmp(gse_context.p_plot_param->axis_type, "polar") == 0 )
+      else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
          {
          /* Get new axis limits */
          for ( i=3; i<=4; i++ )
-            gse_context.axis_limits[i-1] = 1;
-         gse_context.p_plot_param->axis_limits[2] = ymin;
-         gse_context.p_plot_param->axis_limits[3] = ymax;
+            context->axis_limits[i-1] = 1;
+         context->p_plot_param->axis_limits[2] = ymin;
+         context->p_plot_param->axis_limits[3] = ymax;
 
          /* Draw plot */
          AxisLimits(0);
@@ -404,17 +404,17 @@ ViewAxesCallback ( GtkEntry *entry_box )
          DrawDateTime();
          }
 
-      else if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
+      else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
          {
          /* Get new axis limits */
          for ( i=1; i<=6; i++ )
-            gse_context.axis_limits[i-1] = 1;
-         gse_context.p_plot_param->axis_limits[0] = xmin;
-         gse_context.p_plot_param->axis_limits[1] = xmax;
-         gse_context.p_plot_param->axis_limits[2] = ymin;
-         gse_context.p_plot_param->axis_limits[3] = ymax;
-         gse_context.p_plot_param->axis_limits[4] = zmin;
-         gse_context.p_plot_param->axis_limits[5] = zmax;
+            context->axis_limits[i-1] = 1;
+         context->p_plot_param->axis_limits[0] = xmin;
+         context->p_plot_param->axis_limits[1] = xmax;
+         context->p_plot_param->axis_limits[2] = ymin;
+         context->p_plot_param->axis_limits[3] = ymax;
+         context->p_plot_param->axis_limits[4] = zmin;
+         context->p_plot_param->axis_limits[5] = zmax;
 
          /* Draw plot */
          AxisLimits(0);
