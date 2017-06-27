@@ -53,7 +53,7 @@
 #include "gsegraf.h"
 
 void
-DrawGraph (struct gse_context *context)
+DrawGraph (struct gse_ctx *context)
    {
    /* Draw graph */
    if ( strcmp(gse_context.p_plot_param->axis_type, "linear")   == 0 ||

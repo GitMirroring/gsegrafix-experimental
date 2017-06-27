@@ -93,7 +93,7 @@ typedef struct
 /* Declare constants */
 double pi, deg2rad;
 
-struct gse_context
+struct gse_ctx
 {
   /* Declare structure pointers */
   window_data_type   *p_window_data;
@@ -218,6 +218,6 @@ void     ( *symbol_func1[12] ) ( double x, double y, guint32 fill_color_rgba, gu
 
 void     ( *symbol_func2[4] ) ( double x, double y, guint32 fill_color_rgba, unsigned int size );
 
-extern struct gse_context gse_context;
+extern struct gse_ctx gse_context;
 
 #endif

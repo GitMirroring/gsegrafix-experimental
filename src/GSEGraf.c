@@ -36,7 +36,7 @@
 #include "CreateMenuBar.h"
 #include "gsegraf.h"
 
-struct gse_context gse_context;
+struct gse_ctx gse_context;
 
 /* Declare external variables */
 const char app_id[] = "gsegraf";

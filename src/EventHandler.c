@@ -37,7 +37,7 @@
 
 /* Event handler */
 gboolean
-EventHandler (GtkWidget *window, GdkEvent *event, struct gse_context *context)
+EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
    {
    /* Declare variables */
    int state, keyval,
