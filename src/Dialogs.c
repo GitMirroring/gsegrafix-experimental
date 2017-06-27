@@ -34,109 +34,83 @@
 #include "gsegraf.h"
 
 
-void RequestDialog ( const char *prompt_str, const char *text_str, void (*callback) (GtkEntry *entry_box) )
-   {
-   /* Declare variables */
-   GtkWindow *dialog_request;
-   GtkVBox *vbox, *hbox;
-   GtkHButtonBox *hbuttonbox;
-   GtkWidget *image;
-   GtkLabel *label;
-   GtkEntry *entry_box;
-   GtkAccelGroup *accel_group;
-   GtkButton *cancel_button, *ok_button;
+void
+RequestDialog ( const char *prompt_str, const char *text_str,
+		     void (*callback) (GtkEntry *, gpointer ), gpointer ud)
+{
+  /* Declare variables */
+  GtkWidget *dialog_request;
+  GtkVBox *vbox, *hbox;
+  GtkWidget *image;
+  GtkLabel *label;
+  GtkEntry *entry_box;
+  GtkAccelGroup *accel_group;
+
+  dialog_request = gtk_dialog_new_with_buttons (_("Question"),
+						NULL,
+						GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
+						_("_OK"),   GTK_RESPONSE_ACCEPT,
+						_("_Cancel"),  GTK_RESPONSE_REJECT,
+						NULL);
+
+  g_object_set (dialog_request,
+		"window-position", GTK_WIN_POS_CENTER,
+		"resizable", FALSE,
+		"border-width", 12,
+		NULL);
 
 
-   /* Create dialog box */
-   dialog_request = g_object_new(GTK_TYPE_WINDOW,
-                                 "title", "Question",
-                                 "window-position", GTK_WIN_POS_CENTER,
-                                 "resizable", FALSE,
-                                 "border-width", 12,
-                                 NULL);
+   
+
+  /* Create packing boxes */
+  vbox  = g_object_new(GTK_TYPE_VBOX, "spacing", 18, NULL);
+  hbox  = g_object_new(GTK_TYPE_HBOX, "spacing", 18, NULL);
+
+  /* Create image */
+  image = gtk_image_new_from_stock(GTK_STOCK_DIALOG_QUESTION,
+				   GTK_ICON_SIZE_DIALOG);
 
 
-   /* Create packing boxes */
-   vbox  = g_object_new(GTK_TYPE_VBOX, "spacing", 18, NULL);
-   hbox  = g_object_new(GTK_TYPE_HBOX, "spacing", 18, NULL);
-   hbuttonbox = g_object_new(GTK_TYPE_HBUTTON_BOX,
-                             "layout-style", GTK_BUTTONBOX_END,
-                             "spacing", 12,
-                             NULL);
+  /* Create label */
+  label = g_object_new(GTK_TYPE_LABEL,
+		       "label", prompt_str,
+		       NULL);
 
 
-   /* Create image */
-   image = gtk_image_new_from_stock(GTK_STOCK_DIALOG_QUESTION,
-                                    GTK_ICON_SIZE_DIALOG);
+  /* Add image and label to hbox */
+  gtk_box_pack_start_defaults(GTK_BOX(hbox), image);
+  gtk_box_pack_start_defaults(GTK_BOX(hbox), GTK_WIDGET(label));
 
 
-   /* Create label */
-   label = g_object_new(GTK_TYPE_LABEL,
-                        "label", prompt_str,
-                        NULL);
+  /* Create entry box */
+  entry_box = g_object_new(GTK_TYPE_ENTRY,
+			   "text", text_str,
+			   NULL);
 
 
-   /* Add image and label to hbox */
-   gtk_box_pack_start_defaults(GTK_BOX(hbox), image);
-   gtk_box_pack_start_defaults(GTK_BOX(hbox), GTK_WIDGET(label));
+  /* Add hbox, entry box and hbutton box to vbox; add vbox to window */
+  gtk_container_add(GTK_CONTAINER(vbox), GTK_WIDGET(hbox));
+  if ( text_str != NULL )
+    gtk_box_pack_start_defaults(GTK_BOX(vbox), GTK_WIDGET(entry_box));
+
+  GtkWidget *content_area =
+    gtk_dialog_get_content_area (GTK_DIALOG (dialog_request));
+
+  gtk_container_add (GTK_CONTAINER(content_area), GTK_WIDGET(vbox));
 
 
-   /* Create entry box */
-   entry_box = g_object_new(GTK_TYPE_ENTRY,
-                            "text", text_str,
-                            NULL);
+  /* Add accelerator key */
+  accel_group = gtk_accel_group_new();
+  gtk_window_add_accel_group(GTK_WINDOW (dialog_request), accel_group);
 
+  gtk_widget_show_all (content_area);
 
-   /* Create buttons */
-   cancel_button = g_object_new(GTK_TYPE_BUTTON,
-                                "label", GTK_STOCK_CANCEL,
-                                "use-stock", TRUE,
-                                NULL);
+  if (GTK_RESPONSE_ACCEPT == gtk_dialog_run (GTK_DIALOG (dialog_request)))
+    callback (entry_box, ud);
 
-   ok_button = g_object_new(GTK_TYPE_BUTTON,
-                            "label", GTK_STOCK_OK,
-                            "use-stock", TRUE,
-                            NULL);
-
-
-   /* Add buttons to hbuttonbox */
-   gtk_box_pack_start_defaults(GTK_BOX(hbuttonbox), GTK_WIDGET(cancel_button));
-   gtk_box_pack_start_defaults(GTK_BOX(hbuttonbox), GTK_WIDGET(ok_button));
-
-
-   /* Add hbox, entry box and hbutton box to vbox; add vbox to window */
-   gtk_container_add(GTK_CONTAINER(vbox), GTK_WIDGET(hbox));
-   if ( text_str != NULL )
-      gtk_box_pack_start_defaults(GTK_BOX(vbox), GTK_WIDGET(entry_box));
-   gtk_container_add(GTK_CONTAINER(vbox), GTK_WIDGET(hbuttonbox));
-   gtk_container_add(GTK_CONTAINER(dialog_request), GTK_WIDGET(vbox));
-
-
-   /* Add accelerator key */
-   accel_group = gtk_accel_group_new();
-   gtk_window_add_accel_group(dialog_request, accel_group);
-
-
-   /* Connect signal handlers */
-   g_signal_connect(cancel_button, "clicked", G_CALLBACK(gtk_main_quit), NULL);
-   g_signal_connect_swapped(cancel_button, "clicked", G_CALLBACK(gtk_widget_destroy), dialog_request);
-
-   g_signal_connect_swapped(ok_button, "clicked", G_CALLBACK(callback), entry_box);
-   g_signal_connect(ok_button, "clicked", G_CALLBACK(gtk_main_quit), NULL);
-   g_signal_connect_swapped(ok_button, "clicked", G_CALLBACK(gtk_widget_destroy), dialog_request);
-
-   g_signal_connect(dialog_request, "delete-event", G_CALLBACK(gtk_main_quit), NULL);
-
-
-   /* Show dialog */
-   gtk_widget_grab_focus(GTK_WIDGET(entry_box));
-   gtk_widget_show_all(GTK_WIDGET(dialog_request));
-   gtk_window_present(dialog_request);
-
-   gtk_main();
-
-   return;
-   }
+  
+  gtk_widget_destroy (dialog_request);
+}
 
 
 void ErrorDialog ( const char *message_str )

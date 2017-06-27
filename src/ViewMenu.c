@@ -146,36 +146,10 @@ ViewAxesHandler (struct gse_ctx *context)
     snprintf(string, sizeof(string), "%g %g %g %g %g %g",
 	     xmin, xmax, ymin, ymax, zmin, zmax);
 
-
-  /* Open dialog box */
-  GtkWidget *dialog = gtk_dialog_new_with_buttons (_("Question"),
-						   NULL,
-						   GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
-						   _("_OK"),   GTK_RESPONSE_ACCEPT,
-						   _("_Cancel"),  GTK_RESPONSE_REJECT,
-						   NULL);
-
-  GtkWidget *content_area = gtk_dialog_get_content_area (GTK_DIALOG (dialog));
-  GtkWidget *label = gtk_label_new (prompt);
-  GtkWidget *entry = gtk_entry_new ();
-  gtk_entry_set_text (GTK_ENTRY (entry), string);
-
-  gtk_container_add (GTK_CONTAINER (content_area), label);
-  gtk_container_add (GTK_CONTAINER (content_area), entry); 
-
-  gtk_widget_show_all (content_area);
-   
-
-  int response = gtk_dialog_run (GTK_DIALOG (dialog));
-
-  if (response == GTK_RESPONSE_ACCEPT)
-    {
-      ViewAxesCallback (GTK_ENTRY (entry), context);
-    }
-  gtk_widget_destroy (dialog);
+  RequestDialog (prompt, string, ViewAxesCallback, context);
 }
 
-static void ViewRotateCallback (GtkEntry *entry_box, struct gse_ctx *context);
+static void ViewRotateCallback (GtkEntry *entry_box, gpointer ud);
 
 static void
 ViewAxesCallback (GtkEntry *entry_box, struct gse_ctx *context)
@@ -459,39 +433,15 @@ ViewRotateHandler (struct gse_ctx *context)
       phi   = context->p_plot_param_3d->phi;
       theta = context->p_plot_param_3d->theta;
       snprintf(string, sizeof(string), "%g %g", phi, theta);
-       
-      /* Open dialog box */
-      GtkWidget *dialog = gtk_dialog_new_with_buttons (_("Question"),
-						       NULL,
-						       GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
-						       _("_OK"),   GTK_RESPONSE_ACCEPT,
-						       _("_Cancel"),  GTK_RESPONSE_REJECT,
-						       NULL);
 
-      GtkWidget *content_area = gtk_dialog_get_content_area (GTK_DIALOG (dialog));
-      GtkWidget *label = gtk_label_new (prompt);
-      GtkWidget *entry = gtk_entry_new ();
-      gtk_entry_set_text (GTK_ENTRY (entry), string);
-
-      gtk_container_add (GTK_CONTAINER (content_area), label);
-      gtk_container_add (GTK_CONTAINER (content_area), entry); 
-
-      gtk_widget_show_all (content_area);
-   
-
-      int response = gtk_dialog_run (GTK_DIALOG (dialog));
-
-      if (response == GTK_RESPONSE_ACCEPT)
-	{
-	  ViewRotateCallback (GTK_ENTRY (entry), context);
-	}
-      gtk_widget_destroy (dialog);
+      RequestDialog (prompt, string, ViewRotateCallback, context);
     }
    }
 
 static void
-ViewRotateCallback (GtkEntry *entry_box, struct gse_ctx *context)
+ViewRotateCallback (GtkEntry *entry_box, gpointer ud)
 {
+  struct gse_ctx *context = ud;
    /* Declare variables */
    double phi, theta;
    char *string = NULL;
