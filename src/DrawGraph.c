@@ -62,7 +62,7 @@ DrawGraph (struct gse_ctx *context)
         strcmp(gse_context.p_plot_param->axis_type, "loglog")   == 0 )
       {
       /* Specify plot-box coordinates */
-      PlotBox();
+      PlotBox(context);
 
       /* Adjust axes */
       if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 &&
@@ -70,7 +70,7 @@ DrawGraph (struct gse_ctx *context)
          AxesEqual(1);
 
       /* Draw Plot */
-      DrawBackgroundImage();
+      DrawBackgroundImage(context);
       DrawGrid2d();
       DrawGridLog();
       PlotData2d();
@@ -93,7 +93,7 @@ DrawGraph (struct gse_ctx *context)
    else if ( strcmp(gse_context.p_plot_param->axis_type, "polar") == 0 )
       {
       /* Draw Plot */
-      DrawBackgroundImage();
+      DrawBackgroundImage(context);
       PolarPlot();
       DrawLegend();
       DrawText();

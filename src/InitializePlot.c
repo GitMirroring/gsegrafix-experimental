@@ -155,38 +155,38 @@ void InitializePlot ( void )
    }
 
 
-void PlotBox ( void )
+void PlotBox (struct gse_ctx *context)
    {
    /* Declare variables */
    int iplot, nplots, flag;
 
 
    /* Specify plot box screen coordinates */
-   nplots = gse_context.p_plot_param->nplots;
+   nplots = context->p_plot_param->nplots;
    flag = 0;
-   if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
+   if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
       for ( iplot=1; iplot<=nplots; iplot++ )
-         if ( strcmp(&gse_context.plot_types[(iplot-1)*10], "color") == 0 ||
-              (strcmp(&gse_context.plot_types[(iplot-1)*10], "contour") == 0 &&
-               gse_context.styleflags[iplot-1] == 7) )
+         if ( strcmp(&context->plot_types[(iplot-1)*10], "color") == 0 ||
+              (strcmp(&context->plot_types[(iplot-1)*10], "contour") == 0 &&
+               context->styleflags[iplot-1] == 7) )
             flag = 1;
 
 
    /* Plot types: points, contour, and histogram */
    if ( flag == 0 )
       {
-      gse_context.p_plot_box_data->xmin = 0.15625*gse_context.p_window_data->width;
-      gse_context.p_plot_box_data->xmax = 0.90625*gse_context.p_window_data->width;
-      gse_context.p_plot_box_data->ymin = 0.09375*gse_context.p_window_data->height;
-      gse_context.p_plot_box_data->ymax = 0.84375*gse_context.p_window_data->height;
+      context->p_plot_box_data->xmin = 0.15625*context->p_window_data->width;
+      context->p_plot_box_data->xmax = 0.90625*context->p_window_data->width;
+      context->p_plot_box_data->ymin = 0.09375*context->p_window_data->height;
+      context->p_plot_box_data->ymax = 0.84375*context->p_window_data->height;
       }
 
    /* Plot types: points, contour, histogram, and color */
    else if ( flag == 1 )
       {
-      gse_context.p_plot_box_data->xmin = 0.18750*gse_context.p_window_data->width;
-      gse_context.p_plot_box_data->xmax = 0.75000*gse_context.p_window_data->width;
-      gse_context.p_plot_box_data->ymin = 0.09375*gse_context.p_window_data->height;
-      gse_context.p_plot_box_data->ymax = 0.84375*gse_context.p_window_data->height;
+      context->p_plot_box_data->xmin = 0.18750*context->p_window_data->width;
+      context->p_plot_box_data->xmax = 0.75000*context->p_window_data->width;
+      context->p_plot_box_data->ymin = 0.09375*context->p_window_data->height;
+      context->p_plot_box_data->ymax = 0.84375*context->p_window_data->height;
       }
    }

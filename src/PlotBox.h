@@ -1,1 +1,1 @@
-void     PlotBox ( void );
+void PlotBox (struct gse_ctx *context);

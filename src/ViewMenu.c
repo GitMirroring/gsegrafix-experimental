@@ -339,7 +339,7 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
          if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 &&
               strcmp(context->p_plot_param->axis_scale, "equal") == 0 )
             AxesEqual(0);
-         DrawBackgroundImage();
+         DrawBackgroundImage(context);
          DrawGrid2d();
          DrawGridLog();
          PlotData2d();
@@ -373,7 +373,7 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
 
          /* Draw plot */
          AxisLimits(0);
-         DrawBackgroundImage();
+         DrawBackgroundImage(context);
          PolarPlot();
          DrawLegend();
          DrawText();

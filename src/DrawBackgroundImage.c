@@ -30,7 +30,8 @@
 #include "gsegraf.h"
 
 
-void DrawBackgroundImage ( void )
+void
+DrawBackgroundImage (struct gse_ctx *context)
    {
    /* Declare variables */
    int i, j, width_plot, height_plot, width_image, height_image,
@@ -43,21 +44,21 @@ void DrawBackgroundImage ( void )
    GnomeCanvasItem *image_item, *rectangle_item;
 
 
-   /* Check gse_context.background_image_file */
-   if ( gse_context.background_image_file == NULL )
+   /* Check context->background_image_file */
+   if ( context->background_image_file == NULL )
       return;
 
 
    /* Get plot box minimum and maximum values */
-   if ( strcmp(gse_context.p_plot_param->axis_type, "linear")   == 0 ||
-        strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0 ||
-        strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0 ||
-        strcmp(gse_context.p_plot_param->axis_type, "loglog")   == 0 )
+   if ( strcmp(context->p_plot_param->axis_type, "linear")   == 0 ||
+        strcmp(context->p_plot_param->axis_type, "semilogx") == 0 ||
+        strcmp(context->p_plot_param->axis_type, "semilogy") == 0 ||
+        strcmp(context->p_plot_param->axis_type, "loglog")   == 0 )
       {
-      x1_box = gse_context.p_plot_box_data->xmin;
-      x2_box = gse_context.p_plot_box_data->xmax;
-      y1_box = gse_context.p_plot_box_data->ymin;
-      y2_box = gse_context.p_plot_box_data->ymax;
+      x1_box = context->p_plot_box_data->xmin;
+      x2_box = context->p_plot_box_data->xmax;
+      y1_box = context->p_plot_box_data->ymin;
+      y2_box = context->p_plot_box_data->ymax;
       xcenter = (x1_box + x2_box)/2.0;
       ycenter = (y1_box + y2_box)/2.0;
       width_plot = roundint(x2_box - x1_box);
@@ -65,14 +66,14 @@ void DrawBackgroundImage ( void )
       ratio_plot = (y2_box - y1_box)/(x2_box - x1_box);
       }
 
-   else if ( strcmp(gse_context.p_plot_param->axis_type, "polar") == 0 )
+   else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
       {
-      xcenter = 0.375*gse_context.p_window_data->width;
-      ycenter = 0.500*gse_context.p_window_data->height;
-      if ( gse_context.p_window_data->width >= gse_context.p_window_data->height )
-         radius  = 0.375*gse_context.p_window_data->height;
+      xcenter = 0.375*context->p_window_data->width;
+      ycenter = 0.500*context->p_window_data->height;
+      if ( context->p_window_data->width >= context->p_window_data->height )
+         radius  = 0.375*context->p_window_data->height;
       else
-         radius  = 0.375*gse_context.p_window_data->width;
+         radius  = 0.375*context->p_window_data->width;
       width_plot = roundint(2.0*radius);
       height_plot = width_plot;
       ratio_plot = 1.0;
@@ -83,12 +84,12 @@ void DrawBackgroundImage ( void )
    image_file = NULL;
    image_copied = NULL;
    image_scaled = NULL;
-   image_file = gdk_pixbuf_new_from_file(gse_context.background_image_file, NULL);
+   image_file = gdk_pixbuf_new_from_file(context->background_image_file, NULL);
    width_image = gdk_pixbuf_get_width(image_file);
    height_image = gdk_pixbuf_get_height(image_file);
    ratio_image = (double) height_image/(double) width_image;
 
-   if ( gse_context.background_image_style == CENTER )
+   if ( context->background_image_style == CENTER )
       {
       if ( width_image > width_plot && height_image <= height_plot )
          {
@@ -139,7 +140,7 @@ void DrawBackgroundImage ( void )
       image = image_copied;
       }
 
-   else if ( gse_context.background_image_style == FILL )
+   else if ( context->background_image_style == FILL )
       {
       width_image_scaled = width_plot;
       height_image_scaled = height_plot;
@@ -154,7 +155,7 @@ void DrawBackgroundImage ( void )
       image = image_scaled;
       }
 
-   else if ( gse_context.background_image_style == SCALE )
+   else if ( context->background_image_style == SCALE )
       {
       if ( ratio_image <= ratio_plot )
          {
@@ -177,7 +178,7 @@ void DrawBackgroundImage ( void )
       image = image_scaled;
       }
 
-   else if ( gse_context.background_image_style == ZOOM )
+   else if ( context->background_image_style == ZOOM )
       {
       if ( ratio_image <= ratio_plot )
          {
@@ -222,7 +223,7 @@ void DrawBackgroundImage ( void )
       }
 
 
-   if ( strcmp(gse_context.p_plot_param->axis_type, "polar") == 0 )
+   if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
       {
       /* Make image pixels outside plot circle transparent */
       i0 = (double) width/2.0;
@@ -238,7 +239,7 @@ void DrawBackgroundImage ( void )
 
 
    /* Draw image on canvas */
-   image_item = gnome_canvas_item_new(gse_context.group,
+   image_item = gnome_canvas_item_new(context->group,
                                       GNOME_TYPE_CANVAS_PIXBUF,
                                       "pixbuf", image,
                                       "x", xcenter,
@@ -246,15 +247,15 @@ void DrawBackgroundImage ( void )
                                       "anchor", GTK_ANCHOR_CENTER,
                                       NULL);
 
-   if ( strcmp(gse_context.p_plot_param->axis_type, "polar") == 0 )
-      rectangle_item = gnome_canvas_item_new(gse_context.group,
+   if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
+      rectangle_item = gnome_canvas_item_new(context->group,
                                              GNOME_TYPE_CANVAS_RECT,
                                              "x1", xcenter - radius,
                                              "x2", xcenter + radius,
                                              "y1", ycenter + radius,
                                              "y2", ycenter - radius,
                                              "fill_color_rgba", 0xFFFFFF00,
-                                             "outline_color_rgba", gse_context.canvas_bg_color,
+                                             "outline_color_rgba", context->canvas_bg_color,
                                              "width_pixels", 2,
                                              NULL);
 

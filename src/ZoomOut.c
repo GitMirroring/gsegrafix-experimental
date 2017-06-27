@@ -50,44 +50,44 @@
 #include "gsegraf.h"
 
 
-void ZoomOut ( void )
+void ZoomOut (struct gse_ctx *context)
    {
    /* Declare variables */
    int i, nx, ny, nz;
 
 
    /* Draw original plot */
-   if ( strcmp(gse_context.p_plot_param->axis_type, "linear")   == 0 ||
-        strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0 ||
-        strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0 ||
-        strcmp(gse_context.p_plot_param->axis_type, "loglog")   == 0 )
+   if ( strcmp(context->p_plot_param->axis_type, "linear")   == 0 ||
+        strcmp(context->p_plot_param->axis_type, "semilogx") == 0 ||
+        strcmp(context->p_plot_param->axis_type, "semilogy") == 0 ||
+        strcmp(context->p_plot_param->axis_type, "loglog")   == 0 )
       {
       /* Get tick-mark reference values */
-      nx = gse_context.p_ticklabels->nxvalues_ref;
-      ny = gse_context.p_ticklabels->nyvalues_ref;
-      nz = gse_context.p_ticklabels->nzvalues_ref;
-      gse_context.p_ticklabels->nxvalues = nx;
-      gse_context.p_ticklabels->nyvalues = ny;
-      gse_context.p_ticklabels->nzvalues = nz;
+      nx = context->p_ticklabels->nxvalues_ref;
+      ny = context->p_ticklabels->nyvalues_ref;
+      nz = context->p_ticklabels->nzvalues_ref;
+      context->p_ticklabels->nxvalues = nx;
+      context->p_ticklabels->nyvalues = ny;
+      context->p_ticklabels->nzvalues = nz;
       for ( i=1; i<=nx; i++ )
-         gse_context.p_ticklabels->xvalues[i-1] = gse_context.p_ticklabels->xvalues_ref[i-1];
+         context->p_ticklabels->xvalues[i-1] = context->p_ticklabels->xvalues_ref[i-1];
       for ( i=1; i<=ny; i++ )
-         gse_context.p_ticklabels->yvalues[i-1] = gse_context.p_ticklabels->yvalues_ref[i-1];
+         context->p_ticklabels->yvalues[i-1] = context->p_ticklabels->yvalues_ref[i-1];
       for ( i=1; i<=nz; i++ )
-         gse_context.p_ticklabels->zvalues[i-1] = gse_context.p_ticklabels->zvalues_ref[i-1];
-      gse_context.p_ticklabels->xoffset1 = gse_context.p_ticklabels->xoffset1_ref;
-      gse_context.p_ticklabels->xoffset2 = gse_context.p_ticklabels->xoffset2_ref;
-      gse_context.p_ticklabels->yoffset1 = gse_context.p_ticklabels->yoffset1_ref;
-      gse_context.p_ticklabels->yoffset2 = gse_context.p_ticklabels->yoffset2_ref;
-      gse_context.p_ticklabels->zoffset1 = gse_context.p_ticklabels->zoffset1_ref;
-      gse_context.p_ticklabels->zoffset2 = gse_context.p_ticklabels->zoffset2_ref;
+         context->p_ticklabels->zvalues[i-1] = context->p_ticklabels->zvalues_ref[i-1];
+      context->p_ticklabels->xoffset1 = context->p_ticklabels->xoffset1_ref;
+      context->p_ticklabels->xoffset2 = context->p_ticklabels->xoffset2_ref;
+      context->p_ticklabels->yoffset1 = context->p_ticklabels->yoffset1_ref;
+      context->p_ticklabels->yoffset2 = context->p_ticklabels->yoffset2_ref;
+      context->p_ticklabels->zoffset1 = context->p_ticklabels->zoffset1_ref;
+      context->p_ticklabels->zoffset2 = context->p_ticklabels->zoffset2_ref;
 
       /* Draw plot */
-      DrawBackgroundImage();
+      DrawBackgroundImage(context);
       DrawGrid2d();
       DrawGridLog();
       PlotData2d();
-      if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
+      if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
          {
          PlotRectangles();
          PlotEllipses();
@@ -103,18 +103,18 @@ void ZoomOut ( void )
       DrawDateTime();
       }
 
-   else if ( strcmp(gse_context.p_plot_param->axis_type, "polar") == 0 )
+   else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
       {
       /* Get tick-mark reference values */
-      ny = gse_context.p_ticklabels->nyvalues_ref;
-      gse_context.p_ticklabels->nyvalues = ny;
+      ny = context->p_ticklabels->nyvalues_ref;
+      context->p_ticklabels->nyvalues = ny;
       for ( i=1; i<=ny; i++ )
-         gse_context.p_ticklabels->yvalues[i-1] = gse_context.p_ticklabels->yvalues_ref[i-1];
-      gse_context.p_ticklabels->yoffset1 = gse_context.p_ticklabels->yoffset1_ref;
-      gse_context.p_ticklabels->yoffset2 = gse_context.p_ticklabels->yoffset2_ref;
+         context->p_ticklabels->yvalues[i-1] = context->p_ticklabels->yvalues_ref[i-1];
+      context->p_ticklabels->yoffset1 = context->p_ticklabels->yoffset1_ref;
+      context->p_ticklabels->yoffset2 = context->p_ticklabels->yoffset2_ref;
 
       /* Draw plot */
-      DrawBackgroundImage();
+      DrawBackgroundImage(context);
       PolarPlot();
       DrawLegend();
       DrawText();
@@ -122,31 +122,31 @@ void ZoomOut ( void )
       DrawDateTime();
       }
 
-   else if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
+   else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
       {
       /* Get tick-mark reference values */
-      nx = gse_context.p_ticklabels->nxvalues_ref;
-      ny = gse_context.p_ticklabels->nyvalues_ref;
-      nz = gse_context.p_ticklabels->nzvalues_ref;
-      gse_context.p_ticklabels->nxvalues = nx;
-      gse_context.p_ticklabels->nyvalues = ny;
-      gse_context.p_ticklabels->nzvalues = nz;
+      nx = context->p_ticklabels->nxvalues_ref;
+      ny = context->p_ticklabels->nyvalues_ref;
+      nz = context->p_ticklabels->nzvalues_ref;
+      context->p_ticklabels->nxvalues = nx;
+      context->p_ticklabels->nyvalues = ny;
+      context->p_ticklabels->nzvalues = nz;
       for ( i=1; i<=nx; i++ )
-         gse_context.p_ticklabels->xvalues[i-1] = gse_context.p_ticklabels->xvalues_ref[i-1];
+         context->p_ticklabels->xvalues[i-1] = context->p_ticklabels->xvalues_ref[i-1];
       for ( i=1; i<=ny; i++ )
-         gse_context.p_ticklabels->yvalues[i-1] = gse_context.p_ticklabels->yvalues_ref[i-1];
+         context->p_ticklabels->yvalues[i-1] = context->p_ticklabels->yvalues_ref[i-1];
       for ( i=1; i<=nz; i++ )
-         gse_context.p_ticklabels->zvalues[i-1] = gse_context.p_ticklabels->zvalues_ref[i-1];
-      gse_context.p_ticklabels->xoffset1 = gse_context.p_ticklabels->xoffset1_ref;
-      gse_context.p_ticklabels->xoffset2 = gse_context.p_ticklabels->xoffset2_ref;
-      gse_context.p_ticklabels->yoffset1 = gse_context.p_ticklabels->yoffset1_ref;
-      gse_context.p_ticklabels->yoffset2 = gse_context.p_ticklabels->yoffset2_ref;
-      gse_context.p_ticklabels->zoffset1 = gse_context.p_ticklabels->zoffset1_ref;
-      gse_context.p_ticklabels->zoffset2 = gse_context.p_ticklabels->zoffset2_ref;
+         context->p_ticklabels->zvalues[i-1] = context->p_ticklabels->zvalues_ref[i-1];
+      context->p_ticklabels->xoffset1 = context->p_ticklabels->xoffset1_ref;
+      context->p_ticklabels->xoffset2 = context->p_ticklabels->xoffset2_ref;
+      context->p_ticklabels->yoffset1 = context->p_ticklabels->yoffset1_ref;
+      context->p_ticklabels->yoffset2 = context->p_ticklabels->yoffset2_ref;
+      context->p_ticklabels->zoffset1 = context->p_ticklabels->zoffset1_ref;
+      context->p_ticklabels->zoffset2 = context->p_ticklabels->zoffset2_ref;
 
       /* Get view-angle reference values */
-      gse_context.p_plot_param_3d->phi   = gse_context.p_plot_param_3d->phi_ref;
-      gse_context.p_plot_param_3d->theta = gse_context.p_plot_param_3d->theta_ref;
+      context->p_plot_param_3d->phi   = context->p_plot_param_3d->phi_ref;
+      context->p_plot_param_3d->theta = context->p_plot_param_3d->theta_ref;
 
       /* Draw plot */
       Initialize3d();

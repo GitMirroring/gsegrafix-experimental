@@ -212,7 +212,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
                                                              "x", 0.0,
                                                              "y", 0.0,
                                                              NULL));
-            ZoomOut();
+            ZoomOut(context);
 
             /* Restart coordinates display */
             if ( flag == 1 )
@@ -392,7 +392,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
                                                                 NULL));
 
                /* Redraw plot */
-               ZoomIn(x1_window, y1_window, x2_window, y2_window);
+               ZoomIn(context, x1_window, y1_window, x2_window, y2_window);
                }
 
             /* Restart coordinates display */

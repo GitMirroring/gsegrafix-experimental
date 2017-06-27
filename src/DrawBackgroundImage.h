@@ -1,1 +1,2 @@
-void     DrawBackgroundImage ( void );
+struct gse_ctx;
+void     DrawBackgroundImage (struct gse_ctx *context);
