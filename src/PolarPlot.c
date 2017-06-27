@@ -634,9 +634,9 @@ void DrawDashedCircle ( double xorigin, double yorigin, double radius, guint32 f
 
 
    /* Draw dashed circle */
-   ndashes = roundint(2.0*pi*radius/(gse_context.dash + gse_context.space_dash));
-   dtheta1 = 2.0*pi/ndashes;
-   dtheta2 = 0.5*pi*gse_context.dash/(ndashes*(gse_context.dash + gse_context.space_dash));
+   ndashes = roundint(2.0*M_PI*radius/(gse_context.dash + gse_context.space_dash));
+   dtheta1 = 2.0*M_PI/ndashes;
+   dtheta2 = 0.5*M_PI*gse_context.dash/(ndashes*(gse_context.dash + gse_context.space_dash));
 
    points = gnome_canvas_points_new(5);
 
@@ -680,7 +680,7 @@ void DrawDottedCircle ( double xorigin, double yorigin, double radius, guint32 f
    npoints = 361;
    for ( i=1; i<=npoints; i++ )
       {
-      theta[i-1] = (i - 1)*pi/180.0;
+      theta[i-1] = (i - 1)*M_PI/180.0;
       length[i-1] = radius*theta[i-1];
       }
    length_total = length[npoints-1];

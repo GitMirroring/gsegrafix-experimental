@@ -156,7 +156,7 @@ void DrawTickMarks3d ( void )
    if ( ((quadrant == 1 || quadrant == 3) && strcmp(gse_context.p_plot_param->x_tick_marks, "on") == 0) ||
         ((quadrant == 2 || quadrant == 4) && strcmp(gse_context.p_plot_param->y_tick_marks, "on") == 0) )
       {
-      angle = atan2(axis2[2], axis2[1]) - pi;
+      angle = atan2(axis2[2], axis2[1]) - M_PI;
       DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
                     x1, y1, x2, y2,
                     nticks, tickvalues, offset1, offset2,
@@ -197,7 +197,7 @@ void DrawTickMarks3d ( void )
       y11 = y1 + axis2[2] - axis3[2];
       x22 = x2 - axis2[1] + axis3[1];
       y22 = y2 + axis2[2] - axis3[2];
-      angle = atan2(axis3[2], axis3[1]) - pi;
+      angle = atan2(axis3[2], axis3[1]) - M_PI;
       DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
                     x11, y11, x22, y22,
                     nticks, tickvalues, offset1, offset2,
@@ -275,7 +275,7 @@ void DrawTickMarks3d ( void )
    if ( ((quadrant == 2 || quadrant == 4) && strcmp(gse_context.p_plot_param->x_tick_marks, "on") == 0) ||
         ((quadrant == 1 || quadrant == 3) && strcmp(gse_context.p_plot_param->y_tick_marks, "on") == 0) )
       {
-      angle = atan2(axis1[2], axis1[1]) - pi;
+      angle = atan2(axis1[2], axis1[1]) - M_PI;
       DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
                     x1, y1, x2, y2,
                     nticks, tickvalues, offset1, offset2,
@@ -316,7 +316,7 @@ void DrawTickMarks3d ( void )
       y11 = y1 + axis1[2] - axis3[2];
       x22 = x2 - axis1[1] + axis3[1];
       y22 = y2 + axis1[2] - axis3[2];
-      angle = atan2(axis3[2], axis3[1]) - pi;
+      angle = atan2(axis3[2], axis3[1]) - M_PI;
       DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
                     x11, y11, x22, y22,
                     nticks, tickvalues, offset1, offset2,
@@ -331,7 +331,7 @@ void DrawTickMarks3d ( void )
       y1 = origin[2] - axis1[2];
       x2 = origin[1] + axis1[1] + axis3[1];
       y2 = origin[2] - axis1[2] - axis3[2];
-      angle = atan2(axis1[2], axis1[1]) - pi;
+      angle = atan2(axis1[2], axis1[1]) - M_PI;
       DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
                     x1, y1, x2, y2,
                     gse_context.p_ticklabels->nzvalues, &gse_context.p_ticklabels->zvalues[0],
@@ -374,7 +374,7 @@ void DrawTickMarks3d ( void )
       y1 = origin[2] - axis2[2];
       x2 = origin[1] + axis2[1] + axis3[1];
       y2 = origin[2] - axis2[2] - axis3[2];
-      angle = atan2(axis2[2], axis2[1]) - pi;
+      angle = atan2(axis2[2], axis2[1]) - M_PI;
       DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
                     x1, y1, x2, y2,
                     gse_context.p_ticklabels->nzvalues, &gse_context.p_ticklabels->zvalues[0],

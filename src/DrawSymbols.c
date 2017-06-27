@@ -925,9 +925,9 @@ void DrawColorPlot ( double x1, double y1, double x2, double y2 )
 
    /* Normalize values of x and y */
    for ( i=1; i<=11; i++ )
-      x[i-1] = x[i-1]*pi/5.0;
+      x[i-1] = x[i-1]*M_PI/5.0;
    for ( j=1; j<=3; j++ )
-      y[j-1] = y[j-1]*pi/5.0;
+      y[j-1] = y[j-1]*M_PI/5.0;
 
 
    /* Calculate interpolated values of x, y, and z */

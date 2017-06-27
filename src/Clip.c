@@ -161,7 +161,7 @@ int ClipPolar ( double rmin, double rmax, double *line_coords )
          if ( a*sin(B) >= rmax || C <= atan(c/rmax) )
             return 0;
 
-         if ( C == pi )
+         if ( C == M_PI )
             {
             line_coords[1] = rmin + rmax;
             line_coords[3] = rmin + rmax;
@@ -172,7 +172,7 @@ int ClipPolar ( double rmin, double rmax, double *line_coords )
       /* Calculate new value of theta1 */
       if ( r1 > rmax )
          {
-         if ( C == 0.0 || C == pi )
+         if ( C == 0.0 || C == M_PI )
             {
             line_coords[1] = rmin + rmax;
             return 1;
@@ -181,7 +181,7 @@ int ClipPolar ( double rmin, double rmax, double *line_coords )
          a = r2;
          b = r1;
          A = acos((b*b + c*c - a*a)/(2.0*b*c));
-         B = pi - A - C;
+         B = M_PI - A - C;
 
          b = rmax;
          cc = (2.0*a*cos(B) + sqrt(4.0*a*a*cos(B)*cos(B) - 4.0*(a*a - b*b)))/2.0;
@@ -197,7 +197,7 @@ int ClipPolar ( double rmin, double rmax, double *line_coords )
       /* Calculate new value of theta2 */
       if ( r2 > rmax )
          {
-         if ( C == 0.0 || C == pi )
+         if ( C == 0.0 || C == M_PI )
             {
             line_coords[3] = rmin + rmax;
             return 1;
@@ -206,7 +206,7 @@ int ClipPolar ( double rmin, double rmax, double *line_coords )
          a = r1;
          b = r2;
          A = acos((b*b + c*c - a*a)/(2.0*b*c));
-         B = pi - A - C;
+         B = M_PI - A - C;
 
          b = rmax;
          cc = (2.0*a*cos(B) + sqrt(4.0*a*a*cos(B)*cos(B) - 4.0*(a*a - b*b)))/2.0;

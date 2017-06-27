@@ -91,7 +91,7 @@ typedef struct
 
 
 /* Declare constants */
-double pi, deg2rad;
+double deg2rad;
 
 struct gse_ctx
 {

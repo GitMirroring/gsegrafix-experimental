@@ -54,8 +54,7 @@ void InitializeVariables ( void )
 
 
    /* Define constants */
-   pi = 4.0*atan(1.0);
-   deg2rad = pi/180.0;
+   deg2rad = M_PI/180.0;
 
 
    /* Create pointers to structures */
