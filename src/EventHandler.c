@@ -404,12 +404,12 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
 
       case GDK_CONFIGURE:
          /* Draw graph first time */
-         if ( context->p_window_data->flag == 1 )
+         if ( gse_user_interface.flag == 1 )
             {
             /* Draw graph */
             GetAxisLabelPixbufs();
             DrawGraph(context);
-            context->p_window_data->flag = 2;
+            gse_user_interface.flag = 2;
             flag_button1 = 0;
 
             /* Save plot */

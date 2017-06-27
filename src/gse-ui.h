@@ -9,7 +9,7 @@ struct gse_ui
   GnomeApp *window;
 
   GtkWidget *canvas;
-
+  int flag;
   
   /* Declare menu bar variables */
   int height_menu_bar;
