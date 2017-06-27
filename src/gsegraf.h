@@ -141,14 +141,10 @@ double font_size_date_time,
   /* Declare variables for 2d-contour labeling */
   int contour_labels_flag, icontour_plots;
   double *zcontour_data, *contour_label;
-  GnomeCanvasItem *text_contour_data;
-
 
   /* Declare variables for x-y coordinates display */
   int *plot_type_data, coords_display_flag, icolor_plots, itotal_plots;
   double xmouse, ymouse, *xy_coords_data[2], *z_coords_data;
-  GnomeCanvasItem *text_plot_data, *text_xy_coords_data, *text_z_coords_data;
-
 
   /* Declare plot-parameter variables and pointers */
   int maxline, ilocale, *nfilenames, *nformats, *styleflags, axis_limits[6],

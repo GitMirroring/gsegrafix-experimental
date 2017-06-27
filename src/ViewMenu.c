@@ -540,12 +540,12 @@ ViewLabelHandler (struct gse_ctx *context)
          context->coords_display_flag = 0;
          if ( gdk_pointer_is_grabbed() == TRUE )
             gdk_pointer_ungrab(GDK_CURRENT_TIME);
-         if ( G_IS_OBJECT(GTK_OBJECT(context->text_plot_data)) )
-            gtk_object_destroy(GTK_OBJECT(context->text_plot_data));
-         if ( G_IS_OBJECT(GTK_OBJECT(context->text_xy_coords_data)) )
-            gtk_object_destroy(GTK_OBJECT(context->text_xy_coords_data));
-         if ( G_IS_OBJECT(GTK_OBJECT(context->text_z_coords_data)) )
-            gtk_object_destroy(GTK_OBJECT(context->text_z_coords_data));
+         if ( G_IS_OBJECT(GTK_OBJECT(gse_user_interface.text_plot_data)) )
+            gtk_object_destroy(GTK_OBJECT(gse_user_interface.text_plot_data));
+         if ( G_IS_OBJECT(GTK_OBJECT(gse_user_interface.text_xy_coords_data)) )
+            gtk_object_destroy(GTK_OBJECT(gse_user_interface.text_xy_coords_data));
+         if ( G_IS_OBJECT(GTK_OBJECT(gse_user_interface.text_z_coords_data)) )
+            gtk_object_destroy(GTK_OBJECT(gse_user_interface.text_z_coords_data));
          }
 
       /* Get number of contour plots */
@@ -561,7 +561,7 @@ ViewLabelHandler (struct gse_ctx *context)
       context->icontour_plots = 1;
       cursor = gdk_cursor_new(GDK_CROSSHAIR);
       gdk_window_set_cursor((GdkWindow *) window->window, cursor);
-      context->text_contour_data = gnome_canvas_item_new(context->group,
+      gse_user_interface.text_contour_data = gnome_canvas_item_new(context->group,
                                                 GNOME_TYPE_CANVAS_TEXT,
                                                 "x", 10.0,
                                                 "y", 10.0,
@@ -582,8 +582,8 @@ ViewLabelHandler (struct gse_ctx *context)
       context->contour_labels_flag = 0;
       if ( gdk_pointer_is_grabbed() == TRUE )
          gdk_pointer_ungrab(GDK_CURRENT_TIME);
-      if ( G_IS_OBJECT(GTK_OBJECT(context->text_contour_data)) )
-         gtk_object_destroy(GTK_OBJECT(context->text_contour_data));
+      if ( G_IS_OBJECT(GTK_OBJECT(gse_user_interface.text_contour_data)) )
+         gtk_object_destroy(GTK_OBJECT(gse_user_interface.text_contour_data));
       gdk_window_set_cursor((GdkWindow *) window->window, NULL);
       gtk_widget_set_sensitive(axes_menu_item, TRUE);
       gtk_widget_set_sensitive(xy_coords_menu_item, TRUE);
@@ -746,7 +746,7 @@ ViewCoordsDisplayHandler (struct gse_ctx *context)
       context->icontour_plots = 1;
       cursor = gdk_cursor_new(GDK_CROSSHAIR);
       gdk_window_set_cursor((GdkWindow *) window->window, cursor);
-      context->text_plot_data = gnome_canvas_item_new(context->group,
+      gse_user_interface.text_plot_data = gnome_canvas_item_new(context->group,
                                              GNOME_TYPE_CANVAS_TEXT,
                                              "x", 10.0,
                                              "y", 10.0,
@@ -755,7 +755,7 @@ ViewCoordsDisplayHandler (struct gse_ctx *context)
                                              "font-desc", context->font_text,
                                              "fill_color_rgba", context->canvas_fg_color,
                                              NULL);
-      context->text_xy_coords_data = gnome_canvas_item_new(context->group,
+      gse_user_interface.text_xy_coords_data = gnome_canvas_item_new(context->group,
                                                   GNOME_TYPE_CANVAS_TEXT,
                                                   "x", 10.0,
                                                   "y", context->p_window_data->height - gse_user_interface.height_menu_bar - 10.0,
@@ -764,7 +764,7 @@ ViewCoordsDisplayHandler (struct gse_ctx *context)
                                                   "font-desc", context->font_text,
                                                   "fill_color_rgba", context->canvas_fg_color,
                                                   NULL);
-      context->text_z_coords_data = gnome_canvas_item_new(context->group,
+      gse_user_interface.text_z_coords_data = gnome_canvas_item_new(context->group,
                                                  GNOME_TYPE_CANVAS_TEXT,
                                                  "anchor", GTK_ANCHOR_NORTH,
                                                  "justification", GTK_JUSTIFY_CENTER,
@@ -791,12 +791,12 @@ ViewCoordsDisplayHandler (struct gse_ctx *context)
       free(context->plot_type_data);
       if ( gdk_pointer_is_grabbed() == TRUE )
          gdk_pointer_ungrab(GDK_CURRENT_TIME);
-      if ( G_IS_OBJECT(GTK_OBJECT(context->text_plot_data)) )
-         gtk_object_destroy(GTK_OBJECT(context->text_plot_data));
-      if ( G_IS_OBJECT(GTK_OBJECT(context->text_xy_coords_data)) )
-         gtk_object_destroy(GTK_OBJECT(context->text_xy_coords_data));
-      if ( G_IS_OBJECT(GTK_OBJECT(context->text_z_coords_data)) )
-         gtk_object_destroy(GTK_OBJECT(context->text_z_coords_data));
+      if ( G_IS_OBJECT(GTK_OBJECT(gse_user_interface.text_plot_data)) )
+         gtk_object_destroy(GTK_OBJECT(gse_user_interface.text_plot_data));
+      if ( G_IS_OBJECT(GTK_OBJECT(gse_user_interface.text_xy_coords_data)) )
+         gtk_object_destroy(GTK_OBJECT(gse_user_interface.text_xy_coords_data));
+      if ( G_IS_OBJECT(GTK_OBJECT(gse_user_interface.text_z_coords_data)) )
+         gtk_object_destroy(GTK_OBJECT(gse_user_interface.text_z_coords_data));
       gdk_window_set_cursor((GdkWindow *) window->window, NULL);
       gtk_widget_set_sensitive(save_as_menu_item, TRUE);
       gtk_widget_set_sensitive(print_preview_menu_item, TRUE);

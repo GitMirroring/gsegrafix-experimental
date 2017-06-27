@@ -12,6 +12,9 @@ struct gse_ui
   int flag;
 
   GnomeCanvasGroup *group_root;
+
+  GnomeCanvasItem *text_contour_data;
+  GnomeCanvasItem *text_plot_data, *text_xy_coords_data, *text_z_coords_data;
   
   /* Declare menu bar variables */
   int height_menu_bar;

@@ -298,7 +298,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
             else
                snprintf(string, sizeof(string), "contour plot %d",
                         context->icontour_plots);
-            g_object_set(context->text_contour_data, "text", string, NULL);
+            g_object_set(gse_user_interface.text_contour_data, "text", string, NULL);
             }
 
          /* Write plot type in upper left corner of plot window;                    */
@@ -328,7 +328,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
             else if ( context->plot_type_data[context->itotal_plots-1] < 0 )
                snprintf(string, sizeof(string), "contour plot %d",
                         context->icontour_plots);
-            g_object_set(context->text_plot_data, "text", string, NULL);
+            g_object_set(gse_user_interface.text_plot_data, "text", string, NULL);
 
             /* Write x and y values to plot window */
             memset(string, 0, sizeof(string));
@@ -341,7 +341,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
                   snprintf(string, sizeof(string), "\xCE\xB8 = %g\nr = %g",
                            *context->xy_coords_data[0], *context->xy_coords_data[1]);
                }
-            g_object_set(context->text_xy_coords_data, "text", string, NULL);
+            g_object_set(gse_user_interface.text_xy_coords_data, "text", string, NULL);
 
             /* Write z value below cursor position */
             memset(string, 0, sizeof(string));
@@ -350,7 +350,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
                if ( context->flag_2d_rect == 1 )
                   snprintf(string, sizeof(string), "z = %g", *context->z_coords_data);
                }
-            g_object_set(context->text_z_coords_data,
+            g_object_set(gse_user_interface.text_z_coords_data,
                          "x", context->xmouse, "y", context->ymouse+10.0, "text", string, NULL);
             }
 
