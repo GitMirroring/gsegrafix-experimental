@@ -100,8 +100,8 @@ struct gse_ctx
   /* Declare screen variables */
   int width_screen, height_screen;
 
-  /* Declare gnome canvas group pointers */
-  GnomeCanvasGroup *group_root, *group;
+  /* Declare a gnome canvas group pointers */
+  GnomeCanvasGroup *group;
 
   /* Declare tick-mark and dashed-line variables */
   double tick_major, tick_minor, dash, space_dash, space_dot;

@@ -207,7 +207,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
                gdk_pointer_ungrab(GDK_CURRENT_TIME);
             gtk_object_destroy(GTK_OBJECT(context->group));
             gdk_window_set_cursor((GdkWindow *) window->window, NULL);
-            context->group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(context->group_root,
+            context->group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(gse_user_interface.group_root,
                                                              GNOME_TYPE_CANVAS_GROUP,
                                                              "x", 0.0,
                                                              "y", 0.0,
@@ -385,7 +385,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
                gtk_object_destroy(GTK_OBJECT(context->group));
 
                /* Create new canvas context->group */
-               context->group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(context->group_root,
+               context->group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(gse_user_interface.group_root,
                                                                 GNOME_TYPE_CANVAS_GROUP,
                                                                 "x", 0.0,
                                                                 "y", 0.0,
@@ -476,7 +476,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
          gtk_object_destroy(GTK_OBJECT(context->group));
 
          /* Create new canvas context->group */
-         context->group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(context->group_root,
+         context->group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(gse_user_interface.group_root,
                                                           GNOME_TYPE_CANVAS_GROUP,
                                                           "x", 0.0,
                                                           "y", 0.0,

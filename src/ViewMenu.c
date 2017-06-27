@@ -311,7 +311,7 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
 
 
       /* Create new canvas context->group */
-      context->group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(context->group_root,
+      context->group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(gse_user_interface.group_root,
                                                        GNOME_TYPE_CANVAS_GROUP,
                                                        "x", 0.0,
                                                        "y", 0.0,
@@ -474,7 +474,7 @@ ViewRotateCallback (GtkEntry *entry_box, gpointer ud)
          gtk_object_destroy(GTK_OBJECT(context->group));
 
          /* Create new canvas context->group */
-         context->group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(context->group_root,
+         context->group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(gse_user_interface.group_root,
                                                           GNOME_TYPE_CANVAS_GROUP,
                                                           "x", 0.0,
                                                           "y", 0.0,

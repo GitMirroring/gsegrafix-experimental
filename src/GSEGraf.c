@@ -176,8 +176,8 @@ int main ( int argc, char *argv[] )
 
 
    /* Retrieve canvas root gse_context.group and create child canvas gse_context.group */
-   gse_context.group_root = gnome_canvas_root(GNOME_CANVAS(canvas));
-   gse_context.group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(gse_context.group_root,
+   gse_user_interface.group_root = gnome_canvas_root(GNOME_CANVAS(canvas));
+   gse_context.group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(gse_user_interface.group_root,
                                                     GNOME_TYPE_CANVAS_GROUP,
                                                     "x", 0.0,
                                                     "y", 0.0,

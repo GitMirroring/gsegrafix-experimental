@@ -10,6 +10,8 @@ struct gse_ui
 
   GtkWidget *canvas;
   int flag;
+
+  GnomeCanvasGroup *group_root;
   
   /* Declare menu bar variables */
   int height_menu_bar;
