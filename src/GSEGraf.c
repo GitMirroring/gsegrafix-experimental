@@ -145,7 +145,7 @@ int main ( int argc, char *argv[] )
 
    /* Create antialiased canvas */
    canvas = gnome_canvas_new_aa();
-   gse_context.p_window_data->canvas = canvas;
+   gse_user_interface.canvas = canvas;
 
 
    /* Set canvas background color */

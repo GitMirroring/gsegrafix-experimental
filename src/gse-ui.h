@@ -8,6 +8,9 @@ struct gse_ui
 
   GnomeApp *window;
 
+  GtkWidget *canvas;
+
+  
   /* Declare menu bar variables */
   int height_menu_bar;
   GtkMenuBar *menu_bar;

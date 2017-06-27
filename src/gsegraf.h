@@ -33,7 +33,6 @@
 /* Define structures */
 typedef struct
    {
-     GtkWidget *canvas;
      int x, y, width, height;
      int flag;
 } window_data_type;

@@ -59,9 +59,9 @@ GetWindowPixbuf (struct gse_ctx *context)
 
 
    /* Wait for canvas update */
-   gnome_canvas_get_scroll_region((GnomeCanvas*) context->p_window_data->canvas,
+   gnome_canvas_get_scroll_region((GnomeCanvas*) gse_user_interface.canvas,
                                   &x1, &y1, &x2, &y2);
-   gnome_canvas_request_redraw((GnomeCanvas*) context->p_window_data->canvas,
+   gnome_canvas_request_redraw((GnomeCanvas*) gse_user_interface.canvas,
                                roundint(x1), roundint(y1),
                                roundint(x2), roundint(y2));
    while ( gtk_events_pending() )
@@ -82,7 +82,7 @@ GetWindowPixbuf (struct gse_ctx *context)
    xoffset_image = 0;
    yoffset_image = 0;
    gse_user_interface.pixbuf_window = gdk_pixbuf_get_from_drawable(NULL,
-                                                (GdkDrawable *) context->p_window_data->canvas->window,
+                                                (GdkDrawable *) gse_user_interface.canvas->window,
                                                 NULL,
                                                 xoffset_image,
                                                 yoffset_image,
