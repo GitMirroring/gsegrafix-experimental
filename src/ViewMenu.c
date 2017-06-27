@@ -569,8 +569,9 @@ extern GtkWidget *save_as_menu_item,
 static int ncolor_plots, ncontour_plots;
 
 
-void ViewLabelHandler ( void )
-   {
+void
+ViewLabelHandler (struct gse_ctx *context)
+{
    /* Declare variables */
    int iplot, nplots, icount;
    GtkWidget *window;
@@ -578,44 +579,44 @@ void ViewLabelHandler ( void )
 
 
    /* Reset flag */
-   window = (GtkWidget *) gse_context.p_window_data->window;
-   if ( gse_context.contour_labels_flag == 0 )
+   window = (GtkWidget *) context->p_window_data->window;
+   if ( context->contour_labels_flag == 0 )
       {
       /* Turn xy_coords_display off */
-      if ( gse_context.coords_display_flag == 1 )
+      if ( context->coords_display_flag == 1 )
          {
-         gse_context.coords_display_flag = 0;
+         context->coords_display_flag = 0;
          if ( gdk_pointer_is_grabbed() == TRUE )
             gdk_pointer_ungrab(GDK_CURRENT_TIME);
-         if ( G_IS_OBJECT(GTK_OBJECT(gse_context.text_plot_data)) )
-            gtk_object_destroy(GTK_OBJECT(gse_context.text_plot_data));
-         if ( G_IS_OBJECT(GTK_OBJECT(gse_context.text_xy_coords_data)) )
-            gtk_object_destroy(GTK_OBJECT(gse_context.text_xy_coords_data));
-         if ( G_IS_OBJECT(GTK_OBJECT(gse_context.text_z_coords_data)) )
-            gtk_object_destroy(GTK_OBJECT(gse_context.text_z_coords_data));
+         if ( G_IS_OBJECT(GTK_OBJECT(context->text_plot_data)) )
+            gtk_object_destroy(GTK_OBJECT(context->text_plot_data));
+         if ( G_IS_OBJECT(GTK_OBJECT(context->text_xy_coords_data)) )
+            gtk_object_destroy(GTK_OBJECT(context->text_xy_coords_data));
+         if ( G_IS_OBJECT(GTK_OBJECT(context->text_z_coords_data)) )
+            gtk_object_destroy(GTK_OBJECT(context->text_z_coords_data));
          }
 
       /* Get number of contour plots */
-      nplots = gse_context.p_plot_param->nplots;
+      nplots = context->p_plot_param->nplots;
       icount = 0;
       for ( iplot=1; iplot<=nplots; iplot++ )
-         if ( strcmp(&gse_context.plot_types[(iplot-1)*10], "contour") == 0 )
+         if ( strcmp(&context->plot_types[(iplot-1)*10], "contour") == 0 )
             icount++;
       ncontour_plots = icount;
 
       /* Set cursor and initialize text canvas item */
-      gse_context.contour_labels_flag = 1;
-      gse_context.icontour_plots = 1;
+      context->contour_labels_flag = 1;
+      context->icontour_plots = 1;
       cursor = gdk_cursor_new(GDK_CROSSHAIR);
       gdk_window_set_cursor((GdkWindow *) window->window, cursor);
-      gse_context.text_contour_data = gnome_canvas_item_new(gse_context.group,
+      context->text_contour_data = gnome_canvas_item_new(context->group,
                                                 GNOME_TYPE_CANVAS_TEXT,
                                                 "x", 10.0,
                                                 "y", 10.0,
                                                 "anchor", GTK_ANCHOR_NORTH_WEST,
                                                 "justification", GTK_JUSTIFY_LEFT,
-                                                "font-desc", gse_context.font_text,
-                                                "fill_color_rgba", gse_context.canvas_fg_color,
+                                                "font-desc", context->font_text,
+                                                "fill_color_rgba", context->canvas_fg_color,
                                                 NULL);
 
       /* Set axes and xy_coords menu-items sensitivity */
@@ -623,14 +624,14 @@ void ViewLabelHandler ( void )
       gtk_widget_set_sensitive(xy_coords_menu_item, FALSE);
       }
 
-   else if ( gse_context.contour_labels_flag == 1 )
+   else if ( context->contour_labels_flag == 1 )
       {
-      gse_context.icontour_plots = 1;
-      gse_context.contour_labels_flag = 0;
+      context->icontour_plots = 1;
+      context->contour_labels_flag = 0;
       if ( gdk_pointer_is_grabbed() == TRUE )
          gdk_pointer_ungrab(GDK_CURRENT_TIME);
-      if ( G_IS_OBJECT(GTK_OBJECT(gse_context.text_contour_data)) )
-         gtk_object_destroy(GTK_OBJECT(gse_context.text_contour_data));
+      if ( G_IS_OBJECT(GTK_OBJECT(context->text_contour_data)) )
+         gtk_object_destroy(GTK_OBJECT(context->text_contour_data));
       gdk_window_set_cursor((GdkWindow *) window->window, NULL);
       gtk_widget_set_sensitive(axes_menu_item, TRUE);
       gtk_widget_set_sensitive(xy_coords_menu_item, TRUE);
@@ -640,7 +641,8 @@ void ViewLabelHandler ( void )
    }
 
 
-void ViewLabelCallback ( int inc )
+void
+ViewLabelCallback (struct gse_ctx *context, int inc)
    {
    /* Declare variables */
    int i, nxvalues, nyvalues, nzvalues, nc,
@@ -653,41 +655,41 @@ void ViewLabelCallback ( int inc )
 
 
    /* Initialize pointers */
-   gse_context.zcontour_data = NULL;
-   gse_context.contour_label = NULL;
+   context->zcontour_data = NULL;
+   context->contour_label = NULL;
 
 
-   /* Check gse_context.icontour_plots value */
-   gse_context.icontour_plots = gse_context.icontour_plots + inc;
-   if ( gse_context.icontour_plots < 1 )
-      gse_context.icontour_plots = 1;
-   else if ( gse_context.icontour_plots > ncontour_plots )
-      gse_context.icontour_plots = ncontour_plots;
+   /* Check context->icontour_plots value */
+   context->icontour_plots = context->icontour_plots + inc;
+   if ( context->icontour_plots < 1 )
+      context->icontour_plots = 1;
+   else if ( context->icontour_plots > ncontour_plots )
+      context->icontour_plots = ncontour_plots;
 
 
    /* Get plot box minimum and maximum values */
-   x1_box = gse_context.p_plot_box_data->xmin;
-   x2_box = gse_context.p_plot_box_data->xmax;
-   y1_box = gse_context.p_plot_box_data->ymin;
-   y2_box = gse_context.p_plot_box_data->ymax;
+   x1_box = context->p_plot_box_data->xmin;
+   x2_box = context->p_plot_box_data->xmax;
+   y1_box = context->p_plot_box_data->ymin;
+   y2_box = context->p_plot_box_data->ymax;
 
 
    /* Get axis minimum and maximum values */
-   nxvalues = gse_context.p_ticklabels->nxvalues;
-   nyvalues = gse_context.p_ticklabels->nyvalues;
-   nzvalues = gse_context.p_ticklabels->nzvalues;
-   xmin = gse_context.p_ticklabels->xvalues[0];
-   xmax = gse_context.p_ticklabels->xvalues[nxvalues-1];
-   ymin = gse_context.p_ticklabels->yvalues[0];
-   ymax = gse_context.p_ticklabels->yvalues[nyvalues-1];
-   zmin = gse_context.p_ticklabels->zvalues[0];
-   zmax = gse_context.p_ticklabels->zvalues[nzvalues-1];
-   xmin = xmin - gse_context.p_ticklabels->xoffset1;
-   xmax = xmax + gse_context.p_ticklabels->xoffset2;
-   ymin = ymin - gse_context.p_ticklabels->yoffset1;
-   ymax = ymax + gse_context.p_ticklabels->yoffset2;
-   zmin = zmin - gse_context.p_ticklabels->zoffset1;
-   zmax = zmax + gse_context.p_ticklabels->zoffset2;
+   nxvalues = context->p_ticklabels->nxvalues;
+   nyvalues = context->p_ticklabels->nyvalues;
+   nzvalues = context->p_ticklabels->nzvalues;
+   xmin = context->p_ticklabels->xvalues[0];
+   xmax = context->p_ticklabels->xvalues[nxvalues-1];
+   ymin = context->p_ticklabels->yvalues[0];
+   ymax = context->p_ticklabels->yvalues[nyvalues-1];
+   zmin = context->p_ticklabels->zvalues[0];
+   zmax = context->p_ticklabels->zvalues[nzvalues-1];
+   xmin = xmin - context->p_ticklabels->xoffset1;
+   xmax = xmax + context->p_ticklabels->xoffset2;
+   ymin = ymin - context->p_ticklabels->yoffset1;
+   ymax = ymax + context->p_ticklabels->yoffset2;
+   zmin = zmin - context->p_ticklabels->zoffset1;
+   zmax = zmax + context->p_ticklabels->zoffset2;
    xscale = (x2_box - x1_box)/(xmax - xmin);
    yscale = (y2_box - y1_box)/(ymax - ymin);
 
@@ -698,26 +700,26 @@ void ViewLabelCallback ( int inc )
    zindex = 0;
    nx = 0;
    ny = 0;
-   for ( i=1; i<=gse_context.icontour_plots; i++ )
+   for ( i=1; i<=context->icontour_plots; i++ )
       {
       xindex = xindex + nx;
       yindex = yindex + ny;
       zindex = zindex + nx*ny;
-      nx = gse_context.nxcontour[i-1];
-      ny = gse_context.nycontour[i-1];
+      nx = context->nxcontour[i-1];
+      ny = context->nycontour[i-1];
       }
 
 
    /* Get data minimum and maximum values */
-   xdata_min = gse_context.xcontour[xindex];
-   xdata_max = gse_context.xcontour[xindex+nx-1];
-   ydata_min = gse_context.ycontour[yindex];
-   ydata_max = gse_context.ycontour[yindex+ny-1];
+   xdata_min = context->xcontour[xindex];
+   xdata_max = context->xcontour[xindex+nx-1];
+   ydata_min = context->ycontour[yindex];
+   ydata_max = context->ycontour[yindex+ny-1];
 
 
    /* Get mouse coordinates */
-   x = xmin + (gse_context.xmouse - x1_box)/xscale;
-   y = ymin - (gse_context.ymouse - y2_box)/yscale;
+   x = xmin + (context->xmouse - x1_box)/xscale;
+   y = ymin - (context->ymouse - y2_box)/yscale;
    if ( x < xmin || x > xmax || y < ymin || y > ymax ||
         x < xdata_min || x > xdata_max ||
         y < ydata_min || y > ydata_max )
@@ -725,15 +727,15 @@ void ViewLabelCallback ( int inc )
 
 
    /* Interpolate z-axis data */
-   interp2(nx, ny, 1, &gse_context.xcontour[xindex], &gse_context.ycontour[yindex], &gse_context.zcontour[zindex], &x, &y, &z);
-   gse_context.zcontour_data = &z;
+   interp2(nx, ny, 1, &context->xcontour[xindex], &context->ycontour[yindex], &context->zcontour[zindex], &x, &y, &z);
+   context->zcontour_data = &z;
 
 
    /* Get number of contour lines */
-   if ( gse_context.ncontours < 2 )
+   if ( context->ncontours < 2 )
       nc = 2*nzvalues - 1;
    else
-      nc = gse_context.ncontours;
+      nc = context->ncontours;
 
 
    /* Calculate contour-line value */
@@ -748,9 +750,7 @@ void ViewLabelCallback ( int inc )
          contour_nearest = contour;
          }
       }
-   gse_context.contour_label = &contour_nearest;
-
-   return;
+   context->contour_label = &contour_nearest;
    }
 
 

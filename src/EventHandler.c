@@ -87,7 +87,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
             if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
                {
                if ( context->contour_labels_flag == 1 )
-                  ViewLabelCallback(1);
+		 ViewLabelCallback(context, 1);
                else if ( context->coords_display_flag == 1 )
                   ViewCoordsDisplayCallback(1);
                }
@@ -99,7 +99,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
             if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
                {
                if ( context->contour_labels_flag == 1 )
-                  ViewLabelCallback(-1);
+		 ViewLabelCallback(context, -1);
                else if ( context->coords_display_flag == 1 )
                   ViewCoordsDisplayCallback(-1);
                }
@@ -154,7 +154,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
                /* Get mouse coordinates */
                context->xmouse = ((GdkEventButton*) event)->x;
                context->ymouse = ((GdkEventButton*) event)->y;
-               ViewLabelCallback(0);
+               ViewLabelCallback(context, 0);
 
                /* Write label */
                if ( context->contour_label != NULL )
@@ -290,7 +290,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
             context->ymouse = ((GdkEventMotion*) event)->y;
 
             /* Write values to plot window */
-            ViewLabelCallback(0);
+            ViewLabelCallback(context, 0);
             memset(string, 0, sizeof(string));
             if ( context->zcontour_data != NULL )
                snprintf(string, sizeof(string), "contour plot %d\nz = %g",
