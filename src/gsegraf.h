@@ -33,12 +33,10 @@
 /* Define structures */
 typedef struct
    {
-   /* GnomeApp *window; */
-   GnomeApp *window;
-   GtkWidget *canvas;
-   int x, y, width, height;
-   int flag;
-   } window_data_type;
+     GtkWidget *canvas;
+     int x, y, width, height;
+     int flag;
+} window_data_type;
 
 
 typedef struct

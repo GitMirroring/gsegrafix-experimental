@@ -51,7 +51,7 @@ void CreateMenuBar (struct gse_ctx *context)
    {
    /* Declare variables */
    int icount, iplot, nplots;
-   GnomeApp *window = context->p_window_data->window;
+   GnomeApp *window = gse_user_interface.window;
    GtkAccelGroup *accel_g;
    GtkMenu *file_menu, *edit_menu, *view_menu, *help_menu;
    GtkWidget *file, *edit, *view, *help;

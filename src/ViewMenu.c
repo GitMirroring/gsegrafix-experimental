@@ -530,7 +530,7 @@ ViewLabelHandler (struct gse_ctx *context)
 
 
    /* Reset flag */
-   window = (GtkWidget *) context->p_window_data->window;
+   window = (GtkWidget *) gse_user_interface.window;
    if ( context->contour_labels_flag == 0 )
       {
       /* Turn xy_coords_display off */
@@ -715,7 +715,7 @@ ViewCoordsDisplayHandler (struct gse_ctx *context)
 
 
    /* Reset flag */
-   window = (GtkWidget *) context->p_window_data->window;
+   window = (GtkWidget *) gse_user_interface.window;
    if ( context->coords_display_flag == 0 )
       {
       /* Get number of color and contour plots */

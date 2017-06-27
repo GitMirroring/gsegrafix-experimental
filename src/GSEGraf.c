@@ -136,7 +136,7 @@ int main ( int argc, char *argv[] )
 
 
    /* gtk_widget_set_uposition(GTK_WIDGET(window), 0, 0); */
-   gse_context.p_window_data->window = window;
+   gse_user_interface.window = window;
 
 
    /* Create menu bar */
