@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Encoding=UTF-8
+Name=GSEGrafix
+Comment=Scientific and engineering plotting program
+Icon=gsegrafix-logo
+TryExec=gsegrafix
+Exec=gsegrafix %f
+Terminal=false
+Categories=Graphics;
+
