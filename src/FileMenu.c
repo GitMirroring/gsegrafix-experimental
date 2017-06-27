@@ -154,7 +154,7 @@ void FileOK ( GtkWidget *file_chooser )
    }
 
 
-static void PrintCalculate ( GnomePrintJob *job, GnomePrintContext *context, GdkPixbuf *pixbuf );
+static void PrintCalculate ( GnomePrintJob *job, GnomePrintContext *context, GdkPixbuf *pixbuf, struct gse_ctx *gse_context );
 
 void FilePrintPreviewHandler ( void )
    {
@@ -181,7 +181,7 @@ void FilePrintPreviewHandler ( void )
 
 
    /* Calculate print variables */
-   PrintCalculate(job, context, gse_user_interface.pixbuf_window);
+   PrintCalculate(job, context, gse_user_interface.pixbuf_window, &gse_context);
 
 
    /* Create print preview */
@@ -238,7 +238,7 @@ void FilePrintHandler ( void )
 
 
    /* Calculate print variables */
-   PrintCalculate(job, context, gse_user_interface.pixbuf_window);
+   PrintCalculate(job, context, gse_user_interface.pixbuf_window, &gse_context);
 
 
    /* Check dialog response */
@@ -263,7 +263,7 @@ void FilePrintHandler ( void )
 
 
 static void
-PrintCalculate ( GnomePrintJob *job, GnomePrintContext *context, GdkPixbuf *pixbuf )
+PrintCalculate ( GnomePrintJob *job, GnomePrintContext *context, GdkPixbuf *pixbuf, struct gse_ctx *a_context)
    {
    /* Declare variables */
    gint rowstride, height, width;
@@ -275,8 +275,8 @@ PrintCalculate ( GnomePrintJob *job, GnomePrintContext *context, GdkPixbuf *pixb
 
 
    /* Get image size */
-   width_image  = (double) gse_context.p_window_data->width;
-   height_image = (double) gse_context.p_window_data->height - (double) gse_context.height_menu_bar;
+   width_image  = (double) a_context->p_window_data->width;
+   height_image = (double) a_context->p_window_data->height - (double) a_context->height_menu_bar;
    ratio_image = height_image/width_image;
 
 
