@@ -52,8 +52,8 @@
 
 #include "gsegraf.h"
 
-
-void DrawGraph ( void )
+void
+DrawGraph (struct gse_context *context)
    {
    /* Draw graph */
    if ( strcmp(gse_context.p_plot_param->axis_type, "linear")   == 0 ||

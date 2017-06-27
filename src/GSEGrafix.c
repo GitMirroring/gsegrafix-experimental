@@ -37,6 +37,8 @@
 #include "gsegrafix.h"
 #include "gsegraf.h"
 
+struct gse_context gse_context;
+
 /* Declare external variables */
 const char app_id[] = "gsegrafix";
 const char app_version[] = "1.0.7";

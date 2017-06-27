@@ -25,6 +25,8 @@
 *
 *******************************************************************************/
 
+#ifndef GSEGRAF_H
+#define GSEGRAF_H
 
 #include <gnome.h>
 
@@ -216,4 +218,6 @@ void     ( *symbol_func1[12] ) ( double x, double y, guint32 fill_color_rgba, gu
 
 void     ( *symbol_func2[4] ) ( double x, double y, guint32 fill_color_rgba, unsigned int size );
 
-struct gse_context gse_context;
+extern struct gse_context gse_context;
+
+#endif

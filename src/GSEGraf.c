@@ -36,7 +36,7 @@
 #include "CreateMenuBar.h"
 #include "gsegraf.h"
 
-
+struct gse_context gse_context;
 
 /* Declare external variables */
 const char app_id[] = "gsegraf";
@@ -170,7 +170,7 @@ int main ( int argc, char *argv[] )
 
 
    /* Connect EventHandler function */
-   g_signal_connect(window, "event", G_CALLBACK(EventHandler), NULL);
+   g_signal_connect (window, "event", G_CALLBACK(EventHandler), &gse_context);
 
 
    /* Retrieve canvas root gse_context.group and create child canvas gse_context.group */
