@@ -35,7 +35,6 @@ void     ErrorDialog   ( const char *message_str );
 /* GSEGrafix.c */
 void *   xmalloc       ( size_t size );
 void     FileHandler   ( void );
-void     FileOK        ( GtkWidget *file_chooser );
 gboolean DeleteHandler ( void );
 void     CloseHandler  ( void );
 gboolean CtrlCHandler  ( GtkWindow *window, GdkEvent *event );

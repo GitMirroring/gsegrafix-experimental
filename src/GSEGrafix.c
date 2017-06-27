@@ -276,6 +276,7 @@ void *xmalloc ( size_t size )
    return ptr;
    }
 
+static void FileOK ( GtkWidget *file_chooser );
 
 void FileHandler ( void )
    {
@@ -318,7 +319,7 @@ void FileHandler ( void )
    }
 
 
-void FileOK ( GtkWidget *file_chooser )
+static void FileOK ( GtkWidget *file_chooser )
    {
    /* Declare variables */
    int i;
