@@ -414,7 +414,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
 
             /* Save plot */
             if ( gse_user_interface.save_filename != NULL )
-               FileOK(NULL);
+	      FileOK(NULL, context);
 
             /* Signal plot complete */
             if ( context->p_tempfile != NULL )

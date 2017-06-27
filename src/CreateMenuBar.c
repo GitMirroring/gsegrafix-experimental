@@ -89,7 +89,7 @@ void CreateMenuBar (struct gse_ctx *context)
 
    /* Create file submenu items */
    save_as_menu_item = gtk_image_menu_item_new_from_stock(GTK_STOCK_SAVE_AS, accel_g);
-   g_signal_connect(save_as_menu_item, "activate", G_CALLBACK(FileSaveAsHandler), NULL);
+   g_signal_connect_swapped (save_as_menu_item, "activate", G_CALLBACK(FileSaveAsHandler), context);
    gtk_menu_shell_append(GTK_MENU_SHELL(file_menu), save_as_menu_item);
 
    print_preview_menu_item = gtk_image_menu_item_new_from_stock(GTK_STOCK_PRINT_PREVIEW, accel_g);

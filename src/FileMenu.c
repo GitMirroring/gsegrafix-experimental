@@ -49,7 +49,7 @@
 extern char *window_title;
 
 
-void FileSaveAsHandler ( void )
+void FileSaveAsHandler (struct gse_ctx *context)
    {
    /* Declare variables */
    int result;
@@ -72,7 +72,7 @@ void FileSaveAsHandler ( void )
    /* Get filename */
    result = gtk_dialog_run(GTK_DIALOG(file_chooser));
    if ( result == GTK_RESPONSE_ACCEPT)
-      FileOK(file_chooser);
+     FileOK(file_chooser, context);
    else
       gtk_widget_destroy(file_chooser);
 
@@ -80,7 +80,8 @@ void FileSaveAsHandler ( void )
    }
 
 
-void FileOK ( GtkWidget *file_chooser )
+void
+FileOK (GtkWidget *file_chooser, struct gse_ctx *context)
    {
    /* Declare variables */
    char *type = NULL;
@@ -95,10 +96,10 @@ void FileOK ( GtkWidget *file_chooser )
    /* Get filename */
    if ( file_chooser != NULL )
       {
-      free(gse_user_interface.save_filename);
-      gse_user_interface.save_filename = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(file_chooser));
+	free(gse_user_interface.save_filename);
+	gse_user_interface.save_filename =
+	  gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(file_chooser));
       }
-
 
    /* Save plot to file */
    if ( (fptr = fopen(gse_user_interface.save_filename, "w")) == NULL )
@@ -144,7 +145,7 @@ void FileOK ( GtkWidget *file_chooser )
          gtk_widget_destroy(GTK_WIDGET(file_chooser));
 
       /* Load pixbuf */
-      GetWindowPixbuf(&gse_context);
+      GetWindowPixbuf(context);
 
       /* Save window pixbuf to file */
       type++;
