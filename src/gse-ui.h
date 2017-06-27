@@ -1,6 +1,7 @@
 struct gse_ui
 {
   GdkPixbuf *pixbuf_logo;
+  GdkPixbuf *pixbuf_window;
 };
 
 

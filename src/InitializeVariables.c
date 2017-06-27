@@ -174,7 +174,6 @@ void InitializeVariables ( void )
    gse_context.font_tick_labels      = NULL;
    gse_context.font_axis_labels      = NULL;
    gse_context.font_title            = NULL;
-   gse_context.pixbuf_window         = NULL;
    gse_context.pixbuf_xlabel         = NULL;
    gse_context.pixbuf_ylabel         = NULL;
    gse_context.pixbuf_zlabel         = NULL;

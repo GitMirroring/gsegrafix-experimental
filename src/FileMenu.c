@@ -38,6 +38,7 @@
 #include "gsegraf.h"
 #include "gse-ui.h"
 
+
 /* Declare external variables */
 extern char *window_title;
 
@@ -141,7 +142,7 @@ void FileOK ( GtkWidget *file_chooser )
 
       /* Save window pixbuf to file */
       type++;
-      gdk_pixbuf_save(gse_context.pixbuf_window, gse_context.save_filename, type, NULL, NULL);
+      gdk_pixbuf_save(gse_user_interface.pixbuf_window, gse_context.save_filename, type, NULL, NULL);
       return;
       }
    }
@@ -172,7 +173,7 @@ void FilePrintPreviewHandler ( void )
 
 
    /* Calculate print variables */
-   PrintCalculate(job, context, gse_context.pixbuf_window);
+   PrintCalculate(job, context, gse_user_interface.pixbuf_window);
 
 
    /* Create print preview */
@@ -183,7 +184,7 @@ void FilePrintPreviewHandler ( void )
    /* Destroy objects */
    g_object_unref(G_OBJECT(context));
    g_object_unref(G_OBJECT(job));
-   g_object_unref(G_OBJECT(gse_context.pixbuf_window));
+   g_object_unref(G_OBJECT(gse_user_interface.pixbuf_window));
 
    return;
    }
@@ -229,7 +230,7 @@ void FilePrintHandler ( void )
 
 
    /* Calculate print variables */
-   PrintCalculate(job, context, gse_context.pixbuf_window);
+   PrintCalculate(job, context, gse_user_interface.pixbuf_window);
 
 
    /* Check dialog response */
@@ -247,7 +248,7 @@ void FilePrintHandler ( void )
    gtk_widget_destroy(dialog);
    g_object_unref(G_OBJECT(context));
    g_object_unref(G_OBJECT(job));
-   g_object_unref(G_OBJECT(gse_context.pixbuf_window));
+   g_object_unref(G_OBJECT(gse_user_interface.pixbuf_window));
 
    return;
    }
@@ -386,8 +387,8 @@ void FreeMemory ( void )
    pango_font_description_free(gse_context.font_tick_labels);
    pango_font_description_free(gse_context.font_axis_labels);
    pango_font_description_free(gse_context.font_title);
-   if ( G_IS_OBJECT(gse_context.pixbuf_window) )
-      g_object_unref(gse_context.pixbuf_window);
+   if ( G_IS_OBJECT(gse_user_interface.pixbuf_window) )
+      g_object_unref(gse_user_interface.pixbuf_window);
    if ( G_IS_OBJECT(gse_user_interface.pixbuf_logo) )
       g_object_unref(gse_user_interface.pixbuf_logo);
    if ( G_IS_OBJECT(gse_context.pixbuf_xlabel) )

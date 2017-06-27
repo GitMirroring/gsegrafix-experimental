@@ -32,7 +32,7 @@
 #include "Misc.h"
 
 #include "gsegraf.h"
-
+#include "gse-ui.h"
 
 void EditCopyHandler ( void )
    {
@@ -46,7 +46,7 @@ void EditCopyHandler ( void )
 
    /* Save pixbuf to clipboard */
    clipboard = gtk_clipboard_get(GDK_NONE);
-   gtk_clipboard_set_image(clipboard, gse_context.pixbuf_window);
+   gtk_clipboard_set_image(clipboard, gse_user_interface.pixbuf_window);
 
    return;
    }
@@ -69,11 +69,11 @@ void GetWindowPixbuf ( void )
       gtk_main_iteration();
 
 
-   /* Unreference gse_context.pixbuf_window */
-   if ( G_IS_OBJECT(gse_context.pixbuf_window) )
+   /* Unreference gse_user_interface.pixbuf_window */
+   if ( G_IS_OBJECT(gse_user_interface.pixbuf_window) )
       {
-      g_object_unref(G_OBJECT(gse_context.pixbuf_window));
-      gse_context.pixbuf_window = NULL;
+      g_object_unref(G_OBJECT(gse_user_interface.pixbuf_window));
+      gse_user_interface.pixbuf_window = NULL;
       }
 
 
@@ -82,7 +82,7 @@ void GetWindowPixbuf ( void )
    height_image  = gse_context.p_window_data->height -gse_context.height_menu_bar;
    xoffset_image = 0;
    yoffset_image = 0;
-   gse_context.pixbuf_window = gdk_pixbuf_get_from_drawable(NULL,
+   gse_user_interface.pixbuf_window = gdk_pixbuf_get_from_drawable(NULL,
                                                 (GdkDrawable *) gse_context.p_window_data->canvas->window,
                                                 NULL,
                                                 xoffset_image,

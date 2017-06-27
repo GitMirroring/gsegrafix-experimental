@@ -199,7 +199,7 @@ double font_size_date_time,
   char *stemflags;
   
   /* Declare pixbufs */
-  GdkPixbuf *pixbuf_window,
+  GdkPixbuf 
     *pixbuf_xlabel,
     *pixbuf_ylabel,
     *pixbuf_zlabel,
