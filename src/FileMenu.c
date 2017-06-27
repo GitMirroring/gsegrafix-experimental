@@ -38,6 +38,12 @@
 #include "gsegraf.h"
 #include "gse-ui.h"
 
+#include <libgnomeprint/gnome-print.h>
+#include <libgnomeprint/gnome-print-job.h>
+#include <libgnomeprintui/gnome-print-dialog.h>
+#include <libgnomeprintui/gnome-print-job-preview.h>
+
+
 
 /* Declare external variables */
 extern char *window_title;
@@ -148,6 +154,8 @@ void FileOK ( GtkWidget *file_chooser )
    }
 
 
+static void PrintCalculate ( GnomePrintJob *job, GnomePrintContext *context, GdkPixbuf *pixbuf );
+
 void FilePrintPreviewHandler ( void )
    {
    /**************************************************************
@@ -254,7 +262,8 @@ void FilePrintHandler ( void )
    }
 
 
-void PrintCalculate ( GnomePrintJob *job, GnomePrintContext *context, GdkPixbuf *pixbuf )
+static void
+PrintCalculate ( GnomePrintJob *job, GnomePrintContext *context, GdkPixbuf *pixbuf )
    {
    /* Declare variables */
    gint rowstride, height, width;
