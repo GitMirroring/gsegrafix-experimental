@@ -1,0 +1,2 @@
+struct gse_ctx;
+void gse_context_destroy (struct gse_ctx *context);
