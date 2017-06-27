@@ -39,7 +39,7 @@ void PlotRectangles ( void )
    int i, nx, ny;
    unsigned int index, line_width;
    guint32 line_color;
-   double pi, deg2rad, x1_box, x2_box, y1_box, y2_box,
+   double x1_box, x2_box, y1_box, y2_box,
           xmin, xmax, ymin, ymax, xscale, yscale,
           x0, y0, width, height, angle, a, b,
           R[4], x[5], y[5];
@@ -62,12 +62,6 @@ void PlotRectangles ( void )
    fclose(fptr);
    if ( i == 0 )
       return;
-
-
-   /* Define constants */
-   pi = 4.0*atan(1.0);
-   deg2rad = pi/180.0;
-
 
    /* Get plot box minimum and maximum values */
    if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )

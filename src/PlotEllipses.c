@@ -39,7 +39,7 @@ void PlotEllipses ( void )
    int i, nx, ny, npts;
    unsigned int index, line_width;
    guint32 line_color;
-   double pi, deg2rad, x1_box, x2_box, y1_box, y2_box,
+   double x1_box, x2_box, y1_box, y2_box,
           xmin, xmax, ymin, ymax, xscale, yscale,
           x0, y0, width, height, angle, a, b, t,
           R[4], x[361], y[361];
@@ -62,11 +62,6 @@ void PlotEllipses ( void )
    fclose(fptr);
    if ( i == 0 )
       return;
-
-
-   /* Define constants */
-   pi = 4.0*atan(1.0);
-   deg2rad = pi/180.0;
 
 
    /* Get plot box minimum and maximum values */
@@ -168,7 +163,7 @@ void PlotEllipses ( void )
             /* Calculate unrotated ellipse */
             for ( i=1; i<=npts; i++ )
                {
-               t = 2.0*pi*(i - 1)/(npts - 1);
+               t = 2.0*M_PI*(i - 1)/(npts - 1);
                x[i-1] = x0 + a*cos(t);
                y[i-1] = y0 - b*sin(t);
                }
@@ -186,7 +181,7 @@ void PlotEllipses ( void )
             /* Calculate rotated ellipse */
             for ( i=1; i<=npts; i++ )
                {
-               t = 2.0*pi*(i - 1)/(npts - 1);
+               t = 2.0*M_PI*(i - 1)/(npts - 1);
                x[i-1] = x0 + (R[0]*a*cos(t) + R[1]*b*sin(t));
                y[i-1] = y0 - (R[2]*a*cos(t) + R[3]*b*sin(t));
                }

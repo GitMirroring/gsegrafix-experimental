@@ -53,10 +53,6 @@ void InitializeVariables ( void )
    static plot_param_3d_type plot_param_3d;
 
 
-   /* Define constants */
-   deg2rad = M_PI/180.0;
-
-
    /* Create pointers to structures */
    gse_context.p_window_data = &window_data;
    gse_context.p_plot_box_data = &plot_box_data;

@@ -30,7 +30,6 @@
 
 #include <gnome.h>
 
-
 /* Define structures */
 typedef struct
    {
@@ -90,8 +89,7 @@ typedef struct
 
 
 
-/* Declare constants */
-double deg2rad;
+#define deg2rad (M_PI / 180.0)
 
 struct gse_ctx
 {
