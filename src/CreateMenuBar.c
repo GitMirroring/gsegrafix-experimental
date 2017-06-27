@@ -93,11 +93,14 @@ void CreateMenuBar (struct gse_ctx *context)
    gtk_menu_shell_append(GTK_MENU_SHELL(file_menu), save_as_menu_item);
 
    print_preview_menu_item = gtk_image_menu_item_new_from_stock(GTK_STOCK_PRINT_PREVIEW, accel_g);
-   g_signal_connect(print_preview_menu_item, "activate", G_CALLBACK(FilePrintPreviewHandler), NULL);
+   g_signal_connect_swapped (print_preview_menu_item, "activate",
+			     G_CALLBACK(FilePrintPreviewHandler), context);
+   
    gtk_menu_shell_append(GTK_MENU_SHELL(file_menu), print_preview_menu_item);
 
    print_menu_item = gtk_image_menu_item_new_from_stock(GTK_STOCK_PRINT, accel_g);
-   g_signal_connect(print_menu_item, "activate", G_CALLBACK(FilePrintHandler), NULL);
+   g_signal_connect_swapped (print_menu_item, "activate",
+		    G_CALLBACK(FilePrintHandler), context);
    gtk_menu_shell_append(GTK_MENU_SHELL(file_menu), print_menu_item);
 
    close_menu_item = gtk_image_menu_item_new_from_stock(GTK_STOCK_CLOSE, accel_g);

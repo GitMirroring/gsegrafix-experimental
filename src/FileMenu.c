@@ -154,52 +154,52 @@ void FileOK ( GtkWidget *file_chooser )
    }
 
 
-static void PrintCalculate ( GnomePrintJob *job, GnomePrintContext *context, GdkPixbuf *pixbuf, struct gse_ctx *gse_context );
+static void PrintCalculate ( GnomePrintJob *job, GnomePrintContext *context, GdkPixbuf *pixbuf, struct gse_ctx *a_context );
 
-void FilePrintPreviewHandler ( void )
-   {
-   /**************************************************************
-    *
-    * Reference:
-    *    http://cvs.gnome.org/viewcvs/libgnomeprintui/examples/
-    *
-    **************************************************************/
+void
+FilePrintPreviewHandler (struct gse_ctx *a_context)
+{
+  /**************************************************************
+   *
+   * Reference:
+   *    http://cvs.gnome.org/viewcvs/libgnomeprintui/examples/
+   *
+   **************************************************************/
 
-   /* Declare variables */
-   GnomePrintJob *job;
-   GnomePrintContext *context;
-   GtkWidget *preview;
-
-
-   /* Load pixbuf */
-   GetWindowPixbuf();
+  /* Declare variables */
+  GnomePrintJob *job;
+  GnomePrintContext *print_context;
+  GtkWidget *preview;
 
 
-   /* Create print job and context */
-   job = gnome_print_job_new(NULL);
-   context = gnome_print_job_get_context(job);
+  /* Load pixbuf */
+  GetWindowPixbuf();
 
 
-   /* Calculate print variables */
-   PrintCalculate(job, context, gse_user_interface.pixbuf_window, &gse_context);
+  /* Create print job and context */
+  job = gnome_print_job_new(NULL);
+  print_context = gnome_print_job_get_context(job);
 
 
-   /* Create print preview */
-   preview = gnome_print_job_preview_new(job, (const guchar *) window_title);
-   gtk_widget_show(preview);
+  /* Calculate print variables */
+  PrintCalculate(job, print_context, gse_user_interface.pixbuf_window, a_context);
 
 
-   /* Destroy objects */
-   g_object_unref(G_OBJECT(context));
-   g_object_unref(G_OBJECT(job));
-   g_object_unref(G_OBJECT(gse_user_interface.pixbuf_window));
-
-   return;
-   }
+  /* Create print preview */
+  preview = gnome_print_job_preview_new(job, (const guchar *) window_title);
+  gtk_widget_show(preview);
 
 
-void FilePrintHandler ( void )
-   {
+  /* Destroy objects */
+  g_object_unref(G_OBJECT(print_context));
+  g_object_unref(G_OBJECT(job));
+  g_object_unref(G_OBJECT(gse_user_interface.pixbuf_window));
+}
+
+
+void
+FilePrintHandler (struct gse_ctx *context)
+{
    /**************************************************************
     *
     * Reference:
@@ -216,7 +216,7 @@ void FilePrintHandler ( void )
    /* Declare variables */
    int response;
    GnomePrintJob *job;
-   GnomePrintContext *context;
+   GnomePrintContext *print_context;
    GtkWidget *dialog, *preview;
 
 
@@ -226,7 +226,7 @@ void FilePrintHandler ( void )
 
    /* Create print job and context */
    job = gnome_print_job_new(NULL);
-   context = gnome_print_job_get_context(job);
+   print_context = gnome_print_job_get_context(job);
 
 
    /* Run print dialog */
@@ -238,7 +238,7 @@ void FilePrintHandler ( void )
 
 
    /* Calculate print variables */
-   PrintCalculate(job, context, gse_user_interface.pixbuf_window, &gse_context);
+   PrintCalculate(job, print_context, gse_user_interface.pixbuf_window, context);
 
 
    /* Check dialog response */
@@ -254,12 +254,10 @@ void FilePrintHandler ( void )
 
    /* Destroy objects */
    gtk_widget_destroy(dialog);
-   g_object_unref(G_OBJECT(context));
+   g_object_unref(G_OBJECT(print_context));
    g_object_unref(G_OBJECT(job));
    g_object_unref(G_OBJECT(gse_user_interface.pixbuf_window));
-
-   return;
-   }
+}
 
 
 static void
@@ -409,7 +407,6 @@ gse_context_destroy (struct gse_ctx *context)
      g_object_unref(context->pixbuf_zlabel);
    if ( G_IS_OBJECT(context->pixbuf_title) )
      g_object_unref(context->pixbuf_title);
-
 }
 
 void
