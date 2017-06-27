@@ -144,7 +144,7 @@ void FileOK ( GtkWidget *file_chooser )
          gtk_widget_destroy(GTK_WIDGET(file_chooser));
 
       /* Load pixbuf */
-      GetWindowPixbuf();
+      GetWindowPixbuf(&gse_context);
 
       /* Save window pixbuf to file */
       type++;
@@ -173,7 +173,7 @@ FilePrintPreviewHandler (struct gse_ctx *a_context)
 
 
   /* Load pixbuf */
-  GetWindowPixbuf();
+  GetWindowPixbuf(a_context);
 
 
   /* Create print job and context */
@@ -221,7 +221,7 @@ FilePrintHandler (struct gse_ctx *context)
 
 
    /* Load pixbuf */
-   GetWindowPixbuf();
+   GetWindowPixbuf(context);
 
 
    /* Create print job and context */

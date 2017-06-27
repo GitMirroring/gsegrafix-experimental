@@ -41,7 +41,7 @@ void EditCopyHandler ( void )
 
 
    /* Load pixbuf */
-   GetWindowPixbuf();
+   GetWindowPixbuf(&gse_context);
 
 
    /* Save pixbuf to clipboard */
@@ -52,7 +52,8 @@ void EditCopyHandler ( void )
    }
 
 
-void GetWindowPixbuf ( void )
+void
+GetWindowPixbuf (struct gse_ctx *context)
    {
    /* Declare variables */
    int width_image, height_image, xoffset_image, yoffset_image;
@@ -60,9 +61,9 @@ void GetWindowPixbuf ( void )
 
 
    /* Wait for canvas update */
-   gnome_canvas_get_scroll_region((GnomeCanvas*) gse_context.p_window_data->canvas,
+   gnome_canvas_get_scroll_region((GnomeCanvas*) context->p_window_data->canvas,
                                   &x1, &y1, &x2, &y2);
-   gnome_canvas_request_redraw((GnomeCanvas*) gse_context.p_window_data->canvas,
+   gnome_canvas_request_redraw((GnomeCanvas*) context->p_window_data->canvas,
                                roundint(x1), roundint(y1),
                                roundint(x2), roundint(y2));
    while ( gtk_events_pending() )
@@ -78,12 +79,12 @@ void GetWindowPixbuf ( void )
 
 
    /* Load window image into pixbuf */
-   width_image   = gse_context.p_window_data->width;
-   height_image  = gse_context.p_window_data->height - gse_context.height_menu_bar;
+   width_image   = context->p_window_data->width;
+   height_image  = context->p_window_data->height - context->height_menu_bar;
    xoffset_image = 0;
    yoffset_image = 0;
    gse_user_interface.pixbuf_window = gdk_pixbuf_get_from_drawable(NULL,
-                                                (GdkDrawable *) gse_context.p_window_data->canvas->window,
+                                                (GdkDrawable *) context->p_window_data->canvas->window,
                                                 NULL,
                                                 xoffset_image,
                                                 yoffset_image,
