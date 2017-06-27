@@ -101,6 +101,10 @@ AC_CHECK_FUNCS([atexit floor memset pow snprintf sqrt strchr strrchr])
 GNOME_MODULES="libgnomeui-2.0 >= 2.0.0"
 PKG_CHECK_MODULES(GNOME, $GNOME_MODULES)
 
+GNOME_PRINT_MODULES="libgnomeprintui-2.2 >= 2.0.0"
+PKG_CHECK_MODULES(GNOME_PRINT, $GNOME_PRINT_MODULES)
+
+
 # Generate files
 AC_CONFIG_FILES([Makefile src/Makefile])
 AC_OUTPUT

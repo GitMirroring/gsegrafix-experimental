@@ -24,17 +24,17 @@
 ################################################################################
 
 AM_CFLAGS = \
-   `pkg-config --cflags libgnomeui-2.0` \
-   `pkg-config --cflags libgnomeprintui-2.2` \
-   -DPREFIX=\""$(prefix)"\" \
-   -DDATADIR=\""$(prefix)/share"\" \
-   -DSYSCONFDIR=\""$(prefix)/etc"\" \
-   -DLIBDIR=\""$(prefix)/lib"\"\
-   -I$(top_srcdr)
+ $(GNOME_CFLAGS) \
+ $(GNOME_PRINT_CFLAGS) \
+ -DPREFIX=\""$(prefix)"\" \
+ -DDATADIR=\""$(prefix)/share"\" \
+ -DSYSCONFDIR=\""$(prefix)/etc"\" \
+ -DLIBDIR=\""$(prefix)/lib"\"\
+ -I$(top_srcdr)
 
 AM_LDFLAGS = \
-   `pkg-config --libs libgnomeui-2.0` \
-   `pkg-config --libs libgnomeprintui-2.2` \
+    $(GNOME_LIBS) \
+    $(GNOME_PRINT_LIBS) \
    -lm
 
 bin_PROGRAMS = gsegrafix gsegraf
