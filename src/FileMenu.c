@@ -334,79 +334,89 @@ void FileCloseHandler ( void )
    }
 
 
-void FreeMemory ( void )
-   {
-   free(window_title);
-   free(gse_context.line);
-   free(gse_context.string_get);
-   free(gse_context.nfilenames);
-   free(gse_context.nformats);
-   free(gse_context.filenames);
-   free(gse_context.formats);
-   free(gse_context.formats_mod);
-   free(gse_context.nlinebreak);
-   free(gse_context.plot_types);
-   free(gse_context.styleflags);
-   free(gse_context.stylechar1);
-   free(gse_context.stylechar2);
-   free(gse_context.stylecolor1);
-   free(gse_context.stylecolor2);
-   free(gse_context.alphacolor);
-   free(gse_context.stylesizes);
-   free(gse_context.zblack);
-   free(gse_context.zwhite);
-   free(gse_context.fill_colors_rgba);
-   free(gse_context.outline_colors_rgba);
-   free(gse_context.xlabel);
-   free(gse_context.ylabel);
-   free(gse_context.zlabel);
-   free(gse_context.title);
-   free(gse_context.bin_widths);
-   free(gse_context.bin_values);
-   free(gse_context.bin_refs);
-   free(gse_context.stemflags);
-   free(gse_context.stemvalues);
-   free(gse_context.meshcolors);
-   free(gse_context.contourcolors);
-   free(gse_user_interface.save_filename);
-   free(gse_context.background_image_file);
-   free(gse_context.ndata);
-   free(gse_context.xdata);
-   free(gse_context.ydata);
-   free(gse_context.zdata);
-   free(gse_context.nxmesh);
-   free(gse_context.nymesh);
-   free(gse_context.xmesh);
-   free(gse_context.ymesh);
-   free(gse_context.zmesh);
-   free(gse_context.nxcontour);
-   free(gse_context.nycontour);
-   free(gse_context.xcontour);
-   free(gse_context.ycontour);
-   free(gse_context.zcontour);
-   free(gse_context.nxcolor);
-   free(gse_context.nycolor);
-   free(gse_context.xcolor);
-   free(gse_context.ycolor);
-   free(gse_context.zcolor);
-   free(gse_context.font_name);
-   pango_font_description_free(gse_context.font_date_time);
-   pango_font_description_free(gse_context.font_legend);
-   pango_font_description_free(gse_context.font_text);
-   pango_font_description_free(gse_context.font_tick_labels);
-   pango_font_description_free(gse_context.font_axis_labels);
-   pango_font_description_free(gse_context.font_title);
+static void
+gse_context_destroy (struct gse_ctx *context)
+{
+   free(context->line);
+   free(context->string_get);
+   free(context->nfilenames);
+   free(context->nformats);
+   free(context->filenames);
+   free(context->formats);
+   free(context->formats_mod);
+   free(context->nlinebreak);
+   free(context->plot_types);
+   free(context->styleflags);
+   free(context->stylechar1);
+   free(context->stylechar2);
+   free(context->stylecolor1);
+   free(context->stylecolor2);
+   free(context->alphacolor);
+   free(context->stylesizes);
+   free(context->zblack);
+   free(context->zwhite);
+   free(context->fill_colors_rgba);
+   free(context->outline_colors_rgba);
+   free(context->xlabel);
+   free(context->ylabel);
+   free(context->zlabel);
+   free(context->title);
+   free(context->bin_widths);
+   free(context->bin_values);
+   free(context->bin_refs);
+   free(context->stemflags);
+   free(context->stemvalues);
+   free(context->meshcolors);
+   free(context->contourcolors);
+   free(context->background_image_file);
+   free(context->ndata);
+   free(context->xdata);
+   free(context->ydata);
+   free(context->zdata);
+   free(context->nxmesh);
+   free(context->nymesh);
+   free(context->xmesh);
+   free(context->ymesh);
+   free(context->zmesh);
+   free(context->nxcontour);
+   free(context->nycontour);
+   free(context->xcontour);
+   free(context->ycontour);
+   free(context->zcontour);
+   free(context->nxcolor);
+   free(context->nycolor);
+   free(context->xcolor);
+   free(context->ycolor);
+   free(context->zcolor);
+   free(context->font_name);
+
+   pango_font_description_free(context->font_date_time);
+   pango_font_description_free(context->font_legend);
+   pango_font_description_free(context->font_text);
+   pango_font_description_free(context->font_tick_labels);
+   pango_font_description_free(context->font_axis_labels);
+   pango_font_description_free(context->font_title);
+
    if ( G_IS_OBJECT(gse_user_interface.pixbuf_window) )
-      g_object_unref(gse_user_interface.pixbuf_window);
+     g_object_unref(gse_user_interface.pixbuf_window);
    if ( G_IS_OBJECT(gse_user_interface.pixbuf_logo) )
-      g_object_unref(gse_user_interface.pixbuf_logo);
-   if ( G_IS_OBJECT(gse_context.pixbuf_xlabel) )
-      g_object_unref(gse_context.pixbuf_xlabel);
-   if ( G_IS_OBJECT(gse_context.pixbuf_ylabel) )
-      g_object_unref(gse_context.pixbuf_ylabel);
-   if ( G_IS_OBJECT(gse_context.pixbuf_zlabel) )
-      g_object_unref(gse_context.pixbuf_zlabel);
-   if ( G_IS_OBJECT(gse_context.pixbuf_title) )
-      g_object_unref(gse_context.pixbuf_title);
-   }
+     g_object_unref(gse_user_interface.pixbuf_logo);
+   if ( G_IS_OBJECT(context->pixbuf_xlabel) )
+     g_object_unref(context->pixbuf_xlabel);
+   if ( G_IS_OBJECT(context->pixbuf_ylabel) )
+     g_object_unref(context->pixbuf_ylabel);
+   if ( G_IS_OBJECT(context->pixbuf_zlabel) )
+     g_object_unref(context->pixbuf_zlabel);
+   if ( G_IS_OBJECT(context->pixbuf_title) )
+     g_object_unref(context->pixbuf_title);
+
+}
+
+void
+FreeMemory ( void )
+{
+  gse_context_destroy (&gse_context);
+  free(window_title);
+  free(gse_user_interface.save_filename);
+}
 
