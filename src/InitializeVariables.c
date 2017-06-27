@@ -215,7 +215,6 @@ void InitializeVariables ( void )
    gse_context.minor_ticks_flag = 0;
    gse_context.coords_display_flag = 0;
    gse_context.contour_labels_flag = 0;
-   gse_context.close_flag = 0;
 
 
    /* Specify default font name */

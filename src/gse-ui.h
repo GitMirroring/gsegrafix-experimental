@@ -1,3 +1,4 @@
+
 struct gse_ui
 {
   GdkPixbuf *pixbuf_logo;
@@ -6,6 +7,8 @@ struct gse_ui
   /* The filename to which the a copy is to be saved */
   char *save_filename;
 
+  int close_flag;
+  
   GnomeApp *window;
 
   GtkWidget *canvas;

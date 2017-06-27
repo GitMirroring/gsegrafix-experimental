@@ -148,7 +148,7 @@ double font_size_date_time,
 
   /* Declare plot-parameter variables and pointers */
   int maxline, ilocale, *nfilenames, *nformats, *styleflags, axis_limits[6],
-    minor_ticks_flag, ncontours, *ninterp, close_flag, background_image_style;
+    minor_ticks_flag, ncontours, *ninterp, background_image_style;
 
   char *formats_mod,  *plot_types, *stylechar1, *stylechar2, gridchar1, gridchar2;
 

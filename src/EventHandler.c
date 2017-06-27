@@ -428,7 +428,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
             /* printf("complete\n"); */
 
             /* Close plot window */
-            if ( context->close_flag == 1 )
+            if ( gse_user_interface.close_flag == 1 )
                {
                gtk_main_quit();
                }

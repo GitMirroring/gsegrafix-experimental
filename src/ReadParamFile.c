@@ -1009,7 +1009,7 @@ void ReadParamFile ( void )
             {
             gse_user_interface.save_filename = xmalloc(size + 1);
             strcpy(gse_user_interface.save_filename, string);
-            gse_context.close_flag = 1;
+            gse_user_interface.close_flag = 1;
             }
          }
 
