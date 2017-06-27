@@ -202,11 +202,6 @@ double font_size_date_time,
     *pixbuf_ylabel,
     *pixbuf_zlabel,
     *pixbuf_title;
-
-
-  /* Declare menu bar variables */
-  int height_menu_bar;
-  GtkMenuBar *menu_bar;
 };
 
 

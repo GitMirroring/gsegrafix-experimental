@@ -47,7 +47,8 @@ void DrawDateTime ( void )
    x1 = gse_context.p_window_data->x;
    x2 = gse_context.p_window_data->width;
    y1 = gse_context.p_window_data->y;
-   y2 = gse_context.p_window_data->height - gse_context.height_menu_bar;
+
+   y2 = gse_context.p_window_data->height - 24;
 
 
    /* Define anchor and text position */

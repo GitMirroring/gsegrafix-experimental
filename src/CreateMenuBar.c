@@ -30,6 +30,7 @@
 #include "EditMenu.h"
 #include "ViewMenu.h"
 #include "gsegraf.h"
+#include "gse-ui.h"
 
 
 /* Declare external variable */
@@ -62,7 +63,7 @@ void CreateMenuBar (struct gse_ctx *context)
 
 
    /* Create menu bar */
-   context->menu_bar = g_object_new(GTK_TYPE_MENU_BAR, NULL);
+   gse_user_interface.menu_bar = g_object_new(GTK_TYPE_MENU_BAR, NULL);
 
 
    /* Create menu items */
@@ -70,10 +71,10 @@ void CreateMenuBar (struct gse_ctx *context)
    edit = gtk_menu_item_new_with_mnemonic("_Edit");
    view = gtk_menu_item_new_with_mnemonic("_View");
    help = gtk_menu_item_new_with_mnemonic("_Help");
-   gtk_menu_shell_append(GTK_MENU_SHELL(context->menu_bar), file);
-   gtk_menu_shell_append(GTK_MENU_SHELL(context->menu_bar), edit);
-   gtk_menu_shell_append(GTK_MENU_SHELL(context->menu_bar), view);
-   gtk_menu_shell_append(GTK_MENU_SHELL(context->menu_bar), help);
+   gtk_menu_shell_append(GTK_MENU_SHELL(gse_user_interface.menu_bar), file);
+   gtk_menu_shell_append(GTK_MENU_SHELL(gse_user_interface.menu_bar), edit);
+   gtk_menu_shell_append(GTK_MENU_SHELL(gse_user_interface.menu_bar), view);
+   gtk_menu_shell_append(GTK_MENU_SHELL(gse_user_interface.menu_bar), help);
 
    
    /* Create submenus */
@@ -173,8 +174,8 @@ void CreateMenuBar (struct gse_ctx *context)
 
 
    /* Add menu bar to window and show */
-   gnome_app_set_menus(window, context->menu_bar);
-   gtk_widget_show_all(GTK_WIDGET(context->menu_bar));
+   gnome_app_set_menus(window, gse_user_interface.menu_bar);
+   gtk_widget_show_all(GTK_WIDGET(gse_user_interface.menu_bar));
 
    return;
    }

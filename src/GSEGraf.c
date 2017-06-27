@@ -194,7 +194,8 @@ int main ( int argc, char *argv[] )
 
    /* Get menu-bar height */
    /* height_menu_bar = 25 (Fedora 8) */
-   gse_context.height_menu_bar = GTK_WIDGET(gse_context.menu_bar)->allocation.height;
+   gse_user_interface.height_menu_bar
+     = GTK_WIDGET(gse_user_interface.menu_bar)->allocation.height;
 
 
    /* Start application */

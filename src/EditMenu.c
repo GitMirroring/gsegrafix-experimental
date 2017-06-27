@@ -78,7 +78,7 @@ GetWindowPixbuf (struct gse_ctx *context)
 
    /* Load window image into pixbuf */
    width_image   = context->p_window_data->width;
-   height_image  = context->p_window_data->height - context->height_menu_bar;
+   height_image  = context->p_window_data->height - gse_user_interface.height_menu_bar;
    xoffset_image = 0;
    yoffset_image = 0;
    gse_user_interface.pixbuf_window = gdk_pixbuf_get_from_drawable(NULL,

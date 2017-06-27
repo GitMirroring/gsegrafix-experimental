@@ -63,6 +63,7 @@
 #include "DrawTickMarks3d.h"
 #include <math.h>
 #include "gsegraf.h"
+#include "gse-ui.h"
 
 #include <gtk/gtk.h>
 
@@ -757,7 +758,7 @@ ViewCoordsDisplayHandler (struct gse_ctx *context)
       context->text_xy_coords_data = gnome_canvas_item_new(context->group,
                                                   GNOME_TYPE_CANVAS_TEXT,
                                                   "x", 10.0,
-                                                  "y", context->p_window_data->height - context->height_menu_bar - 10.0,
+                                                  "y", context->p_window_data->height - gse_user_interface.height_menu_bar - 10.0,
                                                   "anchor", GTK_ANCHOR_SOUTH_WEST,
                                                   "justification", GTK_JUSTIFY_LEFT,
                                                   "font-desc", context->font_text,

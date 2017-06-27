@@ -5,6 +5,12 @@ struct gse_ui
 
   /* The filename to which the a copy is to be saved */
   char *save_filename;
+
+
+
+  /* Declare menu bar variables */
+  int height_menu_bar;
+  GtkMenuBar *menu_bar;
 };
 
 
