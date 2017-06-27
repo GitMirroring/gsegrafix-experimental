@@ -169,5 +169,6 @@ ZoomOut.h \
 gse-context.c \
 gse-context.h \
 gsegraf.h \
-gsegrafix.h
+gsegrafix.h \
+gse-ui.h
 
