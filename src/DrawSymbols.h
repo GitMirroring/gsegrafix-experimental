@@ -1,0 +1,25 @@
+#include <glib.h>
+#include <gnome.h>
+
+/* DrawSymbols.c */
+void     DrawLine ( GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int line_width );
+void     DrawDashedLine ( GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int line_width );
+void     DrawDottedLine ( GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int size );
+void     DrawCircle ( double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, unsigned int size );
+void     DrawTriangle ( double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, unsigned int size );
+void     DrawSquare ( double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, unsigned int size );
+void     DrawDiamond ( double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, unsigned int size );
+void     DrawPentagon ( double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, unsigned int size );
+void     DrawHexagon ( double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, unsigned int size );
+void     DrawPlus ( double x, double y, guint32 fill_color_rgba, unsigned int size );
+void     DrawX ( double x, double y, guint32 fill_color_rgba, unsigned int size );
+void     DrawStar ( double x, double y, guint32 fill_color_rgba, unsigned int size );
+void     DrawAsterisk ( double x, double y, guint32 fill_color_rgba, unsigned int size );
+void     DrawBar ( double x1, double y1, double x2, double y2,
+                   guint32 fill_color_rgba, guint32 outline_color_rgba );
+void     DrawMesh ( double x1, double y1, double x2, double y2,
+                    guint32 fill_color_rgba, guint32 outline_color_rgba, int flag );
+void     DrawContour ( double x1, double y1, double x2, double y2,
+                       guint32 fill_color_rgba, guint32 outline_color_rgba, int flag );
+void     DrawColorPlot ( double x1, double y1, double x2, double y2 );
+

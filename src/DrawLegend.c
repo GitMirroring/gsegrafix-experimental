@@ -28,6 +28,11 @@
 *
 *******************************************************************************/
 
+#include "DrawLegend.h"
+#include "Misc.h"
+#include "Dialogs.h"
+#include "GetWindowCoords.h"
+#include "DrawSymbols.h"
 
 #include "gsegraf.h"
 
@@ -61,32 +66,32 @@ void DrawLegend ( void )
 
 
    /* Get plot box minimum and maximum values */
-   x1_box = p_plot_box_data->xmin;
-   x2_box = p_plot_box_data->xmax;
-   y1_box = p_plot_box_data->ymin;
-   y2_box = p_plot_box_data->ymax;
+   x1_box = gse_context.p_plot_box_data->xmin;
+   x2_box = gse_context.p_plot_box_data->xmax;
+   y1_box = gse_context.p_plot_box_data->ymin;
+   y2_box = gse_context.p_plot_box_data->ymax;
 
 
    /* Get number of legend lines */
    nlines = 0;
-   fptr = fopen(p_param_file, "r");
+   fptr = fopen(gse_context.p_param_file, "r");
    file_position = ftell(fptr);
-   while ( fgets(line, maxline, fptr) != NULL )
+   while ( fgets(gse_context.line, gse_context.maxline, fptr) != NULL )
       {
-      if ( strncmp(line, "legend_string", 13) == 0 )
+      if ( strncmp(gse_context.line, "legend_string", 13) == 0 )
          {
          nlines++;
          file_position_1 = file_position;
-         while ( fgets(line, maxline, fptr) != NULL )
+         while ( fgets(gse_context.line, gse_context.maxline, fptr) != NULL )
             {
-            if ( strncmp(line, "legend_string", 13) == 0 )
+            if ( strncmp(gse_context.line, "legend_string", 13) == 0 )
                nlines++;
             else
                break;
             }
          break;
          }
-      else if ( strncmp(line, "#####", 5) == 0 )
+      else if ( strncmp(gse_context.line, "#####", 5) == 0 )
           break;
       else
          file_position = ftell(fptr);
@@ -100,9 +105,9 @@ void DrawLegend ( void )
    nchar = 0;
    for ( i=1; i<= nlines; i++ )
       {
-      fgets(line, maxline, fptr);
-      size = strlen(&line[13]);
-      if ( (string = get_string(&line[13], &i1_str, &i2_str, &size, 1)) != NULL )
+      fgets(gse_context.line, gse_context.maxline, fptr);
+      size = strlen(&gse_context.line[13]);
+      if ( (string = get_string(&gse_context.line[13], &i1_str, &i2_str, &size, 1)) != NULL )
          nchar = nchar + size + 1;
       }
 
@@ -114,9 +119,9 @@ void DrawLegend ( void )
    index = 0;
    for ( i=1; i<= nlines; i++ )
       {
-      fgets(line, maxline, fptr);
-      size = strlen(&line[13]);
-      if ( (string = get_string(&line[13], &i1_str, &i2_str, &size, 1)) != NULL )
+      fgets(gse_context.line, gse_context.maxline, fptr);
+      size = strlen(&gse_context.line[13]);
+      if ( (string = get_string(&gse_context.line[13], &i1_str, &i2_str, &size, 1)) != NULL )
          {
          strcpy(&legend_str[index], string);
          index = index + size + 1;
@@ -130,20 +135,20 @@ void DrawLegend ( void )
    memset(legend_coords_flag, 0, sizeof(legend_coords_flag));
    for ( i=1; i<=2; i++ )
       {
-      if ( fgets(line, maxline, fptr) != NULL )
+      if ( fgets(gse_context.line, gse_context.maxline, fptr) != NULL )
          {
-         if ( strncmp(line, "legend_coords_abs", 17) == 0 ||
-              strncmp(line, "legend_coords_rel", 17) == 0 )
+         if ( strncmp(gse_context.line, "legend_coords_abs", 17) == 0 ||
+              strncmp(gse_context.line, "legend_coords_rel", 17) == 0 )
             {
-            if ( (strcmp(p_plot_param->axis_type, "3d") != 0 &&
-                  strncmp(line, "legend_coords_abs", 17) == 0 &&
-                  sscanf(&line[17], "%lf %lf", &xlegend, &ylegend) == 2) ||
-                 (strcmp(p_plot_param->axis_type, "3d") == 0 &&
-                  strncmp(line, "legend_coords_abs", 17) == 0 &&
-                  sscanf(&line[17], "%lf %lf %lf", &xlegend, &ylegend, &zlegend) == 3) ||
-                 (strncmp(line, "legend_coords_rel", 17) == 0 &&
-                  sscanf(&line[17], "%lf %lf", &xlegend, &ylegend) == 2) )
-               strncpy(legend_coords_flag, &line[14], 3);
+            if ( (strcmp(gse_context.p_plot_param->axis_type, "3d") != 0 &&
+                  strncmp(gse_context.line, "legend_coords_abs", 17) == 0 &&
+                  sscanf(&gse_context.line[17], "%lf %lf", &xlegend, &ylegend) == 2) ||
+                 (strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 &&
+                  strncmp(gse_context.line, "legend_coords_abs", 17) == 0 &&
+                  sscanf(&gse_context.line[17], "%lf %lf %lf", &xlegend, &ylegend, &zlegend) == 3) ||
+                 (strncmp(gse_context.line, "legend_coords_rel", 17) == 0 &&
+                  sscanf(&gse_context.line[17], "%lf %lf", &xlegend, &ylegend) == 2) )
+               strncpy(legend_coords_flag, &gse_context.line[14], 3);
 
             else
                {
@@ -154,11 +159,11 @@ void DrawLegend ( void )
                }
             }
 
-         else if ( strncmp(line, "legend_anchor", 13) == 0 )
+         else if ( strncmp(gse_context.line, "legend_anchor", 13) == 0 )
             {
             memset(anchor, 0, sizeof(anchor));
-            size = strlen(&line[13]);
-            if ( (string = get_string(&line[13], &i1_str, &i2_str, &size, 0)) != NULL )
+            size = strlen(&gse_context.line[13]);
+            if ( (string = get_string(&gse_context.line[13], &i1_str, &i2_str, &size, 0)) != NULL )
                strncpy(&anchor[0], string, 9);
             else
                {
@@ -180,12 +185,12 @@ void DrawLegend ( void )
       }
 
 
-   /* Specify legend text parent group and font properties */
-   text = gnome_canvas_item_new(group,
+   /* Specify legend text parent gse_context.group and font properties */
+   text = gnome_canvas_item_new(gse_context.group,
                                 GNOME_TYPE_CANVAS_TEXT,
                                 "text", legend_str,
-                                "font-desc", font_legend,
-                                "fill_color_rgba", canvas_fg_color,
+                                "font-desc", gse_context.font_legend,
+                                "fill_color_rgba", gse_context.canvas_fg_color,
                                 NULL);
 
 
@@ -268,7 +273,7 @@ void DrawLegend ( void )
 
    if ( strcmp(legend_coords_flag, "abs") == 0 )
       {
-      if ( strcmp(p_plot_param->axis_type, "3d") == 0 )
+      if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
          {
          plot_coords[0] = xlegend;
          plot_coords[1] = ylegend;
@@ -323,83 +328,83 @@ void DrawLegend ( void )
 
 
    /* Draw symbols */
-   nplots = p_plot_param->nplots;
+   nplots = gse_context.p_plot_param->nplots;
    index_plot_types = 0;
    imesh = 0;
    icontour = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strcmp(&plot_types[index_plot_types], "points")    == 0 ||
-           strcmp(&plot_types[index_plot_types], "histogram") == 0 )
+      if ( strcmp(&gse_context.plot_types[index_plot_types], "points")    == 0 ||
+           strcmp(&gse_context.plot_types[index_plot_types], "histogram") == 0 )
          {
          /* Draw line */
-         if ( stylechar1[iplot-1] == 'l' )
+         if ( gse_context.stylechar1[iplot-1] == 'l' )
             {
             points = gnome_canvas_points_new(2);
             points->coords[0] = xanchor_symbol;
             points->coords[1] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
             points->coords[2] = xanchor_symbol + 60.0;
             points->coords[3] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-            DrawLine(points, fill_colors_rgba[iplot-1], stylesizes[iplot-1]);
+            DrawLine(points, gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1]);
             gnome_canvas_points_unref(points);
             }
 
 
          /* Draw dashed line */
-         else if ( stylechar1[iplot-1] == 'd' )
+         else if ( gse_context.stylechar1[iplot-1] == 'd' )
             {
             points = gnome_canvas_points_new(2);
             points->coords[0] = xanchor_symbol;
             points->coords[1] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
             points->coords[2] = xanchor_symbol + 60.0;
             points->coords[3] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-            DrawDashedLine(points, fill_colors_rgba[iplot-1], stylesizes[iplot-1]);
+            DrawDashedLine(points, gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1]);
             gnome_canvas_points_unref(points);
             }
 
 
          /* Draw dotted line */
-         else if ( stylechar1[iplot-1] == '.' )
+         else if ( gse_context.stylechar1[iplot-1] == '.' )
             {
             points = gnome_canvas_points_new(2);
             points->coords[0] = xanchor_symbol;
             points->coords[1] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
             points->coords[2] = xanchor_symbol + 60.0;
             points->coords[3] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-            DrawDottedLine(points, fill_colors_rgba[iplot-1], stylesizes[iplot-1]);
+            DrawDottedLine(points, gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1]);
             gnome_canvas_points_unref(points);
             }
 
 
          /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
-         else if ( (pchar = strchr(symbol_string1, stylechar1[iplot-1])) != NULL )
+         else if ( (pchar = strchr(symbol_string1, gse_context.stylechar1[iplot-1])) != NULL )
             {
             ifunc = pchar - symbol_string1;
             for ( i=1; i<=3; i++ )
                {
                x = xanchor_symbol + 10.0 + (i-1)*20.0;
                y = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-               symbol_func1[ifunc](x, y, fill_colors_rgba[iplot-1], outline_colors_rgba[iplot-1],
-                                   stylesizes[iplot-1]);
+               symbol_func1[ifunc](x, y, gse_context.fill_colors_rgba[iplot-1], gse_context.outline_colors_rgba[iplot-1],
+                                   gse_context.stylesizes[iplot-1]);
                }
             }
 
 
          /* Draw symbols in symbol_string2 ("+xra") */
-         else if ( (pchar = strchr(symbol_string2, stylechar1[iplot-1])) != NULL )
+         else if ( (pchar = strchr(symbol_string2, gse_context.stylechar1[iplot-1])) != NULL )
             {
             ifunc = pchar - symbol_string2;
             for ( i=1; i<=3; i++ )
                {
                x = xanchor_symbol + 10.0 + (i-1)*20.0;
                y = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-               symbol_func2[ifunc](x, y, fill_colors_rgba[iplot-1], stylesizes[iplot-1]);
+               symbol_func2[ifunc](x, y, gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1]);
                }
             }
 
 
          /* Draw bars */
-         else if ( stylechar1[iplot-1] == 'b' || stylechar1[iplot-1] == 'B' )
+         else if ( gse_context.stylechar1[iplot-1] == 'b' || gse_context.stylechar1[iplot-1] == 'B' )
             {
             for ( i=1; i<=3; i++ )
                {
@@ -411,14 +416,14 @@ void DrawLegend ( void )
                y1 = y + 6.0;
                y2 = y - dy_bar[i-1];
 
-               DrawBar(x1+1.0, y1, x2-1.0, y2, fill_colors_rgba[iplot-1], outline_colors_rgba[iplot-1]);
-               DrawBar(x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, canvas_bg_color);
+               DrawBar(x1+1.0, y1, x2-1.0, y2, gse_context.fill_colors_rgba[iplot-1], gse_context.outline_colors_rgba[iplot-1]);
+               DrawBar(x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, gse_context.canvas_bg_color);
                }
             }
          }
 
 
-      else if ( strcmp(&plot_types[index_plot_types], "mesh") == 0 )
+      else if ( strcmp(&gse_context.plot_types[index_plot_types], "mesh") == 0 )
          {
          imesh++;
          x1 = xanchor_symbol;
@@ -426,24 +431,24 @@ void DrawLegend ( void )
          x2 = xanchor_symbol + 60.0;
          y2 = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
 
-         if ( styleflags[iplot-1] == 2 || styleflags[iplot-1] == 4 )
+         if ( gse_context.styleflags[iplot-1] == 2 || gse_context.styleflags[iplot-1] == 4 )
             {
-            if ( (pchar = strchr(color_string, stylechar1[iplot-1])) != NULL )
+            if ( (pchar = strchr(color_string, gse_context.stylechar1[iplot-1])) != NULL )
                {
                index = pchar - &color_string[0];
-               DrawMesh(x1, y1, x2, y2, color_rgba[index], meshcolors[imesh-1], styleflags[iplot-1]);
+               DrawMesh(x1, y1, x2, y2, gse_context.color_rgba[index], gse_context.meshcolors[imesh-1], gse_context.styleflags[iplot-1]);
                }
             }
 
-         else if ( styleflags[iplot-1] == 5 || styleflags[iplot-1] == 6 )
-            DrawMesh(x1, y1, x2, y2, stylecolor1[iplot-1], meshcolors[imesh-1], styleflags[iplot-1]);
+         else if ( gse_context.styleflags[iplot-1] == 5 || gse_context.styleflags[iplot-1] == 6 )
+            DrawMesh(x1, y1, x2, y2, gse_context.stylecolor1[iplot-1], gse_context.meshcolors[imesh-1], gse_context.styleflags[iplot-1]);
 
-         else if ( styleflags[iplot-1] == 7 )
-            DrawMesh(x1, y1, x2, y2, alphacolor[iplot-1], meshcolors[imesh-1], styleflags[iplot-1]);
+         else if ( gse_context.styleflags[iplot-1] == 7 )
+            DrawMesh(x1, y1, x2, y2, gse_context.alphacolor[iplot-1], gse_context.meshcolors[imesh-1], gse_context.styleflags[iplot-1]);
          }
 
 
-      else if ( strcmp(&plot_types[index_plot_types], "contour") == 0 )
+      else if ( strcmp(&gse_context.plot_types[index_plot_types], "contour") == 0 )
          {
          icontour++;
          x1 = xanchor_symbol;
@@ -451,47 +456,47 @@ void DrawLegend ( void )
          x2 = xanchor_symbol + 60.0;
          y2 = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
 
-         if ( styleflags[iplot-1] == 1 )
+         if ( gse_context.styleflags[iplot-1] == 1 )
             {
             /* 2d contour plot */
-            if ( (pchar = strchr(color_string, stylechar1[iplot-1])) != NULL )
+            if ( (pchar = strchr(color_string, gse_context.stylechar1[iplot-1])) != NULL )
                {
                index = pchar - &color_string[0];
-               DrawContour(x1, y1, x2, y2, color_rgba[index], 0xFFFFFF00, styleflags[iplot-1]);
+               DrawContour(x1, y1, x2, y2, gse_context.color_rgba[index], 0xFFFFFF00, gse_context.styleflags[iplot-1]);
                }
             }
 
-         else if ( styleflags[iplot-1] == 3 )
+         else if ( gse_context.styleflags[iplot-1] == 3 )
             {
             /* 2d contour plot */
-            DrawContour(x1, y1, x2, y2, stylecolor1[iplot-1], 0xFFFFFF00, styleflags[iplot-1]);
+            DrawContour(x1, y1, x2, y2, gse_context.stylecolor1[iplot-1], 0xFFFFFF00, gse_context.styleflags[iplot-1]);
             }
 
-         else if ( styleflags[iplot-1] == 7 )
+         else if ( gse_context.styleflags[iplot-1] == 7 )
             {
             /* 2d contour plot */
-            DrawContour(x1, y1, x2, y2, color_rgba[3], 0xFFFFFF00, styleflags[iplot-1]);
+            DrawContour(x1, y1, x2, y2, gse_context.color_rgba[3], 0xFFFFFF00, gse_context.styleflags[iplot-1]);
             }
 
-         else if ( styleflags[iplot-1] == 2 || styleflags[iplot-1] == 4 )
+         else if ( gse_context.styleflags[iplot-1] == 2 || gse_context.styleflags[iplot-1] == 4 )
             {
             /* 3d contour plot */
-            if ( (pchar = strchr(color_string, stylechar1[iplot-1])) != NULL )
+            if ( (pchar = strchr(color_string, gse_context.stylechar1[iplot-1])) != NULL )
                {
                index = pchar - &color_string[0];
-               DrawContour(x1, y1, x2, y2, color_rgba[index], contourcolors[icontour-1], styleflags[iplot-1]);
+               DrawContour(x1, y1, x2, y2, gse_context.color_rgba[index], gse_context.contourcolors[icontour-1], gse_context.styleflags[iplot-1]);
                }
             }
 
-         else if ( styleflags[iplot-1] == 5 || styleflags[iplot-1] == 6 )
+         else if ( gse_context.styleflags[iplot-1] == 5 || gse_context.styleflags[iplot-1] == 6 )
             {
             /* 3d contour plot */
-            DrawContour(x1, y1, x2, y2, stylecolor1[iplot-1], contourcolors[icontour-1], styleflags[iplot-1]);
+            DrawContour(x1, y1, x2, y2, gse_context.stylecolor1[iplot-1], gse_context.contourcolors[icontour-1], gse_context.styleflags[iplot-1]);
             }
          }
 
 
-      else if ( strcmp(&plot_types[index_plot_types], "color") == 0 )
+      else if ( strcmp(&gse_context.plot_types[index_plot_types], "color") == 0 )
          {
          x1 = xanchor_symbol;
          y1 = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
@@ -524,7 +529,7 @@ void background_legend ( char *legend_str, double height_lines, double x1, doubl
 
 
    /* Get lengths of text lines and draw text background */
-   x = p_window_data->width/2.0;
+   x = gse_context.p_window_data->width/2.0;
    y = 10.0;
    i = 0;
    i1 = 0;
@@ -538,13 +543,13 @@ void background_legend ( char *legend_str, double height_lines, double x1, doubl
 
          if ( strlen(&legend_str[i1]) > 0 )
             {
-            text = gnome_canvas_item_new(group,
+            text = gnome_canvas_item_new(gse_context.group,
                                          GNOME_TYPE_CANVAS_TEXT,
                                          "text", &legend_str[i1],
                                          "x", x,
                                          "y", y,
                                          "anchor", GTK_ANCHOR_NORTH,
-                                         "font-desc", font_legend,
+                                         "font-desc", gse_context.font_legend,
                                          "fill_color_rgba", 0xFFFFFF00,
                                          NULL);
             gnome_canvas_item_get_bounds(text, &x1rec, &y1rec, &x2rec, &y2rec);
@@ -554,14 +559,14 @@ void background_legend ( char *legend_str, double height_lines, double x1, doubl
             x22 = x1 + 70.0 + x2rec - x1rec + 1.0;
             y11 = y1 + (nline - 1)*height_lines;
             y22 = y11 + height_lines + 1.0;
-            rectangle = gnome_canvas_item_new(group,
+            rectangle = gnome_canvas_item_new(gse_context.group,
                                               GNOME_TYPE_CANVAS_RECT,
                                               "x1", x11,
                                               "x2", x22,
                                               "y1", y11,
                                               "y2", y22,
-                                              "fill_color_rgba", canvas_bg_color,
-                                              "outline_color_rgba", canvas_bg_color,
+                                              "fill_color_rgba", gse_context.canvas_bg_color,
+                                              "outline_color_rgba", gse_context.canvas_bg_color,
                                               "width_pixels", 1,
                                               NULL);
             }

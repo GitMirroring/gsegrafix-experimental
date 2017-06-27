@@ -24,6 +24,25 @@
 *
 *******************************************************************************/
 
+#include "ZoomIn.h"
+#include "AxisLimits.h"
+#include "AxesEqual.h"
+#include "DrawBackgroundImage.h"
+#include "DrawGrid2d.h"
+#include "DrawGridLog.h"
+#include "PlotRectangles.h"
+#include "PlotEllipses.h"
+#include "DrawLegend.h"
+#include "DrawImage.h"
+#include "DrawDateTime.h"
+#include "DrawText.h"
+#include "PlotLines.h"
+#include "PlotSymbols.h"
+#include "PlotData2d.h"
+#include "DrawTickLabels2d.h"
+#include "DrawTickLabelsLog.h"
+#include "DrawAxisLabels.h"
+
 
 #include <math.h>
 #include "gsegraf.h"
@@ -40,38 +59,38 @@ void ZoomIn ( double x1_window, double y1_window, double x2_window, double y2_wi
 
 
    /* Get plot box minimum and maximum values */
-   x1_box = p_plot_box_data->xmin;
-   x2_box = p_plot_box_data->xmax;
-   y1_box = p_plot_box_data->ymin;
-   y2_box = p_plot_box_data->ymax;
+   x1_box = gse_context.p_plot_box_data->xmin;
+   x2_box = gse_context.p_plot_box_data->xmax;
+   y1_box = gse_context.p_plot_box_data->ymin;
+   y2_box = gse_context.p_plot_box_data->ymax;
 
 
    /* Get axis minimum and maximum values */
-   nxvalues = p_ticklabels->nxvalues;
-   nyvalues = p_ticklabels->nyvalues;
-   nzvalues = p_ticklabels->nzvalues;
-   xmin = p_ticklabels->xvalues[0];
-   xmax = p_ticklabels->xvalues[nxvalues-1];
-   ymin = p_ticklabels->yvalues[0];
-   ymax = p_ticklabels->yvalues[nyvalues-1];
-   zmin = p_ticklabels->zvalues[0];
-   zmax = p_ticklabels->zvalues[nzvalues-1];
-   xmin = xmin - p_ticklabels->xoffset1;
-   xmax = xmax + p_ticklabels->xoffset2;
-   ymin = ymin - p_ticklabels->yoffset1;
-   ymax = ymax + p_ticklabels->yoffset2;
-   zmin = zmin - p_ticklabels->zoffset1;
-   zmax = zmax + p_ticklabels->zoffset2;
+   nxvalues = gse_context.p_ticklabels->nxvalues;
+   nyvalues = gse_context.p_ticklabels->nyvalues;
+   nzvalues = gse_context.p_ticklabels->nzvalues;
+   xmin = gse_context.p_ticklabels->xvalues[0];
+   xmax = gse_context.p_ticklabels->xvalues[nxvalues-1];
+   ymin = gse_context.p_ticklabels->yvalues[0];
+   ymax = gse_context.p_ticklabels->yvalues[nyvalues-1];
+   zmin = gse_context.p_ticklabels->zvalues[0];
+   zmax = gse_context.p_ticklabels->zvalues[nzvalues-1];
+   xmin = xmin - gse_context.p_ticklabels->xoffset1;
+   xmax = xmax + gse_context.p_ticklabels->xoffset2;
+   ymin = ymin - gse_context.p_ticklabels->yoffset1;
+   ymax = ymax + gse_context.p_ticklabels->yoffset2;
+   zmin = zmin - gse_context.p_ticklabels->zoffset1;
+   zmax = zmax + gse_context.p_ticklabels->zoffset2;
 
-   if ( strcmp(p_plot_param->axis_type, "semilogx") == 0 ||
-        strcmp(p_plot_param->axis_type, "loglog")   == 0 )
+   if ( strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0 ||
+        strcmp(gse_context.p_plot_param->axis_type, "loglog")   == 0 )
       {
       xmin = floor(xmin);
       xmax = ceil(xmax);
       }
 
-   if ( strcmp(p_plot_param->axis_type, "semilogy") == 0 ||
-        strcmp(p_plot_param->axis_type, "loglog")   == 0 )
+   if ( strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0 ||
+        strcmp(gse_context.p_plot_param->axis_type, "loglog")   == 0 )
       {
       ymin = floor(ymin);
       ymax = ceil(ymax);
@@ -90,61 +109,61 @@ void ZoomIn ( double x1_window, double y1_window, double x2_window, double y2_wi
    /* Save new data minimum and maximum values */
    if ( x1 < x2 )
       {
-      p_data_min_max->xmin = x1;
-      p_data_min_max->xmax = x2;
+      gse_context.p_data_min_max->xmin = x1;
+      gse_context.p_data_min_max->xmax = x2;
       }
    else
       {
-      p_data_min_max->xmin = x2;
-      p_data_min_max->xmax = x1;
+      gse_context.p_data_min_max->xmin = x2;
+      gse_context.p_data_min_max->xmax = x1;
       }
 
    if ( y1 < y2 )
       {
-      p_data_min_max->ymin = y1;
-      p_data_min_max->ymax = y2;
+      gse_context.p_data_min_max->ymin = y1;
+      gse_context.p_data_min_max->ymax = y2;
       }
    else
       {
-      p_data_min_max->ymin = y2;
-      p_data_min_max->ymax = y1;
+      gse_context.p_data_min_max->ymin = y2;
+      gse_context.p_data_min_max->ymax = y1;
       }
 
-   p_data_min_max->zmin = zmin;
-   p_data_min_max->zmax = zmax;
+   gse_context.p_data_min_max->zmin = zmin;
+   gse_context.p_data_min_max->zmax = zmax;
 
 
    /* Set tick-label offsets to zero */
-   p_ticklabels->xoffset1 = 0.0;
-   p_ticklabels->xoffset2 = 0.0;
-   p_ticklabels->yoffset1 = 0.0;
-   p_ticklabels->yoffset2 = 0.0;
+   gse_context.p_ticklabels->xoffset1 = 0.0;
+   gse_context.p_ticklabels->xoffset2 = 0.0;
+   gse_context.p_ticklabels->yoffset1 = 0.0;
+   gse_context.p_ticklabels->yoffset2 = 0.0;
 
 
    /* Turn axis limits off */
    for ( i=1; i<=4; i++ )
-      axis_limits[i-1] = 0;
+      gse_context.axis_limits[i-1] = 0;
    for ( i=5; i<=6; i++ )
-      axis_limits[i-1] = 1;
-   p_plot_param->axis_limits[4] = zmin;
-   p_plot_param->axis_limits[5] = zmax;
+      gse_context.axis_limits[i-1] = 1;
+   gse_context.p_plot_param->axis_limits[4] = zmin;
+   gse_context.p_plot_param->axis_limits[5] = zmax;
 
 
    /* Draw plot */
-   if ( strcmp(p_plot_param->axis_type, "linear")   == 0 ||
-        strcmp(p_plot_param->axis_type, "semilogx") == 0 ||
-        strcmp(p_plot_param->axis_type, "semilogy") == 0 ||
-        strcmp(p_plot_param->axis_type, "loglog")   == 0 )
+   if ( strcmp(gse_context.p_plot_param->axis_type, "linear")   == 0 ||
+        strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0 ||
+        strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0 ||
+        strcmp(gse_context.p_plot_param->axis_type, "loglog")   == 0 )
       {
       AxisLimits(0);
-      if ( strcmp(p_plot_param->axis_type, "linear") == 0 &&
-           strcmp(p_plot_param->axis_scale, "equal") == 0 )
+      if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 &&
+           strcmp(gse_context.p_plot_param->axis_scale, "equal") == 0 )
          AxesEqual(0);
       DrawBackgroundImage();
       DrawGrid2d();
       DrawGridLog();
       PlotData2d();
-      if ( strcmp(p_plot_param->axis_type, "linear") == 0 )
+      if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
          {
          PlotRectangles();
          PlotEllipses();

@@ -28,6 +28,10 @@
 *
 *******************************************************************************/
 
+#include "DrawText.h"
+#include "Misc.h"
+#include "Dialogs.h"
+#include "GetWindowCoords.h"
 
 #include "gsegraf.h"
 
@@ -48,26 +52,26 @@ void DrawText ( void )
 
 
    /* Get plot box minimum and maximum values */
-   x1_box = p_plot_box_data->xmin;
-   x2_box = p_plot_box_data->xmax;
-   y1_box = p_plot_box_data->ymin;
-   y2_box = p_plot_box_data->ymax;
+   x1_box = gse_context.p_plot_box_data->xmin;
+   x2_box = gse_context.p_plot_box_data->xmax;
+   y1_box = gse_context.p_plot_box_data->ymin;
+   y2_box = gse_context.p_plot_box_data->ymax;
 
 
    /* Draw text */
-   fptr = fopen(p_param_file, "r");
+   fptr = fopen(gse_context.p_param_file, "r");
    file_position = ftell(fptr);
-   while ( fgets(line, maxline, fptr) != NULL )
+   while ( fgets(gse_context.line, gse_context.maxline, fptr) != NULL )
       {
       /* Get number of text lines */
       nlines = 0;
-      if ( strncmp(line, "text_string", 11) == 0 )
+      if ( strncmp(gse_context.line, "text_string", 11) == 0 )
          {
          nlines++;
          file_position_1 = file_position;
-         while ( fgets(line, maxline, fptr) != NULL )
+         while ( fgets(gse_context.line, gse_context.maxline, fptr) != NULL )
             {
-            if ( strncmp(line, "text_string", 11) == 0 )
+            if ( strncmp(gse_context.line, "text_string", 11) == 0 )
                nlines++;
             else
                break;
@@ -78,9 +82,9 @@ void DrawText ( void )
          nchar = 0;
          for ( i=1; i<= nlines; i++ )
             {
-            fgets(line, maxline, fptr);
-            size = strlen(&line[11]);
-            if ( (string = get_string(&line[11], &i1_str, &i2_str, &size, 1)) != NULL )
+            fgets(gse_context.line, gse_context.maxline, fptr);
+            size = strlen(&gse_context.line[11]);
+            if ( (string = get_string(&gse_context.line[11], &i1_str, &i2_str, &size, 1)) != NULL )
                nchar = nchar + size + 1;
             }
 
@@ -92,9 +96,9 @@ void DrawText ( void )
          index = 0;
          for ( i=1; i<= nlines; i++ )
             {
-            fgets(line, maxline, fptr);
-            size = strlen(&line[11]);
-            if ( (string = get_string(&line[11], &i1_str, &i2_str, &size, 1)) != NULL )
+            fgets(gse_context.line, gse_context.maxline, fptr);
+            size = strlen(&gse_context.line[11]);
+            if ( (string = get_string(&gse_context.line[11], &i1_str, &i2_str, &size, 1)) != NULL )
                {
                strcpy(&text_str[index], string);
                index = index + size + 1;
@@ -106,20 +110,20 @@ void DrawText ( void )
          /* Get text coordinates and anchor */
          memset(text_coords_flag, 0, sizeof(text_coords_flag));
          for ( i=1; i<=2; i++ )
-            if ( fgets(line, maxline, fptr) != NULL )
+            if ( fgets(gse_context.line, gse_context.maxline, fptr) != NULL )
                {
-               if ( strncmp(line, "text_coords_abs", 15) == 0 ||
-                    strncmp(line, "text_coords_rel", 15) == 0 )
+               if ( strncmp(gse_context.line, "text_coords_abs", 15) == 0 ||
+                    strncmp(gse_context.line, "text_coords_rel", 15) == 0 )
                   {
-                  if ( (strcmp(p_plot_param->axis_type, "3d") != 0 &&
-                        strncmp(line, "text_coords_abs", 15) == 0 &&
-                        sscanf(&line[15], "%lf %lf", &xtext, &ytext) == 2) ||
-                       (strcmp(p_plot_param->axis_type, "3d") == 0 &&
-                        strncmp(line, "text_coords_abs", 15) == 0 &&
-                        sscanf(&line[15], "%lf %lf %lf", &xtext, &ytext, &ztext) == 3) ||
-                       (strncmp(line, "text_coords_rel", 15) == 0 &&
-                        sscanf(&line[15], "%lf %lf", &xtext, &ytext) == 2) )
-                     strncpy(text_coords_flag, &line[12], 3);
+                  if ( (strcmp(gse_context.p_plot_param->axis_type, "3d") != 0 &&
+                        strncmp(gse_context.line, "text_coords_abs", 15) == 0 &&
+                        sscanf(&gse_context.line[15], "%lf %lf", &xtext, &ytext) == 2) ||
+                       (strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 &&
+                        strncmp(gse_context.line, "text_coords_abs", 15) == 0 &&
+                        sscanf(&gse_context.line[15], "%lf %lf %lf", &xtext, &ytext, &ztext) == 3) ||
+                       (strncmp(gse_context.line, "text_coords_rel", 15) == 0 &&
+                        sscanf(&gse_context.line[15], "%lf %lf", &xtext, &ytext) == 2) )
+                     strncpy(text_coords_flag, &gse_context.line[12], 3);
 
                   else
                      {
@@ -136,11 +140,11 @@ void DrawText ( void )
                      }
                   }
 
-               else if ( strncmp(line, "text_anchor", 11) == 0 )
+               else if ( strncmp(gse_context.line, "text_anchor", 11) == 0 )
                   {
                   memset(anchor, 0, sizeof(anchor));
-                  size = strlen(&line[11]);
-                  if ( (string = get_string(&line[11], &i1_str, &i2_str, &size, 0)) != NULL )
+                  size = strlen(&gse_context.line[11]);
+                  if ( (string = get_string(&gse_context.line[11], &i1_str, &i2_str, &size, 0)) != NULL )
                      strncpy(&anchor[0], string, 9);
                   else
                      {
@@ -207,7 +211,7 @@ void DrawText ( void )
             {
             if ( strcmp(text_coords_flag, "abs") == 0 )
                {
-               if ( strcmp(p_plot_param->axis_type, "3d") == 0 )
+               if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
                   {
                   plot_coords[0] = xtext;
                   plot_coords[1] = ytext;
@@ -233,14 +237,14 @@ void DrawText ( void )
                  (xanchor < 0 || yanchor < 0) )
                continue;
 
-            text = gnome_canvas_item_new(group,
+            text = gnome_canvas_item_new(gse_context.group,
                                          GNOME_TYPE_CANVAS_TEXT,
                                          "text", text_str,
                                          "x", xanchor,
                                          "y", yanchor,
                                          "anchor", text_anchor,
-                                         "font-desc", font_text,
-                                         "fill_color_rgba", canvas_fg_color,
+                                         "font-desc", gse_context.font_text,
+                                         "fill_color_rgba", gse_context.canvas_fg_color,
                                          NULL);
 
             /* Draw text background rectangles */
@@ -253,7 +257,7 @@ void DrawText ( void )
          free(text_str);
          }
 
-      else if ( strncmp(line, "#####", 5) == 0 )
+      else if ( strncmp(gse_context.line, "#####", 5) == 0 )
          break;
 
       else
@@ -278,7 +282,7 @@ void background_text ( char *text_str, double height_lines, double x1, double y1
 
 
    /* Get lengths of text lines and draw text background */
-   x = p_window_data->width/2.0;
+   x = gse_context.p_window_data->width/2.0;
    y = 10.0;
    i = 0;
    i1 = 0;
@@ -292,13 +296,13 @@ void background_text ( char *text_str, double height_lines, double x1, double y1
 
          if ( strlen(&text_str[i1]) > 0 )
             {
-            text = gnome_canvas_item_new(group,
+            text = gnome_canvas_item_new(gse_context.group,
                                          GNOME_TYPE_CANVAS_TEXT,
                                          "text", &text_str[i1],
                                          "x", x,
                                          "y", y,
                                          "anchor", GTK_ANCHOR_NORTH,
-                                         "font-desc", font_text,
+                                         "font-desc", gse_context.font_text,
                                          "fill_color_rgba", 0xFFFFFF00,
                                          NULL);
             gnome_canvas_item_get_bounds(text, &x1rec, &y1rec, &x2rec, &y2rec);
@@ -308,14 +312,14 @@ void background_text ( char *text_str, double height_lines, double x1, double y1
             x22 = x1 + x2rec - x1rec + 1.0;
             y11 = y1 + (nline - 1)*height_lines;
             y22 = y11 + height_lines + 1.0;
-            rectangle = gnome_canvas_item_new(group,
+            rectangle = gnome_canvas_item_new(gse_context.group,
                                               GNOME_TYPE_CANVAS_RECT,
                                               "x1", x11,
                                               "x2", x22,
                                               "y1", y11,
                                               "y2", y22,
-                                              "fill_color_rgba", canvas_bg_color,
-                                              "outline_color_rgba", canvas_bg_color,
+                                              "fill_color_rgba", gse_context.canvas_bg_color,
+                                              "outline_color_rgba", gse_context.canvas_bg_color,
                                               "width_pixels", 1,
                                               NULL);
             }

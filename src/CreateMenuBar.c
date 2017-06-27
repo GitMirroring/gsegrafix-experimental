@@ -24,7 +24,11 @@
 *
 *******************************************************************************/
 
-
+#include "CreateMenuBar.h"
+#include "HelpMenu.h"
+#include "FileMenu.h"
+#include "EditMenu.h"
+#include "ViewMenu.h"
 #include "gsegraf.h"
 
 
@@ -46,7 +50,7 @@ void CreateMenuBar ( void )
    {
    /* Declare variables */
    int icount, iplot, nplots;
-   GnomeApp *window = p_window_data->window;
+   GnomeApp *window = gse_context.p_window_data->window;
    GtkAccelGroup *accel_g;
    GtkMenu *file_menu, *edit_menu, *view_menu, *help_menu;
    GtkWidget *file, *edit, *view, *help;
@@ -58,7 +62,7 @@ void CreateMenuBar ( void )
 
 
    /* Create menu bar */
-   menu_bar = g_object_new(GTK_TYPE_MENU_BAR, NULL);
+   gse_context.menu_bar = g_object_new(GTK_TYPE_MENU_BAR, NULL);
 
 
    /* Create menu items */
@@ -66,10 +70,10 @@ void CreateMenuBar ( void )
    edit = gtk_menu_item_new_with_mnemonic("_Edit");
    view = gtk_menu_item_new_with_mnemonic("_View");
    help = gtk_menu_item_new_with_mnemonic("_Help");
-   gtk_menu_shell_append(GTK_MENU_SHELL(menu_bar), file);
-   gtk_menu_shell_append(GTK_MENU_SHELL(menu_bar), edit);
-   gtk_menu_shell_append(GTK_MENU_SHELL(menu_bar), view);
-   gtk_menu_shell_append(GTK_MENU_SHELL(menu_bar), help);
+   gtk_menu_shell_append(GTK_MENU_SHELL(gse_context.menu_bar), file);
+   gtk_menu_shell_append(GTK_MENU_SHELL(gse_context.menu_bar), edit);
+   gtk_menu_shell_append(GTK_MENU_SHELL(gse_context.menu_bar), view);
+   gtk_menu_shell_append(GTK_MENU_SHELL(gse_context.menu_bar), help);
 
    
    /* Create submenus */
@@ -137,18 +141,18 @@ void CreateMenuBar ( void )
 
    /* Set rotate menu-item sensitivity */
    gtk_widget_set_sensitive(rotate_menu_item, FALSE);
-   if ( flag_3d == 1 )
+   if ( gse_context.flag_3d == 1 )
       gtk_widget_set_sensitive(rotate_menu_item, TRUE);
 
 
    /* Set label menu-item sensitivity */
    gtk_widget_set_sensitive(label_menu_item, FALSE);
-   nplots = p_plot_param->nplots;
+   nplots = gse_context.p_plot_param->nplots;
    icount = 0;
-   if ( flag_linear == 1 )
+   if ( gse_context.flag_linear == 1 )
       {
       for ( iplot=1; iplot<=nplots; iplot++ )
-         if ( strcmp(&plot_types[(iplot-1)*10], "contour") == 0 )
+         if ( strcmp(&gse_context.plot_types[(iplot-1)*10], "contour") == 0 )
             icount++;
       if ( icount >= 1 )
          gtk_widget_set_sensitive(label_menu_item, TRUE);
@@ -157,13 +161,13 @@ void CreateMenuBar ( void )
 
    /* Set xy_coords menu-item sensitivity */
    gtk_widget_set_sensitive(xy_coords_menu_item, FALSE);
-   if ( flag_2d == 1 )
+   if ( gse_context.flag_2d == 1 )
       gtk_widget_set_sensitive(xy_coords_menu_item, TRUE);
 
 
    /* Add menu bar to window and show */
-   gnome_app_set_menus(window, menu_bar);
-   gtk_widget_show_all(GTK_WIDGET(menu_bar));
+   gnome_app_set_menus(window, gse_context.menu_bar);
+   gtk_widget_show_all(GTK_WIDGET(gse_context.menu_bar));
 
    return;
    }

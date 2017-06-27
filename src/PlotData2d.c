@@ -24,6 +24,13 @@
 *
 *******************************************************************************/
 
+#include "PlotData2d.h"
+#include "Misc.h"
+#include "DrawSymbols.h"
+#include "Histogram.h"
+#include "ContourPlot2d.h"
+#include "ColorPlot2d.h"
+#include "DrawLines.h"
 
 #include <math.h>
 #include "gsegraf.h"
@@ -46,62 +53,62 @@ void PlotData2d ( void )
 
 
    /* Get plot box minimum and maximum values */
-   x1_box = p_plot_box_data->xmin;
-   x2_box = p_plot_box_data->xmax;
-   y1_box = p_plot_box_data->ymin;
-   y2_box = p_plot_box_data->ymax;
+   x1_box = gse_context.p_plot_box_data->xmin;
+   x2_box = gse_context.p_plot_box_data->xmax;
+   y1_box = gse_context.p_plot_box_data->ymin;
+   y2_box = gse_context.p_plot_box_data->ymax;
 
 
    /* Get minimum and maximum axis values */
-   if ( strcmp(p_plot_param->axis_type, "linear") == 0 )
+   if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
       {
-      nx = p_ticklabels->nxvalues;
-      xmin = p_ticklabels->xvalues[0];
-      xmax = p_ticklabels->xvalues[nx-1];
-      ny = p_ticklabels->nyvalues;
-      ymin = p_ticklabels->yvalues[0];
-      ymax = p_ticklabels->yvalues[ny-1];
-      xmin = xmin - p_ticklabels->xoffset1;
-      xmax = xmax + p_ticklabels->xoffset2;
-      ymin = ymin - p_ticklabels->yoffset1;
-      ymax = ymax + p_ticklabels->yoffset2;
+      nx = gse_context.p_ticklabels->nxvalues;
+      xmin = gse_context.p_ticklabels->xvalues[0];
+      xmax = gse_context.p_ticklabels->xvalues[nx-1];
+      ny = gse_context.p_ticklabels->nyvalues;
+      ymin = gse_context.p_ticklabels->yvalues[0];
+      ymax = gse_context.p_ticklabels->yvalues[ny-1];
+      xmin = xmin - gse_context.p_ticklabels->xoffset1;
+      xmax = xmax + gse_context.p_ticklabels->xoffset2;
+      ymin = ymin - gse_context.p_ticklabels->yoffset1;
+      ymax = ymax + gse_context.p_ticklabels->yoffset2;
       }
 
-   else if ( strcmp(p_plot_param->axis_type, "semilogx") == 0 )
+   else if ( strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0 )
       {
-      nx = p_ticklabels->nxvalues;
-      xmin = floor(p_ticklabels->xvalues[0]);
-      xmax = ceil(p_ticklabels->xvalues[nx-1]);
+      nx = gse_context.p_ticklabels->nxvalues;
+      xmin = floor(gse_context.p_ticklabels->xvalues[0]);
+      xmax = ceil(gse_context.p_ticklabels->xvalues[nx-1]);
       nx = roundint(xmax - xmin + 1.0);
-      ny = p_ticklabels->nyvalues;
-      ymin = p_ticklabels->yvalues[0];
-      ymax = p_ticklabels->yvalues[ny-1];
-      ymin = ymin - p_ticklabels->yoffset1;
-      ymax = ymax + p_ticklabels->yoffset2;
+      ny = gse_context.p_ticklabels->nyvalues;
+      ymin = gse_context.p_ticklabels->yvalues[0];
+      ymax = gse_context.p_ticklabels->yvalues[ny-1];
+      ymin = ymin - gse_context.p_ticklabels->yoffset1;
+      ymax = ymax + gse_context.p_ticklabels->yoffset2;
       }
 
-   else if ( strcmp(p_plot_param->axis_type, "semilogy") == 0 )
+   else if ( strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0 )
       {
-      nx = p_ticklabels->nxvalues;
-      xmin = p_ticklabels->xvalues[0];
-      xmax = p_ticklabels->xvalues[nx-1];
-      ny = p_ticklabels->nyvalues;
-      ymin = floor(p_ticklabels->yvalues[0]);
-      ymax = ceil(p_ticklabels->yvalues[ny-1]);
+      nx = gse_context.p_ticklabels->nxvalues;
+      xmin = gse_context.p_ticklabels->xvalues[0];
+      xmax = gse_context.p_ticklabels->xvalues[nx-1];
+      ny = gse_context.p_ticklabels->nyvalues;
+      ymin = floor(gse_context.p_ticklabels->yvalues[0]);
+      ymax = ceil(gse_context.p_ticklabels->yvalues[ny-1]);
       ny = roundint(ymax - ymin + 1.0);
-      xmin = xmin - p_ticklabels->xoffset1;
-      xmax = xmax + p_ticklabels->xoffset2;
+      xmin = xmin - gse_context.p_ticklabels->xoffset1;
+      xmax = xmax + gse_context.p_ticklabels->xoffset2;
       }
 
-   else if ( strcmp(p_plot_param->axis_type, "loglog") == 0 )
+   else if ( strcmp(gse_context.p_plot_param->axis_type, "loglog") == 0 )
       {
-      nx = p_ticklabels->nxvalues;
-      xmin = floor(p_ticklabels->xvalues[0]);
-      xmax = ceil(p_ticklabels->xvalues[nx-1]);
+      nx = gse_context.p_ticklabels->nxvalues;
+      xmin = floor(gse_context.p_ticklabels->xvalues[0]);
+      xmax = ceil(gse_context.p_ticklabels->xvalues[nx-1]);
       nx = roundint(xmax - xmin + 1.0);
-      ny = p_ticklabels->nyvalues;
-      ymin = floor(p_ticklabels->yvalues[0]);
-      ymax = ceil(p_ticklabels->yvalues[ny-1]);
+      ny = gse_context.p_ticklabels->nyvalues;
+      ymin = floor(gse_context.p_ticklabels->yvalues[0]);
+      ymax = ceil(gse_context.p_ticklabels->yvalues[ny-1]);
       ny = roundint(ymax - ymin + 1.0);
       }
 
@@ -112,7 +119,7 @@ void PlotData2d ( void )
 
 
    /* Plot data */
-   nplots = p_plot_param->nplots;
+   nplots = gse_context.p_plot_param->nplots;
    index_plot_types = 0;
    index = 0;
    ipoints = 0;
@@ -127,47 +134,47 @@ void PlotData2d ( void )
    zindex_color = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strcmp(&plot_types[index_plot_types], "points") == 0 )
+      if ( strcmp(&gse_context.plot_types[index_plot_types], "points") == 0 )
          {
          ipoints++;
-         npts = ndata[ipoints+ihist-1];
+         npts = gse_context.ndata[ipoints+ihist-1];
 
          /* Draw stem lines */
          index_stemflags = (iplot - 1)*4;
-         if ( strcmp(&stemflags[index_stemflags],  "on") == 0 ||
-              strcmp(&stemflags[index_stemflags], "num") == 0 )
+         if ( strcmp(&gse_context.stemflags[index_stemflags],  "on") == 0 ||
+              strcmp(&gse_context.stemflags[index_stemflags], "num") == 0 )
             {
             points = gnome_canvas_points_new(2);
 
             /* Calculate y coordinate of stem point 1 */
-            if ( strcmp(&stemflags[index_stemflags], "on") == 0 )
+            if ( strcmp(&gse_context.stemflags[index_stemflags], "on") == 0 )
                y = y2_box;
-            else if ( strcmp(&stemflags[index_stemflags], "num") == 0 )
+            else if ( strcmp(&gse_context.stemflags[index_stemflags], "num") == 0 )
                {
-               if ( ymin <= stemvalues[iplot-1] && stemvalues[iplot-1] <= ymax )
-                  y = y2_box - (stemvalues[iplot-1] - ymin)*yscale;
-               else if ( stemvalues[iplot-1] < ymin )
+               if ( ymin <= gse_context.stemvalues[iplot-1] && gse_context.stemvalues[iplot-1] <= ymax )
+                  y = y2_box - (gse_context.stemvalues[iplot-1] - ymin)*yscale;
+               else if ( gse_context.stemvalues[iplot-1] < ymin )
                   y = y2_box;
-               else if ( stemvalues[iplot-1] > ymax )
+               else if ( gse_context.stemvalues[iplot-1] > ymax )
                   y = y1_box;
                }
             points->coords[1] = y;
 
             for ( i=1; i<=npts; i++ )
-               if ( xmin <= xdata[index+i-1] && xdata[index+i-1] <= xmax &&
-                    ymin <= ydata[index+i-1] && ydata[index+i-1] <= ymax )
+               if ( xmin <= gse_context.xdata[index+i-1] && gse_context.xdata[index+i-1] <= xmax &&
+                    ymin <= gse_context.ydata[index+i-1] && gse_context.ydata[index+i-1] <= ymax )
                   {
                   /* Calculate x coordinate of stem point 1 */
-                  x = x1_box + (xdata[index+i-1] - xmin)*xscale;
+                  x = x1_box + (gse_context.xdata[index+i-1] - xmin)*xscale;
                   points->coords[0] = x;
 
                   /* Calculate x and y coordinates of stem point 2 */
-                  x = x1_box + (xdata[index+i-1] - xmin)*xscale;
-                  y = y2_box - (ydata[index+i-1] - ymin)*yscale;
+                  x = x1_box + (gse_context.xdata[index+i-1] - xmin)*xscale;
+                  y = y2_box - (gse_context.ydata[index+i-1] - ymin)*yscale;
                   points->coords[2] = x;
                   points->coords[3] = y;
 
-                  DrawLine(points, outline_colors_rgba[iplot-1], 1);
+                  DrawLine(points, gse_context.outline_colors_rgba[iplot-1], 1);
                   }
 
             gnome_canvas_points_unref(points);
@@ -175,70 +182,70 @@ void PlotData2d ( void )
 
 
          /* Draw lines */
-         if ( stylechar1[iplot-1] == 'l' )
+         if ( gse_context.stylechar1[iplot-1] == 'l' )
             DrawLineSegments(iplot, index, npts, xmin, xmax, ymin, ymax,
                              xscale, yscale, 'l');
 
 
          /* Draw dashed lines */
-         else if ( stylechar1[iplot-1] == 'd' )
+         else if ( gse_context.stylechar1[iplot-1] == 'd' )
             DrawLineSegments(iplot, index, npts, xmin, xmax, ymin, ymax,
                              xscale, yscale, 'd');
 
 
          /* Draw dotted lines */
-         else if ( stylechar1[iplot-1] == '.' )
+         else if ( gse_context.stylechar1[iplot-1] == '.' )
             DrawLineSegments(iplot, index, npts, xmin, xmax, ymin, ymax,
                              xscale, yscale, '.');
 
 
          /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
-         else if ( (pchar = strchr(symbol_string1, stylechar1[iplot-1])) != NULL )
+         else if ( (pchar = strchr(symbol_string1, gse_context.stylechar1[iplot-1])) != NULL )
             {
             ifunc = pchar - symbol_string1;
             for ( i=1; i<=npts; i++ )
-               if ( xmin <= xdata[index+i-1] && xdata[index+i-1] <= xmax &&
-                    ymin <= ydata[index+i-1] && ydata[index+i-1] <= ymax )
+               if ( xmin <= gse_context.xdata[index+i-1] && gse_context.xdata[index+i-1] <= xmax &&
+                    ymin <= gse_context.ydata[index+i-1] && gse_context.ydata[index+i-1] <= ymax )
                   {
-                  x = x1_box + (xdata[index+i-1] - xmin)*xscale;
-                  y = y2_box - (ydata[index+i-1] - ymin)*yscale;
-                  symbol_func1[ifunc](x, y, fill_colors_rgba[iplot-1], outline_colors_rgba[iplot-1],
-                                      stylesizes[iplot-1]);
+                  x = x1_box + (gse_context.xdata[index+i-1] - xmin)*xscale;
+                  y = y2_box - (gse_context.ydata[index+i-1] - ymin)*yscale;
+                  symbol_func1[ifunc](x, y, gse_context.fill_colors_rgba[iplot-1], gse_context.outline_colors_rgba[iplot-1],
+                                      gse_context.stylesizes[iplot-1]);
                   }
             }
 
 
          /* Draw symbols in symbol_string2 ("+xra") */
-         else if ( (pchar = strchr(symbol_string2, stylechar1[iplot-1])) != NULL )
+         else if ( (pchar = strchr(symbol_string2, gse_context.stylechar1[iplot-1])) != NULL )
             {
             ifunc = pchar - symbol_string2;
             for ( i=1; i<=npts; i++ )
-               if ( xmin <= xdata[index+i-1] && xdata[index+i-1] <= xmax &&
-                    ymin <= ydata[index+i-1] && ydata[index+i-1] <= ymax )
+               if ( xmin <= gse_context.xdata[index+i-1] && gse_context.xdata[index+i-1] <= xmax &&
+                    ymin <= gse_context.ydata[index+i-1] && gse_context.ydata[index+i-1] <= ymax )
                   {
-                  x = x1_box + (xdata[index+i-1] - xmin)*xscale;
-                  y = y2_box - (ydata[index+i-1] - ymin)*yscale;
-                  symbol_func2[ifunc](x, y, fill_colors_rgba[iplot-1], stylesizes[iplot-1]);
+                  x = x1_box + (gse_context.xdata[index+i-1] - xmin)*xscale;
+                  y = y2_box - (gse_context.ydata[index+i-1] - ymin)*yscale;
+                  symbol_func2[ifunc](x, y, gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1]);
                   }
             }
 
-         index = index + ndata[ipoints+ihist-1];
+         index = index + gse_context.ndata[ipoints+ihist-1];
          }
 
 
-      else if ( strcmp(&plot_types[index_plot_types], "histogram") == 0 )
+      else if ( strcmp(&gse_context.plot_types[index_plot_types], "histogram") == 0 )
          {
          ihist++;
          Histogram(iplot, ihist);
-         index = index + ndata[ipoints+ihist-1];
+         index = index + gse_context.ndata[ipoints+ihist-1];
          }
 
 
-      else if ( strcmp(&plot_types[index_plot_types], "contour") == 0 )
+      else if ( strcmp(&gse_context.plot_types[index_plot_types], "contour") == 0 )
          {
          icontour++;
-         nxcontourplot = nxcontour[icontour-1];
-         nycontourplot = nycontour[icontour-1];
+         nxcontourplot = gse_context.nxcontour[icontour-1];
+         nycontourplot = gse_context.nycontour[icontour-1];
          ContourPlot2d(iplot, icontour, xindex_contour, yindex_contour, zindex_contour, nxcontourplot, nycontourplot);
          xindex_contour = xindex_contour + nxcontourplot;
          yindex_contour = yindex_contour + nycontourplot;
@@ -246,11 +253,11 @@ void PlotData2d ( void )
          }
 
 
-      else if ( strcmp(&plot_types[index_plot_types], "color")  == 0 )
+      else if ( strcmp(&gse_context.plot_types[index_plot_types], "color")  == 0 )
          {
          icolor++;
-         nxcolorplot = nxcolor[icolor-1];
-         nycolorplot = nycolor[icolor-1];
+         nxcolorplot = gse_context.nxcolor[icolor-1];
+         nycolorplot = gse_context.nycolor[icolor-1];
          ColorPlot2d(iplot, icolor, xindex_color, yindex_color, zindex_color, nxcolorplot, nycolorplot);
          xindex_color = xindex_color + nxcolorplot;
          yindex_color = yindex_color + nycolorplot;
@@ -287,18 +294,18 @@ void DrawLineSegments ( int iplot, int index, int npts,
 
    /* Draw all line segments except last */
    idraw = 0;
-   nseg = nlinebreaks;
+   nseg = gse_context.nlinebreaks;
    iseg1 = index;
    for (iseg=1; iseg<=nseg; iseg++ )
       {
-      if ( index < nlinebreak[iseg-1] && nlinebreak[iseg-1] < index + npts )
+      if ( index < gse_context.nlinebreak[iseg-1] && gse_context.nlinebreak[iseg-1] < index + npts )
          {
          idraw++;
-         npts_seg = nlinebreak[iseg-1] - iseg1;
-         DrawLines2d(npts_seg, &xdata[iseg1], &ydata[iseg1], xmin, xmax, ymin, ymax,
-                     xscale, yscale, fill_colors_rgba[iplot-1], stylesizes[iplot-1],
+         npts_seg = gse_context.nlinebreak[iseg-1] - iseg1;
+         DrawLines2d(npts_seg, &gse_context.xdata[iseg1], &gse_context.ydata[iseg1], xmin, xmax, ymin, ymax,
+                     xscale, yscale, gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1],
                      linetype);
-         iseg1 = nlinebreak[iseg-1];
+         iseg1 = gse_context.nlinebreak[iseg-1];
          }
       }
 
@@ -307,15 +314,15 @@ void DrawLineSegments ( int iplot, int index, int npts,
    if ( idraw > 0 )
       {
       npts_seg = index + npts - iseg1;
-      DrawLines2d(npts_seg, &xdata[iseg1], &ydata[iseg1], xmin, xmax, ymin, ymax,
-                  xscale, yscale, fill_colors_rgba[iplot-1], stylesizes[iplot-1],
+      DrawLines2d(npts_seg, &gse_context.xdata[iseg1], &gse_context.ydata[iseg1], xmin, xmax, ymin, ymax,
+                  xscale, yscale, gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1],
                   linetype);
       }
 
    /* Draw continuous line */
    else
-      DrawLines2d(npts, &xdata[index], &ydata[index], xmin, xmax, ymin, ymax,
-                  xscale, yscale, fill_colors_rgba[iplot-1], stylesizes[iplot-1],
+      DrawLines2d(npts, &gse_context.xdata[index], &gse_context.ydata[index], xmin, xmax, ymin, ymax,
+                  xscale, yscale, gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1],
                   linetype);
 
    return;

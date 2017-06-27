@@ -24,6 +24,8 @@
 *
 *******************************************************************************/
 
+#include "DrawTickLabels2d.h"
+#include "DrawTickLabels.h"
 
 #include <math.h>
 #include "gsegraf.h"
@@ -36,46 +38,46 @@ void DrawTickLabels2d ( void )
 
 
    /* Check plot_box parameter */
-   if ( strcmp(p_plot_param->plot_box, "off") == 0 )
+   if ( strcmp(gse_context.p_plot_param->plot_box, "off") == 0 )
       return;
 
 
    /* Check axis_type parameter */
-   if ( strcmp(p_plot_param->axis_type, "loglog") == 0 )
+   if ( strcmp(gse_context.p_plot_param->axis_type, "loglog") == 0 )
       return;
 
 
    /* Get plot box minimum and maximum values */
-   x1_box = p_plot_box_data->xmin;
-   x2_box = p_plot_box_data->xmax;
-   y1_box = p_plot_box_data->ymin;
-   y2_box = p_plot_box_data->ymax;
+   x1_box = gse_context.p_plot_box_data->xmin;
+   x2_box = gse_context.p_plot_box_data->xmax;
+   y1_box = gse_context.p_plot_box_data->ymin;
+   y2_box = gse_context.p_plot_box_data->ymax;
 
 
    /* Draw x-axis tick-mark labels */
-   if ( strcmp(p_plot_param->x_tick_marks, "on")  == 0 &&
-        strcmp(p_plot_param->x_tick_labels, "on") == 0 &&
-        (strcmp(p_plot_param->axis_type, "linear")   == 0 ||
-         strcmp(p_plot_param->axis_type, "semilogy") == 0) )
+   if ( strcmp(gse_context.p_plot_param->x_tick_marks, "on")  == 0 &&
+        strcmp(gse_context.p_plot_param->x_tick_labels, "on") == 0 &&
+        (strcmp(gse_context.p_plot_param->axis_type, "linear")   == 0 ||
+         strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0) )
       {
       DrawTickLabels("linear",
                      x1_box, y2_box, x2_box, y2_box,
-                     p_ticklabels->nxvalues, &p_ticklabels->xvalues[0],
-                     p_ticklabels->xoffset1, p_ticklabels->xoffset2,
+                     gse_context.p_ticklabels->nxvalues, &gse_context.p_ticklabels->xvalues[0],
+                     gse_context.p_ticklabels->xoffset1, gse_context.p_ticklabels->xoffset2,
                      0.0, 8.0, GTK_ANCHOR_NORTH);
       }
 
 
    /* Draw y-axis tick-mark labels */
-   if ( strcmp(p_plot_param->y_tick_marks, "on")  == 0 &&
-        strcmp(p_plot_param->y_tick_labels, "on") == 0 &&
-        (strcmp(p_plot_param->axis_type, "linear")   == 0 ||
-         strcmp(p_plot_param->axis_type, "semilogx") == 0) )
+   if ( strcmp(gse_context.p_plot_param->y_tick_marks, "on")  == 0 &&
+        strcmp(gse_context.p_plot_param->y_tick_labels, "on") == 0 &&
+        (strcmp(gse_context.p_plot_param->axis_type, "linear")   == 0 ||
+         strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0) )
       {
-      width_ytick_labels = DrawTickLabels("linear",
+      gse_context.width_ytick_labels = DrawTickLabels("linear",
                                           x1_box, y2_box, x1_box, y1_box,
-                                          p_ticklabels->nyvalues, &p_ticklabels->yvalues[0],
-                                          p_ticklabels->yoffset1, p_ticklabels->yoffset2,
+                                          gse_context.p_ticklabels->nyvalues, &gse_context.p_ticklabels->yvalues[0],
+                                          gse_context.p_ticklabels->yoffset1, gse_context.p_ticklabels->yoffset2,
                                           -8.0, 0.0, GTK_ANCHOR_EAST);
       }
 

@@ -24,6 +24,8 @@
 *
 *******************************************************************************/
 
+#include "DataMinMax3d.h"
+#include "Dialogs.h"
 
 #include "gsegraf.h"
 
@@ -54,7 +56,7 @@ void DataMinMax3d ( void )
 
 
    /* Find minimum and maximum values of data files */
-   nplots = p_plot_param->nplots;
+   nplots = gse_context.p_plot_param->nplots;
    index_plot_types = 0;
    index = 0;
    xindex_mesh = 0;
@@ -72,58 +74,58 @@ void DataMinMax3d ( void )
    icolor = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strcmp(&plot_types[index_plot_types], "points") == 0 )
+      if ( strcmp(&gse_context.plot_types[index_plot_types], "points") == 0 )
          {
          ipoints++;
 
-         npts = ndata[ipoints-1];
+         npts = gse_context.ndata[ipoints-1];
          for ( i=1; i<=npts; i++ )
             {
-            if ( xdata[index+i-1] < xmin )
-               xmin = xdata[index+i-1];
+            if ( gse_context.xdata[index+i-1] < xmin )
+               xmin = gse_context.xdata[index+i-1];
 
-            if ( xdata[index+i-1] > xmax )
-               xmax = xdata[index+i-1];
+            if ( gse_context.xdata[index+i-1] > xmax )
+               xmax = gse_context.xdata[index+i-1];
 
-            if ( ydata[index+i-1] < ymin )
-               ymin = ydata[index+i-1];
+            if ( gse_context.ydata[index+i-1] < ymin )
+               ymin = gse_context.ydata[index+i-1];
 
-            if ( ydata[index+i-1] > ymax )
-               ymax = ydata[index+i-1];
+            if ( gse_context.ydata[index+i-1] > ymax )
+               ymax = gse_context.ydata[index+i-1];
 
-            if ( zdata[index+i-1] < zmin )
-               zmin = zdata[index+i-1];
+            if ( gse_context.zdata[index+i-1] < zmin )
+               zmin = gse_context.zdata[index+i-1];
 
-            if ( zdata[index+i-1] > zmax )
-               zmax = zdata[index+i-1];
+            if ( gse_context.zdata[index+i-1] > zmax )
+               zmax = gse_context.zdata[index+i-1];
             }
 
-         index = index + ndata[ipoints-1];
+         index = index + gse_context.ndata[ipoints-1];
          }
 
-      else if ( strcmp(&plot_types[index_plot_types], "mesh") == 0 )
+      else if ( strcmp(&gse_context.plot_types[index_plot_types], "mesh") == 0 )
          {
          imesh++;
 
-         nx = nxmesh[imesh-1];
-         if ( xmesh[xindex_mesh] < xmin )
-            xmin = xmesh[xindex_mesh];
-         if ( xmesh[xindex_mesh+nx-1] > xmax )
-            xmax = xmesh[xindex_mesh+nx-1];
+         nx = gse_context.nxmesh[imesh-1];
+         if ( gse_context.xmesh[xindex_mesh] < xmin )
+            xmin = gse_context.xmesh[xindex_mesh];
+         if ( gse_context.xmesh[xindex_mesh+nx-1] > xmax )
+            xmax = gse_context.xmesh[xindex_mesh+nx-1];
 
-         ny = nymesh[imesh-1];
-         if ( ymesh[yindex_mesh] < ymin )
-            ymin = ymesh[yindex_mesh];
-         if ( ymesh[yindex_mesh+ny-1] > ymax )
-            ymax = ymesh[yindex_mesh+ny-1];
+         ny = gse_context.nymesh[imesh-1];
+         if ( gse_context.ymesh[yindex_mesh] < ymin )
+            ymin = gse_context.ymesh[yindex_mesh];
+         if ( gse_context.ymesh[yindex_mesh+ny-1] > ymax )
+            ymax = gse_context.ymesh[yindex_mesh+ny-1];
 
          for ( i=1; i<=nx; i++ )
             for ( j=1; j<=ny; j++ )
                {
-               if ( zmesh[zindex_mesh+ny*(i-1)+j-1] < zmin )
-                  zmin = zmesh[zindex_mesh+ny*(i-1)+j-1];
-               if ( zmesh[zindex_mesh+ny*(i-1)+j-1] > zmax )
-                  zmax = zmesh[zindex_mesh+ny*(i-1)+j-1];
+               if ( gse_context.zmesh[zindex_mesh+ny*(i-1)+j-1] < zmin )
+                  zmin = gse_context.zmesh[zindex_mesh+ny*(i-1)+j-1];
+               if ( gse_context.zmesh[zindex_mesh+ny*(i-1)+j-1] > zmax )
+                  zmax = gse_context.zmesh[zindex_mesh+ny*(i-1)+j-1];
                }
 
          xindex_mesh = xindex_mesh + nx;
@@ -131,29 +133,29 @@ void DataMinMax3d ( void )
          zindex_mesh = zindex_mesh + nx*ny;
          }
 
-      else if ( strcmp(&plot_types[index_plot_types], "contour") == 0 )
+      else if ( strcmp(&gse_context.plot_types[index_plot_types], "contour") == 0 )
          {
          icontour++;
 
-         nx = nxcontour[icontour-1];
-         if ( xcontour[xindex_contour] < xmin )
-            xmin = xcontour[xindex_contour];
-         if ( xcontour[xindex_contour+nx-1] > xmax )
-            xmax = xcontour[xindex_contour+nx-1];
+         nx = gse_context.nxcontour[icontour-1];
+         if ( gse_context.xcontour[xindex_contour] < xmin )
+            xmin = gse_context.xcontour[xindex_contour];
+         if ( gse_context.xcontour[xindex_contour+nx-1] > xmax )
+            xmax = gse_context.xcontour[xindex_contour+nx-1];
 
-         ny = nycontour[icontour-1];
-         if ( ycontour[yindex_contour] < ymin )
-            ymin = ycontour[yindex_contour];
-         if ( ycontour[yindex_contour+ny-1] > ymax )
-            ymax = ycontour[yindex_contour+ny-1];
+         ny = gse_context.nycontour[icontour-1];
+         if ( gse_context.ycontour[yindex_contour] < ymin )
+            ymin = gse_context.ycontour[yindex_contour];
+         if ( gse_context.ycontour[yindex_contour+ny-1] > ymax )
+            ymax = gse_context.ycontour[yindex_contour+ny-1];
 
          for ( i=1; i<=nx; i++ )
             for ( j=1; j<=ny; j++ )
                {
-               if ( zcontour[zindex_contour+ny*(i-1)+j-1] < zmin )
-                  zmin = zcontour[zindex_contour+ny*(i-1)+j-1];
-               if ( zcontour[zindex_contour+ny*(i-1)+j-1] > zmax )
-                  zmax = zcontour[zindex_contour+ny*(i-1)+j-1];
+               if ( gse_context.zcontour[zindex_contour+ny*(i-1)+j-1] < zmin )
+                  zmin = gse_context.zcontour[zindex_contour+ny*(i-1)+j-1];
+               if ( gse_context.zcontour[zindex_contour+ny*(i-1)+j-1] > zmax )
+                  zmax = gse_context.zcontour[zindex_contour+ny*(i-1)+j-1];
                }
 
          xindex_contour = xindex_contour + nx;
@@ -161,29 +163,29 @@ void DataMinMax3d ( void )
          zindex_contour = zindex_contour + nx*ny;
          }
 
-      else if ( strcmp(&plot_types[index_plot_types], "color") == 0 )
+      else if ( strcmp(&gse_context.plot_types[index_plot_types], "color") == 0 )
          {
          icolor++;
 
-         nx = nxcolor[icolor-1];
-         if ( xcolor[xindex_color] < xmin )
-            xmin = xcolor[xindex_color];
-         if ( xcolor[xindex_color+nx-1] > xmax )
-            xmax = xcolor[xindex_color+nx-1];
+         nx = gse_context.nxcolor[icolor-1];
+         if ( gse_context.xcolor[xindex_color] < xmin )
+            xmin = gse_context.xcolor[xindex_color];
+         if ( gse_context.xcolor[xindex_color+nx-1] > xmax )
+            xmax = gse_context.xcolor[xindex_color+nx-1];
 
-         ny = nycolor[icolor-1];
-         if ( ycolor[yindex_color] < ymin )
-            ymin = ycolor[yindex_color];
-         if ( ycolor[yindex_color+ny-1] > ymax )
-            ymax = ycolor[yindex_color+ny-1];
+         ny = gse_context.nycolor[icolor-1];
+         if ( gse_context.ycolor[yindex_color] < ymin )
+            ymin = gse_context.ycolor[yindex_color];
+         if ( gse_context.ycolor[yindex_color+ny-1] > ymax )
+            ymax = gse_context.ycolor[yindex_color+ny-1];
 
          for ( i=1; i<=nx; i++ )
             for ( j=1; j<=ny; j++ )
                {
-               if ( zcolor[zindex_color+ny*(i-1)+j-1] < zmin )
-                  zmin = zcolor[zindex_color+ny*(i-1)+j-1];
-               if ( zcolor[zindex_color+ny*(i-1)+j-1] > zmax )
-                  zmax = zcolor[zindex_color+ny*(i-1)+j-1];
+               if ( gse_context.zcolor[zindex_color+ny*(i-1)+j-1] < zmin )
+                  zmin = gse_context.zcolor[zindex_color+ny*(i-1)+j-1];
+               if ( gse_context.zcolor[zindex_color+ny*(i-1)+j-1] > zmax )
+                  zmax = gse_context.zcolor[zindex_color+ny*(i-1)+j-1];
                }
 
          xindex_color = xindex_color + nx;
@@ -198,16 +200,16 @@ void DataMinMax3d ( void )
 
 
    /* Find minimum and maximum values of line data */
-   fptr = fopen(p_param_file, "r");
+   fptr = fopen(gse_context.p_param_file, "r");
    nlines = 0;
-   while ( fgets(line, maxline, fptr) != NULL )
+   while ( fgets(gse_context.line, gse_context.maxline, fptr) != NULL )
       {
       /* Get line coordinates */
-      if ( strncmp(line, "line_coords", 11) == 0 )
+      if ( strncmp(gse_context.line, "line_coords", 11) == 0 )
          {
          nlines++;
 
-         if ( sscanf(line, "%*s %lf %lf %lf %lf %lf %lf",
+         if ( sscanf(gse_context.line, "%*s %lf %lf %lf %lf %lf %lf",
                      &line_coords[0], &line_coords[3],
                      &line_coords[1], &line_coords[4],
                      &line_coords[2], &line_coords[5]) != 6 )
@@ -254,23 +256,23 @@ void DataMinMax3d ( void )
             zmax = line_coords[5];
          }
 
-      else if ( strncmp(line, "#####", 5) == 0 )
+      else if ( strncmp(gse_context.line, "#####", 5) == 0 )
          break;
       }
    fclose(fptr);
 
 
    /* Find minimum and maximum values of symbol data */
-   fptr = fopen(p_param_file, "r");
+   fptr = fopen(gse_context.p_param_file, "r");
    nsymbols = 0;
-   while ( fgets(line, maxline, fptr) != NULL )
+   while ( fgets(gse_context.line, gse_context.maxline, fptr) != NULL )
       {
       /* Get symbol coordinates */
-      if ( strncmp(line, "symbol_coords", 13) == 0 )
+      if ( strncmp(gse_context.line, "symbol_coords", 13) == 0 )
          {
          nsymbols++;
 
-         if ( sscanf(line, "%*s %lf %lf %lf",
+         if ( sscanf(gse_context.line, "%*s %lf %lf %lf",
                      &symbol_coords[0], &symbol_coords[1], &symbol_coords[2]) != 3 )
             {
             ErrorDialog(error_str[1]);
@@ -297,7 +299,7 @@ void DataMinMax3d ( void )
             ymax = symbol_coords[2];
          }
 
-      else if ( strncmp(line, "#####", 5) == 0 )
+      else if ( strncmp(gse_context.line, "#####", 5) == 0 )
          break;
       }
    fclose(fptr);
@@ -306,12 +308,12 @@ void DataMinMax3d ( void )
    /* Save data */
    if ( nplots > 0 || nlines > 0 || nsymbols > 0 )
       {
-      p_data_min_max->xmin = xmin;
-      p_data_min_max->xmax = xmax;
-      p_data_min_max->ymin = ymin;
-      p_data_min_max->ymax = ymax;
-      p_data_min_max->zmin = zmin;
-      p_data_min_max->zmax = zmax;
+      gse_context.p_data_min_max->xmin = xmin;
+      gse_context.p_data_min_max->xmax = xmax;
+      gse_context.p_data_min_max->ymin = ymin;
+      gse_context.p_data_min_max->ymax = ymax;
+      gse_context.p_data_min_max->zmin = zmin;
+      gse_context.p_data_min_max->zmax = zmax;
       }
 
    return;

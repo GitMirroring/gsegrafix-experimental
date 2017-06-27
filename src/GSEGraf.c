@@ -3,7 +3,7 @@
 * GSEGraf.c
 *
 * Build window, specify plot-box position and size, create anti-aliased canvas,
-* connect event handler, create child canvas groups, create window menu bar,
+* connect event handler, create child canvas gse_context.groups, create window menu bar,
 * get plot-parameter filename, and draw graph.
 *
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
@@ -27,7 +27,15 @@
 *******************************************************************************/
 
 
+#include "FileMenu.h"
+#include "EventHandler.h"
+#include "Dialogs.h"
+#include "HelpMenu.h"
+#include "InitializePlot.h"
+#include "Misc.h"
+#include "CreateMenuBar.h"
 #include "gsegraf.h"
+
 
 
 /* Declare external variables */
@@ -73,8 +81,8 @@ int main ( int argc, char *argv[] )
                                              NULL);
    if ( filename_logo != NULL )
       {
-      pixbuf_logo = gdk_pixbuf_new_from_file(filename_logo, NULL);
-      gtk_window_set_default_icon(pixbuf_logo);
+      gse_context.pixbuf_logo = gdk_pixbuf_new_from_file(filename_logo, NULL);
+      gtk_window_set_default_icon(gse_context.pixbuf_logo);
       free(filename_logo);
       }
 
@@ -94,7 +102,7 @@ int main ( int argc, char *argv[] )
          exit(0);
          }
       else
-         p_param_file = argv[1];
+         gse_context.p_param_file = argv[1];
       }
 
    else if ( argc > 3 )
@@ -103,30 +111,30 @@ int main ( int argc, char *argv[] )
       exit(1);
       }
 
-   p_tempfile = NULL;
+   gse_context.p_tempfile = NULL;
    if ( argc == 3 )
-      p_tempfile = argv[2];
+      gse_context.p_tempfile = argv[2];
 
 
    /* Initialize plot */
    InitializePlot();
-   p_window_data->flag = 1;   /* flag used by EventHandler and GetAxisLabelPixbufs */
+   gse_context.p_window_data->flag = 1;   /* flag used by EventHandler and GetAxisLabelPixbufs */
 
 
    /* Create main window */
-   size = strlen("GSEGrafix: ") + strlen(p_param_file);
+   size = strlen("GSEGrafix: ") + strlen(gse_context.p_param_file);
    window_title = xmalloc(size + 1);
-   sprintf(window_title, "%s%s", "GSEGrafix: ", p_param_file);
+   sprintf(window_title, "%s%s", "GSEGrafix: ", gse_context.p_param_file);
    window = g_object_new(GNOME_TYPE_APP,
                          "title", window_title,
                          "app-id", app_id,
-                         "default-width", p_window_data->width,
-                         "default-height", p_window_data->height,
+                         "default-width", gse_context.p_window_data->width,
+                         "default-height", gse_context.p_window_data->height,
                          NULL);
 
 
    /* gtk_widget_set_uposition(GTK_WIDGET(window), 0, 0); */
-   p_window_data->window = window;
+   gse_context.p_window_data->window = window;
 
 
    /* Create menu bar */
@@ -135,14 +143,14 @@ int main ( int argc, char *argv[] )
 
    /* Create antialiased canvas */
    canvas = gnome_canvas_new_aa();
-   p_window_data->canvas = canvas;
+   gse_context.p_window_data->canvas = canvas;
 
 
    /* Set canvas background color */
-   rr = (canvas_bg_color/0x1000000);
-   gg = (canvas_bg_color - rr*0x1000000)/0x10000;
-   bb = (canvas_bg_color - rr*0x1000000 - gg*0x10000)/0x100;
-   color.pixel = canvas_bg_color;
+   rr = (gse_context.canvas_bg_color/0x1000000);
+   gg = (gse_context.canvas_bg_color - rr*0x1000000)/0x10000;
+   bb = (gse_context.canvas_bg_color - rr*0x1000000 - gg*0x10000)/0x100;
+   color.pixel = gse_context.canvas_bg_color;
    color.red   = rr*0x100 + 0xFF;
    color.green = gg*0x100 + 0xFF;
    color.blue  = bb*0x100 + 0xFF;
@@ -156,8 +164,8 @@ int main ( int argc, char *argv[] )
    gnome_canvas_set_scroll_region(GNOME_CANVAS(canvas),
                                   0.0,
                                   0.0,
-                                  (double) width_screen,
-                                  (double) height_screen);
+                                  (double) gse_context.width_screen,
+                                  (double) gse_context.height_screen);
    gnome_canvas_set_center_scroll_region(GNOME_CANVAS(canvas), 1);
 
 
@@ -165,9 +173,9 @@ int main ( int argc, char *argv[] )
    g_signal_connect(window, "event", G_CALLBACK(EventHandler), NULL);
 
 
-   /* Retrieve canvas root group and create child canvas group */
-   group_root = gnome_canvas_root(GNOME_CANVAS(canvas));
-   group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(group_root,
+   /* Retrieve canvas root gse_context.group and create child canvas gse_context.group */
+   gse_context.group_root = gnome_canvas_root(GNOME_CANVAS(canvas));
+   gse_context.group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(gse_context.group_root,
                                                     GNOME_TYPE_CANVAS_GROUP,
                                                     "x", 0.0,
                                                     "y", 0.0,
@@ -184,7 +192,7 @@ int main ( int argc, char *argv[] )
 
    /* Get menu-bar height */
    /* height_menu_bar = 25 (Fedora 8) */
-   height_menu_bar = GTK_WIDGET(menu_bar)->allocation.height;
+   gse_context.height_menu_bar = GTK_WIDGET(gse_context.menu_bar)->allocation.height;
 
 
    /* Start application */

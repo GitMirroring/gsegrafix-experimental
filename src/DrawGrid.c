@@ -24,6 +24,9 @@
 *
 *******************************************************************************/
 
+#include "DrawGrid.h"
+#include "DrawSymbols.h"
+#include "Misc.h"
 
 #include <math.h>
 #include "gsegraf.h"
@@ -55,12 +58,12 @@ void DrawGrid ( char *axis_type,
          points->coords[1] = y11_screen + (tick_values[i-1] - axis_min)*yscale;
          points->coords[2] = x21_screen + (tick_values[i-1] - axis_min)*xscale;
          points->coords[3] = y21_screen + (tick_values[i-1] - axis_min)*yscale;
-         if ( gridchar1 == 'l' )
-            DrawLine(points, gridcolor, 1);
-         else if ( gridchar1 == 'd' )
-            DrawDashedLine(points, gridcolor, 1);
-         else if ( gridchar1 == '.' )
-            DrawDottedLine(points, gridcolor, 1);
+         if ( gse_context.gridchar1 == 'l' )
+            DrawLine(points, gse_context.gridcolor, 1);
+         else if ( gse_context.gridchar1 == 'd' )
+            DrawDashedLine(points, gse_context.gridcolor, 1);
+         else if ( gse_context.gridchar1 == '.' )
+            DrawDottedLine(points, gse_context.gridcolor, 1);
          }
       gnome_canvas_points_unref(points);
       }
@@ -82,12 +85,12 @@ void DrawGrid ( char *axis_type,
          points->coords[1] = y11_screen + (i - 1)*yscale;
          points->coords[2] = x21_screen + (i - 1)*xscale;
          points->coords[3] = y21_screen + (i - 1)*yscale;
-         if ( gridchar1 == 'l' )
-            DrawLine(points, gridcolor, 1);
-         else if ( gridchar1 == 'd' )
-            DrawDashedLine(points, gridcolor, 1);
-         else if ( gridchar1 == '.' )
-            DrawDottedLine(points, gridcolor, 1);
+         if ( gse_context.gridchar1 == 'l' )
+            DrawLine(points, gse_context.gridcolor, 1);
+         else if ( gse_context.gridchar1 == 'd' )
+            DrawDashedLine(points, gse_context.gridcolor, 1);
+         else if ( gse_context.gridchar1 == '.' )
+            DrawDottedLine(points, gse_context.gridcolor, 1);
          }
       gnome_canvas_points_unref(points);
       }

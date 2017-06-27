@@ -24,6 +24,13 @@
 *
 *******************************************************************************/
 
+#include "EventHandler.h"
+#include "ViewMenu.h"
+#include "FileMenu.h"
+#include "ZoomOut.h"
+#include "ZoomIn.h"
+#include "GetAxisLabelPixbufs.h"
+#include "DrawGraph.h"
 
 #include "gsegraf.h"
 
@@ -47,10 +54,10 @@ gboolean EventHandler ( GtkWidget *window, GdkEvent *event )
 
 
    /* Get plot box minimum and maximum values */
-   x1_box = p_plot_box_data->xmin;
-   x2_box = p_plot_box_data->xmax;
-   y1_box = p_plot_box_data->ymin;
-   y2_box = p_plot_box_data->ymax;
+   x1_box = gse_context.p_plot_box_data->xmin;
+   x2_box = gse_context.p_plot_box_data->xmax;
+   y1_box = gse_context.p_plot_box_data->ymin;
+   y2_box = gse_context.p_plot_box_data->ymax;
 
 
    /* Detect events */
@@ -76,11 +83,11 @@ gboolean EventHandler ( GtkWidget *window, GdkEvent *event )
          else if ( state == 0 && keyval == 65362 )
             {
             /* Up arrow */
-            if ( strcmp(p_plot_param->axis_type, "linear") == 0 )
+            if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
                {
-               if ( contour_labels_flag == 1 )
+               if ( gse_context.contour_labels_flag == 1 )
                   ViewLabelCallback(1);
-               else if ( coords_display_flag == 1 )
+               else if ( gse_context.coords_display_flag == 1 )
                   ViewCoordsDisplayCallback(1);
                }
             }
@@ -88,11 +95,11 @@ gboolean EventHandler ( GtkWidget *window, GdkEvent *event )
          else if ( state == 0 && keyval == 65364 )
             {
             /* Down arrow */
-            if ( strcmp(p_plot_param->axis_type, "linear") == 0 )
+            if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
                {
-               if ( contour_labels_flag == 1 )
+               if ( gse_context.contour_labels_flag == 1 )
                   ViewLabelCallback(-1);
-               else if ( coords_display_flag == 1 )
+               else if ( gse_context.coords_display_flag == 1 )
                   ViewCoordsDisplayCallback(-1);
                }
             }
@@ -101,11 +108,11 @@ gboolean EventHandler ( GtkWidget *window, GdkEvent *event )
 
 
       case GDK_BUTTON_PRESS:
-         if ( flag_2d_rect == 1 )
+         if ( gse_context.flag_2d_rect == 1 )
             {
             /* Get window coordinates of mouse position 1 for zoom rectangle */
             if ( ((GdkEventButton*) event)->button == 1 &&
-                 contour_labels_flag == 0 )
+                 gse_context.contour_labels_flag == 0 )
                {
                flag_button1 = 0;
 
@@ -125,14 +132,14 @@ gboolean EventHandler ( GtkWidget *window, GdkEvent *event )
                x2_window = x1_window;
                y2_window = y1_window;
 
-               zoom_rectangle = gnome_canvas_item_new(group,
+               zoom_rectangle = gnome_canvas_item_new(gse_context.group,
                                                       GNOME_TYPE_CANVAS_RECT,
                                                       "x1", x1_window,
                                                       "x2", x2_window,
                                                       "y1", y1_window,
                                                       "y2", y2_window,
-                                                      "fill_color_rgba", zoom_fill_color,
-                                                      "outline_color_rgba", canvas_fg_color,
+                                                      "fill_color_rgba", gse_context.zoom_fill_color,
+                                                      "outline_color_rgba", gse_context.canvas_fg_color,
                                                       "width_pixels", 1,
                                                       NULL);
 
@@ -141,39 +148,39 @@ gboolean EventHandler ( GtkWidget *window, GdkEvent *event )
 
             /* Write 2d contour-plot labels */
             else if ( ((GdkEventButton*) event)->button == 1 &&
-                      contour_labels_flag == 1 )
+                      gse_context.contour_labels_flag == 1 )
                {
                /* Get mouse coordinates */
-               xmouse = ((GdkEventButton*) event)->x;
-               ymouse = ((GdkEventButton*) event)->y;
+               gse_context.xmouse = ((GdkEventButton*) event)->x;
+               gse_context.ymouse = ((GdkEventButton*) event)->y;
                ViewLabelCallback(0);
 
                /* Write label */
-               if ( contour_label != NULL )
+               if ( gse_context.contour_label != NULL )
                   {
                   memset(label, 0, sizeof(label));
-                  snprintf(label, sizeof(label), "%g", *contour_label);
-                  text = gnome_canvas_item_new(group,
+                  snprintf(label, sizeof(label), "%g", *gse_context.contour_label);
+                  text = gnome_canvas_item_new(gse_context.group,
                                                GNOME_TYPE_CANVAS_TEXT,
                                                "text", label,
-                                               "x", xmouse,
-                                               "y", ymouse,
+                                               "x", gse_context.xmouse,
+                                               "y", gse_context.ymouse,
                                                "anchor", GTK_ANCHOR_CENTER,
                                                "justification", GTK_JUSTIFY_CENTER,
-                                               "font-desc", font_text,
-                                               "fill_color_rgba", canvas_fg_color,
+                                               "font-desc", gse_context.font_text,
+                                               "fill_color_rgba", gse_context.canvas_fg_color,
                                                NULL);
 
                   gnome_canvas_item_get_bounds(text, &xtext1, &ytext1, &xtext2, &ytext2);
 
-                  rectangle = gnome_canvas_item_new(group,
+                  rectangle = gnome_canvas_item_new(gse_context.group,
                                                     GNOME_TYPE_CANVAS_RECT,
                                                     "x1", xtext1,
                                                     "x2", xtext2,
                                                     "y1", ytext1,
                                                     "y2", ytext2,
-                                                    "fill_color_rgba", canvas_bg_color,
-                                                    "outline_color_rgba", canvas_bg_color,
+                                                    "fill_color_rgba", gse_context.canvas_bg_color,
+                                                    "outline_color_rgba", gse_context.canvas_bg_color,
                                                     "width_pixels", 1,
                                                     NULL);
 
@@ -184,22 +191,22 @@ gboolean EventHandler ( GtkWidget *window, GdkEvent *event )
 
          /* Zoom out */
          if ( ((GdkEventButton*) event)->button == 3 &&
-              contour_labels_flag == 0 )
+              gse_context.contour_labels_flag == 0 )
             {
             /* Stop coordinates display */
             flag = 0;
-            if ( coords_display_flag == 1 )
+            if ( gse_context.coords_display_flag == 1 )
                {
                ViewCoordsDisplayHandler();
                flag = 1;
                }
 
-            /* Destroy old canvas group and zoom out */
+            /* Destroy old canvas gse_context.group and zoom out */
             if ( gdk_pointer_is_grabbed() == TRUE )
                gdk_pointer_ungrab(GDK_CURRENT_TIME);
-            gtk_object_destroy(GTK_OBJECT(group));
+            gtk_object_destroy(GTK_OBJECT(gse_context.group));
             gdk_window_set_cursor((GdkWindow *) window->window, NULL);
-            group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(group_root,
+            gse_context.group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(gse_context.group_root,
                                                              GNOME_TYPE_CANVAS_GROUP,
                                                              "x", 0.0,
                                                              "y", 0.0,
@@ -215,7 +222,7 @@ gboolean EventHandler ( GtkWidget *window, GdkEvent *event )
 
       case GDK_MOTION_NOTIFY:
          /* Get window coordinates of mouse position and draw zoom rectangle */
-         if ( flag_2d_rect == 1 && flag_button1 == 1 && contour_labels_flag == 0 )
+         if ( gse_context.flag_2d_rect == 1 && flag_button1 == 1 && gse_context.contour_labels_flag == 0 )
             {
             /* Grab mouse pointer */
             if ( gdk_pointer_is_grabbed() != TRUE )
@@ -267,7 +274,7 @@ gboolean EventHandler ( GtkWidget *window, GdkEvent *event )
             }
 
          /* Write z values of 2d-contour data in upper left corner of plot window */
-         if ( flag_2d_rect == 1 && contour_labels_flag == 1 )
+         if ( gse_context.flag_2d_rect == 1 && gse_context.contour_labels_flag == 1 )
             {
             /* Grab mouse pointer */
             gdk_pointer_grab(window->window,
@@ -278,25 +285,25 @@ gboolean EventHandler ( GtkWidget *window, GdkEvent *event )
                              GDK_CURRENT_TIME);
 
             /* Get mouse window coordinates */
-            xmouse = ((GdkEventMotion*) event)->x;
-            ymouse = ((GdkEventMotion*) event)->y;
+            gse_context.xmouse = ((GdkEventMotion*) event)->x;
+            gse_context.ymouse = ((GdkEventMotion*) event)->y;
 
             /* Write values to plot window */
             ViewLabelCallback(0);
             memset(string, 0, sizeof(string));
-            if ( zcontour_data != NULL )
+            if ( gse_context.zcontour_data != NULL )
                snprintf(string, sizeof(string), "contour plot %d\nz = %g",
-                        icontour_plots, *zcontour_data);
+                        gse_context.icontour_plots, *gse_context.zcontour_data);
             else
                snprintf(string, sizeof(string), "contour plot %d",
-                        icontour_plots);
-            g_object_set(text_contour_data, "text", string, NULL);
+                        gse_context.icontour_plots);
+            g_object_set(gse_context.text_contour_data, "text", string, NULL);
             }
 
          /* Write plot type in upper left corner of plot window;                    */
          /* write x and y coordinates of mouse in lower left corner of plot window; */
          /* write corresponding z values below cursor position                      */
-         if ( flag_2d == 1 && coords_display_flag == 1 )
+         if ( gse_context.flag_2d == 1 && gse_context.coords_display_flag == 1 )
             {
             /* Grab mouse pointer */
             if ( gdk_pointer_is_grabbed() != TRUE )
@@ -308,58 +315,58 @@ gboolean EventHandler ( GtkWidget *window, GdkEvent *event )
                                 GDK_CURRENT_TIME);
 
             /* Get mouse window coordinates */
-            xmouse = ((GdkEventMotion*) event)->x;
-            ymouse = ((GdkEventMotion*) event)->y;
+            gse_context.xmouse = ((GdkEventMotion*) event)->x;
+            gse_context.ymouse = ((GdkEventMotion*) event)->y;
 
             /* Write plot type to plot window */
             ViewCoordsDisplayCallback(0);
             memset(string, 0, sizeof(string));
-            if ( plot_type_data[itotal_plots-1] > 0 )
+            if ( gse_context.plot_type_data[gse_context.itotal_plots-1] > 0 )
                snprintf(string, sizeof(string), "color plot %d",
-                        icolor_plots);
-            else if ( plot_type_data[itotal_plots-1] < 0 )
+                        gse_context.icolor_plots);
+            else if ( gse_context.plot_type_data[gse_context.itotal_plots-1] < 0 )
                snprintf(string, sizeof(string), "contour plot %d",
-                        icontour_plots);
-            g_object_set(text_plot_data, "text", string, NULL);
+                        gse_context.icontour_plots);
+            g_object_set(gse_context.text_plot_data, "text", string, NULL);
 
             /* Write x and y values to plot window */
             memset(string, 0, sizeof(string));
-            if ( xy_coords_data[0] != NULL && xy_coords_data[1] != NULL )
+            if ( gse_context.xy_coords_data[0] != NULL && gse_context.xy_coords_data[1] != NULL )
                {
-               if ( flag_2d_rect == 1 )
+               if ( gse_context.flag_2d_rect == 1 )
                   snprintf(string, sizeof(string), "x = %g\ny = %g",
-                           *xy_coords_data[0], *xy_coords_data[1]);
-               else if ( flag_polar == 1 )
+                           *gse_context.xy_coords_data[0], *gse_context.xy_coords_data[1]);
+               else if ( gse_context.flag_polar == 1 )
                   snprintf(string, sizeof(string), "\xCE\xB8 = %g\nr = %g",
-                           *xy_coords_data[0], *xy_coords_data[1]);
+                           *gse_context.xy_coords_data[0], *gse_context.xy_coords_data[1]);
                }
-            g_object_set(text_xy_coords_data, "text", string, NULL);
+            g_object_set(gse_context.text_xy_coords_data, "text", string, NULL);
 
             /* Write z value below cursor position */
             memset(string, 0, sizeof(string));
-            if ( z_coords_data != NULL )
+            if ( gse_context.z_coords_data != NULL )
                {
-               if ( flag_2d_rect == 1 )
-                  snprintf(string, sizeof(string), "z = %g", *z_coords_data);
+               if ( gse_context.flag_2d_rect == 1 )
+                  snprintf(string, sizeof(string), "z = %g", *gse_context.z_coords_data);
                }
-            g_object_set(text_z_coords_data,
-                         "x", xmouse, "y", ymouse+10.0, "text", string, NULL);
+            g_object_set(gse_context.text_z_coords_data,
+                         "x", gse_context.xmouse, "y", gse_context.ymouse+10.0, "text", string, NULL);
             }
 
          break;
 
       case GDK_BUTTON_RELEASE:
          /* Zoom in */
-         if ( flag_2d_rect == 1 &&
+         if ( gse_context.flag_2d_rect == 1 &&
               flag_button1 == 1 &&
               ((GdkEventButton*) event)->button == 1 &&
-              contour_labels_flag == 0 )
+              gse_context.contour_labels_flag == 0 )
             {
             flag_button1 = 0;
 
             /* Stop coordinates display */
             flag = 0;
-            if ( coords_display_flag == 1 )
+            if ( gse_context.coords_display_flag == 1 )
                {
                ViewCoordsDisplayHandler();
                flag = 1;
@@ -373,11 +380,11 @@ gboolean EventHandler ( GtkWidget *window, GdkEvent *event )
             /* Check rectangle coordinates */
             if ( x2_window != x1_window && y2_window != y1_window )
                {
-               /* Destroy old canvas group */
-               gtk_object_destroy(GTK_OBJECT(group));
+               /* Destroy old canvas gse_context.group */
+               gtk_object_destroy(GTK_OBJECT(gse_context.group));
 
-               /* Create new canvas group */
-               group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(group_root,
+               /* Create new canvas gse_context.group */
+               gse_context.group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(gse_context.group_root,
                                                                 GNOME_TYPE_CANVAS_GROUP,
                                                                 "x", 0.0,
                                                                 "y", 0.0,
@@ -396,22 +403,22 @@ gboolean EventHandler ( GtkWidget *window, GdkEvent *event )
 
       case GDK_CONFIGURE:
          /* Draw graph first time */
-         if ( p_window_data->flag == 1 )
+         if ( gse_context.p_window_data->flag == 1 )
             {
             /* Draw graph */
             GetAxisLabelPixbufs();
             DrawGraph();
-            p_window_data->flag = 2;
+            gse_context.p_window_data->flag = 2;
             flag_button1 = 0;
 
             /* Save plot */
-            if ( save_filename != NULL )
+            if ( gse_context.save_filename != NULL )
                FileOK(NULL);
 
             /* Signal plot complete */
-            if ( p_tempfile != NULL )
+            if ( gse_context.p_tempfile != NULL )
                {
-               if ( (fptr = fopen(p_tempfile, "w")) != NULL )
+               if ( (fptr = fopen(gse_context.p_tempfile, "w")) != NULL )
                   {
                   fprintf(fptr, "%s", "complete");
                   fclose(fptr);
@@ -420,7 +427,7 @@ gboolean EventHandler ( GtkWidget *window, GdkEvent *event )
             /* printf("complete\n"); */
 
             /* Close plot window */
-            if ( close_flag == 1 )
+            if ( gse_context.close_flag == 1 )
                {
                gtk_main_quit();
                }
@@ -429,16 +436,16 @@ gboolean EventHandler ( GtkWidget *window, GdkEvent *event )
             }
 
          /* Get old window size data */
-         window_width_old  = p_window_data->width;
-         window_height_old = p_window_data->height;
+         window_width_old  = gse_context.p_window_data->width;
+         window_height_old = gse_context.p_window_data->height;
 
          /* Save new window size data */
-         p_window_data->width  = ((GdkEventConfigure*) event)->width;
-         p_window_data->height = ((GdkEventConfigure*) event)->height;
+         gse_context.p_window_data->width  = ((GdkEventConfigure*) event)->width;
+         gse_context.p_window_data->height = ((GdkEventConfigure*) event)->height;
 
          /* Get new window size data */
-         window_width_new  = p_window_data->width;
-         window_height_new = p_window_data->height;
+         window_width_new  = gse_context.p_window_data->width;
+         window_height_new = gse_context.p_window_data->height;
 
          /* Check window size change */
          if ( window_width_new  == window_width_old &&
@@ -450,25 +457,25 @@ gboolean EventHandler ( GtkWidget *window, GdkEvent *event )
             max_dimension = window_width_new;
          else
             max_dimension = window_height_new;
-         tick_major = (8.0/768.0)*max_dimension;
-         tick_minor = 0.5*tick_major;
-         dash = tick_major;
-         space_dash = 0.5*dash;
-         space_dot = space_dash - 1.0;
+         gse_context.tick_major = (8.0/768.0)*max_dimension;
+         gse_context.tick_minor = 0.5*gse_context.tick_major;
+         gse_context.dash = gse_context.tick_major;
+         gse_context.space_dash = 0.5*gse_context.dash;
+         gse_context.space_dot = gse_context.space_dash - 1.0;
 
          /* Stop coordinates display */
          flag = 0;
-         if ( coords_display_flag == 1 )
+         if ( gse_context.coords_display_flag == 1 )
             {
             ViewCoordsDisplayHandler();
             flag = 1;
             }
 
-         /* Destroy old canvas group */
-         gtk_object_destroy(GTK_OBJECT(group));
+         /* Destroy old canvas gse_context.group */
+         gtk_object_destroy(GTK_OBJECT(gse_context.group));
 
-         /* Create new canvas group */
-         group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(group_root,
+         /* Create new canvas gse_context.group */
+         gse_context.group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(gse_context.group_root,
                                                           GNOME_TYPE_CANVAS_GROUP,
                                                           "x", 0.0,
                                                           "y", 0.0,

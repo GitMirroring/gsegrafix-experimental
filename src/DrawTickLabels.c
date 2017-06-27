@@ -24,6 +24,8 @@
 *
 *******************************************************************************/
 
+#include "DrawTickLabels.h"
+#include "Misc.h"
 
 #include <math.h>
 #include "gsegraf.h"
@@ -63,14 +65,14 @@ double DrawTickLabels ( char *axis_type,
          else
             snprintf(string, sizeof(string), "%g", tick_values[i-1]);
 
-         text = gnome_canvas_item_new(group,
+         text = gnome_canvas_item_new(gse_context.group,
                                       GNOME_TYPE_CANVAS_TEXT,
                                       "text", string,
                                       "x", xtick + xoffset,
                                       "y", ytick + yoffset,
                                       "anchor", anchor,
-                                      "font-desc", font_tick_labels,
-                                      "fill_color_rgba", canvas_fg_color,
+                                      "font-desc", gse_context.font_tick_labels,
+                                      "fill_color_rgba", gse_context.canvas_fg_color,
                                       NULL);
 
          gnome_canvas_item_get_bounds(text, &x1, &y1, &x2, &y2);
@@ -108,14 +110,14 @@ double DrawTickLabels ( char *axis_type,
          memset(string, 0, sizeof(string));
          snprintf(string, sizeof(string), "%g", tickvalue);
 
-         text = gnome_canvas_item_new(group,
+         text = gnome_canvas_item_new(gse_context.group,
                                       GNOME_TYPE_CANVAS_TEXT,
                                       "text", string,
                                       "x", xtick + xoffset,
                                       "y", ytick + yoffset,
                                       "anchor", anchor,
-                                      "font-desc", font_tick_labels,
-                                      "fill_color_rgba", canvas_fg_color,
+                                      "font-desc", gse_context.font_tick_labels,
+                                      "fill_color_rgba", gse_context.canvas_fg_color,
                                       NULL);
 
          gnome_canvas_item_get_bounds(text, &x1, &y1, &x2, &y2);

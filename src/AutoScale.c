@@ -30,7 +30,8 @@
 *
 *******************************************************************************/
 
-
+#include "AutoScale.h"
+#include "Misc.h"
 #include <math.h>
 #include "gsegraf.h"
 
@@ -48,18 +49,18 @@ void AutoScale ( int naxes, int nincmax )
       /* Get minimum and maximum values of plot data */
       if ( iaxis == 1 )
          {
-         datamin = p_data_min_max->xmin;
-         datamax = p_data_min_max->xmax;
+         datamin = gse_context.p_data_min_max->xmin;
+         datamax = gse_context.p_data_min_max->xmax;
          }
       else if ( iaxis == 2 )
          {
-         datamin = p_data_min_max->ymin;
-         datamax = p_data_min_max->ymax;
+         datamin = gse_context.p_data_min_max->ymin;
+         datamax = gse_context.p_data_min_max->ymax;
          }
       else if ( iaxis == 3 )
          {
-         datamin = p_data_min_max->zmin;
-         datamax = p_data_min_max->zmax;
+         datamin = gse_context.p_data_min_max->zmin;
+         datamax = gse_context.p_data_min_max->zmax;
          }
 
 
@@ -102,21 +103,21 @@ void AutoScale ( int naxes, int nincmax )
       nticks = n2 - n1 + 1;
       if ( iaxis == 1 )
          {
-         p_ticklabels->nxvalues = nticks;
+         gse_context.p_ticklabels->nxvalues = nticks;
          for ( i=1; i<=nticks; i++ )
-            p_ticklabels->xvalues[i-1] = axismin + (i - 1)*((axismax - axismin)/(nticks - 1));
+            gse_context.p_ticklabels->xvalues[i-1] = axismin + (i - 1)*((axismax - axismin)/(nticks - 1));
          }
       else if ( iaxis == 2 )
          {
-         p_ticklabels->nyvalues = nticks;
+         gse_context.p_ticklabels->nyvalues = nticks;
          for ( i=1; i<=nticks; i++ )
-            p_ticklabels->yvalues[i-1] = axismin + (i - 1)*((axismax - axismin)/(nticks - 1));
+            gse_context.p_ticklabels->yvalues[i-1] = axismin + (i - 1)*((axismax - axismin)/(nticks - 1));
          }
       else if ( iaxis == 3 )
          {
-         p_ticklabels->nzvalues = nticks;
+         gse_context.p_ticklabels->nzvalues = nticks;
          for ( i=1; i<=nticks; i++ )
-            p_ticklabels->zvalues[i-1] = axismin + (i - 1)*((axismax - axismin)/(nticks - 1));
+            gse_context.p_ticklabels->zvalues[i-1] = axismin + (i - 1)*((axismax - axismin)/(nticks - 1));
          }
       }
 

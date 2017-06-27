@@ -24,7 +24,9 @@
 *
 *******************************************************************************/
 
-
+#include "DrawContours3d.h"
+#include "Misc.h"
+#include "Dialogs.h"
 #include <math.h>
 #include "gsegraf.h"
 
@@ -45,60 +47,60 @@ void DrawContours3d ( int icontour, double *xpoints, double *ypoints, double *zp
 
 
    /* Get origin */
-   if ( p_plot_param_3d->quadrant == 1 )
+   if ( gse_context.p_plot_param_3d->quadrant == 1 )
       {
-      origin[0] = p_plot_param_3d->origin[0];
-      origin[1] = p_plot_param_3d->origin[1];
-      origin[2] = p_plot_param_3d->origin[2];
+      origin[0] = gse_context.p_plot_param_3d->origin[0];
+      origin[1] = gse_context.p_plot_param_3d->origin[1];
+      origin[2] = gse_context.p_plot_param_3d->origin[2];
       }
 
-   else if ( p_plot_param_3d->quadrant == 2 )
+   else if ( gse_context.p_plot_param_3d->quadrant == 2 )
       {
-      origin[0] = p_plot_param_3d->origin[0] + p_plot_param_3d->axis2[0];
-      origin[1] = p_plot_param_3d->origin[1] + p_plot_param_3d->axis2[1];
-      origin[2] = p_plot_param_3d->origin[2] - p_plot_param_3d->axis2[2];
+      origin[0] = gse_context.p_plot_param_3d->origin[0] + gse_context.p_plot_param_3d->axis2[0];
+      origin[1] = gse_context.p_plot_param_3d->origin[1] + gse_context.p_plot_param_3d->axis2[1];
+      origin[2] = gse_context.p_plot_param_3d->origin[2] - gse_context.p_plot_param_3d->axis2[2];
       }
 
-   else if ( p_plot_param_3d->quadrant == 3 )
+   else if ( gse_context.p_plot_param_3d->quadrant == 3 )
       {
-      origin[0] = p_plot_param_3d->origin[0] + p_plot_param_3d->axis1[0] + p_plot_param_3d->axis2[0];
-      origin[1] = p_plot_param_3d->origin[1] + p_plot_param_3d->axis1[1] + p_plot_param_3d->axis2[1];
-      origin[2] = p_plot_param_3d->origin[2] - p_plot_param_3d->axis1[2] - p_plot_param_3d->axis2[2];
+      origin[0] = gse_context.p_plot_param_3d->origin[0] + gse_context.p_plot_param_3d->axis1[0] + gse_context.p_plot_param_3d->axis2[0];
+      origin[1] = gse_context.p_plot_param_3d->origin[1] + gse_context.p_plot_param_3d->axis1[1] + gse_context.p_plot_param_3d->axis2[1];
+      origin[2] = gse_context.p_plot_param_3d->origin[2] - gse_context.p_plot_param_3d->axis1[2] - gse_context.p_plot_param_3d->axis2[2];
       }
 
    else
       {
-      origin[0] = p_plot_param_3d->origin[0] + p_plot_param_3d->axis1[0];
-      origin[1] = p_plot_param_3d->origin[1] + p_plot_param_3d->axis1[1];
-      origin[2] = p_plot_param_3d->origin[2] - p_plot_param_3d->axis1[2];
+      origin[0] = gse_context.p_plot_param_3d->origin[0] + gse_context.p_plot_param_3d->axis1[0];
+      origin[1] = gse_context.p_plot_param_3d->origin[1] + gse_context.p_plot_param_3d->axis1[1];
+      origin[2] = gse_context.p_plot_param_3d->origin[2] - gse_context.p_plot_param_3d->axis1[2];
       }
 
 
    /* Get rotation matrix */
    for ( i=1; i<=9; i++ )
-      Ryz[i-1] = p_plot_param_3d->Ryz[i-1];
+      Ryz[i-1] = gse_context.p_plot_param_3d->Ryz[i-1];
 
 
    /* Get axis length */
-   axis_length = p_plot_param_3d->axis_length;
+   axis_length = gse_context.p_plot_param_3d->axis_length;
 
 
    /* Get minimum and maximum axis values */
-   nxvalues = p_ticklabels->nxvalues;
-   nyvalues = p_ticklabels->nyvalues;
-   nzvalues = p_ticklabels->nzvalues;
-   xmin = p_ticklabels->xvalues[0];
-   xmax = p_ticklabels->xvalues[nxvalues-1];
-   ymin = p_ticklabels->yvalues[0];
-   ymax = p_ticklabels->yvalues[nyvalues-1];
-   zmin = p_ticklabels->zvalues[0];
-   zmax = p_ticklabels->zvalues[nzvalues-1];
-   xmin = xmin - p_ticklabels->xoffset1;
-   xmax = xmax + p_ticklabels->xoffset2;
-   ymin = ymin - p_ticklabels->yoffset1;
-   ymax = ymax + p_ticklabels->yoffset2;
-   zmin = zmin - p_ticklabels->zoffset1;
-   zmax = zmax + p_ticklabels->zoffset2;
+   nxvalues = gse_context.p_ticklabels->nxvalues;
+   nyvalues = gse_context.p_ticklabels->nyvalues;
+   nzvalues = gse_context.p_ticklabels->nzvalues;
+   xmin = gse_context.p_ticklabels->xvalues[0];
+   xmax = gse_context.p_ticklabels->xvalues[nxvalues-1];
+   ymin = gse_context.p_ticklabels->yvalues[0];
+   ymax = gse_context.p_ticklabels->yvalues[nyvalues-1];
+   zmin = gse_context.p_ticklabels->zvalues[0];
+   zmax = gse_context.p_ticklabels->zvalues[nzvalues-1];
+   xmin = xmin - gse_context.p_ticklabels->xoffset1;
+   xmax = xmax + gse_context.p_ticklabels->xoffset2;
+   ymin = ymin - gse_context.p_ticklabels->yoffset1;
+   ymax = ymax + gse_context.p_ticklabels->yoffset2;
+   zmin = zmin - gse_context.p_ticklabels->zoffset1;
+   zmax = zmax + gse_context.p_ticklabels->zoffset2;
 
 
    /* Calculate axis scale factors */
@@ -125,10 +127,10 @@ void DrawContours3d ( int icontour, double *xpoints, double *ypoints, double *zp
 
 
    /* Calculate number of contour lines */
-   if ( ncontours < 2 )
+   if ( gse_context.ncontours < 2 )
       nc = 2*nzvalues - 1;
    else
-      nc = ncontours;
+      nc = gse_context.ncontours;
 
 
    /* Calculate contour-line coordinates */
@@ -362,10 +364,10 @@ void DrawContours3d ( int icontour, double *xpoints, double *ypoints, double *zp
          points->coords[1] = y1 - dy;
          points->coords[2] = x2 + dx;
          points->coords[3] = y2 + dy;
-         line = gnome_canvas_item_new(group,
+         line = gnome_canvas_item_new(gse_context.group,
                                       GNOME_TYPE_CANVAS_LINE,
                                       "points", points,
-                                      "fill_color_rgba", contourcolors[icontour-1],
+                                      "fill_color_rgba", gse_context.contourcolors[icontour-1],
                                       "width_pixels", 1,
                                       NULL);
          }

@@ -58,7 +58,8 @@
 *
 *******************************************************************************/
 
-
+#include "Misc.h"
+#include "Dialogs.h"
 #include <ctype.h>
 #include <math.h>
 #include "gsegraf.h"
@@ -390,8 +391,8 @@ guint32 interp_color_1 ( double fraction )
    int index;
    guint32 color;
 
-   index = roundint(fraction*(n_color_spectrum_1 - 1));
-   color = color_spectrum_1[index];
+   index = roundint(fraction*(gse_context.n_color_spectrum_1 - 1));
+   color = gse_context.color_spectrum_1[index];
 
    return color;
    }
@@ -409,8 +410,8 @@ guint32 interp_color_2 ( double fraction )
    int index;
    guint32 color;
 
-   index = roundint(fraction*(n_color_spectrum_2 - 1));
-   color = color_spectrum_2[index];
+   index = roundint(fraction*(gse_context.n_color_spectrum_2 - 1));
+   color = gse_context.color_spectrum_2[index];
 
    return color;
    }
@@ -534,26 +535,26 @@ char * get_string ( char *string, unsigned int *i1_str, unsigned int *i2_str,
 
 
    /* Get initial string */
-   free(string_get);
-   string_get = NULL;
-   string_get = xmalloc(*size + 1);
-   memset(string_get, 0, *size + 1);
-   strcpy(string_get, string);
+   free(gse_context.string_get);
+   gse_context.string_get = NULL;
+   gse_context.string_get = xmalloc(*size + 1);
+   memset(gse_context.string_get, 0, *size + 1);
+   strcpy(gse_context.string_get, string);
 
 
    /* Get string limits */
    i = 0;
-   while ( (string_get[i] == ' ' || string_get[i] == '\t') && i < (int) *size )
+   while ( (gse_context.string_get[i] == ' ' || gse_context.string_get[i] == '\t') && i < (int) *size )
       i++;
 
-   if ( string_get[i] == '#' || string_get[i] != '\"' )
+   if ( gse_context.string_get[i] == '#' || gse_context.string_get[i] != '\"' )
       return NULL;
 
    i1 = i + 1;
-   if ( (pchar = strchr(&string_get[i1], '\"')) == NULL )
+   if ( (pchar = strchr(&gse_context.string_get[i1], '\"')) == NULL )
       return NULL;
    *pchar = '\0';
-   i2 = i1 + pchar - &string_get[i1] - 1;
+   i2 = i1 + pchar - &gse_context.string_get[i1] - 1;
 
 
    /************************************************************************
@@ -566,35 +567,35 @@ char * get_string ( char *string, unsigned int *i1_str, unsigned int *i2_str,
       for ( i=i1; i<=i2; i++ )
          {
          /* Find escaped instances of \ */
-         if ( string_get[i] == '\\' && string_get[i+1] == '\\' )
+         if ( gse_context.string_get[i] == '\\' && gse_context.string_get[i+1] == '\\' )
             {
             for ( j=i; j<=i2; j++ )
-               string_get[j] = string_get[j+1];
+               gse_context.string_get[j] = gse_context.string_get[j+1];
             i2--;
             }
 
           /* Find newline escape sequences \n */
-         else if ( string_get[i] == '\\' && string_get[i+1] == 'n' )
+         else if ( gse_context.string_get[i] == '\\' && gse_context.string_get[i+1] == 'n' )
             {
-            string_get[i] = '\n';
+            gse_context.string_get[i] = '\n';
             for ( j=i+1; j<=i2; j++ )
-               string_get[j] = string_get[j+1];
+               gse_context.string_get[j] = gse_context.string_get[j+1];
             i2--;
             }
 
          /* Find Unicode hexadecimal or octal escape sequences */
-         else if ( string_get[i] == '\\' && string_get[i+1] != 'n' )
+         else if ( gse_context.string_get[i] == '\\' && gse_context.string_get[i+1] != 'n' )
             {
             /* Check for hexadecimal or octal format */
-            if ( string_get[i+1] == 'x' &&
-                 strchr("0123456789abcdefABCDEF", string_get[i+2]) != NULL &&
-                 strchr("0123456789abcdefABCDEF", string_get[i+3]) != NULL )
-               sscanf(&string_get[i+2], "%2x", &strvalue);
+            if ( gse_context.string_get[i+1] == 'x' &&
+                 strchr("0123456789abcdefABCDEF", gse_context.string_get[i+2]) != NULL &&
+                 strchr("0123456789abcdefABCDEF", gse_context.string_get[i+3]) != NULL )
+               sscanf(&gse_context.string_get[i+2], "%2x", &strvalue);
 
-            else if ( strchr("01234567", string_get[i+1]) != NULL &&
-                      strchr("01234567", string_get[i+2]) != NULL &&
-                      strchr("01234567", string_get[i+3]) != NULL )
-               sscanf(&string_get[i+1], "%3o", &strvalue);
+            else if ( strchr("01234567", gse_context.string_get[i+1]) != NULL &&
+                      strchr("01234567", gse_context.string_get[i+2]) != NULL &&
+                      strchr("01234567", gse_context.string_get[i+3]) != NULL )
+               sscanf(&gse_context.string_get[i+1], "%3o", &strvalue);
 
             else
                {
@@ -610,13 +611,13 @@ char * get_string ( char *string, unsigned int *i1_str, unsigned int *i2_str,
                }
 
             /* Modify string */
-            string_get[i] = strvalue;
+            gse_context.string_get[i] = strvalue;
             for ( j=i+1; j<=i2-3; j++ )
-               string_get[j] = string_get[j+3];
+               gse_context.string_get[j] = gse_context.string_get[j+3];
             i2 = i2 - 3;
             }
          }
-   string_get[i2+1] = '\0';
+   gse_context.string_get[i2+1] = '\0';
 
 
    /* Calculate return variables */
@@ -624,7 +625,7 @@ char * get_string ( char *string, unsigned int *i1_str, unsigned int *i2_str,
    *i2_str = (unsigned int) i2;
    *size = (unsigned int) i2 - (unsigned int) i1 + 1;
 
-   return &string_get[i1];
+   return &gse_context.string_get[i1];
    }
 
 

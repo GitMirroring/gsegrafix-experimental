@@ -32,6 +32,9 @@
 *******************************************************************************/
 
 
+#include "FileMenu.h"
+#include "Dialogs.h"
+#include "EditMenu.h"
 #include "gsegraf.h"
 
 
@@ -85,26 +88,26 @@ void FileOK ( GtkWidget *file_chooser )
    /* Get filename */
    if ( file_chooser != NULL )
       {
-      free(save_filename);
-      save_filename = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(file_chooser));
+      free(gse_context.save_filename);
+      gse_context.save_filename = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(file_chooser));
       }
 
 
    /* Save plot to file */
-   if ( (fptr = fopen(save_filename, "w")) == NULL )
+   if ( (fptr = fopen(gse_context.save_filename, "w")) == NULL )
       {
-      free(save_filename);
+      free(gse_context.save_filename);
       if ( file_chooser != NULL )
          gtk_widget_destroy(file_chooser);
       ErrorDialog(error_str[0]);
       return;
       }
 
-   else if ( (type = strrchr(save_filename, '.')) == NULL )
+   else if ( (type = strrchr(gse_context.save_filename, '.')) == NULL )
       {
       fclose(fptr);
-      remove(save_filename);
-      free(save_filename);
+      remove(gse_context.save_filename);
+      free(gse_context.save_filename);
       if ( file_chooser != NULL )
          gtk_widget_destroy(file_chooser);
       ErrorDialog(error_str[1]);
@@ -116,8 +119,8 @@ void FileOK ( GtkWidget *file_chooser )
              strcmp(type,  ".png") != 0 )
       {
       fclose(fptr);
-      remove(save_filename);
-      free(save_filename);
+      remove(gse_context.save_filename);
+      free(gse_context.save_filename);
       if ( file_chooser != NULL )
          gtk_widget_destroy(file_chooser);
       ErrorDialog(error_str[2]);
@@ -138,7 +141,7 @@ void FileOK ( GtkWidget *file_chooser )
 
       /* Save window pixbuf to file */
       type++;
-      gdk_pixbuf_save(pixbuf_window, save_filename, type, NULL, NULL);
+      gdk_pixbuf_save(gse_context.pixbuf_window, gse_context.save_filename, type, NULL, NULL);
       return;
       }
    }
@@ -169,7 +172,7 @@ void FilePrintPreviewHandler ( void )
 
 
    /* Calculate print variables */
-   PrintCalculate(job, context, pixbuf_window);
+   PrintCalculate(job, context, gse_context.pixbuf_window);
 
 
    /* Create print preview */
@@ -180,7 +183,7 @@ void FilePrintPreviewHandler ( void )
    /* Destroy objects */
    g_object_unref(G_OBJECT(context));
    g_object_unref(G_OBJECT(job));
-   g_object_unref(G_OBJECT(pixbuf_window));
+   g_object_unref(G_OBJECT(gse_context.pixbuf_window));
 
    return;
    }
@@ -226,7 +229,7 @@ void FilePrintHandler ( void )
 
 
    /* Calculate print variables */
-   PrintCalculate(job, context, pixbuf_window);
+   PrintCalculate(job, context, gse_context.pixbuf_window);
 
 
    /* Check dialog response */
@@ -244,7 +247,7 @@ void FilePrintHandler ( void )
    gtk_widget_destroy(dialog);
    g_object_unref(G_OBJECT(context));
    g_object_unref(G_OBJECT(job));
-   g_object_unref(G_OBJECT(pixbuf_window));
+   g_object_unref(G_OBJECT(gse_context.pixbuf_window));
 
    return;
    }
@@ -262,8 +265,8 @@ void PrintCalculate ( GnomePrintJob *job, GnomePrintContext *context, GdkPixbuf 
 
 
    /* Get image size */
-   width_image  = (double) p_window_data->width;
-   height_image = (double) p_window_data->height - (double) height_menu_bar;
+   width_image  = (double) gse_context.p_window_data->width;
+   height_image = (double) gse_context.p_window_data->height - (double) gse_context.height_menu_bar;
    ratio_image = height_image/width_image;
 
 
@@ -324,76 +327,76 @@ void FileCloseHandler ( void )
 void FreeMemory ( void )
    {
    free(window_title);
-   free(line);
-   free(string_get);
-   free(nfilenames);
-   free(nformats);
-   free(filenames);
-   free(formats);
-   free(formats_mod);
-   free(nlinebreak);
-   free(plot_types);
-   free(styleflags);
-   free(stylechar1);
-   free(stylechar2);
-   free(stylecolor1);
-   free(stylecolor2);
-   free(alphacolor);
-   free(stylesizes);
-   free(zblack);
-   free(zwhite);
-   free(fill_colors_rgba);
-   free(outline_colors_rgba);
-   free(xlabel);
-   free(ylabel);
-   free(zlabel);
-   free(title);
-   free(bin_widths);
-   free(bin_values);
-   free(bin_refs);
-   free(stemflags);
-   free(stemvalues);
-   free(meshcolors);
-   free(contourcolors);
-   free(save_filename);
-   free(background_image_file);
-   free(ndata);
-   free(xdata);
-   free(ydata);
-   free(zdata);
-   free(nxmesh);
-   free(nymesh);
-   free(xmesh);
-   free(ymesh);
-   free(zmesh);
-   free(nxcontour);
-   free(nycontour);
-   free(xcontour);
-   free(ycontour);
-   free(zcontour);
-   free(nxcolor);
-   free(nycolor);
-   free(xcolor);
-   free(ycolor);
-   free(zcolor);
-   free(font_name);
-   pango_font_description_free(font_date_time);
-   pango_font_description_free(font_legend);
-   pango_font_description_free(font_text);
-   pango_font_description_free(font_tick_labels);
-   pango_font_description_free(font_axis_labels);
-   pango_font_description_free(font_title);
-   if ( G_IS_OBJECT(pixbuf_window) )
-      g_object_unref(pixbuf_window);
-   if ( G_IS_OBJECT(pixbuf_logo) )
-      g_object_unref(pixbuf_logo);
-   if ( G_IS_OBJECT(pixbuf_xlabel) )
-      g_object_unref(pixbuf_xlabel);
-   if ( G_IS_OBJECT(pixbuf_ylabel) )
-      g_object_unref(pixbuf_ylabel);
-   if ( G_IS_OBJECT(pixbuf_zlabel) )
-      g_object_unref(pixbuf_zlabel);
-   if ( G_IS_OBJECT(pixbuf_title) )
-      g_object_unref(pixbuf_title);
+   free(gse_context.line);
+   free(gse_context.string_get);
+   free(gse_context.nfilenames);
+   free(gse_context.nformats);
+   free(gse_context.filenames);
+   free(gse_context.formats);
+   free(gse_context.formats_mod);
+   free(gse_context.nlinebreak);
+   free(gse_context.plot_types);
+   free(gse_context.styleflags);
+   free(gse_context.stylechar1);
+   free(gse_context.stylechar2);
+   free(gse_context.stylecolor1);
+   free(gse_context.stylecolor2);
+   free(gse_context.alphacolor);
+   free(gse_context.stylesizes);
+   free(gse_context.zblack);
+   free(gse_context.zwhite);
+   free(gse_context.fill_colors_rgba);
+   free(gse_context.outline_colors_rgba);
+   free(gse_context.xlabel);
+   free(gse_context.ylabel);
+   free(gse_context.zlabel);
+   free(gse_context.title);
+   free(gse_context.bin_widths);
+   free(gse_context.bin_values);
+   free(gse_context.bin_refs);
+   free(gse_context.stemflags);
+   free(gse_context.stemvalues);
+   free(gse_context.meshcolors);
+   free(gse_context.contourcolors);
+   free(gse_context.save_filename);
+   free(gse_context.background_image_file);
+   free(gse_context.ndata);
+   free(gse_context.xdata);
+   free(gse_context.ydata);
+   free(gse_context.zdata);
+   free(gse_context.nxmesh);
+   free(gse_context.nymesh);
+   free(gse_context.xmesh);
+   free(gse_context.ymesh);
+   free(gse_context.zmesh);
+   free(gse_context.nxcontour);
+   free(gse_context.nycontour);
+   free(gse_context.xcontour);
+   free(gse_context.ycontour);
+   free(gse_context.zcontour);
+   free(gse_context.nxcolor);
+   free(gse_context.nycolor);
+   free(gse_context.xcolor);
+   free(gse_context.ycolor);
+   free(gse_context.zcolor);
+   free(gse_context.font_name);
+   pango_font_description_free(gse_context.font_date_time);
+   pango_font_description_free(gse_context.font_legend);
+   pango_font_description_free(gse_context.font_text);
+   pango_font_description_free(gse_context.font_tick_labels);
+   pango_font_description_free(gse_context.font_axis_labels);
+   pango_font_description_free(gse_context.font_title);
+   if ( G_IS_OBJECT(gse_context.pixbuf_window) )
+      g_object_unref(gse_context.pixbuf_window);
+   if ( G_IS_OBJECT(gse_context.pixbuf_logo) )
+      g_object_unref(gse_context.pixbuf_logo);
+   if ( G_IS_OBJECT(gse_context.pixbuf_xlabel) )
+      g_object_unref(gse_context.pixbuf_xlabel);
+   if ( G_IS_OBJECT(gse_context.pixbuf_ylabel) )
+      g_object_unref(gse_context.pixbuf_ylabel);
+   if ( G_IS_OBJECT(gse_context.pixbuf_zlabel) )
+      g_object_unref(gse_context.pixbuf_zlabel);
+   if ( G_IS_OBJECT(gse_context.pixbuf_title) )
+      g_object_unref(gse_context.pixbuf_title);
    }
 

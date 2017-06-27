@@ -24,6 +24,31 @@
 *
 *******************************************************************************/
 
+#include "DrawGraph.h"
+#include "PolarPlot.h"
+#include "PlotData3d.h"
+#include "DrawLabels3d.h"
+#include "DrawTickMarks3d.h"
+#include "DrawGrid3d.h"
+#include "Initialize3d.h"
+#include "PlotBox.h"
+#include "AxesEqual.h"
+#include "DrawBackgroundImage.h"
+#include "DrawGrid2d.h"
+#include "PlotRectangles.h"
+#include "PlotEllipses.h"
+#include "DrawGridLog.h"
+#include "PlotData2d.h"
+#include "PlotLines.h"
+#include "PlotSymbols.h"
+#include "DrawTickLabels2d.h"
+#include "DrawTickLabelsLog.h"
+#include "DrawAxisLabels.h"
+#include "DrawLegend.h"
+#include "DrawText.h"
+#include "DrawImage.h"
+#include "DrawDateTime.h"
+
 
 #include "gsegraf.h"
 
@@ -31,17 +56,17 @@
 void DrawGraph ( void )
    {
    /* Draw graph */
-   if ( strcmp(p_plot_param->axis_type, "linear")   == 0 ||
-        strcmp(p_plot_param->axis_type, "semilogx") == 0 ||
-        strcmp(p_plot_param->axis_type, "semilogy") == 0 ||
-        strcmp(p_plot_param->axis_type, "loglog")   == 0 )
+   if ( strcmp(gse_context.p_plot_param->axis_type, "linear")   == 0 ||
+        strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0 ||
+        strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0 ||
+        strcmp(gse_context.p_plot_param->axis_type, "loglog")   == 0 )
       {
       /* Specify plot-box coordinates */
       PlotBox();
 
       /* Adjust axes */
-      if ( strcmp(p_plot_param->axis_type, "linear") == 0 &&
-           strcmp(p_plot_param->axis_scale, "equal") == 0 )
+      if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 &&
+           strcmp(gse_context.p_plot_param->axis_scale, "equal") == 0 )
          AxesEqual(1);
 
       /* Draw Plot */
@@ -49,7 +74,7 @@ void DrawGraph ( void )
       DrawGrid2d();
       DrawGridLog();
       PlotData2d();
-      if ( strcmp(p_plot_param->axis_type, "linear") == 0 )
+      if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
          {
          PlotRectangles();
          PlotEllipses();
@@ -65,7 +90,7 @@ void DrawGraph ( void )
       DrawDateTime();
       }
 
-   else if ( strcmp(p_plot_param->axis_type, "polar") == 0 )
+   else if ( strcmp(gse_context.p_plot_param->axis_type, "polar") == 0 )
       {
       /* Draw Plot */
       DrawBackgroundImage();
@@ -76,7 +101,7 @@ void DrawGraph ( void )
       DrawDateTime();
       }
 
-   else if ( strcmp(p_plot_param->axis_type, "3d") == 0 )
+   else if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
       {
       /* Draw Plot */
       Initialize3d();

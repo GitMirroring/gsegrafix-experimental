@@ -1,0 +1,2 @@
+void     InitializeVariables ( void );
+

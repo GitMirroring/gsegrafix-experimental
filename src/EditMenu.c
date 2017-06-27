@@ -28,6 +28,8 @@
 *
 *******************************************************************************/
 
+#include "EditMenu.h"
+#include "Misc.h"
 
 #include "gsegraf.h"
 
@@ -44,7 +46,7 @@ void EditCopyHandler ( void )
 
    /* Save pixbuf to clipboard */
    clipboard = gtk_clipboard_get(GDK_NONE);
-   gtk_clipboard_set_image(clipboard, pixbuf_window);
+   gtk_clipboard_set_image(clipboard, gse_context.pixbuf_window);
 
    return;
    }
@@ -58,30 +60,30 @@ void GetWindowPixbuf ( void )
 
 
    /* Wait for canvas update */
-   gnome_canvas_get_scroll_region((GnomeCanvas*) p_window_data->canvas,
+   gnome_canvas_get_scroll_region((GnomeCanvas*) gse_context.p_window_data->canvas,
                                   &x1, &y1, &x2, &y2);
-   gnome_canvas_request_redraw((GnomeCanvas*) p_window_data->canvas,
+   gnome_canvas_request_redraw((GnomeCanvas*) gse_context.p_window_data->canvas,
                                roundint(x1), roundint(y1),
                                roundint(x2), roundint(y2));
    while ( gtk_events_pending() )
       gtk_main_iteration();
 
 
-   /* Unreference pixbuf_window */
-   if ( G_IS_OBJECT(pixbuf_window) )
+   /* Unreference gse_context.pixbuf_window */
+   if ( G_IS_OBJECT(gse_context.pixbuf_window) )
       {
-      g_object_unref(G_OBJECT(pixbuf_window));
-      pixbuf_window = NULL;
+      g_object_unref(G_OBJECT(gse_context.pixbuf_window));
+      gse_context.pixbuf_window = NULL;
       }
 
 
    /* Load window image into pixbuf */
-   width_image   = p_window_data->width;
-   height_image  = p_window_data->height - height_menu_bar;
+   width_image   = gse_context.p_window_data->width;
+   height_image  = gse_context.p_window_data->height -gse_context.height_menu_bar;
    xoffset_image = 0;
    yoffset_image = 0;
-   pixbuf_window = gdk_pixbuf_get_from_drawable(NULL,
-                                                (GdkDrawable *) p_window_data->canvas->window,
+   gse_context.pixbuf_window = gdk_pixbuf_get_from_drawable(NULL,
+                                                (GdkDrawable *) gse_context.p_window_data->canvas->window,
                                                 NULL,
                                                 xoffset_image,
                                                 yoffset_image,

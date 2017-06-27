@@ -24,6 +24,10 @@
 *
 *******************************************************************************/
 
+#include "PlotPoints3d.h"
+#include "Misc.h"
+#include "DrawLines.h"
+#include "DrawSymbols.h"
 
 #include <math.h>
 #include "gsegraf.h"
@@ -42,37 +46,37 @@ void PlotPoints3d ( int iplot, int index, int npts )
 
 
    /* Specify view angles */
-   phi = p_plot_param_3d->phi;       /* view-direction azimuth (deg) from x axis in x-y plane */
-   theta = p_plot_param_3d->theta;   /* view-direction elevation (deg) from x-y plane */
+   phi = gse_context.p_plot_param_3d->phi;       /* view-direction azimuth (deg) from x axis in x-y plane */
+   theta = gse_context.p_plot_param_3d->theta;   /* view-direction elevation (deg) from x-y plane */
 
 
    /* Specify origin */
    if ( phi >= 0.0 && phi < 90.0 )
       {
-      origin[0] = p_plot_param_3d->origin[0];
-      origin[1] = p_plot_param_3d->origin[1];
-      origin[2] = p_plot_param_3d->origin[2];
+      origin[0] = gse_context.p_plot_param_3d->origin[0];
+      origin[1] = gse_context.p_plot_param_3d->origin[1];
+      origin[2] = gse_context.p_plot_param_3d->origin[2];
       }
 
    else if ( phi >= 90.0 && phi < 180.0 )
       {
-      origin[0] = p_plot_param_3d->origin[0] + p_plot_param_3d->axis2[0];
-      origin[1] = p_plot_param_3d->origin[1] + p_plot_param_3d->axis2[1];
-      origin[2] = p_plot_param_3d->origin[2] - p_plot_param_3d->axis2[2];
+      origin[0] = gse_context.p_plot_param_3d->origin[0] + gse_context.p_plot_param_3d->axis2[0];
+      origin[1] = gse_context.p_plot_param_3d->origin[1] + gse_context.p_plot_param_3d->axis2[1];
+      origin[2] = gse_context.p_plot_param_3d->origin[2] - gse_context.p_plot_param_3d->axis2[2];
       }
 
    else if ( phi >= 180.0 && phi < 270.0 )
       {
-      origin[0] = p_plot_param_3d->origin[0] + p_plot_param_3d->axis1[0] + p_plot_param_3d->axis2[0];
-      origin[1] = p_plot_param_3d->origin[1] + p_plot_param_3d->axis1[1] + p_plot_param_3d->axis2[1];
-      origin[2] = p_plot_param_3d->origin[2] - p_plot_param_3d->axis1[2] - p_plot_param_3d->axis2[2];
+      origin[0] = gse_context.p_plot_param_3d->origin[0] + gse_context.p_plot_param_3d->axis1[0] + gse_context.p_plot_param_3d->axis2[0];
+      origin[1] = gse_context.p_plot_param_3d->origin[1] + gse_context.p_plot_param_3d->axis1[1] + gse_context.p_plot_param_3d->axis2[1];
+      origin[2] = gse_context.p_plot_param_3d->origin[2] - gse_context.p_plot_param_3d->axis1[2] - gse_context.p_plot_param_3d->axis2[2];
       }
 
    else if ( phi >= 270.0 && phi < 360.0 )
       {
-      origin[0] = p_plot_param_3d->origin[0] + p_plot_param_3d->axis1[0];
-      origin[1] = p_plot_param_3d->origin[1] + p_plot_param_3d->axis1[1];
-      origin[2] = p_plot_param_3d->origin[2] - p_plot_param_3d->axis1[2];
+      origin[0] = gse_context.p_plot_param_3d->origin[0] + gse_context.p_plot_param_3d->axis1[0];
+      origin[1] = gse_context.p_plot_param_3d->origin[1] + gse_context.p_plot_param_3d->axis1[1];
+      origin[2] = gse_context.p_plot_param_3d->origin[2] - gse_context.p_plot_param_3d->axis1[2];
       }
 
 
@@ -106,25 +110,25 @@ void PlotPoints3d ( int iplot, int index, int npts )
 
 
    /* Specify axis length */
-   axis_length = p_plot_param_3d->axis_length;
+   axis_length = gse_context.p_plot_param_3d->axis_length;
 
 
    /* Specify minimum and maximum axis values */
-   nxvalues = p_ticklabels->nxvalues;
-   nyvalues = p_ticklabels->nyvalues;
-   nzvalues = p_ticklabels->nzvalues;
-   xmin = p_ticklabels->xvalues[0];
-   xmax = p_ticklabels->xvalues[nxvalues-1];
-   ymin = p_ticklabels->yvalues[0];
-   ymax = p_ticklabels->yvalues[nyvalues-1];
-   zmin = p_ticklabels->zvalues[0];
-   zmax = p_ticklabels->zvalues[nzvalues-1];
-   xmin = xmin - p_ticklabels->xoffset1;
-   xmax = xmax + p_ticklabels->xoffset2;
-   ymin = ymin - p_ticklabels->yoffset1;
-   ymax = ymax + p_ticklabels->yoffset2;
-   zmin = zmin - p_ticklabels->zoffset1;
-   zmax = zmax + p_ticklabels->zoffset2;
+   nxvalues = gse_context.p_ticklabels->nxvalues;
+   nyvalues = gse_context.p_ticklabels->nyvalues;
+   nzvalues = gse_context.p_ticklabels->nzvalues;
+   xmin = gse_context.p_ticklabels->xvalues[0];
+   xmax = gse_context.p_ticklabels->xvalues[nxvalues-1];
+   ymin = gse_context.p_ticklabels->yvalues[0];
+   ymax = gse_context.p_ticklabels->yvalues[nyvalues-1];
+   zmin = gse_context.p_ticklabels->zvalues[0];
+   zmax = gse_context.p_ticklabels->zvalues[nzvalues-1];
+   xmin = xmin - gse_context.p_ticklabels->xoffset1;
+   xmax = xmax + gse_context.p_ticklabels->xoffset2;
+   ymin = ymin - gse_context.p_ticklabels->yoffset1;
+   ymax = ymax + gse_context.p_ticklabels->yoffset2;
+   zmin = zmin - gse_context.p_ticklabels->zoffset1;
+   zmax = zmax + gse_context.p_ticklabels->zoffset2;
 
 
    /* Calculate axis scale factors */
@@ -135,32 +139,32 @@ void PlotPoints3d ( int iplot, int index, int npts )
 
    /* Draw stem lines */
    index_stemflags = (iplot - 1)*4;
-   if ( strcmp(&stemflags[index_stemflags],  "on") == 0 || 
-        strcmp(&stemflags[index_stemflags], "num") == 0 )
+   if ( strcmp(&gse_context.stemflags[index_stemflags],  "on") == 0 || 
+        strcmp(&gse_context.stemflags[index_stemflags], "num") == 0 )
       {
       points = gnome_canvas_points_new(2);
 
       /* Calculate z coordinate of stem point 1 */
-      if ( strcmp(&stemflags[index_stemflags], "on") == 0 )
+      if ( strcmp(&gse_context.stemflags[index_stemflags], "on") == 0 )
          rstem[2] = 0.0;
-      else if ( strcmp(&stemflags[index_stemflags], "num") == 0 )
+      else if ( strcmp(&gse_context.stemflags[index_stemflags], "num") == 0 )
          {
-         if ( zmin <= stemvalues[iplot-1] && stemvalues[iplot-1] <= zmax )
-            rstem[2] = (stemvalues[iplot-1] - zmin)*zscale;
-         else if ( stemvalues[iplot-1] < zmin )
+         if ( zmin <= gse_context.stemvalues[iplot-1] && gse_context.stemvalues[iplot-1] <= zmax )
+            rstem[2] = (gse_context.stemvalues[iplot-1] - zmin)*zscale;
+         else if ( gse_context.stemvalues[iplot-1] < zmin )
             rstem[2] = 0.0;
-         else if ( stemvalues[iplot-1] > zmax )
+         else if ( gse_context.stemvalues[iplot-1] > zmax )
             rstem[2] = axis_length;
          }
 
       for ( i=1; i<=npts; i++ )
-         if ( xmin <= xdata[index+i-1] && xdata[index+i-1] <= xmax &&
-              ymin <= ydata[index+i-1] && ydata[index+i-1] <= ymax &&
-              zmin <= zdata[index+i-1] && zdata[index+i-1] <= zmax )
+         if ( xmin <= gse_context.xdata[index+i-1] && gse_context.xdata[index+i-1] <= xmax &&
+              ymin <= gse_context.ydata[index+i-1] && gse_context.ydata[index+i-1] <= ymax &&
+              zmin <= gse_context.zdata[index+i-1] && gse_context.zdata[index+i-1] <= zmax )
             {
             /* Calculate coordinates of stem point 1 */
-            rstem[0] = (xdata[index+i-1] - xmin)*xscale;
-            rstem[1] = (ydata[index+i-1] - ymin)*yscale;
+            rstem[0] = (gse_context.xdata[index+i-1] - xmin)*xscale;
+            rstem[1] = (gse_context.ydata[index+i-1] - ymin)*yscale;
 
             p = multiply_mv(Ryz, rstem);
             for ( j=1; j<=3; j++, p++ )
@@ -172,9 +176,9 @@ void PlotPoints3d ( int iplot, int index, int npts )
             points->coords[1] = y;
 
             /* Calculate coordinates of stem point 2 */
-            r[0] = (xdata[index+i-1] - xmin)*xscale;
-            r[1] = (ydata[index+i-1] - ymin)*yscale;
-            r[2] = (zdata[index+i-1] - zmin)*zscale;
+            r[0] = (gse_context.xdata[index+i-1] - xmin)*xscale;
+            r[1] = (gse_context.ydata[index+i-1] - ymin)*yscale;
+            r[2] = (gse_context.zdata[index+i-1] - zmin)*zscale;
             p = multiply_mv(Ryz, r);
             for ( j=1; j<=3; j++, p++ )
                r[j-1] = *p;
@@ -184,7 +188,7 @@ void PlotPoints3d ( int iplot, int index, int npts )
             points->coords[2] = x;
             points->coords[3] = y;
 
-            DrawLine(points, outline_colors_rgba[iplot-1], 1);
+            DrawLine(points, gse_context.outline_colors_rgba[iplot-1], 1);
             }
 
       gnome_canvas_points_unref(points);
@@ -192,38 +196,38 @@ void PlotPoints3d ( int iplot, int index, int npts )
 
 
    /* Draw lines */
-   if ( stylechar1[iplot-1] == 'l' )
+   if ( gse_context.stylechar1[iplot-1] == 'l' )
       DrawLineSegments3d(iplot, index, npts, &origin[0], &Ryz[0],
                          xmin, xmax, ymin, ymax, zmin, zmax,
                          xscale, yscale, zscale, 'l');
 
 
    /* Draw dashed lines */
-   else if ( stylechar1[iplot-1] == 'd' )
+   else if ( gse_context.stylechar1[iplot-1] == 'd' )
       DrawLineSegments3d(iplot, index, npts, &origin[0], &Ryz[0],
                          xmin, xmax, ymin, ymax, zmin, zmax,
                          xscale, yscale, zscale, 'd');
 
 
    /* Draw dotted lines */
-   else if ( stylechar1[iplot-1] == '.' )
+   else if ( gse_context.stylechar1[iplot-1] == '.' )
       DrawLineSegments3d(iplot, index, npts, &origin[0], &Ryz[0],
                          xmin, xmax, ymin, ymax, zmin, zmax,
                          xscale, yscale, zscale, '.');
 
 
    /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
-   else if ( (pchar = strchr(symbol_string1, stylechar1[iplot-1])) != NULL )
+   else if ( (pchar = strchr(symbol_string1, gse_context.stylechar1[iplot-1])) != NULL )
       {
       ifunc = pchar - symbol_string1;
       for ( i=1; i<=npts; i++ )
-         if ( xmin <= xdata[index+i-1] && xdata[index+i-1] <= xmax &&
-              ymin <= ydata[index+i-1] && ydata[index+i-1] <= ymax &&
-              zmin <= zdata[index+i-1] && zdata[index+i-1] <= zmax )
+         if ( xmin <= gse_context.xdata[index+i-1] && gse_context.xdata[index+i-1] <= xmax &&
+              ymin <= gse_context.ydata[index+i-1] && gse_context.ydata[index+i-1] <= ymax &&
+              zmin <= gse_context.zdata[index+i-1] && gse_context.zdata[index+i-1] <= zmax )
             {
-            r[0] = (xdata[index+i-1] - xmin)*xscale;
-            r[1] = (ydata[index+i-1] - ymin)*yscale;
-            r[2] = (zdata[index+i-1] - zmin)*zscale;
+            r[0] = (gse_context.xdata[index+i-1] - xmin)*xscale;
+            r[1] = (gse_context.ydata[index+i-1] - ymin)*yscale;
+            r[2] = (gse_context.zdata[index+i-1] - zmin)*zscale;
 
             p = multiply_mv(Ryz, r);
             for ( j=1; j<=3; j++, p++ )
@@ -231,24 +235,24 @@ void PlotPoints3d ( int iplot, int index, int npts )
 
             x = origin[1] + r[1];
             y = origin[2] - r[2];
-            symbol_func1[ifunc](x, y, fill_colors_rgba[iplot-1], outline_colors_rgba[iplot-1],
-                                stylesizes[iplot-1]);
+            symbol_func1[ifunc](x, y, gse_context.fill_colors_rgba[iplot-1], gse_context.outline_colors_rgba[iplot-1],
+                                gse_context.stylesizes[iplot-1]);
             }
       }
 
 
    /* Draw symbols in symbol_string2 ("+xra") */
-   else if ( (pchar = strchr(symbol_string2, stylechar1[iplot-1])) != NULL )
+   else if ( (pchar = strchr(symbol_string2, gse_context.stylechar1[iplot-1])) != NULL )
       {
       ifunc = pchar - symbol_string2;
       for ( i=1; i<=npts; i++ )
-         if ( xmin <= xdata[index+i-1] && xdata[index+i-1] <= xmax &&
-              ymin <= ydata[index+i-1] && ydata[index+i-1] <= ymax &&
-              zmin <= zdata[index+i-1] && zdata[index+i-1] <= zmax )
+         if ( xmin <= gse_context.xdata[index+i-1] && gse_context.xdata[index+i-1] <= xmax &&
+              ymin <= gse_context.ydata[index+i-1] && gse_context.ydata[index+i-1] <= ymax &&
+              zmin <= gse_context.zdata[index+i-1] && gse_context.zdata[index+i-1] <= zmax )
             {
-            r[0] = (xdata[index+i-1] - xmin)*xscale;
-            r[1] = (ydata[index+i-1] - ymin)*yscale;
-            r[2] = (zdata[index+i-1] - zmin)*zscale;
+            r[0] = (gse_context.xdata[index+i-1] - xmin)*xscale;
+            r[1] = (gse_context.ydata[index+i-1] - ymin)*yscale;
+            r[2] = (gse_context.zdata[index+i-1] - zmin)*zscale;
 
             p = multiply_mv(Ryz, r);
             for ( j=1; j<=3; j++, p++ )
@@ -256,7 +260,7 @@ void PlotPoints3d ( int iplot, int index, int npts )
 
             x = origin[1] + r[1];
             y = origin[2] - r[2];
-            symbol_func2[ifunc](x, y, fill_colors_rgba[iplot-1], stylesizes[iplot-1]);
+            symbol_func2[ifunc](x, y, gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1]);
             }
       }
 
@@ -285,18 +289,18 @@ void DrawLineSegments3d ( int iplot, int index, int npts, double *origin, double
 
    /* Draw all line segments except last */
    idraw = 0;
-   nseg = nlinebreaks;
+   nseg = gse_context.nlinebreaks;
    iseg1 = index;
    for (iseg=1; iseg<=nseg; iseg++ )
       {
-      if ( index < nlinebreak[iseg-1] && nlinebreak[iseg-1] < index + npts )
+      if ( index < gse_context.nlinebreak[iseg-1] && gse_context.nlinebreak[iseg-1] < index + npts )
          {
          idraw++;
-         npts_seg = nlinebreak[iseg-1] - iseg1;
-         DrawLines3d(npts_seg, &xdata[iseg1], &ydata[iseg1], &zdata[iseg1], origin, Ryz,
+         npts_seg = gse_context.nlinebreak[iseg-1] - iseg1;
+         DrawLines3d(npts_seg, &gse_context.xdata[iseg1], &gse_context.ydata[iseg1], &gse_context.zdata[iseg1], origin, Ryz,
                      xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
-                     fill_colors_rgba[iplot-1], stylesizes[iplot-1], linetype);
-         iseg1 = nlinebreak[iseg-1];
+                     gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1], linetype);
+         iseg1 = gse_context.nlinebreak[iseg-1];
          }
       }
 
@@ -305,16 +309,16 @@ void DrawLineSegments3d ( int iplot, int index, int npts, double *origin, double
    if ( idraw > 0 )
       {
       npts_seg = index + npts - iseg1;
-      DrawLines3d(npts_seg, &xdata[iseg1], &ydata[iseg1], &zdata[iseg1], origin, Ryz,
+      DrawLines3d(npts_seg, &gse_context.xdata[iseg1], &gse_context.ydata[iseg1], &gse_context.zdata[iseg1], origin, Ryz,
                   xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
-                  fill_colors_rgba[iplot-1], stylesizes[iplot-1], linetype);
+                  gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1], linetype);
       }
 
    /* Draw continuous line */
    else
-      DrawLines3d(npts, &xdata[index], &ydata[index], &zdata[index], origin, Ryz,
+      DrawLines3d(npts, &gse_context.xdata[index], &gse_context.ydata[index], &gse_context.zdata[index], origin, Ryz,
                   xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
-                  fill_colors_rgba[iplot-1], stylesizes[iplot-1], linetype);
+                  gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1], linetype);
 
    return;
    }

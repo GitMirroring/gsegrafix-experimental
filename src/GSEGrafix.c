@@ -35,13 +35,11 @@
 
 
 #include "gsegrafix.h"
-
+#include "gsegraf.h"
 
 /* Declare external variables */
 const char app_id[] = "gsegrafix";
 const char app_version[] = "1.0.7";
-GdkPixbuf *pixbuf_logo;
-
 
 int main ( int argc, char *argv[] )
    {
@@ -64,7 +62,7 @@ int main ( int argc, char *argv[] )
 
    /* Set pointers to NULL */
    filename_logo = NULL;
-   pixbuf_logo = NULL;
+   gse_context.pixbuf_logo = NULL;
    image_logo = NULL;
    for ( i=1; i<=3; i++ )
       argv_child[i-1] = NULL;
@@ -86,12 +84,12 @@ int main ( int argc, char *argv[] )
                                                    TRUE,
                                                    NULL)) != NULL )
       {
-      pixbuf_logo = gdk_pixbuf_new_from_file(filename_logo, NULL);
-      gtk_window_set_default_icon(pixbuf_logo);
+      gse_context.pixbuf_logo = gdk_pixbuf_new_from_file(filename_logo, NULL);
+      gtk_window_set_default_icon(gse_context.pixbuf_logo);
       free(filename_logo);
       }
-   else if ( (pixbuf_logo = gdk_pixbuf_new_from_file("./figures/gsegrafix-logo.png", NULL)) != NULL )
-      gtk_window_set_default_icon(pixbuf_logo);
+   else if ( (gse_context.pixbuf_logo = gdk_pixbuf_new_from_file("./figures/gsegrafix-logo.png", NULL)) != NULL )
+      gtk_window_set_default_icon(gse_context.pixbuf_logo);
 
 
    /* Read argument vector */
@@ -100,8 +98,8 @@ int main ( int argc, char *argv[] )
       if ( strcmp(argv[1], "-h") == 0 )
          {
          HelpHandler();
-         if ( G_IS_OBJECT(pixbuf_logo) )
-            g_object_unref(pixbuf_logo);
+         if ( G_IS_OBJECT(gse_context.pixbuf_logo) )
+            g_object_unref(gse_context.pixbuf_logo);
          exit(0);
          }
       else
@@ -123,15 +121,15 @@ int main ( int argc, char *argv[] )
                             NULL) == 0 )
             {
             ErrorDialog(error_str[0]);
-            if ( G_IS_OBJECT(pixbuf_logo) )
-               g_object_unref(pixbuf_logo);
+            if ( G_IS_OBJECT(gse_context.pixbuf_logo) )
+               g_object_unref(gse_context.pixbuf_logo);
             for ( i=1; i<=3; i++ )
                free(argv_child[i-1]);
             exit(1);
             }
 
-         if ( G_IS_OBJECT(pixbuf_logo) )
-            g_object_unref(pixbuf_logo);
+         if ( G_IS_OBJECT(gse_context.pixbuf_logo) )
+            g_object_unref(gse_context.pixbuf_logo);
          for ( i=1; i<=3; i++ )
             free(argv_child[i-1]);
          exit(0);
@@ -141,8 +139,8 @@ int main ( int argc, char *argv[] )
    else if ( argc > 2 )
       {
       ErrorDialog(error_str[1]);
-      if ( G_IS_OBJECT(pixbuf_logo) )
-         g_object_unref(pixbuf_logo);
+      if ( G_IS_OBJECT(gse_context.pixbuf_logo) )
+         g_object_unref(gse_context.pixbuf_logo);
       exit(1);
       }
 
@@ -153,8 +151,8 @@ int main ( int argc, char *argv[] )
                          "resizable", FALSE,
                          "border-width", 12,
                          NULL);
-   if ( G_IS_OBJECT(pixbuf_logo) )
-      g_object_unref(pixbuf_logo);
+   if ( G_IS_OBJECT(gse_context.pixbuf_logo) )
+      g_object_unref(gse_context.pixbuf_logo);
 
 
    /* Create vbox */
@@ -163,8 +161,8 @@ int main ( int argc, char *argv[] )
 
    /* Create logo image */
    image_logo = NULL;
-   if ( G_IS_OBJECT(pixbuf_logo) )
-      image_logo = g_object_new(GTK_TYPE_IMAGE, "pixbuf", pixbuf_logo, NULL);
+   if ( G_IS_OBJECT(gse_context.pixbuf_logo) )
+      image_logo = g_object_new(GTK_TYPE_IMAGE, "pixbuf", gse_context.pixbuf_logo, NULL);
 
 
    /* Create labels */
@@ -358,8 +356,8 @@ void FileOK ( GtkWidget *file_chooser )
          gtk_widget_destroy(GTK_WIDGET(file_chooser));
          ErrorDialog(error_str[0]);
          free(filename);
-         if ( G_IS_OBJECT(pixbuf_logo) )
-            g_object_unref(pixbuf_logo);
+         if ( G_IS_OBJECT(gse_context.pixbuf_logo) )
+            g_object_unref(gse_context.pixbuf_logo);
          for ( i=1; i<=3; i++ )
             free(argv[i-1]);
          exit(1);

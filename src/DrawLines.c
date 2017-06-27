@@ -29,6 +29,10 @@
 *
 *******************************************************************************/
 
+#include "DrawLines.h"
+#include "Clip.h"
+#include "DrawSymbols.h"
+#include "Misc.h"
 
 #include <math.h>
 #include "gsegraf.h"
@@ -50,10 +54,10 @@ void DrawLines2d ( int npts, double *x, double *y, double xmin, double xmax,
 
 
    /* Specify plot box minimum and maximum values */
-   x1_box = p_plot_box_data->xmin;
-   x2_box = p_plot_box_data->xmax;
-   y1_box = p_plot_box_data->ymin;
-   y2_box = p_plot_box_data->ymax;
+   x1_box = gse_context.p_plot_box_data->xmin;
+   x2_box = gse_context.p_plot_box_data->xmax;
+   y1_box = gse_context.p_plot_box_data->ymin;
+   y2_box = gse_context.p_plot_box_data->ymax;
 
 
    /* Draw continuous lines */

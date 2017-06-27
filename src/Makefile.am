@@ -42,17 +42,130 @@ bin_PROGRAMS = gsegrafix gsegraf
 gsegrafix_SOURCES = Dialogs.c GSEGrafix.c HelpMenu.c gsegrafix.h
 
 gsegraf_SOURCES = \
-   AutoScale.c AxesEqual.c AxisLimits.c CheckParamData.c Clip.c ColorPlot2d.c \
-   ColorPlot3d.c ContourPlot2d.c ContourPlot3d.c CreateMenuBar.c DataMinMax.c \
-   DataMinMax3d.c Dialogs.c DrawAxisLabels.c DrawBackgroundImage.c \
-   DrawContours3d.c DrawDateTime.c DrawGraph.c DrawGrid.c DrawGrid2d.c \
-   DrawGridLog.c DrawGrid3d.c DrawImage.c DrawLabels3d.c DrawLegend.c \
-   DrawLines.c DrawSymbols.c DrawText.c DrawTickLabels.c DrawTickLabels2d.c \
-   DrawTickLabelsLog.c DrawTickMarks.c DrawTickMarks3d.c EditMenu.c \
-   EventHandler.c FileMenu.c FileRead.c FileRead3d.c GetAxisLabelPixbufs.c \
-   GetWindowCoords.c GSEGraf.c HelpMenu.c Histogram.c InitializePlot.c \
-   InitializeVariables.c Initialize3d.c MeshPlot3d.c Misc.c PlotData2d.c \
-   PlotData3d.c PlotEllipses.c PlotInterp3d.c PlotLines.c PlotNormal3d.c \
-   PlotPoints3d.c PlotRectangles.c PlotSymbols.c PolarPlot.c ReadParamFile.c \
-   ViewMenu.c ZoomIn.c ZoomOut.c gsegraf.h
+AutoScale.c \
+AutoScale.h \
+AxesEqual.c \
+AxesEqual.h \
+AxisLimits.c \
+AxisLimits.h \
+CheckParamData.c \
+CheckParamData.h \
+Clip.c \
+Clip.h \
+ColorPlot2d.c \
+ColorPlot2d.h \
+ColorPlot3d.c \
+ColorPlot3d.h \
+ContourPlot2d.c \
+ContourPlot2d.h \
+ContourPlot3d.c \
+ContourPlot3d.h \
+CreateMenuBar.c \
+CreateMenuBar.h \
+DataMinMax.c \
+DataMinMax.h \
+DataMinMax3d.c \
+DataMinMax3d.h \
+Dialogs.c \
+Dialogs.h \
+DrawAxisLabels.c \
+DrawAxisLabels.h \
+DrawBackgroundImage.c \
+DrawBackgroundImage.h \
+DrawContours3d.c \
+DrawContours3d.h \
+DrawDateTime.c \
+DrawDateTime.h \
+DrawGraph.c \
+DrawGraph.h \
+DrawGrid.c \
+DrawGrid.h \
+DrawGrid2d.c \
+DrawGrid2d.h \
+DrawGrid3d.c \
+DrawGrid3d.h \
+DrawGridLog.c \
+DrawGridLog.h \
+DrawImage.c \
+DrawImage.h \
+DrawLabels3d.c \
+DrawLabels3d.h \
+DrawLegend.c \
+DrawLegend.h \
+DrawLines.c \
+DrawLines.h \
+DrawSymbols.c \
+DrawSymbols.h \
+DrawText.c \
+DrawText.h \
+DrawTickLabels.c \
+DrawTickLabels.h \
+DrawTickLabels2d.c \
+DrawTickLabels2d.h \
+DrawTickLabelsLog.c \
+DrawTickLabelsLog.h \
+DrawTickMarks.c \
+DrawTickMarks.h \
+DrawTickMarks3d.c \
+DrawTickMarks3d.h \
+EditMenu.c \
+EditMenu.h \
+EventHandler.c \
+EventHandler.h \
+FileMenu.c \
+FileMenu.h \
+FileRead.c \
+FileRead.h \
+FileRead3d.c \
+FileRead3d.h \
+GSEGraf.c \
+GetAxisLabelPixbufs.c \
+GetAxisLabelPixbufs.h \
+GetWindowCoords.c \
+GetWindowCoords.h \
+HelpMenu.c \
+HelpMenu.h \
+Histogram.c \
+Histogram.h \
+Initialize3d.c \
+Initialize3d.h \
+InitializePlot.c \
+InitializePlot.h \
+InitializeVariables.c \
+InitializeVariables.h \
+MeshPlot3d.c \
+MeshPlot3d.h \
+Misc.c \
+Misc.h \
+PlotBox.h \
+PlotData2d.c \
+PlotData2d.h \
+PlotData3d.c \
+PlotData3d.h \
+PlotEllipses.c \
+PlotEllipses.h \
+PlotInterp3d.c \
+PlotInterp3d.h \
+PlotLines.c \
+PlotLines.h \
+PlotNormal3d.c \
+PlotNormal3d.h \
+PlotPoints3d.c \
+PlotPoints3d.h \
+PlotRectangles.c \
+PlotRectangles.h \
+PlotSymbols.c \
+PlotSymbols.h \
+PolarPlot.c \
+PolarPlot.h \
+ReadParamFile.c \
+ReadParamFile.h \
+ViewMenu.c \
+ViewMenu.h \
+ZoomIn.c \
+ZoomIn.h \
+ZoomOut.c \
+ZoomOut.h \
+gsegraf.h \
+gsegrafix.h
 

@@ -25,6 +25,8 @@
 *
 *******************************************************************************/
 
+#include "Initialize3d.h"
+#include "Misc.h"
 
 #include <math.h>
 #include "gsegraf.h"
@@ -38,13 +40,13 @@ void Initialize3d ( void )
           Ry[9], Rz[9], Ryz[9], Ry1[9], Rz1[9], Ryz1[9],
           axis1[3], axis2[3], axis3[3],
           plot_width, plot_height;
-   double axis_length = 0.4375*p_window_data->height;
-   p_plot_param_3d->axis_length = axis_length;
+   double axis_length = 0.4375*gse_context.p_window_data->height;
+   gse_context.p_plot_param_3d->axis_length = axis_length;
 
 
    /* Get view angles */
-   phi   = p_plot_param_3d->phi;     /* view-direction azimuth (deg) from x axis in x-y plane */
-   theta = p_plot_param_3d->theta;   /* view-direction elevation (deg) from x-y plane */
+   phi   = gse_context.p_plot_param_3d->phi;     /* view-direction azimuth (deg) from x axis in x-y plane */
+   theta = gse_context.p_plot_param_3d->theta;   /* view-direction elevation (deg) from x-y plane */
 
 
    /* Calculate rotation matrices for general case */
@@ -78,12 +80,12 @@ void Initialize3d ( void )
 
    /* Save rotation matrix for general case */
    for ( i=1; i<=9; i++ )
-      p_plot_param_3d->Ryz[i-1] = Ryz[i-1];
+      gse_context.p_plot_param_3d->Ryz[i-1] = Ryz[i-1];
 
 
    /* Define quadrants */
-   phi   = p_plot_param_3d->phi;
-   theta = p_plot_param_3d->theta;
+   phi   = gse_context.p_plot_param_3d->phi;
+   theta = gse_context.p_plot_param_3d->theta;
 
    phi = fmod(phi, 360.0);
    if ( phi < 0.0 )
@@ -163,38 +165,38 @@ void Initialize3d ( void )
    plot_width  = axis2[1] - axis1[1];
    plot_height = axis3[2] - axis1[2] - axis2[2];
    origin[0] = 0.0;
-   origin[1] = (p_window_data->width - plot_width)/2.0 - axis1[1];
-   origin[2] = (p_window_data->height - 30 - plot_height)/2.0 + axis3[2];
+   origin[1] = (gse_context.p_window_data->width - plot_width)/2.0 - axis1[1];
+   origin[2] = (gse_context.p_window_data->height - 30 - plot_height)/2.0 + axis3[2];
 
 
    /* Save quadrant */
-   p_plot_param_3d->quadrant = quadrant;
+   gse_context.p_plot_param_3d->quadrant = quadrant;
 
 
    /* Save axis parameters */
    for ( i=1; i<=3; i++ )
       {
-      p_plot_param_3d->axis1[i-1] = axis1[i-1];
-      p_plot_param_3d->axis2[i-1] = axis2[i-1];
-      p_plot_param_3d->axis3[i-1] = axis3[i-1];
+      gse_context.p_plot_param_3d->axis1[i-1] = axis1[i-1];
+      gse_context.p_plot_param_3d->axis2[i-1] = axis2[i-1];
+      gse_context.p_plot_param_3d->axis3[i-1] = axis3[i-1];
       }
 
 
    /* Save plot width and height */
-   p_plot_param_3d->plot_width  = plot_width;
-   p_plot_param_3d->plot_height = plot_height;
+   gse_context.p_plot_param_3d->plot_width  = plot_width;
+   gse_context.p_plot_param_3d->plot_height = plot_height;
 
 
    /* Save origin parameters */
    for ( i=1; i<=3; i++ )
-      p_plot_param_3d->origin[i-1] = origin[i-1];
+      gse_context.p_plot_param_3d->origin[i-1] = origin[i-1];
 
 
    /* Save plot box parameters */
-   p_plot_box_data->xmin = origin[1] + axis1[1];
-   p_plot_box_data->xmax = origin[1] + axis2[1];
-   p_plot_box_data->ymin = origin[2] - axis3[2];
-   p_plot_box_data->ymax = origin[2] - axis1[2] - axis2[2];
+   gse_context.p_plot_box_data->xmin = origin[1] + axis1[1];
+   gse_context.p_plot_box_data->xmax = origin[1] + axis2[1];
+   gse_context.p_plot_box_data->ymin = origin[2] - axis3[2];
+   gse_context.p_plot_box_data->ymax = origin[2] - axis1[2] - axis2[2];
 
    return;
    }

@@ -30,6 +30,17 @@
 *
 *******************************************************************************/
 
+#include "InitializePlot.h"
+
+#include "InitializeVariables.h"
+#include "ReadParamFile.h"
+#include "CheckParamData.h"
+#include "FileRead.h"
+#include "DataMinMax.h"
+#include "DataMinMax3d.h"
+#include "AxisLimits.h"
+#include "Misc.h"
+
 
 #include <math.h>
 #include "gsegraf.h"
@@ -54,57 +65,57 @@ void InitializePlot ( void )
 
 
    /* Set axis_type flags */
-   flag_linear = 0;
-   flag_logx = 0;
-   flag_logy = 0;
-   flag_loglog = 0;
-   flag_polar = 0;
-   flag_3d = 0;
-   flag_2d = 0;
-   flag_2d_rect = 0;
-   if ( strcmp(p_plot_param->axis_type, "linear") == 0 )
-      flag_linear = 1;
-   else if ( strcmp(p_plot_param->axis_type, "semilogx") == 0 )
-      flag_logx = 1;
-   else if ( strcmp(p_plot_param->axis_type, "semilogy") == 0 )
-      flag_logy = 1;
-   else if ( strcmp(p_plot_param->axis_type, "loglog") == 0 )
-      flag_loglog = 1;
-   else if ( strcmp(p_plot_param->axis_type, "polar") == 0 )
-      flag_polar = 1;
-   else if ( strcmp(p_plot_param->axis_type, "3d") == 0 )
-      flag_3d = 1;
+   gse_context.flag_linear = 0;
+   gse_context.flag_logx = 0;
+   gse_context.flag_logy = 0;
+   gse_context.flag_loglog = 0;
+   gse_context.flag_polar = 0;
+   gse_context.flag_3d = 0;
+   gse_context.flag_2d = 0;
+   gse_context.flag_2d_rect = 0;
+   if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
+      gse_context.flag_linear = 1;
+   else if ( strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0 )
+      gse_context.flag_logx = 1;
+   else if ( strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0 )
+      gse_context.flag_logy = 1;
+   else if ( strcmp(gse_context.p_plot_param->axis_type, "loglog") == 0 )
+      gse_context.flag_loglog = 1;
+   else if ( strcmp(gse_context.p_plot_param->axis_type, "polar") == 0 )
+      gse_context.flag_polar = 1;
+   else if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
+      gse_context.flag_3d = 1;
 
-   if ( flag_linear == 1 ||
-        flag_logx   == 1 ||
-        flag_logy   == 1 ||
-        flag_loglog == 1 ||
-        flag_polar  == 1 )
-      flag_2d = 1;
+   if ( gse_context.flag_linear == 1 ||
+        gse_context.flag_logx   == 1 ||
+        gse_context.flag_logy   == 1 ||
+        gse_context.flag_loglog == 1 ||
+        gse_context.flag_polar  == 1 )
+      gse_context.flag_2d = 1;
 
-   if ( flag_linear == 1 ||
-        flag_logx   == 1 ||
-        flag_logy   == 1 ||
-        flag_loglog == 1 )
-      flag_2d_rect = 1;
+   if ( gse_context.flag_linear == 1 ||
+        gse_context.flag_logx   == 1 ||
+        gse_context.flag_logy   == 1 ||
+        gse_context.flag_loglog == 1 )
+      gse_context.flag_2d_rect = 1;
 
 
    /* Calculate tick-mark and dashed-line variables */
-   window_width  = p_window_data->width;
-   window_height = p_window_data->height;
+   window_width  = gse_context.p_window_data->width;
+   window_height = gse_context.p_window_data->height;
    if ( window_width >= window_height )
       max_dimension = window_width;
    else
       max_dimension = window_height;
-   tick_major = (8.0/768.0)*max_dimension;
-   tick_minor = 0.5*tick_major;
-   dash = tick_major;
-   space_dash = 0.5*dash;
-   space_dot = space_dash - 1.0;
+   gse_context.tick_major = (8.0/768.0)*max_dimension;
+   gse_context.tick_minor = 0.5*gse_context.tick_major;
+   gse_context.dash = gse_context.tick_major;
+   gse_context.space_dash = 0.5*gse_context.dash;
+   gse_context.space_dot = gse_context.space_dash - 1.0;
 
 
    /* Analyze plot data */
-   if ( flag_2d_rect == 1 )
+   if ( gse_context.flag_2d_rect == 1 )
       {
       /* Read plot data files */
       FileRead();
@@ -116,7 +127,7 @@ void InitializePlot ( void )
       AxisLimits(1);
       }
 
-   else if ( flag_polar == 1 )
+   else if ( gse_context.flag_polar == 1 )
       {
       /* Read plot data files */
       FileRead();
@@ -128,7 +139,7 @@ void InitializePlot ( void )
       AxisLimits(1);
       }
 
-   else if ( flag_3d == 1 )
+   else if ( gse_context.flag_3d == 1 )
       {
       /* Read plot data file */
       FileRead3d();
@@ -151,31 +162,31 @@ void PlotBox ( void )
 
 
    /* Specify plot box screen coordinates */
-   nplots = p_plot_param->nplots;
+   nplots = gse_context.p_plot_param->nplots;
    flag = 0;
-   if ( strcmp(p_plot_param->axis_type, "linear") == 0 )
+   if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
       for ( iplot=1; iplot<=nplots; iplot++ )
-         if ( strcmp(&plot_types[(iplot-1)*10], "color") == 0 ||
-              (strcmp(&plot_types[(iplot-1)*10], "contour") == 0 &&
-               styleflags[iplot-1] == 7) )
+         if ( strcmp(&gse_context.plot_types[(iplot-1)*10], "color") == 0 ||
+              (strcmp(&gse_context.plot_types[(iplot-1)*10], "contour") == 0 &&
+               gse_context.styleflags[iplot-1] == 7) )
             flag = 1;
 
 
    /* Plot types: points, contour, and histogram */
    if ( flag == 0 )
       {
-      p_plot_box_data->xmin = 0.15625*p_window_data->width;
-      p_plot_box_data->xmax = 0.90625*p_window_data->width;
-      p_plot_box_data->ymin = 0.09375*p_window_data->height;
-      p_plot_box_data->ymax = 0.84375*p_window_data->height;
+      gse_context.p_plot_box_data->xmin = 0.15625*gse_context.p_window_data->width;
+      gse_context.p_plot_box_data->xmax = 0.90625*gse_context.p_window_data->width;
+      gse_context.p_plot_box_data->ymin = 0.09375*gse_context.p_window_data->height;
+      gse_context.p_plot_box_data->ymax = 0.84375*gse_context.p_window_data->height;
       }
 
    /* Plot types: points, contour, histogram, and color */
    else if ( flag == 1 )
       {
-      p_plot_box_data->xmin = 0.18750*p_window_data->width;
-      p_plot_box_data->xmax = 0.75000*p_window_data->width;
-      p_plot_box_data->ymin = 0.09375*p_window_data->height;
-      p_plot_box_data->ymax = 0.84375*p_window_data->height;
+      gse_context.p_plot_box_data->xmin = 0.18750*gse_context.p_window_data->width;
+      gse_context.p_plot_box_data->xmax = 0.75000*gse_context.p_window_data->width;
+      gse_context.p_plot_box_data->ymin = 0.09375*gse_context.p_window_data->height;
+      gse_context.p_plot_box_data->ymax = 0.84375*gse_context.p_window_data->height;
       }
    }

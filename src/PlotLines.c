@@ -24,6 +24,11 @@
 *
 *******************************************************************************/
 
+#include "PlotLines.h"
+#include "Misc.h"
+#include "Dialogs.h"
+#include "Clip.h"
+#include "DrawSymbols.h"
 
 #include <math.h>
 #include "gsegraf.h"
@@ -53,10 +58,10 @@ void PlotLines ( void )
 
 
    /* Return if no lines to plot */
-   fptr = fopen(p_param_file, "r");
+   fptr = fopen(gse_context.p_param_file, "r");
    i = 0;
-   while ( fgets(line, maxline, fptr) != NULL )
-      if ( strncmp(line, "line_coords", 11) == 0 )
+   while ( fgets(gse_context.line, gse_context.maxline, fptr) != NULL )
+      if ( strncmp(gse_context.line, "line_coords", 11) == 0 )
          i++;
    fclose(fptr);
    if ( i == 0 )
@@ -64,107 +69,107 @@ void PlotLines ( void )
 
 
    /* Get minimum and maximum axis values */
-   if ( strcmp(p_plot_param->axis_type, "linear") == 0 )
+   if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
       {
-      nx = p_ticklabels->nxvalues;
-      xmin = p_ticklabels->xvalues[0];
-      xmax = p_ticklabels->xvalues[nx-1];
-      xmin = xmin - p_ticklabels->xoffset1;
-      xmax = xmax + p_ticklabels->xoffset2;
-      ny = p_ticklabels->nyvalues;
-      ymin = p_ticklabels->yvalues[0];
-      ymax = p_ticklabels->yvalues[ny-1];
-      ymin = ymin - p_ticklabels->yoffset1;
-      ymax = ymax + p_ticklabels->yoffset2;
+      nx = gse_context.p_ticklabels->nxvalues;
+      xmin = gse_context.p_ticklabels->xvalues[0];
+      xmax = gse_context.p_ticklabels->xvalues[nx-1];
+      xmin = xmin - gse_context.p_ticklabels->xoffset1;
+      xmax = xmax + gse_context.p_ticklabels->xoffset2;
+      ny = gse_context.p_ticklabels->nyvalues;
+      ymin = gse_context.p_ticklabels->yvalues[0];
+      ymax = gse_context.p_ticklabels->yvalues[ny-1];
+      ymin = ymin - gse_context.p_ticklabels->yoffset1;
+      ymax = ymax + gse_context.p_ticklabels->yoffset2;
       }
 
-   else if ( strcmp(p_plot_param->axis_type, "semilogx") == 0 )
+   else if ( strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0 )
       {
-      nx = p_ticklabels->nxvalues;
-      xmin = floor(p_ticklabels->xvalues[0]);
-      xmax = ceil(p_ticklabels->xvalues[nx-1]);
+      nx = gse_context.p_ticklabels->nxvalues;
+      xmin = floor(gse_context.p_ticklabels->xvalues[0]);
+      xmax = ceil(gse_context.p_ticklabels->xvalues[nx-1]);
       nx = roundint(xmax - xmin + 1.0);
-      ny = p_ticklabels->nyvalues;
-      ymin = p_ticklabels->yvalues[0];
-      ymax = p_ticklabels->yvalues[ny-1];
-      ymin = ymin - p_ticklabels->yoffset1;
-      ymax = ymax + p_ticklabels->yoffset2;
+      ny = gse_context.p_ticklabels->nyvalues;
+      ymin = gse_context.p_ticklabels->yvalues[0];
+      ymax = gse_context.p_ticklabels->yvalues[ny-1];
+      ymin = ymin - gse_context.p_ticklabels->yoffset1;
+      ymax = ymax + gse_context.p_ticklabels->yoffset2;
       }
 
-   else if ( strcmp(p_plot_param->axis_type, "semilogy") == 0 )
+   else if ( strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0 )
       {
-      nx = p_ticklabels->nxvalues;
-      xmin = p_ticklabels->xvalues[0];
-      xmax = p_ticklabels->xvalues[nx-1];
-      xmin = xmin - p_ticklabels->xoffset1;
-      xmax = xmax + p_ticklabels->xoffset2;
-      ny = p_ticklabels->nyvalues;
-      ymin = floor(p_ticklabels->yvalues[0]);
-      ymax = ceil(p_ticklabels->yvalues[ny-1]);
+      nx = gse_context.p_ticklabels->nxvalues;
+      xmin = gse_context.p_ticklabels->xvalues[0];
+      xmax = gse_context.p_ticklabels->xvalues[nx-1];
+      xmin = xmin - gse_context.p_ticklabels->xoffset1;
+      xmax = xmax + gse_context.p_ticklabels->xoffset2;
+      ny = gse_context.p_ticklabels->nyvalues;
+      ymin = floor(gse_context.p_ticklabels->yvalues[0]);
+      ymax = ceil(gse_context.p_ticklabels->yvalues[ny-1]);
       ny = roundint(ymax - ymin + 1.0);
       }
 
-   else if ( strcmp(p_plot_param->axis_type, "loglog") == 0 )
+   else if ( strcmp(gse_context.p_plot_param->axis_type, "loglog") == 0 )
       {
-      nx = p_ticklabels->nxvalues;
-      xmin = floor(p_ticklabels->xvalues[0]);
-      xmax = ceil(p_ticklabels->xvalues[nx-1]);
+      nx = gse_context.p_ticklabels->nxvalues;
+      xmin = floor(gse_context.p_ticklabels->xvalues[0]);
+      xmax = ceil(gse_context.p_ticklabels->xvalues[nx-1]);
       nx = roundint(xmax - xmin + 1.0);
-      ny = p_ticklabels->nyvalues;
-      ymin = floor(p_ticklabels->yvalues[0]);
-      ymax = ceil(p_ticklabels->yvalues[ny-1]);
+      ny = gse_context.p_ticklabels->nyvalues;
+      ymin = floor(gse_context.p_ticklabels->yvalues[0]);
+      ymax = ceil(gse_context.p_ticklabels->yvalues[ny-1]);
       ny = roundint(ymax - ymin + 1.0);
       }
 
-   else if ( strcmp(p_plot_param->axis_type, "polar") == 0 )
+   else if ( strcmp(gse_context.p_plot_param->axis_type, "polar") == 0 )
       {
-      ny = p_ticklabels->nyvalues;
-      rmin = p_ticklabels->yvalues[0];
-      rmax = p_ticklabels->yvalues[ny-1];
-      rmin = rmin - p_ticklabels->yoffset1;
-      rmax = rmax + p_ticklabels->yoffset2;
+      ny = gse_context.p_ticklabels->nyvalues;
+      rmin = gse_context.p_ticklabels->yvalues[0];
+      rmax = gse_context.p_ticklabels->yvalues[ny-1];
+      rmin = rmin - gse_context.p_ticklabels->yoffset1;
+      rmax = rmax + gse_context.p_ticklabels->yoffset2;
       }
 
-   else if ( strcmp(p_plot_param->axis_type, "3d") == 0 )
+   else if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
       {
-      nx = p_ticklabels->nxvalues;
-      ny = p_ticklabels->nyvalues;
-      nz = p_ticklabels->nzvalues;
-      xmin = p_ticklabels->xvalues[0];
-      xmax = p_ticklabels->xvalues[nx-1];
-      ymin = p_ticklabels->yvalues[0];
-      ymax = p_ticklabels->yvalues[ny-1];
-      zmin = p_ticklabels->zvalues[0];
-      zmax = p_ticklabels->zvalues[nz-1];
-      xmin = xmin - p_ticklabels->xoffset1;
-      xmax = xmax + p_ticklabels->xoffset2;
-      ymin = ymin - p_ticklabels->yoffset1;
-      ymax = ymax + p_ticklabels->yoffset2;
-      zmin = zmin - p_ticklabels->zoffset1;
-      zmax = zmax + p_ticklabels->zoffset2;
+      nx = gse_context.p_ticklabels->nxvalues;
+      ny = gse_context.p_ticklabels->nyvalues;
+      nz = gse_context.p_ticklabels->nzvalues;
+      xmin = gse_context.p_ticklabels->xvalues[0];
+      xmax = gse_context.p_ticklabels->xvalues[nx-1];
+      ymin = gse_context.p_ticklabels->yvalues[0];
+      ymax = gse_context.p_ticklabels->yvalues[ny-1];
+      zmin = gse_context.p_ticklabels->zvalues[0];
+      zmax = gse_context.p_ticklabels->zvalues[nz-1];
+      xmin = xmin - gse_context.p_ticklabels->xoffset1;
+      xmax = xmax + gse_context.p_ticklabels->xoffset2;
+      ymin = ymin - gse_context.p_ticklabels->yoffset1;
+      ymax = ymax + gse_context.p_ticklabels->yoffset2;
+      zmin = zmin - gse_context.p_ticklabels->zoffset1;
+      zmax = zmax + gse_context.p_ticklabels->zoffset2;
       }
 
 
    /* Calculate axis scale factors */
-   if ( strcmp(p_plot_param->axis_type, "linear")    == 0 ||
-        strcmp(p_plot_param->axis_type, "semilogx")  == 0 ||
-        strcmp(p_plot_param->axis_type, "semilogy")  == 0 ||
-        strcmp(p_plot_param->axis_type, "loglog")    == 0 )
+   if ( strcmp(gse_context.p_plot_param->axis_type, "linear")    == 0 ||
+        strcmp(gse_context.p_plot_param->axis_type, "semilogx")  == 0 ||
+        strcmp(gse_context.p_plot_param->axis_type, "semilogy")  == 0 ||
+        strcmp(gse_context.p_plot_param->axis_type, "loglog")    == 0 )
       {
-      x1_box = p_plot_box_data->xmin;
-      x2_box = p_plot_box_data->xmax;
-      y1_box = p_plot_box_data->ymin;
-      y2_box = p_plot_box_data->ymax;
+      x1_box = gse_context.p_plot_box_data->xmin;
+      x2_box = gse_context.p_plot_box_data->xmax;
+      y1_box = gse_context.p_plot_box_data->ymin;
+      y2_box = gse_context.p_plot_box_data->ymax;
       xscale = (x2_box - x1_box)/(xmax - xmin);
       yscale = (y2_box - y1_box)/(ymax - ymin);
       xscalesq = xscale*xscale;
       yscalesq = yscale*yscale;
       }
 
-   else if ( strcmp(p_plot_param->axis_type, "polar") == 0 )
+   else if ( strcmp(gse_context.p_plot_param->axis_type, "polar") == 0 )
       {
-      window_width  = p_window_data->width;
-      window_height = p_window_data->height;
+      window_width  = gse_context.p_window_data->width;
+      window_height = gse_context.p_window_data->height;
       xorigin = 0.375*window_width;
       yorigin = 0.500*window_height;
       if ( window_width >= window_height )
@@ -174,39 +179,39 @@ void PlotLines ( void )
       rscale = radius/(rmax - rmin);
       }
 
-   else if ( strcmp(p_plot_param->axis_type, "3d") == 0 )
+   else if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
       {
       /* Get view angles */
-      phi = p_plot_param_3d->phi;
-      theta = p_plot_param_3d->theta;
+      phi = gse_context.p_plot_param_3d->phi;
+      theta = gse_context.p_plot_param_3d->theta;
 
       /* Get origin */
       if ( phi >= 0.0 && phi < 90.0 )
          {
-         origin[0] = p_plot_param_3d->origin[0];
-         origin[1] = p_plot_param_3d->origin[1];
-         origin[2] = p_plot_param_3d->origin[2];
+         origin[0] = gse_context.p_plot_param_3d->origin[0];
+         origin[1] = gse_context.p_plot_param_3d->origin[1];
+         origin[2] = gse_context.p_plot_param_3d->origin[2];
          }
 
       else if ( phi >= 90.0 && phi < 180.0 )
          {
-         origin[0] = p_plot_param_3d->origin[0] + p_plot_param_3d->axis2[0];
-         origin[1] = p_plot_param_3d->origin[1] + p_plot_param_3d->axis2[1];
-         origin[2] = p_plot_param_3d->origin[2] - p_plot_param_3d->axis2[2];
+         origin[0] = gse_context.p_plot_param_3d->origin[0] + gse_context.p_plot_param_3d->axis2[0];
+         origin[1] = gse_context.p_plot_param_3d->origin[1] + gse_context.p_plot_param_3d->axis2[1];
+         origin[2] = gse_context.p_plot_param_3d->origin[2] - gse_context.p_plot_param_3d->axis2[2];
          }
 
       else if ( phi >= 180.0 && phi < 270.0 )
          {
-         origin[0] = p_plot_param_3d->origin[0] + p_plot_param_3d->axis1[0] + p_plot_param_3d->axis2[0];
-         origin[1] = p_plot_param_3d->origin[1] + p_plot_param_3d->axis1[1] + p_plot_param_3d->axis2[1];
-         origin[2] = p_plot_param_3d->origin[2] - p_plot_param_3d->axis1[2] - p_plot_param_3d->axis2[2];
+         origin[0] = gse_context.p_plot_param_3d->origin[0] + gse_context.p_plot_param_3d->axis1[0] + gse_context.p_plot_param_3d->axis2[0];
+         origin[1] = gse_context.p_plot_param_3d->origin[1] + gse_context.p_plot_param_3d->axis1[1] + gse_context.p_plot_param_3d->axis2[1];
+         origin[2] = gse_context.p_plot_param_3d->origin[2] - gse_context.p_plot_param_3d->axis1[2] - gse_context.p_plot_param_3d->axis2[2];
          }
 
       else if ( phi >= 270.0 && phi < 360.0 )
          {
-         origin[0] = p_plot_param_3d->origin[0] + p_plot_param_3d->axis1[0];
-         origin[1] = p_plot_param_3d->origin[1] + p_plot_param_3d->axis1[1];
-         origin[2] = p_plot_param_3d->origin[2] - p_plot_param_3d->axis1[2];
+         origin[0] = gse_context.p_plot_param_3d->origin[0] + gse_context.p_plot_param_3d->axis1[0];
+         origin[1] = gse_context.p_plot_param_3d->origin[1] + gse_context.p_plot_param_3d->axis1[1];
+         origin[2] = gse_context.p_plot_param_3d->origin[2] - gse_context.p_plot_param_3d->axis1[2];
          }
 
       /* Calculate rotation matrices */
@@ -238,7 +243,7 @@ void PlotLines ( void )
          Ryz[i-1] = *p;
 
       /* Get axis length */
-      axis_length = p_plot_param_3d->axis_length;
+      axis_length = gse_context.p_plot_param_3d->axis_length;
 
       /* Calculate axis scale factors */
       xscale = axis_length/(xmax - xmin);
@@ -251,27 +256,27 @@ void PlotLines ( void )
 
 
    /* Specify number of line coordinates */
-   if ( strcmp(p_plot_param->axis_type, "linear")    == 0 ||
-        strcmp(p_plot_param->axis_type, "semilogx")  == 0 ||
-        strcmp(p_plot_param->axis_type, "semilogy")  == 0 ||
-        strcmp(p_plot_param->axis_type, "loglog")    == 0 ||
-        strcmp(p_plot_param->axis_type, "polar")     == 0 )
+   if ( strcmp(gse_context.p_plot_param->axis_type, "linear")    == 0 ||
+        strcmp(gse_context.p_plot_param->axis_type, "semilogx")  == 0 ||
+        strcmp(gse_context.p_plot_param->axis_type, "semilogy")  == 0 ||
+        strcmp(gse_context.p_plot_param->axis_type, "loglog")    == 0 ||
+        strcmp(gse_context.p_plot_param->axis_type, "polar")     == 0 )
       ncoords = 4;
 
-   else if ( strcmp(p_plot_param->axis_type, "3d") == 0 )
+   else if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
       ncoords = 6;
 
 
    /* Draw lines */
-   fptr = fopen(p_param_file, "r");
-   while ( fgets(line, maxline, fptr) != NULL )
+   fptr = fopen(gse_context.p_param_file, "r");
+   while ( fgets(gse_context.line, gse_context.maxline, fptr) != NULL )
       {
       /* Get line coordinates */
-      if ( strncmp(line, "line_coords", 11) == 0 )
+      if ( strncmp(gse_context.line, "line_coords", 11) == 0 )
          {
          if ( ncoords == 4 )
             {
-            if ( sscanf(&line[11], " %lf %lf %lf %lf",
+            if ( sscanf(&gse_context.line[11], " %lf %lf %lf %lf",
                         &line_coords[0], &line_coords[2],
                         &line_coords[1], &line_coords[3]) != 4 )
                {
@@ -282,7 +287,7 @@ void PlotLines ( void )
 
          else if ( ncoords == 6 )
             {
-            if ( sscanf(&line[11], " %lf %lf %lf %lf %lf %lf",
+            if ( sscanf(&gse_context.line[11], " %lf %lf %lf %lf %lf %lf",
                         &line_coords[0], &line_coords[3],
                         &line_coords[1], &line_coords[4],
                         &line_coords[2], &line_coords[5]) != 6 )
@@ -293,32 +298,32 @@ void PlotLines ( void )
             }
 
          /* Modify line coordinates for logarithmic and polar axes */
-         if ( strcmp(p_plot_param->axis_type, "semilogx") == 0 )
+         if ( strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0 )
             for ( i=1; i<=3; i=i+2 )
                line_coords[i-1] = log10(fabs(line_coords[i-1]));
 
-         else if ( strcmp(p_plot_param->axis_type, "semilogy") == 0 )
+         else if ( strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0 )
             for ( i=2; i<=4; i=i+2 )
                line_coords[i-1] = log10(fabs(line_coords[i-1]));
 
-         else if ( strcmp(p_plot_param->axis_type, "loglog") == 0 )
+         else if ( strcmp(gse_context.p_plot_param->axis_type, "loglog") == 0 )
             for ( i=1; i<=4; i++ )
                line_coords[i-1] = log10(fabs(line_coords[i-1]));
 
-         else if ( strcmp(p_plot_param->axis_type, "polar") == 0 )
+         else if ( strcmp(gse_context.p_plot_param->axis_type, "polar") == 0 )
             for ( i=1; i<=3; i=i+2 )
                line_coords[i-1] = line_coords[i-1]*deg2rad;
 
          /* Get line type and color */
          line_width = 1;
-         if ( fgets(line, maxline, fptr) != NULL )
-            if ( strncmp(line, "line_style", 10) == 0 )
+         if ( fgets(gse_context.line, gse_context.maxline, fptr) != NULL )
+            if ( strncmp(gse_context.line, "line_style", 10) == 0 )
                {
-               if ( sscanf(&line[10], " %c 0x%x", &line_char, (unsigned int *) &line_color) == 2 ||
-                    sscanf(&line[10], " %c 0X%x", &line_char, (unsigned int *) &line_color) == 2 )
-                  sscanf(&line[10], " %*c %*s %u", &line_width);
+               if ( sscanf(&gse_context.line[10], " %c 0x%x", &line_char, (unsigned int *) &line_color) == 2 ||
+                    sscanf(&gse_context.line[10], " %c 0X%x", &line_char, (unsigned int *) &line_color) == 2 )
+                  sscanf(&gse_context.line[10], " %*c %*s %u", &line_width);
 
-               else if ( sscanf(&line[10], " %c %c", &line_char, &color_char) == 2 )
+               else if ( sscanf(&gse_context.line[10], " %c %c", &line_char, &color_char) == 2 )
                   {
                   if ( (pchar = strchr(color_string, color_char)) == NULL )
                      {
@@ -329,11 +334,10 @@ void PlotLines ( void )
                   else
                      {
                      index = pchar - &color_string[0];   /* get index to color character */
-                     line_color = color_rgba[index];
-                     sscanf(line, "%*s %*c %*c %u", &line_width);
+                     line_color = gse_context.color_rgba[index];
+                     sscanf(gse_context.line, "%*s %*c %*c %u", &line_width);
                      }
                   }
-
                else
                   {
                   ErrorDialog(error_str[2]);
@@ -351,10 +355,10 @@ void PlotLines ( void )
          /* Draw line */
          if ( line_char == 'l' )
             {
-            if ( strcmp(p_plot_param->axis_type, "linear")    == 0 ||
-                 strcmp(p_plot_param->axis_type, "semilogx")  == 0 ||
-                 strcmp(p_plot_param->axis_type, "semilogy")  == 0 ||
-                 strcmp(p_plot_param->axis_type, "loglog")    == 0 )
+            if ( strcmp(gse_context.p_plot_param->axis_type, "linear")    == 0 ||
+                 strcmp(gse_context.p_plot_param->axis_type, "semilogx")  == 0 ||
+                 strcmp(gse_context.p_plot_param->axis_type, "semilogy")  == 0 ||
+                 strcmp(gse_context.p_plot_param->axis_type, "loglog")    == 0 )
                {
                if ( Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]) == 1 )
                   {
@@ -368,7 +372,7 @@ void PlotLines ( void )
                   }
                }
 
-            else if ( strcmp(p_plot_param->axis_type, "polar") == 0 )
+            else if ( strcmp(gse_context.p_plot_param->axis_type, "polar") == 0 )
                {
                if ( ClipPolar(rmin, rmax, &line_coords[0]) == 1 )
                   {
@@ -382,7 +386,7 @@ void PlotLines ( void )
                   }
                }
 
-            else if ( strcmp(p_plot_param->axis_type, "3d") == 0 )
+            else if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
                {
                if ( Clip3d(xmin, xmax, ymin, ymax, zmin, zmax, &line_coords[0]) == 1 )
                   {
@@ -416,10 +420,10 @@ void PlotLines ( void )
          /* Draw dashed line */
          else if ( line_char == 'd' )
             {
-            if ( strcmp(p_plot_param->axis_type, "linear")    == 0 ||
-                 strcmp(p_plot_param->axis_type, "semilogx")  == 0 ||
-                 strcmp(p_plot_param->axis_type, "semilogy")  == 0 ||
-                 strcmp(p_plot_param->axis_type, "loglog")    == 0 )
+            if ( strcmp(gse_context.p_plot_param->axis_type, "linear")    == 0 ||
+                 strcmp(gse_context.p_plot_param->axis_type, "semilogx")  == 0 ||
+                 strcmp(gse_context.p_plot_param->axis_type, "semilogy")  == 0 ||
+                 strcmp(gse_context.p_plot_param->axis_type, "loglog")    == 0 )
                {
                if ( Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]) == 1 )
                   {
@@ -433,7 +437,7 @@ void PlotLines ( void )
                   }
                }
 
-            else if ( strcmp(p_plot_param->axis_type, "polar") == 0 )
+            else if ( strcmp(gse_context.p_plot_param->axis_type, "polar") == 0 )
                {
                if ( ClipPolar(rmin, rmax, &line_coords[0]) == 1 )
                   {
@@ -447,7 +451,7 @@ void PlotLines ( void )
                   }
                }
 
-            else if ( strcmp(p_plot_param->axis_type, "3d") == 0 )
+            else if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
                {
                if ( Clip3d(xmin, xmax, ymin, ymax, zmin, zmax, &line_coords[0]) == 1 )
                   {
@@ -480,10 +484,10 @@ void PlotLines ( void )
 
          else if ( line_char == '.' )
             {
-            if ( strcmp(p_plot_param->axis_type, "linear")    == 0 ||
-                 strcmp(p_plot_param->axis_type, "semilogx")  == 0 ||
-                 strcmp(p_plot_param->axis_type, "semilogy")  == 0 ||
-                 strcmp(p_plot_param->axis_type, "loglog")    == 0 )
+            if ( strcmp(gse_context.p_plot_param->axis_type, "linear")    == 0 ||
+                 strcmp(gse_context.p_plot_param->axis_type, "semilogx")  == 0 ||
+                 strcmp(gse_context.p_plot_param->axis_type, "semilogy")  == 0 ||
+                 strcmp(gse_context.p_plot_param->axis_type, "loglog")    == 0 )
                {
                if ( Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]) == 1 )
                   {
@@ -497,7 +501,7 @@ void PlotLines ( void )
                   }
                }
 
-            else if ( strcmp(p_plot_param->axis_type, "polar") == 0 )
+            else if ( strcmp(gse_context.p_plot_param->axis_type, "polar") == 0 )
                {
                if ( ClipPolar(rmin, rmax, &line_coords[0]) == 1 )
                   {
@@ -511,7 +515,7 @@ void PlotLines ( void )
                   }
                }
 
-            else if ( strcmp(p_plot_param->axis_type, "3d") == 0 )
+            else if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
                {
                if ( Clip3d(xmin, xmax, ymin, ymax, zmin, zmax, &line_coords[0]) == 1 )
                   {
@@ -543,7 +547,7 @@ void PlotLines ( void )
             }
          }
 
-      else if ( strncmp(line, "#####", 5) == 0 )
+      else if ( strncmp(gse_context.line, "#####", 5) == 0 )
          break;
       }
 

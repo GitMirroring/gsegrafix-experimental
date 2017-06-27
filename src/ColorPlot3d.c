@@ -24,7 +24,8 @@
 *
 *******************************************************************************/
 
-
+#include "ColorPlot3d.h"
+#include "Misc.h"
 #include <math.h>
 #include "gsegraf.h"
 
@@ -45,91 +46,91 @@ void ColorPlot3d ( int iplot, int xindex, int yindex, int zindex, int nx, int ny
 
 
    /* Get plot box minimum and maximum values */
-   x1_box = p_plot_box_data->xmin;
-   x2_box = p_plot_box_data->xmax;
-   y1_box = p_plot_box_data->ymin;
-   y2_box = p_plot_box_data->ymax;
+   x1_box = gse_context.p_plot_box_data->xmin;
+   x2_box = gse_context.p_plot_box_data->xmax;
+   y1_box = gse_context.p_plot_box_data->ymin;
+   y2_box = gse_context.p_plot_box_data->ymax;
    width  = roundint(x2_box - x1_box);
    height = roundint(y2_box - y1_box);
 
 
    /* Get minimum and maximum axis values */
-   nxvalues = p_ticklabels->nxvalues;
-   nyvalues = p_ticklabels->nyvalues;
-   nzvalues = p_ticklabels->nzvalues;
-   xmin = p_ticklabels->xvalues[0];
-   xmax = p_ticklabels->xvalues[nxvalues-1];
-   ymin = p_ticklabels->yvalues[0];
-   ymax = p_ticklabels->yvalues[nyvalues-1];
-   zmin = p_ticklabels->zvalues[0];
-   zmax = p_ticklabels->zvalues[nzvalues-1];
-   xmin = xmin - p_ticklabels->xoffset1;
-   xmax = xmax + p_ticklabels->xoffset2;
-   ymin = ymin - p_ticklabels->yoffset1;
-   ymax = ymax + p_ticklabels->yoffset2;
-   zmin = zmin - p_ticklabels->zoffset1;
-   zmax = zmax + p_ticklabels->zoffset2;
+   nxvalues = gse_context.p_ticklabels->nxvalues;
+   nyvalues = gse_context.p_ticklabels->nyvalues;
+   nzvalues = gse_context.p_ticklabels->nzvalues;
+   xmin = gse_context.p_ticklabels->xvalues[0];
+   xmax = gse_context.p_ticklabels->xvalues[nxvalues-1];
+   ymin = gse_context.p_ticklabels->yvalues[0];
+   ymax = gse_context.p_ticklabels->yvalues[nyvalues-1];
+   zmin = gse_context.p_ticklabels->zvalues[0];
+   zmax = gse_context.p_ticklabels->zvalues[nzvalues-1];
+   xmin = xmin - gse_context.p_ticklabels->xoffset1;
+   xmax = xmax + gse_context.p_ticklabels->xoffset2;
+   ymin = ymin - gse_context.p_ticklabels->yoffset1;
+   ymax = ymax + gse_context.p_ticklabels->yoffset2;
+   zmin = zmin - gse_context.p_ticklabels->zoffset1;
+   zmax = zmax + gse_context.p_ticklabels->zoffset2;
 
 
    /* Calculate axis scale factors */
-   axis_length = p_plot_param_3d->axis_length;
+   axis_length = gse_context.p_plot_param_3d->axis_length;
    xscale = axis_length/(xmax - xmin);
    yscale = axis_length/(ymax - ymin);
    zscale = axis_length/(zmax - zmin);
 
 
    /* Get origin */
-   quadrant = p_plot_param_3d->quadrant;
+   quadrant = gse_context.p_plot_param_3d->quadrant;
    if ( quadrant == 1 )
       {
-      origin[0] = p_plot_param_3d->origin[0];
-      origin[1] = p_plot_param_3d->origin[1];
-      origin[2] = p_plot_param_3d->origin[2];
+      origin[0] = gse_context.p_plot_param_3d->origin[0];
+      origin[1] = gse_context.p_plot_param_3d->origin[1];
+      origin[2] = gse_context.p_plot_param_3d->origin[2];
       }
    else if ( quadrant == 2 )
       {
-      origin[0] = p_plot_param_3d->origin[0] + p_plot_param_3d->axis2[0];
-      origin[1] = p_plot_param_3d->origin[1] + p_plot_param_3d->axis2[1];
-      origin[2] = p_plot_param_3d->origin[2] - p_plot_param_3d->axis2[2];
+      origin[0] = gse_context.p_plot_param_3d->origin[0] + gse_context.p_plot_param_3d->axis2[0];
+      origin[1] = gse_context.p_plot_param_3d->origin[1] + gse_context.p_plot_param_3d->axis2[1];
+      origin[2] = gse_context.p_plot_param_3d->origin[2] - gse_context.p_plot_param_3d->axis2[2];
       }
    else if ( quadrant == 3 )
       {
-      origin[0] = p_plot_param_3d->origin[0] + p_plot_param_3d->axis1[0] + p_plot_param_3d->axis2[0];
-      origin[1] = p_plot_param_3d->origin[1] + p_plot_param_3d->axis1[1] + p_plot_param_3d->axis2[1];
-      origin[2] = p_plot_param_3d->origin[2] - p_plot_param_3d->axis1[2] - p_plot_param_3d->axis2[2];
+      origin[0] = gse_context.p_plot_param_3d->origin[0] + gse_context.p_plot_param_3d->axis1[0] + gse_context.p_plot_param_3d->axis2[0];
+      origin[1] = gse_context.p_plot_param_3d->origin[1] + gse_context.p_plot_param_3d->axis1[1] + gse_context.p_plot_param_3d->axis2[1];
+      origin[2] = gse_context.p_plot_param_3d->origin[2] - gse_context.p_plot_param_3d->axis1[2] - gse_context.p_plot_param_3d->axis2[2];
       }
    else if ( quadrant == 4 )
       {
-      origin[0] = p_plot_param_3d->origin[0] + p_plot_param_3d->axis1[0];
-      origin[1] = p_plot_param_3d->origin[1] + p_plot_param_3d->axis1[1];
-      origin[2] = p_plot_param_3d->origin[2] - p_plot_param_3d->axis1[2];
+      origin[0] = gse_context.p_plot_param_3d->origin[0] + gse_context.p_plot_param_3d->axis1[0];
+      origin[1] = gse_context.p_plot_param_3d->origin[1] + gse_context.p_plot_param_3d->axis1[1];
+      origin[2] = gse_context.p_plot_param_3d->origin[2] - gse_context.p_plot_param_3d->axis1[2];
       }
 
 
    /* Find data indices in range */
    for ( i=1; i<=nx; i++ )
-      if ( xmin <= xcolor[xindex+i-1] )
+      if ( xmin <= gse_context.xcolor[xindex+i-1] )
          {
          i11 = i;
          break;
          }
 
    for ( i=nx; i>=1; i-- )
-      if ( xcolor[xindex+i-1] <= xmax )
+      if ( gse_context.xcolor[xindex+i-1] <= xmax )
          {
          i22 = i;
          break;
          }
 
    for ( j=1; j<=ny; j++ )
-      if ( ymin <= ycolor[yindex+j-1] )
+      if ( ymin <= gse_context.ycolor[yindex+j-1] )
          {
          j11 = j;
          break;
          }
 
    for ( j=ny; j>=1; j-- )
-      if ( ycolor[yindex+j-1] <= ymax )
+      if ( gse_context.ycolor[yindex+j-1] <= ymax )
          {
          j22 = j;
          break;
@@ -138,34 +139,34 @@ void ColorPlot3d ( int iplot, int xindex, int yindex, int zindex, int nx, int ny
 
    /* Get interpolated values of x and y */
    nxdata = i22 - i11 + 1;
-   nx_interp = ninterp[iplot-1]*(nxdata - 1) + 1;
+   nx_interp = gse_context.ninterp[iplot-1]*(nxdata - 1) + 1;
    nydata = j22 - j11 + 1;
-   ny_interp = ninterp[iplot-1]*(nydata - 1) + 1;
+   ny_interp = gse_context.ninterp[iplot-1]*(nydata - 1) + 1;
    xi = xmalloc(nx_interp*sizeof(double));
    yi = xmalloc(ny_interp*sizeof(double));
    zi = xmalloc(nx_interp*ny_interp*sizeof(double));
 
-   xi[0] = xcolor[xindex+i11-1];
+   xi[0] = gse_context.xcolor[xindex+i11-1];
    for ( i=i11; i<i22; i++ )
       {
-      dx = (xcolor[xindex+i] - xcolor[xindex+i-1])/ninterp[iplot-1];
-      for ( k=1; k<=ninterp[iplot-1]; k++ )
-         xi[ninterp[iplot-1]*(i-i11)+k] = xcolor[xindex+i-1] + k*dx;
+      dx = (gse_context.xcolor[xindex+i] - gse_context.xcolor[xindex+i-1])/gse_context.ninterp[iplot-1];
+      for ( k=1; k<=gse_context.ninterp[iplot-1]; k++ )
+         xi[gse_context.ninterp[iplot-1]*(i-i11)+k] = gse_context.xcolor[xindex+i-1] + k*dx;
       }
 
-   yi[0] = ycolor[yindex+j11-1];
+   yi[0] = gse_context.ycolor[yindex+j11-1];
    for ( j=j11; j<j22; j++ )
       {
-      dy = (ycolor[yindex+j] - ycolor[yindex+j-1])/ninterp[iplot-1];
-      for ( k=0; k<ninterp[iplot-1]; k++ )
-         yi[ninterp[iplot-1]*(j-j11)+k] = ycolor[yindex+j-1] + k*dy;
+      dy = (gse_context.ycolor[yindex+j] - gse_context.ycolor[yindex+j-1])/gse_context.ninterp[iplot-1];
+      for ( k=0; k<gse_context.ninterp[iplot-1]; k++ )
+         yi[gse_context.ninterp[iplot-1]*(j-j11)+k] = gse_context.ycolor[yindex+j-1] + k*dy;
       }
 
 
    /* Get interpolated values of z (bilinear interpolation) */
    for ( i=1; i<=nx_interp; i++ )
       for ( j=1; j<=ny_interp; j++ )
-         interp2(nx, ny, 1, &xcolor[xindex], &ycolor[yindex], &zcolor[zindex],
+         interp2(nx, ny, 1, &gse_context.xcolor[xindex], &gse_context.ycolor[yindex], &gse_context.zcolor[zindex],
                  &xi[i-1], &yi[j-1], &zi[ny_interp*(i-1)+(j-1)]);
 
 
@@ -177,7 +178,7 @@ void ColorPlot3d ( int iplot, int xindex, int yindex, int zindex, int nx, int ny
 
 
    /* Calculate plot colors */
-   Ryz = &p_plot_param_3d->Ryz[0];
+   Ryz = &gse_context.p_plot_param_3d->Ryz[0];
    zscale2 = 1.0/(zmax - zmin);
    if ( quadrant == 1 || quadrant == 4 )
       for ( i=1; i<=nx_interp; i++ )
@@ -199,7 +200,7 @@ void ColorPlot3d ( int iplot, int xindex, int yindex, int zindex, int nx, int ny
             index_zi = ny_interp*(i-1)+(j-1);
             fraction = (zi[index_zi] - zmin)*zscale2;
             if ( 0.0 <= fraction && fraction <= 1.0  )
-               colors[index_colors] = interp_color_1(fraction) - 0xFF + alphacolor[iplot-1];
+               colors[index_colors] = interp_color_1(fraction) - 0xFF + gse_context.alphacolor[iplot-1];
             }
 
    else if ( quadrant == 2 || quadrant == 3 )
@@ -222,7 +223,7 @@ void ColorPlot3d ( int iplot, int xindex, int yindex, int zindex, int nx, int ny
             index_zi = ny_interp*(i-1)+(j-1);
             fraction = (zi[index_zi] - zmin)*zscale2;
             if ( 0.0 <= fraction && fraction <= 1.0  )
-               colors[index_colors] = interp_color_1(fraction) - 0xFF + alphacolor[iplot-1];
+               colors[index_colors] = interp_color_1(fraction) - 0xFF + gse_context.alphacolor[iplot-1];
             }
 
 
@@ -251,7 +252,7 @@ void ColorPlot3d ( int iplot, int xindex, int yindex, int zindex, int nx, int ny
 
 
    /* Draw pixbuf on canvas */
-   pixbuf_item = gnome_canvas_item_new(group,
+   pixbuf_item = gnome_canvas_item_new(gse_context.group,
                                        GNOME_TYPE_CANVAS_PIXBUF,
                                        "pixbuf", pixbuf_color,
                                        "x", (x1_box + x2_box)/2.0,

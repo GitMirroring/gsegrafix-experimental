@@ -31,7 +31,7 @@
 
 
 #include <gnome.h>
-
+#include "gsegraf.h"
 
 void * xmalloc ( size_t size );
 void   RequestDialog ( const char *prompt_str, const char *text_str,
@@ -42,7 +42,6 @@ void   ErrorDialog ( const char *message_str );
 
 /* Declare external variables */
 extern char app_version[];
-extern GdkPixbuf *pixbuf_logo;
 
 
 void HelpHandler ( void )
@@ -253,7 +252,7 @@ void AboutHandler ( void )
                          "authors", authors,
                          "documenters", documenters,
                          "license", license,
-                         "logo", pixbuf_logo,
+                         "logo", gse_context.pixbuf_logo,
                          NULL);
 
    return;

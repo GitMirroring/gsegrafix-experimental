@@ -37,61 +37,61 @@ void DrawAxisLabels ( void )
 
 
    /* Get plot box minimum and maximum values */
-   x1_box = p_plot_box_data->xmin;
-   x2_box = p_plot_box_data->xmax;
-   y1_box = p_plot_box_data->ymin;
-   y2_box = p_plot_box_data->ymax;
+   x1_box = gse_context.p_plot_box_data->xmin;
+   x2_box = gse_context.p_plot_box_data->xmax;
+   y1_box = gse_context.p_plot_box_data->ymin;
+   y2_box = gse_context.p_plot_box_data->ymax;
 
 
    /* Draw plot box rectangle */
-   if ( strcmp(p_plot_param->plot_box, "on") == 0 )
-      gnome_canvas_item_new(group,
+   if ( strcmp(gse_context.p_plot_param->plot_box, "on") == 0 )
+      gnome_canvas_item_new(gse_context.group,
                             GNOME_TYPE_CANVAS_RECT,
                             "x1", x1_box,
                             "x2", x2_box,
                             "y1", y1_box,
                             "y2", y2_box,
                             "fill_color_rgba", 0xFFFFFF00,
-                            "outline_color_rgba", canvas_fg_color,
+                            "outline_color_rgba", gse_context.canvas_fg_color,
                             "width_pixels", 2,
                             NULL);
 
 
    /* Draw x-axis label */
-   if ( xlabel != NULL )
+   if ( gse_context.xlabel != NULL )
       {
       x = (x1_box + x2_box)/2.0;
-      if ( strcmp(p_plot_param->plot_box, "on") == 0 &&
-           strcmp(p_plot_param->x_tick_marks, "on") == 0 &&
-           strcmp(p_plot_param->x_tick_labels, "on") == 0 )
-         y = y2_box + 8.0 + font_size_tick_labels + 8.0;
+      if ( strcmp(gse_context.p_plot_param->plot_box, "on") == 0 &&
+           strcmp(gse_context.p_plot_param->x_tick_marks, "on") == 0 &&
+           strcmp(gse_context.p_plot_param->x_tick_labels, "on") == 0 )
+         y = y2_box + 8.0 + gse_context.font_size_tick_labels + 8.0;
       else
          y = y2_box + 8.0;
-      gnome_canvas_item_new(group,
+      gnome_canvas_item_new(gse_context.group,
                             GNOME_TYPE_CANVAS_TEXT,
-                            "text", xlabel,
+                            "text", gse_context.xlabel,
                             "x", x,
                             "y", y,
                             "anchor", GTK_ANCHOR_NORTH,
-                            "font-desc", font_axis_labels,
-                            "fill_color_rgba", canvas_fg_color,
+                            "font-desc", gse_context.font_axis_labels,
+                            "fill_color_rgba", gse_context.canvas_fg_color,
                             NULL);
       }
 
 
    /* Draw y-axis label */
-   if ( ylabel != NULL && pixbuf_ylabel != NULL )
+   if ( gse_context.ylabel != NULL && gse_context.pixbuf_ylabel != NULL )
       {
-      if ( strcmp(p_plot_param->plot_box, "on") == 0 &&
-           strcmp(p_plot_param->y_tick_marks, "on") == 0 &&
-           strcmp(p_plot_param->y_tick_labels, "on") == 0 )
-         x = x1_box - 8.0 - width_ytick_labels - 8.0;
+      if ( strcmp(gse_context.p_plot_param->plot_box, "on") == 0 &&
+           strcmp(gse_context.p_plot_param->y_tick_marks, "on") == 0 &&
+           strcmp(gse_context.p_plot_param->y_tick_labels, "on") == 0 )
+         x = x1_box - 8.0 - gse_context.width_ytick_labels - 8.0;
       else
          x = x1_box - 8.0;
       y = (y1_box + y2_box)/2.0;
-      gnome_canvas_item_new(group,
+      gnome_canvas_item_new(gse_context.group,
                             GNOME_TYPE_CANVAS_PIXBUF,
-                            "pixbuf", pixbuf_ylabel,
+                            "pixbuf", gse_context.pixbuf_ylabel,
                             "x", x,
                             "y", y,
                             "anchor", GTK_ANCHOR_EAST,
@@ -100,18 +100,18 @@ void DrawAxisLabels ( void )
 
 
    /* Draw plot title */
-   if ( title != NULL )
+   if ( gse_context.title != NULL )
       {
       x = (x1_box + x2_box)/2.0;
       y = y1_box - 8.0;
-      gnome_canvas_item_new(group,
+      gnome_canvas_item_new(gse_context.group,
                             GNOME_TYPE_CANVAS_TEXT,
-                            "text", title,
+                            "text", gse_context.title,
                             "x", x,
                             "y", y,
                             "anchor", GTK_ANCHOR_SOUTH,
-                            "font-desc", font_title,
-                            "fill_color_rgba", canvas_fg_color,
+                            "font-desc", gse_context.font_title,
+                            "fill_color_rgba", gse_context.canvas_fg_color,
                             NULL);
       }
 
