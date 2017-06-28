@@ -340,7 +340,7 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
               strcmp(context->p_plot_param->axis_scale, "equal") == 0 )
 	   AxesEqual(context, 0);
          DrawBackgroundImage(context);
-         DrawGrid2d();
+         DrawGrid2d(context);
          DrawGridLog();
          PlotData2d();
          if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )

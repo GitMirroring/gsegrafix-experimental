@@ -31,89 +31,89 @@
 #include "gsegraf.h"
 
 
-void DrawGrid2d ( void )
+void DrawGrid2d (struct gse_ctx *context)
    {
    /* Declare variables */
    double x1_box, x2_box, y1_box, y2_box;
 
 
    /* Check plot_box parameter */
-   if ( strcmp(gse_context.p_plot_param->plot_box, "off") == 0 )
+   if ( strcmp(context->p_plot_param->plot_box, "off") == 0 )
       return;
 
 
    /* Check axis_type parameter */
-   if ( strcmp(gse_context.p_plot_param->axis_type, "loglog") == 0 )
+   if ( strcmp(context->p_plot_param->axis_type, "loglog") == 0 )
       return;
 
 
    /* Get plot box minimum and maximum values */
-   x1_box = gse_context.p_plot_box_data->xmin;
-   x2_box = gse_context.p_plot_box_data->xmax;
-   y1_box = gse_context.p_plot_box_data->ymin;
-   y2_box = gse_context.p_plot_box_data->ymax;
+   x1_box = context->p_plot_box_data->xmin;
+   x2_box = context->p_plot_box_data->xmax;
+   y1_box = context->p_plot_box_data->ymin;
+   y2_box = context->p_plot_box_data->ymax;
 
 
    /* Draw grid lines */
-   if ( strcmp(gse_context.p_plot_param->grid, "on1") == 0 ||
-        strcmp(gse_context.p_plot_param->grid, "on2") == 0 )
+   if ( strcmp(context->p_plot_param->grid, "on1") == 0 ||
+        strcmp(context->p_plot_param->grid, "on2") == 0 )
       {
-      if ( strcmp(gse_context.p_plot_param->x_tick_marks, "on") == 0 &&
-           (strcmp(gse_context.p_plot_param->axis_type, "linear")   == 0 ||
-            strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0) )
+      if ( strcmp(context->p_plot_param->x_tick_marks, "on") == 0 &&
+           (strcmp(context->p_plot_param->axis_type, "linear")   == 0 ||
+            strcmp(context->p_plot_param->axis_type, "semilogy") == 0) )
          {
          DrawGrid("linear",
                   x1_box, y2_box, x2_box, y2_box, x1_box, y1_box,
-                  gse_context.p_ticklabels->nxvalues, &gse_context.p_ticklabels->xvalues[0],
-                  gse_context.p_ticklabels->xoffset1, gse_context.p_ticklabels->xoffset2);
+                  context->p_ticklabels->nxvalues, &context->p_ticklabels->xvalues[0],
+                  context->p_ticklabels->xoffset1, context->p_ticklabels->xoffset2);
          }
 
-      if ( strcmp(gse_context.p_plot_param->y_tick_marks, "on") == 0 &&
-           (strcmp(gse_context.p_plot_param->axis_type, "linear")   == 0 ||
-            strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0) )
+      if ( strcmp(context->p_plot_param->y_tick_marks, "on") == 0 &&
+           (strcmp(context->p_plot_param->axis_type, "linear")   == 0 ||
+            strcmp(context->p_plot_param->axis_type, "semilogx") == 0) )
          {
          DrawGrid("linear",
                   x1_box, y2_box, x1_box, y1_box, x2_box, y2_box,
-                  gse_context.p_ticklabels->nyvalues, &gse_context.p_ticklabels->yvalues[0],
-                  gse_context.p_ticklabels->yoffset1, gse_context.p_ticklabels->yoffset2);
+                  context->p_ticklabels->nyvalues, &context->p_ticklabels->yvalues[0],
+                  context->p_ticklabels->yoffset1, context->p_ticklabels->yoffset2);
          }
       }
 
 
    /* Draw x-axis tick marks */
-   if ( strcmp(gse_context.p_plot_param->x_tick_marks, "on") == 0 &&
-        (strcmp(gse_context.p_plot_param->axis_type, "linear")   == 0 ||
-         strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0) )
+   if ( strcmp(context->p_plot_param->x_tick_marks, "on") == 0 &&
+        (strcmp(context->p_plot_param->axis_type, "linear")   == 0 ||
+         strcmp(context->p_plot_param->axis_type, "semilogy") == 0) )
       {
-      DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
+      DrawTickMarks("linear", context->minor_ticks_flag, 0,
                     x1_box, y2_box, x2_box, y2_box,
-                    gse_context.p_ticklabels->nxvalues, &gse_context.p_ticklabels->xvalues[0],
-                    gse_context.p_ticklabels->xoffset1, gse_context.p_ticklabels->xoffset2,
+                    context->p_ticklabels->nxvalues, &context->p_ticklabels->xvalues[0],
+                    context->p_ticklabels->xoffset1, context->p_ticklabels->xoffset2,
                     90.0*deg2rad);   /* lower x-axis */
 
-      DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
+      DrawTickMarks("linear", context->minor_ticks_flag, 0,
                     x1_box, y1_box, x2_box, y1_box,
-                    gse_context.p_ticklabels->nxvalues, &gse_context.p_ticklabels->xvalues[0],
-                    gse_context.p_ticklabels->xoffset1, gse_context.p_ticklabels->xoffset2,
+                    context->p_ticklabels->nxvalues, &context->p_ticklabels->xvalues[0],
+                    context->p_ticklabels->xoffset1, context->p_ticklabels->xoffset2,
                     -90.0*deg2rad);   /* upper x-axis */
       }
 
 
    /* Draw y-axis tick marks */
-   if ( strcmp(gse_context.p_plot_param->y_tick_marks, "on") == 0 &&
-        (strcmp(gse_context.p_plot_param->axis_type, "linear")   == 0 ||
-         strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0) )
+   if ( strcmp(context->p_plot_param->y_tick_marks, "on") == 0 &&
+        (strcmp(context->p_plot_param->axis_type, "linear")   == 0 ||
+         strcmp(context->p_plot_param->axis_type, "semilogx") == 0) )
       {
-      DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
+      DrawTickMarks("linear", context->minor_ticks_flag, 0,
                     x1_box, y2_box, x1_box, y1_box,
-                    gse_context.p_ticklabels->nyvalues, &gse_context.p_ticklabels->yvalues[0],
-                    gse_context.p_ticklabels->yoffset1, gse_context.p_ticklabels->yoffset2,
+                    context->p_ticklabels->nyvalues, &context->p_ticklabels->yvalues[0],
+                    context->p_ticklabels->yoffset1, context->p_ticklabels->yoffset2,
                     0.0*deg2rad);   /* left y-axis */
 
-      DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
+      DrawTickMarks("linear", context->minor_ticks_flag, 0,
                     x2_box, y2_box, x2_box, y1_box,
-                    gse_context.p_ticklabels->nyvalues, &gse_context.p_ticklabels->yvalues[0],
-                    gse_context.p_ticklabels->yoffset1, gse_context.p_ticklabels->yoffset2,
+                    context->p_ticklabels->nyvalues, &context->p_ticklabels->yvalues[0],
+                    context->p_ticklabels->yoffset1, context->p_ticklabels->yoffset2,
                     180.0*deg2rad);   /* right y-axis */
       }
 

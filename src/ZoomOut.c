@@ -84,7 +84,7 @@ void ZoomOut (struct gse_ctx *context)
 
       /* Draw plot */
       DrawBackgroundImage(context);
-      DrawGrid2d();
+      DrawGrid2d(context);
       DrawGridLog();
       PlotData2d();
       if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )

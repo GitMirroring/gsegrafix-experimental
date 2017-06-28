@@ -71,7 +71,7 @@ DrawGraph (struct gse_ctx *context)
 
       /* Draw Plot */
       DrawBackgroundImage(context);
-      DrawGrid2d();
+      DrawGrid2d(context);
       DrawGridLog();
       PlotData2d();
       if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
