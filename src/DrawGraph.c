@@ -64,7 +64,7 @@ DrawCartesian (struct gse_ctx *context)
       PlotRectangles(context);
       PlotEllipses(context);
     }
-  PlotLines();
+  PlotLines(context);
   PlotSymbols(context);
   DrawTickLabels2d(context);
   DrawTickLabelsLog();
@@ -95,7 +95,7 @@ DrawCartesian3d (struct gse_ctx *context)
       DrawTickMarks3d(context);
       DrawLabels3d();
       PlotData3d();
-      PlotLines();
+      PlotLines(context);
       PlotSymbols(context);
       DrawLegend(context);
       DrawText(context);

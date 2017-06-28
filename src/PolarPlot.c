@@ -523,7 +523,7 @@ void PolarPlot (struct gse_ctx *context)
 
 
    /* Plot specified lines and symbols */
-   PlotLines();
+   PlotLines(context);
    PlotSymbols(context);
 
 
