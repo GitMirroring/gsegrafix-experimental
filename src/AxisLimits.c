@@ -42,17 +42,17 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
 
    /* Get axis limits */
    if ( context->axis_limits[0] == 1 )
-      context->p_data_min_max->xmin = context->plot_param.axis_limits[0];
+      context->data_min_max.xmin = context->plot_param.axis_limits[0];
    if ( context->axis_limits[1] == 1 )
-      context->p_data_min_max->xmax = context->plot_param.axis_limits[1];
+      context->data_min_max.xmax = context->plot_param.axis_limits[1];
    if ( context->axis_limits[2] == 1 )
-      context->p_data_min_max->ymin = context->plot_param.axis_limits[2];
+      context->data_min_max.ymin = context->plot_param.axis_limits[2];
    if ( context->axis_limits[3] == 1 )
-      context->p_data_min_max->ymax = context->plot_param.axis_limits[3];
+      context->data_min_max.ymax = context->plot_param.axis_limits[3];
    if ( context->axis_limits[4] == 1 )
-      context->p_data_min_max->zmin = context->plot_param.axis_limits[4];
+      context->data_min_max.zmin = context->plot_param.axis_limits[4];
    if ( context->axis_limits[5] == 1 )
-      context->p_data_min_max->zmax = context->plot_param.axis_limits[5];
+      context->data_min_max.zmax = context->plot_param.axis_limits[5];
 
 
    /* Check axis limits */
@@ -61,8 +61,8 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
          strcmp(context->plot_param.axis_type, "semilogy")  == 0 ||
          strcmp(context->plot_param.axis_type, "loglog")    == 0 ||
          strcmp(context->plot_param.axis_type, "polar")     == 0) &&
-        (context->p_data_min_max->xmin >= context->p_data_min_max->xmax ||
-         context->p_data_min_max->ymin >= context->p_data_min_max->ymax) )
+        (context->data_min_max.xmin >= context->data_min_max.xmax ||
+         context->data_min_max.ymin >= context->data_min_max.ymax) )
       {
       ErrorDialog(error_str[0]);
       exit(1);
@@ -74,7 +74,7 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
       for ( iplot=1; iplot<=nplots; iplot++ )
          if ( (strcmp(&context->plot_types[(iplot-1)*10], "contour") == 0 ||
                strcmp(&context->plot_types[(iplot-1)*10], "color")   == 0) &&
-              context->p_data_min_max->zmin >= context->p_data_min_max->zmax )
+              context->data_min_max.zmin >= context->data_min_max.zmax )
             {
             ErrorDialog(error_str[0]);
             exit(1);
@@ -82,9 +82,9 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
       }
 
    if ( strcmp(context->plot_param.axis_type, "3d") == 0 &&
-        (context->p_data_min_max->xmin >= context->p_data_min_max->xmax ||
-         context->p_data_min_max->ymin >= context->p_data_min_max->ymax ||
-         context->p_data_min_max->zmin >= context->p_data_min_max->zmax) )
+        (context->data_min_max.xmin >= context->data_min_max.xmax ||
+         context->data_min_max.ymin >= context->data_min_max.ymax ||
+         context->data_min_max.zmin >= context->data_min_max.zmax) )
       {
       ErrorDialog(error_str[0]);
       exit(1);

@@ -306,12 +306,12 @@ void DataMinMax3d (struct gse_ctx *context)
    /* Save data */
    if ( nplots > 0 || nlines > 0 || nsymbols > 0 )
       {
-      context->p_data_min_max->xmin = xmin;
-      context->p_data_min_max->xmax = xmax;
-      context->p_data_min_max->ymin = ymin;
-      context->p_data_min_max->ymax = ymax;
-      context->p_data_min_max->zmin = zmin;
-      context->p_data_min_max->zmax = zmax;
+      context->data_min_max.xmin = xmin;
+      context->data_min_max.xmax = xmax;
+      context->data_min_max.ymin = ymin;
+      context->data_min_max.ymax = ymax;
+      context->data_min_max.zmin = zmin;
+      context->data_min_max.zmax = zmax;
       }
 
    return;

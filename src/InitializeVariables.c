@@ -57,7 +57,7 @@ void InitializeVariables ( void )
    gse_context.window_data = window_data;
    gse_context.plot_box_data = plot_box_data;
    gse_context.plot_param = plot_param;
-   gse_context.p_data_min_max = &data_min_max;
+   gse_context.data_min_max = data_min_max;
    gse_context.ticklabels = ticklabels;
    gse_context.p_plot_param_3d = &plot_param_3d;
 
@@ -188,12 +188,12 @@ void InitializeVariables ( void )
    gse_context.gridcolor = 0xC0C0C0FF;         /* silver */
    gse_context.background_image_style = 2;     /* fill */
 
-   gse_context.p_data_min_max->xmin = 0.0;
-   gse_context.p_data_min_max->xmax = 1.0;
-   gse_context.p_data_min_max->ymin = 0.0;
-   gse_context.p_data_min_max->ymax = 1.0;
-   gse_context.p_data_min_max->zmin = 0.0;
-   gse_context.p_data_min_max->zmax = 1.0;
+   gse_context.data_min_max.xmin = 0.0;
+   gse_context.data_min_max.xmax = 1.0;
+   gse_context.data_min_max.ymin = 0.0;
+   gse_context.data_min_max.ymax = 1.0;
+   gse_context.data_min_max.zmin = 0.0;
+   gse_context.data_min_max.zmax = 1.0;
 
    for ( i=1; i<=6; i++ )
       gse_context.axis_limits[i-1] = 0;

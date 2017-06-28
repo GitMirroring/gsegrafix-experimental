@@ -49,18 +49,18 @@ void AutoScale (struct gse_ctx *context, int naxes, int nincmax )
       /* Get minimum and maximum values of plot data */
       if ( iaxis == 1 )
          {
-         datamin = context->p_data_min_max->xmin;
-         datamax = context->p_data_min_max->xmax;
+         datamin = context->data_min_max.xmin;
+         datamax = context->data_min_max.xmax;
          }
       else if ( iaxis == 2 )
          {
-         datamin = context->p_data_min_max->ymin;
-         datamax = context->p_data_min_max->ymax;
+         datamin = context->data_min_max.ymin;
+         datamax = context->data_min_max.ymax;
          }
       else if ( iaxis == 3 )
          {
-         datamin = context->p_data_min_max->zmin;
-         datamax = context->p_data_min_max->zmax;
+         datamin = context->data_min_max.zmin;
+         datamax = context->data_min_max.zmax;
          }
 
 

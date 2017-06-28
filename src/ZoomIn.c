@@ -109,28 +109,28 @@ void ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double
    /* Save new data minimum and maximum values */
    if ( x1 < x2 )
       {
-      context->p_data_min_max->xmin = x1;
-      context->p_data_min_max->xmax = x2;
+      context->data_min_max.xmin = x1;
+      context->data_min_max.xmax = x2;
       }
    else
       {
-      context->p_data_min_max->xmin = x2;
-      context->p_data_min_max->xmax = x1;
+      context->data_min_max.xmin = x2;
+      context->data_min_max.xmax = x1;
       }
 
    if ( y1 < y2 )
       {
-      context->p_data_min_max->ymin = y1;
-      context->p_data_min_max->ymax = y2;
+      context->data_min_max.ymin = y1;
+      context->data_min_max.ymax = y2;
       }
    else
       {
-      context->p_data_min_max->ymin = y2;
-      context->p_data_min_max->ymax = y1;
+      context->data_min_max.ymin = y2;
+      context->data_min_max.ymax = y1;
       }
 
-   context->p_data_min_max->zmin = zmin;
-   context->p_data_min_max->zmax = zmax;
+   context->data_min_max.zmin = zmin;
+   context->data_min_max.zmax = zmax;
 
 
    /* Set tick-label offsets to zero */

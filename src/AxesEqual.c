@@ -68,10 +68,10 @@ void AxesEqual (struct gse_ctx *context, int flag_ref )
 
 
    /* Get data minimum and maximum values */
-   xdata_min = context->p_data_min_max->xmin;
-   xdata_max = context->p_data_min_max->xmax;
-   ydata_min = context->p_data_min_max->ymin;
-   ydata_max = context->p_data_min_max->ymax;
+   xdata_min = context->data_min_max.xmin;
+   xdata_max = context->data_min_max.xmax;
+   ydata_min = context->data_min_max.ymin;
+   ydata_max = context->data_min_max.ymax;
 
 
    /* Expand x data range if necessary */
