@@ -56,17 +56,17 @@ void
 DrawGraph (struct gse_ctx *context)
    {
    /* Draw graph */
-   if ( strcmp(gse_context.p_plot_param->axis_type, "linear")   == 0 ||
-        strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0 ||
-        strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0 ||
-        strcmp(gse_context.p_plot_param->axis_type, "loglog")   == 0 )
+   if ( strcmp(context->p_plot_param->axis_type, "linear")   == 0 ||
+        strcmp(context->p_plot_param->axis_type, "semilogx") == 0 ||
+        strcmp(context->p_plot_param->axis_type, "semilogy") == 0 ||
+        strcmp(context->p_plot_param->axis_type, "loglog")   == 0 )
       {
       /* Specify plot-box coordinates */
       PlotBox(context);
 
       /* Adjust axes */
-      if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 &&
-           strcmp(gse_context.p_plot_param->axis_scale, "equal") == 0 )
+      if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 &&
+           strcmp(context->p_plot_param->axis_scale, "equal") == 0 )
 	AxesEqual(context, 1);
 
       /* Draw Plot */
@@ -74,7 +74,7 @@ DrawGraph (struct gse_ctx *context)
       DrawGrid2d(context);
       DrawGridLog(context);
       PlotData2d(context);
-      if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
+      if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
          {
          PlotRectangles();
          PlotEllipses();
@@ -90,7 +90,7 @@ DrawGraph (struct gse_ctx *context)
       DrawDateTime();
       }
 
-   else if ( strcmp(gse_context.p_plot_param->axis_type, "polar") == 0 )
+   else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
       {
       /* Draw Plot */
       DrawBackgroundImage(context);
@@ -101,7 +101,7 @@ DrawGraph (struct gse_ctx *context)
       DrawDateTime();
       }
 
-   else if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
+   else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
       {
       /* Draw Plot */
       Initialize3d();
