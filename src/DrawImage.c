@@ -61,7 +61,7 @@ void DrawImage ( void )
       if ( strncmp(gse_context.line, "image_filename", 14) == 0 )
          {
          size = strlen(&gse_context.line[14]);
-         if ( (string = get_string(&gse_context.line[14], &i1_str, &i2_str, &size, 0)) != NULL )
+         if ( (string = get_string(&gse_context, &gse_context.line[14], &i1_str, &i2_str, &size, 0)) != NULL )
             {
             image_file = NULL;
             image_file = xmalloc(size + 1);
@@ -117,7 +117,7 @@ void DrawImage ( void )
                   {
                   memset(anchor, 0, sizeof(anchor));
                   size = strlen(&gse_context.line[12]);
-                  if ( (string = get_string(&gse_context.line[12], &i1_str, &i2_str, &size, 0)) != NULL )
+                  if ( (string = get_string(&gse_context, &gse_context.line[12], &i1_str, &i2_str, &size, 0)) != NULL )
                      strncpy(&anchor[0], string, 9);
                   else
                      {

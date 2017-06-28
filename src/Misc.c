@@ -517,7 +517,7 @@ int search_compare_descending ( const void *p1, const void *p2 )
    }
 
 
-char * get_string ( char *string, unsigned int *i1_str, unsigned int *i2_str,
+char * get_string (struct gse_ctx *context, char *string, unsigned int *i1_str, unsigned int *i2_str,
                     unsigned int *size, int flag )
    {
    /* Declare variables */
