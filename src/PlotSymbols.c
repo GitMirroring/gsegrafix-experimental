@@ -182,36 +182,36 @@ void PlotSymbols (struct gse_ctx *context)
    else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
       {
       /* Get view angles */
-      phi = context->p_plot_param_3d->phi;
-      theta = context->p_plot_param_3d->theta;
+      phi = context->plot_param_3d.phi;
+      theta = context->plot_param_3d.theta;
 
       /* Get origin */
       if ( phi >= 0.0 && phi < 90.0 )
          {
-         origin[0] = context->p_plot_param_3d->origin[0];
-         origin[1] = context->p_plot_param_3d->origin[1];
-         origin[2] = context->p_plot_param_3d->origin[2];
+         origin[0] = context->plot_param_3d.origin[0];
+         origin[1] = context->plot_param_3d.origin[1];
+         origin[2] = context->plot_param_3d.origin[2];
          }
 
       else if ( phi >= 90.0 && phi < 180.0 )
          {
-         origin[0] = context->p_plot_param_3d->origin[0] + context->p_plot_param_3d->axis2[0];
-         origin[1] = context->p_plot_param_3d->origin[1] + context->p_plot_param_3d->axis2[1];
-         origin[2] = context->p_plot_param_3d->origin[2] - context->p_plot_param_3d->axis2[2];
+         origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis2[0];
+         origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis2[1];
+         origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis2[2];
          }
 
       else if ( phi >= 180.0 && phi < 270.0 )
          {
-         origin[0] = context->p_plot_param_3d->origin[0] + context->p_plot_param_3d->axis1[0] + context->p_plot_param_3d->axis2[0];
-         origin[1] = context->p_plot_param_3d->origin[1] + context->p_plot_param_3d->axis1[1] + context->p_plot_param_3d->axis2[1];
-         origin[2] = context->p_plot_param_3d->origin[2] - context->p_plot_param_3d->axis1[2] - context->p_plot_param_3d->axis2[2];
+         origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0] + context->plot_param_3d.axis2[0];
+         origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1] + context->plot_param_3d.axis2[1];
+         origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2] - context->plot_param_3d.axis2[2];
          }
 
       else if ( phi >= 270.0 && phi < 360.0 )
          {
-         origin[0] = context->p_plot_param_3d->origin[0] + context->p_plot_param_3d->axis1[0];
-         origin[1] = context->p_plot_param_3d->origin[1] + context->p_plot_param_3d->axis1[1];
-         origin[2] = context->p_plot_param_3d->origin[2] - context->p_plot_param_3d->axis1[2];
+         origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0];
+         origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1];
+         origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2];
          }
 
       /* Calculate rotation matrices */
@@ -243,7 +243,7 @@ void PlotSymbols (struct gse_ctx *context)
          Ryz[i-1] = *p;
 
       /* Get axis length */
-      axis_length = context->p_plot_param_3d->axis_length;
+      axis_length = context->plot_param_3d.axis_length;
 
       /* Calculate axis scale factors */
       xscale = axis_length/(xmax - xmin);

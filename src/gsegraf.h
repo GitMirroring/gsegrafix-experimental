@@ -95,7 +95,7 @@ struct gse_ctx
   plot_box_data_type plot_box_data;
   ticklabels_type    ticklabels;
   data_min_max_type  data_min_max;
-  plot_param_3d_type *p_plot_param_3d;
+  plot_param_3d_type plot_param_3d;
 
   /* Declare screen variables */
   int width_screen, height_screen;

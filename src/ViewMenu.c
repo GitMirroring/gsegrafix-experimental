@@ -401,8 +401,8 @@ ViewRotateHandler (struct gse_ctx *context)
   if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
     {
       /* Get view-direction-data string */
-      phi   = context->p_plot_param_3d->phi;
-      theta = context->p_plot_param_3d->theta;
+      phi   = context->plot_param_3d.phi;
+      theta = context->plot_param_3d.theta;
       snprintf(string, sizeof(string), "%g %g", phi, theta);
 
       RequestDialog (prompt, string, ViewRotateCallback, context);
@@ -450,8 +450,8 @@ ViewRotateCallback (GtkEntry *entry_box, gpointer ud)
                                                           NULL));
 
          /* Draw plot */
-         context->p_plot_param_3d->phi = phi;
-         context->p_plot_param_3d->theta = theta;
+         context->plot_param_3d.phi = phi;
+         context->plot_param_3d.theta = theta;
 
 	 DrawCartesian3d (context);
          }

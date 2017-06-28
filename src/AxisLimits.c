@@ -260,8 +260,8 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
       context->ticklabels.zoffset1_ref = context->ticklabels.zoffset1;
       context->ticklabels.zoffset2_ref = context->ticklabels.zoffset2;
 
-      context->p_plot_param_3d->phi_ref   = context->p_plot_param_3d->phi;
-      context->p_plot_param_3d->theta_ref = context->p_plot_param_3d->theta;
+      context->plot_param_3d.phi_ref   = context->plot_param_3d.phi;
+      context->plot_param_3d.theta_ref = context->plot_param_3d.theta;
       }
 
    return;

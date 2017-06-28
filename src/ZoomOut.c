@@ -121,8 +121,8 @@ void ZoomOut (struct gse_ctx *context)
       context->ticklabels.zoffset2 = context->ticklabels.zoffset2_ref;
 
       /* Get view-angle reference values */
-      context->p_plot_param_3d->phi   = context->p_plot_param_3d->phi_ref;
-      context->p_plot_param_3d->theta = context->p_plot_param_3d->theta_ref;
+      context->plot_param_3d.phi   = context->plot_param_3d.phi_ref;
+      context->plot_param_3d.theta = context->plot_param_3d.theta_ref;
 
       /* Draw plot */
       DrawCartesian3d (context);

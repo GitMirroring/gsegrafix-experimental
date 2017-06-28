@@ -775,7 +775,7 @@ void ReadParamFile (struct gse_ctx *context)
 
       else if ( strncmp(context->line, "view3d", 6) == 0 )
          {
-         if ( sscanf(&context->line[6], "%lf %lf", &context->p_plot_param_3d->phi, &context->p_plot_param_3d->theta) != 2 )
+         if ( sscanf(&context->line[6], "%lf %lf", &context->plot_param_3d.phi, &context->plot_param_3d.theta) != 2 )
             {
             ErrorDialog(error_str[5]);
             exit(1);

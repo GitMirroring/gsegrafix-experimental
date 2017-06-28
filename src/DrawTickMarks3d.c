@@ -51,21 +51,21 @@ void DrawTickMarks3d (struct gse_ctx *context)
 
 
    /* Get quadrant */
-   quadrant = context->p_plot_param_3d->quadrant;
+   quadrant = context->plot_param_3d.quadrant;
 
 
    /* Get axes */
    for ( i=1; i<=3; i++ )
       {
-      axis1[i-1] = context->p_plot_param_3d->axis1[i-1];
-      axis2[i-1] = context->p_plot_param_3d->axis2[i-1];
-      axis3[i-1] = context->p_plot_param_3d->axis3[i-1];
+      axis1[i-1] = context->plot_param_3d.axis1[i-1];
+      axis2[i-1] = context->plot_param_3d.axis2[i-1];
+      axis3[i-1] = context->plot_param_3d.axis3[i-1];
       }
 
 
    /* Get origin */
    for ( i=1; i<=3; i++ )
-      origin[i-1] = context->p_plot_param_3d->origin[i-1];
+      origin[i-1] = context->plot_param_3d.origin[i-1];
 
 
    /* Get minimum and maximum axis values */

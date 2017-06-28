@@ -51,37 +51,37 @@ void PlotPoints3d (struct gse_ctx *context, int iplot, int index, int npts )
 
 
    /* Specify view angles */
-   phi = context->p_plot_param_3d->phi;       /* view-direction azimuth (deg) from x axis in x-y plane */
-   theta = context->p_plot_param_3d->theta;   /* view-direction elevation (deg) from x-y plane */
+   phi = context->plot_param_3d.phi;       /* view-direction azimuth (deg) from x axis in x-y plane */
+   theta = context->plot_param_3d.theta;   /* view-direction elevation (deg) from x-y plane */
 
 
    /* Specify origin */
    if ( phi >= 0.0 && phi < 90.0 )
       {
-      origin[0] = context->p_plot_param_3d->origin[0];
-      origin[1] = context->p_plot_param_3d->origin[1];
-      origin[2] = context->p_plot_param_3d->origin[2];
+      origin[0] = context->plot_param_3d.origin[0];
+      origin[1] = context->plot_param_3d.origin[1];
+      origin[2] = context->plot_param_3d.origin[2];
       }
 
    else if ( phi >= 90.0 && phi < 180.0 )
       {
-      origin[0] = context->p_plot_param_3d->origin[0] + context->p_plot_param_3d->axis2[0];
-      origin[1] = context->p_plot_param_3d->origin[1] + context->p_plot_param_3d->axis2[1];
-      origin[2] = context->p_plot_param_3d->origin[2] - context->p_plot_param_3d->axis2[2];
+      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis2[0];
+      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis2[1];
+      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis2[2];
       }
 
    else if ( phi >= 180.0 && phi < 270.0 )
       {
-      origin[0] = context->p_plot_param_3d->origin[0] + context->p_plot_param_3d->axis1[0] + context->p_plot_param_3d->axis2[0];
-      origin[1] = context->p_plot_param_3d->origin[1] + context->p_plot_param_3d->axis1[1] + context->p_plot_param_3d->axis2[1];
-      origin[2] = context->p_plot_param_3d->origin[2] - context->p_plot_param_3d->axis1[2] - context->p_plot_param_3d->axis2[2];
+      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0] + context->plot_param_3d.axis2[0];
+      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1] + context->plot_param_3d.axis2[1];
+      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2] - context->plot_param_3d.axis2[2];
       }
 
    else if ( phi >= 270.0 && phi < 360.0 )
       {
-      origin[0] = context->p_plot_param_3d->origin[0] + context->p_plot_param_3d->axis1[0];
-      origin[1] = context->p_plot_param_3d->origin[1] + context->p_plot_param_3d->axis1[1];
-      origin[2] = context->p_plot_param_3d->origin[2] - context->p_plot_param_3d->axis1[2];
+      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0];
+      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1];
+      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2];
       }
 
 
@@ -115,7 +115,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot, int index, int npts )
 
 
    /* Specify axis length */
-   axis_length = context->p_plot_param_3d->axis_length;
+   axis_length = context->plot_param_3d.axis_length;
 
 
    /* Specify minimum and maximum axis values */

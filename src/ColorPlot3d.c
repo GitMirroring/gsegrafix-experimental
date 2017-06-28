@@ -73,37 +73,37 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int xindex, int yindex, in
 
 
    /* Calculate axis scale factors */
-   axis_length = context->p_plot_param_3d->axis_length;
+   axis_length = context->plot_param_3d.axis_length;
    xscale = axis_length/(xmax - xmin);
    yscale = axis_length/(ymax - ymin);
    zscale = axis_length/(zmax - zmin);
 
 
    /* Get origin */
-   quadrant = context->p_plot_param_3d->quadrant;
+   quadrant = context->plot_param_3d.quadrant;
    if ( quadrant == 1 )
       {
-      origin[0] = context->p_plot_param_3d->origin[0];
-      origin[1] = context->p_plot_param_3d->origin[1];
-      origin[2] = context->p_plot_param_3d->origin[2];
+      origin[0] = context->plot_param_3d.origin[0];
+      origin[1] = context->plot_param_3d.origin[1];
+      origin[2] = context->plot_param_3d.origin[2];
       }
    else if ( quadrant == 2 )
       {
-      origin[0] = context->p_plot_param_3d->origin[0] + context->p_plot_param_3d->axis2[0];
-      origin[1] = context->p_plot_param_3d->origin[1] + context->p_plot_param_3d->axis2[1];
-      origin[2] = context->p_plot_param_3d->origin[2] - context->p_plot_param_3d->axis2[2];
+      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis2[0];
+      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis2[1];
+      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis2[2];
       }
    else if ( quadrant == 3 )
       {
-      origin[0] = context->p_plot_param_3d->origin[0] + context->p_plot_param_3d->axis1[0] + context->p_plot_param_3d->axis2[0];
-      origin[1] = context->p_plot_param_3d->origin[1] + context->p_plot_param_3d->axis1[1] + context->p_plot_param_3d->axis2[1];
-      origin[2] = context->p_plot_param_3d->origin[2] - context->p_plot_param_3d->axis1[2] - context->p_plot_param_3d->axis2[2];
+      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0] + context->plot_param_3d.axis2[0];
+      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1] + context->plot_param_3d.axis2[1];
+      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2] - context->plot_param_3d.axis2[2];
       }
    else if ( quadrant == 4 )
       {
-      origin[0] = context->p_plot_param_3d->origin[0] + context->p_plot_param_3d->axis1[0];
-      origin[1] = context->p_plot_param_3d->origin[1] + context->p_plot_param_3d->axis1[1];
-      origin[2] = context->p_plot_param_3d->origin[2] - context->p_plot_param_3d->axis1[2];
+      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0];
+      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1];
+      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2];
       }
 
 
@@ -178,7 +178,7 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int xindex, int yindex, in
 
 
    /* Calculate plot colors */
-   Ryz = &context->p_plot_param_3d->Ryz[0];
+   Ryz = &context->plot_param_3d.Ryz[0];
    zscale2 = 1.0/(zmax - zmin);
    if ( quadrant == 1 || quadrant == 4 )
       for ( i=1; i<=nx_interp; i++ )

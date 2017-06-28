@@ -41,12 +41,12 @@ void Initialize3d (struct gse_ctx *context)
           axis1[3], axis2[3], axis3[3],
           plot_width, plot_height;
    double axis_length = 0.4375*context->window_data.height;
-   context->p_plot_param_3d->axis_length = axis_length;
+   context->plot_param_3d.axis_length = axis_length;
 
 
    /* Get view angles */
-   phi   = context->p_plot_param_3d->phi;     /* view-direction azimuth (deg) from x axis in x-y plane */
-   theta = context->p_plot_param_3d->theta;   /* view-direction elevation (deg) from x-y plane */
+   phi   = context->plot_param_3d.phi;     /* view-direction azimuth (deg) from x axis in x-y plane */
+   theta = context->plot_param_3d.theta;   /* view-direction elevation (deg) from x-y plane */
 
 
    /* Calculate rotation matrices for general case */
@@ -80,12 +80,12 @@ void Initialize3d (struct gse_ctx *context)
 
    /* Save rotation matrix for general case */
    for ( i=1; i<=9; i++ )
-      context->p_plot_param_3d->Ryz[i-1] = Ryz[i-1];
+      context->plot_param_3d.Ryz[i-1] = Ryz[i-1];
 
 
    /* Define quadrants */
-   phi   = context->p_plot_param_3d->phi;
-   theta = context->p_plot_param_3d->theta;
+   phi   = context->plot_param_3d.phi;
+   theta = context->plot_param_3d.theta;
 
    phi = fmod(phi, 360.0);
    if ( phi < 0.0 )
@@ -170,26 +170,26 @@ void Initialize3d (struct gse_ctx *context)
 
 
    /* Save quadrant */
-   context->p_plot_param_3d->quadrant = quadrant;
+   context->plot_param_3d.quadrant = quadrant;
 
 
    /* Save axis parameters */
    for ( i=1; i<=3; i++ )
       {
-      context->p_plot_param_3d->axis1[i-1] = axis1[i-1];
-      context->p_plot_param_3d->axis2[i-1] = axis2[i-1];
-      context->p_plot_param_3d->axis3[i-1] = axis3[i-1];
+      context->plot_param_3d.axis1[i-1] = axis1[i-1];
+      context->plot_param_3d.axis2[i-1] = axis2[i-1];
+      context->plot_param_3d.axis3[i-1] = axis3[i-1];
       }
 
 
    /* Save plot width and height */
-   context->p_plot_param_3d->plot_width  = plot_width;
-   context->p_plot_param_3d->plot_height = plot_height;
+   context->plot_param_3d.plot_width  = plot_width;
+   context->plot_param_3d.plot_height = plot_height;
 
 
    /* Save origin parameters */
    for ( i=1; i<=3; i++ )
-      context->p_plot_param_3d->origin[i-1] = origin[i-1];
+      context->plot_param_3d.origin[i-1] = origin[i-1];
 
 
    /* Save plot box parameters */

@@ -46,42 +46,42 @@ void DrawContours3d (struct gse_ctx *context, int icontour, double *xpoints, dou
 
 
    /* Get origin */
-   if ( context->p_plot_param_3d->quadrant == 1 )
+   if ( context->plot_param_3d.quadrant == 1 )
       {
-      origin[0] = context->p_plot_param_3d->origin[0];
-      origin[1] = context->p_plot_param_3d->origin[1];
-      origin[2] = context->p_plot_param_3d->origin[2];
+      origin[0] = context->plot_param_3d.origin[0];
+      origin[1] = context->plot_param_3d.origin[1];
+      origin[2] = context->plot_param_3d.origin[2];
       }
 
-   else if ( context->p_plot_param_3d->quadrant == 2 )
+   else if ( context->plot_param_3d.quadrant == 2 )
       {
-      origin[0] = context->p_plot_param_3d->origin[0] + context->p_plot_param_3d->axis2[0];
-      origin[1] = context->p_plot_param_3d->origin[1] + context->p_plot_param_3d->axis2[1];
-      origin[2] = context->p_plot_param_3d->origin[2] - context->p_plot_param_3d->axis2[2];
+      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis2[0];
+      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis2[1];
+      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis2[2];
       }
 
-   else if ( context->p_plot_param_3d->quadrant == 3 )
+   else if ( context->plot_param_3d.quadrant == 3 )
       {
-      origin[0] = context->p_plot_param_3d->origin[0] + context->p_plot_param_3d->axis1[0] + context->p_plot_param_3d->axis2[0];
-      origin[1] = context->p_plot_param_3d->origin[1] + context->p_plot_param_3d->axis1[1] + context->p_plot_param_3d->axis2[1];
-      origin[2] = context->p_plot_param_3d->origin[2] - context->p_plot_param_3d->axis1[2] - context->p_plot_param_3d->axis2[2];
+      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0] + context->plot_param_3d.axis2[0];
+      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1] + context->plot_param_3d.axis2[1];
+      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2] - context->plot_param_3d.axis2[2];
       }
 
    else
       {
-      origin[0] = context->p_plot_param_3d->origin[0] + context->p_plot_param_3d->axis1[0];
-      origin[1] = context->p_plot_param_3d->origin[1] + context->p_plot_param_3d->axis1[1];
-      origin[2] = context->p_plot_param_3d->origin[2] - context->p_plot_param_3d->axis1[2];
+      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0];
+      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1];
+      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2];
       }
 
 
    /* Get rotation matrix */
    for ( i=1; i<=9; i++ )
-      Ryz[i-1] = context->p_plot_param_3d->Ryz[i-1];
+      Ryz[i-1] = context->plot_param_3d.Ryz[i-1];
 
 
    /* Get axis length */
-   axis_length = context->p_plot_param_3d->axis_length;
+   axis_length = context->plot_param_3d.axis_length;
 
 
    /* Get minimum and maximum axis values */

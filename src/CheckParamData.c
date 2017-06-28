@@ -453,8 +453,8 @@ void CheckParamData (struct gse_ctx *context)
 
    /* Check view-direction angles for 3d plots */
    if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
-      if ( context->p_plot_param_3d->theta <  0.0 ||
-           context->p_plot_param_3d->theta > 90.0 )
+      if ( context->plot_param_3d.theta <  0.0 ||
+           context->plot_param_3d.theta > 90.0 )
          {
          ErrorDialog(error_str[14]);
          exit(1);

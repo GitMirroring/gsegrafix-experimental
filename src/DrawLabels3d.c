@@ -41,32 +41,32 @@ void DrawLabels3d (struct gse_ctx *context)
    GnomeCanvasPoints *points;
 
    /* Get quadrant */
-   quadrant = context->p_plot_param_3d->quadrant;
+   quadrant = context->plot_param_3d.quadrant;
    
    /* Get azimuth and elevation */
-   phi   = context->p_plot_param_3d->phi;
+   phi   = context->plot_param_3d.phi;
    if ( quadrant == 2 )
       phi = phi - 90.0;
    else if ( quadrant == 3 )
       phi = phi - 180.0;
    else if ( quadrant == 4 )
       phi = phi - 270.0;
-   theta = context->p_plot_param_3d->theta;
+   theta = context->plot_param_3d.theta;
    phi   = phi*deg2rad;
    theta = theta*deg2rad;
    
    /* Get axes */
    for ( i=1; i<=3; i++ )
       {
-      axis1[i-1] = context->p_plot_param_3d->axis1[i-1];
-      axis2[i-1] = context->p_plot_param_3d->axis2[i-1];
-      axis3[i-1] = context->p_plot_param_3d->axis3[i-1];
+      axis1[i-1] = context->plot_param_3d.axis1[i-1];
+      axis2[i-1] = context->plot_param_3d.axis2[i-1];
+      axis3[i-1] = context->plot_param_3d.axis3[i-1];
       }
 
 
    /* Get origin */
    for ( i=1; i<=3; i++ )
-      origin[i-1] = context->p_plot_param_3d->origin[i-1];
+      origin[i-1] = context->plot_param_3d.origin[i-1];
 
 
    /* Draw axes */

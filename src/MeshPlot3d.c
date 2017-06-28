@@ -62,7 +62,7 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
 
 
    /* Get axis length */
-   axis_length = context->p_plot_param_3d->axis_length;
+   axis_length = context->plot_param_3d.axis_length;
 
 
    /* Calculate axis scale factors */
@@ -72,29 +72,29 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
 
 
    /* Get origin */
-   if ( context->p_plot_param_3d->quadrant == 1 )
+   if ( context->plot_param_3d.quadrant == 1 )
       {
-      origin[0] = context->p_plot_param_3d->origin[0];
-      origin[1] = context->p_plot_param_3d->origin[1];
-      origin[2] = context->p_plot_param_3d->origin[2];
+      origin[0] = context->plot_param_3d.origin[0];
+      origin[1] = context->plot_param_3d.origin[1];
+      origin[2] = context->plot_param_3d.origin[2];
       }
-   else if ( context->p_plot_param_3d->quadrant == 2 )
+   else if ( context->plot_param_3d.quadrant == 2 )
       {
-      origin[0] = context->p_plot_param_3d->origin[0] + context->p_plot_param_3d->axis2[0];
-      origin[1] = context->p_plot_param_3d->origin[1] + context->p_plot_param_3d->axis2[1];
-      origin[2] = context->p_plot_param_3d->origin[2] - context->p_plot_param_3d->axis2[2];
+      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis2[0];
+      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis2[1];
+      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis2[2];
       }
-   else if ( context->p_plot_param_3d->quadrant == 3 )
+   else if ( context->plot_param_3d.quadrant == 3 )
       {
-      origin[0] = context->p_plot_param_3d->origin[0] + context->p_plot_param_3d->axis1[0] + context->p_plot_param_3d->axis2[0];
-      origin[1] = context->p_plot_param_3d->origin[1] + context->p_plot_param_3d->axis1[1] + context->p_plot_param_3d->axis2[1];
-      origin[2] = context->p_plot_param_3d->origin[2] - context->p_plot_param_3d->axis1[2] - context->p_plot_param_3d->axis2[2];
+      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0] + context->plot_param_3d.axis2[0];
+      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1] + context->plot_param_3d.axis2[1];
+      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2] - context->plot_param_3d.axis2[2];
       }
    else
       {
-      origin[0] = context->p_plot_param_3d->origin[0] + context->p_plot_param_3d->axis1[0];
-      origin[1] = context->p_plot_param_3d->origin[1] + context->p_plot_param_3d->axis1[1];
-      origin[2] = context->p_plot_param_3d->origin[2] - context->p_plot_param_3d->axis1[2];
+      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0];
+      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1];
+      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2];
       }
 
 
@@ -130,7 +130,7 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
 
 
    /* Plot data */
-   if ( context->p_plot_param_3d->quadrant == 1 )
+   if ( context->plot_param_3d.quadrant == 1 )
       {
       for ( i=1; i<nx; i++ )
          {
@@ -165,13 +165,13 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
                        (zmin <= zpoints[2] && zpoints[2] <= zmax) &&
                        (zmin <= zpoints[3] && zpoints[3] <= zmax) )
 		    PlotNormal3d(context, iplot, imesh, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
-                                  &origin[0], &context->p_plot_param_3d->Ryz[0], &fill_color[0],
+                                  &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
 
                   /* Not all z coordinates within range */
                   else
 		    PlotInterp3d(context, iplot, imesh, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
-                                  &origin[0], &context->p_plot_param_3d->Ryz[0], &fill_color[0],
+                                  &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
                   }
                }
@@ -179,7 +179,7 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
          }
       }
 
-   else if ( context->p_plot_param_3d->quadrant == 2 )
+   else if ( context->plot_param_3d.quadrant == 2 )
       {
       for ( i=nx-1; i>0; i-- )
          {
@@ -214,13 +214,13 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
                        (zmin <= zpoints[2] && zpoints[2] <= zmax) &&
                        (zmin <= zpoints[3] && zpoints[3] <= zmax) )
 		    PlotNormal3d(context, iplot, imesh, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
-                                  &origin[0], &context->p_plot_param_3d->Ryz[0], &fill_color[0],
+                                  &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
 
                   /* Not all z coordinates within range */
                   else
 		    PlotInterp3d(context, iplot, imesh, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
-                                  &origin[0], &context->p_plot_param_3d->Ryz[0], &fill_color[0],
+                                  &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
                   }
                }
@@ -228,7 +228,7 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
          }
       }
 
-   else if ( context->p_plot_param_3d->quadrant == 3 )
+   else if ( context->plot_param_3d.quadrant == 3 )
       {
       for ( i=nx-1; i>0; i-- )
          {
@@ -263,13 +263,13 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
                        (zmin <= zpoints[2] && zpoints[2] <= zmax) &&
                        (zmin <= zpoints[3] && zpoints[3] <= zmax) )
 		    PlotNormal3d(context, iplot, imesh, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
-                                  &origin[0], &context->p_plot_param_3d->Ryz[0], &fill_color[0],
+                                  &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
 
                   /* Not all z coordinates within range */
                   else
 		    PlotInterp3d(context, iplot, imesh, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
-                                  &origin[0], &context->p_plot_param_3d->Ryz[0], &fill_color[0],
+                                  &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
                   }
                }
@@ -277,7 +277,7 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
          }
       }
 
-   else if ( context->p_plot_param_3d->quadrant == 4 )
+   else if ( context->plot_param_3d.quadrant == 4 )
       {
       for ( i=1; i<nx; i++ )
          {
@@ -312,13 +312,13 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
                        (zmin <= zpoints[2] && zpoints[2] <= zmax) &&
                        (zmin <= zpoints[3] && zpoints[3] <= zmax) )
 		    PlotNormal3d(context, iplot, imesh, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
-                                  &origin[0], &context->p_plot_param_3d->Ryz[0], &fill_color[0],
+                                  &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
 
                   /* Not all z coordinates within range */
                   else
 		    PlotInterp3d(context, iplot, imesh, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
-                                  &origin[0], &context->p_plot_param_3d->Ryz[0], &fill_color[0],
+                                  &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
                   }
                }

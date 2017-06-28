@@ -59,7 +59,7 @@ void InitializeVariables ( void )
    gse_context.plot_param = plot_param;
    gse_context.data_min_max = data_min_max;
    gse_context.ticklabels = ticklabels;
-   gse_context.p_plot_param_3d = &plot_param_3d;
+   gse_context.plot_param_3d = plot_param_3d;
 
 
    /* Define function arrays */
@@ -198,8 +198,8 @@ void InitializeVariables ( void )
    for ( i=1; i<=6; i++ )
       gse_context.axis_limits[i-1] = 0;
 
-   gse_context.p_plot_param_3d->phi   = 30.0;
-   gse_context.p_plot_param_3d->theta = 30.0;
+   gse_context.plot_param_3d.phi   = 30.0;
+   gse_context.plot_param_3d.theta = 30.0;
 
    gse_context.minor_ticks_flag = 0;
    gse_context.coords_display_flag = 0;
