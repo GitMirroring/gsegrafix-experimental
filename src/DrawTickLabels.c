@@ -30,7 +30,7 @@
 #include <math.h>
 #include "gsegraf.h"
 
-double DrawTickLabels ( char *axis_type,
+double DrawTickLabels (struct gse_ctx *context, char *axis_type,
                         double x1_screen, double y1_screen, double x2_screen, double y2_screen,
                         int nticks, double *tick_values, double offset1, double offset2,
                         double xoffset, double yoffset, int anchor )
@@ -65,14 +65,14 @@ double DrawTickLabels ( char *axis_type,
          else
             snprintf(string, sizeof(string), "%g", tick_values[i-1]);
 
-         text = gnome_canvas_item_new(gse_context.group,
+         text = gnome_canvas_item_new(context->group,
                                       GNOME_TYPE_CANVAS_TEXT,
                                       "text", string,
                                       "x", xtick + xoffset,
                                       "y", ytick + yoffset,
                                       "anchor", anchor,
-                                      "font-desc", gse_context.font_tick_labels,
-                                      "fill_color_rgba", gse_context.canvas_fg_color,
+                                      "font-desc", context->font_tick_labels,
+                                      "fill_color_rgba", context->canvas_fg_color,
                                       NULL);
 
          gnome_canvas_item_get_bounds(text, &x1, &y1, &x2, &y2);
@@ -110,14 +110,14 @@ double DrawTickLabels ( char *axis_type,
          memset(string, 0, sizeof(string));
          snprintf(string, sizeof(string), "%g", tickvalue);
 
-         text = gnome_canvas_item_new(gse_context.group,
+         text = gnome_canvas_item_new(context->group,
                                       GNOME_TYPE_CANVAS_TEXT,
                                       "text", string,
                                       "x", xtick + xoffset,
                                       "y", ytick + yoffset,
                                       "anchor", anchor,
-                                      "font-desc", gse_context.font_tick_labels,
-                                      "fill_color_rgba", gse_context.canvas_fg_color,
+                                      "font-desc", context->font_tick_labels,
+                                      "fill_color_rgba", context->canvas_fg_color,
                                       NULL);
 
          gnome_canvas_item_get_bounds(text, &x1, &y1, &x2, &y2);

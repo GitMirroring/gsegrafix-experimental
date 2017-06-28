@@ -60,7 +60,7 @@ void DrawTickLabelsLog ( void )
         (strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0 ||
          strcmp(gse_context.p_plot_param->axis_type, "loglog") == 0) )
       {
-      DrawTickLabels("log",
+	DrawTickLabels(&gse_context, "log",
                      x1_box, y2_box, x2_box, y2_box,
                      gse_context.p_ticklabels->nxvalues, &gse_context.p_ticklabels->xvalues[0],
                      gse_context.p_ticklabels->xoffset1, gse_context.p_ticklabels->xoffset2,
@@ -74,7 +74,7 @@ void DrawTickLabelsLog ( void )
         (strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0 ||
          strcmp(gse_context.p_plot_param->axis_type, "loglog") == 0) )
       {
-      gse_context.width_ytick_labels = DrawTickLabels("log",
+	gse_context.width_ytick_labels = DrawTickLabels(&gse_context, "log",
                                           x1_box, y2_box, x1_box, y1_box,
                                           gse_context.p_ticklabels->nyvalues, &gse_context.p_ticklabels->yvalues[0],
                                           gse_context.p_ticklabels->yoffset1, gse_context.p_ticklabels->yoffset2,
