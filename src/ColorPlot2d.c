@@ -337,7 +337,7 @@ void ColorPlot2d ( int iplot, int icolor, int xindex, int yindex, int zindex, in
 
    /* Draw grid */
    DrawGrid2d(&gse_context);
-   DrawGridLog();
+   DrawGridLog(&gse_context);
 
 
    /* Free memory */

@@ -161,7 +161,7 @@ void ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double
 	AxesEqual(context, 0);
       DrawBackgroundImage(context);
       DrawGrid2d(context);
-      DrawGridLog();
+      DrawGridLog(context);
       PlotData2d();
       if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
          {
