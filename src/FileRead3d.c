@@ -29,7 +29,7 @@
 #include "Dialogs.h"
 #include "gsegraf.h"
 
-void FileRead3d ( void )
+void FileRead3d (struct gse_ctx *context)
    {
    /* Declare variables */
    int i, j, iplot, ipoints, imesh, icontour, icolor, nplots, npts, npts_total,
@@ -53,7 +53,7 @@ void FileRead3d ( void )
 
 
    /* Get sizes of data files */
-   nplots = gse_context.p_plot_param->nplots;
+   nplots = context->p_plot_param->nplots;
    npts_total = 0;
    npts_total_xmesh = 0;
    npts_total_ymesh = 0;
@@ -71,15 +71,15 @@ void FileRead3d ( void )
    imesh = 0;
    icontour = 0;
    icolor = 0;
-   gse_context.nlinebreaks = 0;
+   context->nlinebreaks = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
       /* Open data file */
-      if ( (fptr = fopen( &gse_context.filenames[index_filenames], "r")) == NULL )
+      if ( (fptr = fopen( &context->filenames[index_filenames], "r")) == NULL )
          {
-         size = strlen("Cannot open data file:\n") + strlen(&gse_context.filenames[index_filenames]);
+         size = strlen("Cannot open data file:\n") + strlen(&context->filenames[index_filenames]);
          string = xmalloc(size + 1);
-         sprintf(string, "%s%s", "Cannot open data file:\n", &gse_context.filenames[index_filenames]);
+         sprintf(string, "%s%s", "Cannot open data file:\n", &context->filenames[index_filenames]);
          ErrorDialog(string);
          free(string);
          exit(1);
@@ -87,14 +87,14 @@ void FileRead3d ( void )
 
 
       /* Get size of data file */
-      if ( strcmp(&gse_context.plot_types[index_plot_types], "points") == 0 )
+      if ( strcmp(&context->plot_types[index_plot_types], "points") == 0 )
          {
          ipoints++;
          i = 0;
          ndouble = 0;
          nchar = 0;
-         while ( (ndouble = fscanf(fptr, &gse_context.formats[index_formats], &x, &y, &z)) == 3 ||
-                 ((nchar = fscanf(fptr, &gse_context.formats_mod[index_formats], &ast1, &ast2, &ast3)) == 3 &&
+         while ( (ndouble = fscanf(fptr, &context->formats[index_formats], &x, &y, &z)) == 3 ||
+                 ((nchar = fscanf(fptr, &context->formats_mod[index_formats], &ast1, &ast2, &ast3)) == 3 &&
                    ast1 == '*' && ast2 == '*' && ast3 == '*') )
             {
             if ( ndouble == 3 )
@@ -104,17 +104,17 @@ void FileRead3d ( void )
                }
             else if ( nchar == 3 )
                {
-               gse_context.nlinebreaks++;
+               context->nlinebreaks++;
                nchar = 0;
                }
             }
-         index_formats = index_formats + gse_context.nformats[ipoints-1];
+         index_formats = index_formats + context->nformats[ipoints-1];
          npts = i;
-         gse_context.ndata[ipoints-1] = npts;
+         context->ndata[ipoints-1] = npts;
          npts_total = npts_total + npts;
          }
 
-      else if ( strcmp(&gse_context.plot_types[index_plot_types], "mesh") == 0 )
+      else if ( strcmp(&context->plot_types[index_plot_types], "mesh") == 0 )
          {
          imesh++;
          if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
@@ -127,7 +127,7 @@ void FileRead3d ( void )
          npts_total_zmesh = npts_total_zmesh + nx*ny;
          }
 
-      else if ( strcmp(&gse_context.plot_types[index_plot_types], "contour") == 0 )
+      else if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 )
          {
          icontour++;
          if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
@@ -140,7 +140,7 @@ void FileRead3d ( void )
          npts_total_zcontour = npts_total_zcontour + nx*ny;
          }
 
-      else if ( strcmp(&gse_context.plot_types[index_plot_types], "color") == 0 )
+      else if ( strcmp(&context->plot_types[index_plot_types], "color") == 0 )
          {
          icolor++;
          if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
@@ -156,16 +156,16 @@ void FileRead3d ( void )
 
       /* Increment indices */
       fclose(fptr);
-      index_filenames = index_filenames + gse_context.nfilenames[iplot-1];
+      index_filenames = index_filenames + context->nfilenames[iplot-1];
       index_plot_types = index_plot_types + 10;
       }
 
 
    /* Allocate memory for points-data arrays */
    if ( ipoints > 0 )
-      if ( (gse_context.xdata = xmalloc(npts_total*sizeof(double))) == NULL ||
-           (gse_context.ydata = xmalloc(npts_total*sizeof(double))) == NULL ||
-           (gse_context.zdata = xmalloc(npts_total*sizeof(double))) == NULL )
+      if ( (context->xdata = xmalloc(npts_total*sizeof(double))) == NULL ||
+           (context->ydata = xmalloc(npts_total*sizeof(double))) == NULL ||
+           (context->zdata = xmalloc(npts_total*sizeof(double))) == NULL )
          {
          ErrorDialog(error_str[2]);
          exit(1);
@@ -174,11 +174,11 @@ void FileRead3d ( void )
 
    /* Allocate memory for mesh-data arrays */
    if ( imesh > 0 )
-      if ( (gse_context.nxmesh = xmalloc(imesh*sizeof(int))) == NULL ||
-           (gse_context.nymesh = xmalloc(imesh*sizeof(int))) == NULL ||
-           (gse_context.xmesh = xmalloc(npts_total_xmesh*sizeof(double))) == NULL ||
-           (gse_context.ymesh = xmalloc(npts_total_ymesh*sizeof(double))) == NULL ||
-           (gse_context.zmesh = xmalloc(npts_total_zmesh*sizeof(double))) == NULL )
+      if ( (context->nxmesh = xmalloc(imesh*sizeof(int))) == NULL ||
+           (context->nymesh = xmalloc(imesh*sizeof(int))) == NULL ||
+           (context->xmesh = xmalloc(npts_total_xmesh*sizeof(double))) == NULL ||
+           (context->ymesh = xmalloc(npts_total_ymesh*sizeof(double))) == NULL ||
+           (context->zmesh = xmalloc(npts_total_zmesh*sizeof(double))) == NULL )
          {
          ErrorDialog(error_str[2]);
          exit(1);
@@ -187,11 +187,11 @@ void FileRead3d ( void )
 
    /* Allocate memory for contour-data arrays */
    if ( icontour > 0 )
-      if ( (gse_context.nxcontour = xmalloc(icontour*sizeof(int))) == NULL ||
-           (gse_context.nycontour = xmalloc(icontour*sizeof(int))) == NULL ||
-           (gse_context.xcontour = xmalloc(npts_total_xcontour*sizeof(double))) == NULL ||
-           (gse_context.ycontour = xmalloc(npts_total_ycontour*sizeof(double))) == NULL ||
-           (gse_context.zcontour = xmalloc(npts_total_zcontour*sizeof(double))) == NULL )
+      if ( (context->nxcontour = xmalloc(icontour*sizeof(int))) == NULL ||
+           (context->nycontour = xmalloc(icontour*sizeof(int))) == NULL ||
+           (context->xcontour = xmalloc(npts_total_xcontour*sizeof(double))) == NULL ||
+           (context->ycontour = xmalloc(npts_total_ycontour*sizeof(double))) == NULL ||
+           (context->zcontour = xmalloc(npts_total_zcontour*sizeof(double))) == NULL )
          {
          ErrorDialog(error_str[2]);
          exit(1);
@@ -200,11 +200,11 @@ void FileRead3d ( void )
 
    /* Allocate memory for color-data arrays */
    if ( icolor > 0 )
-      if ( (gse_context.nxcolor = xmalloc(icolor*sizeof(int))) == NULL ||
-           (gse_context.nycolor = xmalloc(icolor*sizeof(int))) == NULL ||
-           (gse_context.xcolor = xmalloc(npts_total_xcolor*sizeof(double))) == NULL ||
-           (gse_context.ycolor = xmalloc(npts_total_ycolor*sizeof(double))) == NULL ||
-           (gse_context.zcolor = xmalloc(npts_total_zcolor*sizeof(double))) == NULL )
+      if ( (context->nxcolor = xmalloc(icolor*sizeof(int))) == NULL ||
+           (context->nycolor = xmalloc(icolor*sizeof(int))) == NULL ||
+           (context->xcolor = xmalloc(npts_total_xcolor*sizeof(double))) == NULL ||
+           (context->ycolor = xmalloc(npts_total_ycolor*sizeof(double))) == NULL ||
+           (context->zcolor = xmalloc(npts_total_zcolor*sizeof(double))) == NULL )
          {
          ErrorDialog(error_str[2]);
          exit(1);
@@ -212,9 +212,9 @@ void FileRead3d ( void )
 
 
    /* Allocate memory for line-break index array */
-   gse_context.nlinebreak = NULL;
-   if ( gse_context.nlinebreaks > 0 )
-      if ( (gse_context.nlinebreak = xmalloc(gse_context.nlinebreaks*sizeof(int))) == NULL )
+   context->nlinebreak = NULL;
+   if ( context->nlinebreaks > 0 )
+      if ( (context->nlinebreak = xmalloc(context->nlinebreaks*sizeof(int))) == NULL )
          {
          ErrorDialog(error_str[3]);
          exit(1);
@@ -243,48 +243,48 @@ void FileRead3d ( void )
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
       /* Open data file */
-      fptr = fopen( &gse_context.filenames[index_filenames], "r");
+      fptr = fopen( &context->filenames[index_filenames], "r");
 
       /* Read data file */
-      if ( strcmp(&gse_context.plot_types[index_plot_types], "points") == 0 )
+      if ( strcmp(&context->plot_types[index_plot_types], "points") == 0 )
          {
          ipoints++;
-         npts = gse_context.ndata[ipoints-1];
+         npts = context->ndata[ipoints-1];
          nchar = 0;
          for ( i=1; i<=npts; i++ )
-            if ( (ndouble = fscanf(fptr, &gse_context.formats[index_formats], &gse_context.xdata[index+i-1], &gse_context.ydata[index+i-1], &gse_context.zdata[index+i-1])) == 3 ||
-                 (nchar = fscanf(fptr, &gse_context.formats_mod[index_formats], &ast1, &ast2, &ast3)) == 3 )
+            if ( (ndouble = fscanf(fptr, &context->formats[index_formats], &context->xdata[index+i-1], &context->ydata[index+i-1], &context->zdata[index+i-1])) == 3 ||
+                 (nchar = fscanf(fptr, &context->formats_mod[index_formats], &ast1, &ast2, &ast3)) == 3 )
                if ( ndouble != 3 && nchar == 3 )
                   {
                   ichar++;
-                  gse_context.nlinebreak[ichar-1] = index + i - 1;
+                  context->nlinebreak[ichar-1] = index + i - 1;
                   nchar = 0;
                   i--;
                   }
-         index_formats = index_formats + gse_context.nformats[ipoints-1];
-         index = index + gse_context.ndata[ipoints-1];
+         index_formats = index_formats + context->nformats[ipoints-1];
+         index = index + context->ndata[ipoints-1];
          }
 
-      else if ( strcmp(&gse_context.plot_types[index_plot_types], "mesh") == 0 )
+      else if ( strcmp(&context->plot_types[index_plot_types], "mesh") == 0 )
          {
          imesh++;
-         if ( fscanf(fptr, "%d %d", &gse_context.nxmesh[imesh-1], &gse_context.nymesh[imesh-1]) != 2 )
+         if ( fscanf(fptr, "%d %d", &context->nxmesh[imesh-1], &context->nymesh[imesh-1]) != 2 )
             {
             ErrorDialog(error_str[0]);
             exit(1);
             }
-         nx = gse_context.nxmesh[imesh-1];
-         ny = gse_context.nymesh[imesh-1];
+         nx = context->nxmesh[imesh-1];
+         ny = context->nymesh[imesh-1];
 
          for ( i=1; i<=nx; i++ )
-            if ( fscanf(fptr, "%lf", &gse_context.xmesh[xindex_mesh+i-1]) != 1 )
+            if ( fscanf(fptr, "%lf", &context->xmesh[xindex_mesh+i-1]) != 1 )
                {
                ErrorDialog(error_str[0]);
                exit(1);
                }
 
          for ( j=1; j<=ny; j++ )
-            if ( fscanf(fptr, "%lf", &gse_context.ymesh[yindex_mesh+j-1]) != 1 )
+            if ( fscanf(fptr, "%lf", &context->ymesh[yindex_mesh+j-1]) != 1 )
                {
                ErrorDialog(error_str[0]);
                exit(1);
@@ -292,7 +292,7 @@ void FileRead3d ( void )
 
          for ( i=1; i<=nx; i++ )
             for ( j=1; j<=ny; j++ )
-               if ( fscanf(fptr, "%lf", &gse_context.zmesh[zindex_mesh+ny*(i-1)+j-1]) != 1 )
+               if ( fscanf(fptr, "%lf", &context->zmesh[zindex_mesh+ny*(i-1)+j-1]) != 1 )
                   {
                   ErrorDialog(error_str[0]);
                   exit(1);
@@ -303,26 +303,26 @@ void FileRead3d ( void )
          zindex_mesh = zindex_mesh + nx*ny;
          }
 
-      else if ( strcmp(&gse_context.plot_types[index_plot_types], "contour") == 0 )
+      else if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 )
          {
          icontour++;
-         if ( fscanf(fptr, "%d %d", &gse_context.nxcontour[icontour-1], &gse_context.nycontour[icontour-1]) != 2 )
+         if ( fscanf(fptr, "%d %d", &context->nxcontour[icontour-1], &context->nycontour[icontour-1]) != 2 )
             {
             ErrorDialog(error_str[1]);
             exit(1);
             }
-         nx = gse_context.nxcontour[icontour-1];
-         ny = gse_context.nycontour[icontour-1];
+         nx = context->nxcontour[icontour-1];
+         ny = context->nycontour[icontour-1];
 
          for ( i=1; i<=nx; i++ )
-            if ( fscanf(fptr, "%lf", &gse_context.xcontour[xindex_contour+i-1]) != 1 )
+            if ( fscanf(fptr, "%lf", &context->xcontour[xindex_contour+i-1]) != 1 )
                {
                ErrorDialog(error_str[1]);
                exit(1);
                }
 
          for ( j=1; j<=ny; j++ )
-            if ( fscanf(fptr, "%lf", &gse_context.ycontour[yindex_contour+j-1]) != 1 )
+            if ( fscanf(fptr, "%lf", &context->ycontour[yindex_contour+j-1]) != 1 )
                {
                ErrorDialog(error_str[1]);
                exit(1);
@@ -330,7 +330,7 @@ void FileRead3d ( void )
 
          for ( i=1; i<=nx; i++ )
             for ( j=1; j<=ny; j++ )
-               if ( fscanf(fptr, "%lf", &gse_context.zcontour[zindex_contour+ny*(i-1)+j-1]) != 1 )
+               if ( fscanf(fptr, "%lf", &context->zcontour[zindex_contour+ny*(i-1)+j-1]) != 1 )
                   {
                   ErrorDialog(error_str[1]);
                   exit(1);
@@ -342,26 +342,26 @@ void FileRead3d ( void )
          }
 
 
-      else if ( strcmp(&gse_context.plot_types[index_plot_types], "color") == 0 )
+      else if ( strcmp(&context->plot_types[index_plot_types], "color") == 0 )
          {
          icolor++;
-         if ( fscanf(fptr, "%d %d", &gse_context.nxcolor[icolor-1], &gse_context.nycolor[icolor-1]) != 2 )
+         if ( fscanf(fptr, "%d %d", &context->nxcolor[icolor-1], &context->nycolor[icolor-1]) != 2 )
             {
             ErrorDialog(error_str[1]);
             exit(1);
             }
-         nx = gse_context.nxcolor[icolor-1];
-         ny = gse_context.nycolor[icolor-1];
+         nx = context->nxcolor[icolor-1];
+         ny = context->nycolor[icolor-1];
 
          for ( i=1; i<=nx; i++ )
-            if ( fscanf(fptr, "%lf", &gse_context.xcolor[xindex_color+i-1]) != 1 )
+            if ( fscanf(fptr, "%lf", &context->xcolor[xindex_color+i-1]) != 1 )
                {
                ErrorDialog(error_str[1]);
                exit(1);
                }
 
          for ( j=1; j<=ny; j++ )
-            if ( fscanf(fptr, "%lf", &gse_context.ycolor[yindex_color+j-1]) != 1 )
+            if ( fscanf(fptr, "%lf", &context->ycolor[yindex_color+j-1]) != 1 )
                {
                ErrorDialog(error_str[1]);
                exit(1);
@@ -369,7 +369,7 @@ void FileRead3d ( void )
 
          for ( i=1; i<=nx; i++ )
             for ( j=1; j<=ny; j++ )
-               if ( fscanf(fptr, "%lf", &gse_context.zcolor[zindex_color+ny*(i-1)+j-1]) != 1 )
+               if ( fscanf(fptr, "%lf", &context->zcolor[zindex_color+ny*(i-1)+j-1]) != 1 )
                   {
                   ErrorDialog(error_str[1]);
                   exit(1);
@@ -383,7 +383,7 @@ void FileRead3d ( void )
 
       /* Increment indices */
       fclose(fptr);
-      index_filenames = index_filenames + gse_context.nfilenames[iplot-1];
+      index_filenames = index_filenames + context->nfilenames[iplot-1];
       index_plot_types = index_plot_types + 10;
       }
 

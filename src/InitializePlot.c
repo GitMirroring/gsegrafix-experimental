@@ -36,6 +36,7 @@
 #include "ReadParamFile.h"
 #include "CheckParamData.h"
 #include "FileRead.h"
+#include "FileRead3d.h"
 #include "DataMinMax.h"
 #include "DataMinMax3d.h"
 #include "AxisLimits.h"
@@ -142,7 +143,7 @@ void InitializePlot (struct gse_ctx *context)
    else if ( context->flag_3d == 1 )
       {
       /* Read plot data file */
-      FileRead3d();
+      FileRead3d(context);
 
       /* Find minimum and maximum values of plot data */
       DataMinMax3d(context);
