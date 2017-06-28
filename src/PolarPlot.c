@@ -111,9 +111,9 @@ void PolarPlot (struct gse_ctx *context)
             if ( context->gridchar1 == 'l' )
 	      DrawLine(context, points, context->gridcolor, 1);
             else if ( context->gridchar1 == 'd' )
-	      DrawDashedLine(&gse_context, points, context->gridcolor, 1);
+	      DrawDashedLine(context, points, context->gridcolor, 1);
             else if ( context->gridchar1 == '.' )
-	      DrawDottedLine(&gse_context, points, context->gridcolor, 1);
+	      DrawDottedLine(context, points, context->gridcolor, 1);
             }
          gnome_canvas_points_unref(points);
          }
@@ -217,7 +217,7 @@ void PolarPlot (struct gse_ctx *context)
                             "width_pixels", 1,
                             NULL);
 
-      DrawTickMarks(&gse_context, "linear", context->minor_ticks_flag, 1,
+      DrawTickMarks(context, "linear", context->minor_ticks_flag, 1,
                     xorigin, yorigin, xorigin + radius*cos(45.0*deg2rad), yorigin - radius*sin(theta),
                     context->p_ticklabels->nyvalues, &context->p_ticklabels->yvalues[0],
                     context->p_ticklabels->yoffset1, context->p_ticklabels->yoffset2,
@@ -607,7 +607,7 @@ void DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int index, int n
          {
          idraw++;
          npts_seg = context->nlinebreak[iseg-1] - iseg1;
-         DrawLinesPolar(npts_seg, &context->xdata[iseg1], &context->ydata[iseg1], xorigin, yorigin, rmin, rmax, rscale,
+         DrawLinesPolar(context, npts_seg, &context->xdata[iseg1], &context->ydata[iseg1], xorigin, yorigin, rmin, rmax, rscale,
                         context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1], linetype);
          iseg1 = context->nlinebreak[iseg-1];
          }
@@ -618,13 +618,13 @@ void DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int index, int n
    if ( idraw > 0 )
       {
       npts_seg = index + npts - iseg1;
-      DrawLinesPolar(npts_seg, &context->xdata[iseg1], &context->ydata[iseg1], xorigin, yorigin, rmin, rmax, rscale,
+      DrawLinesPolar(context, npts_seg, &context->xdata[iseg1], &context->ydata[iseg1], xorigin, yorigin, rmin, rmax, rscale,
                      context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1], linetype);
       }
 
    /* Draw continuous line */
    else
-      DrawLinesPolar(npts, &context->xdata[index], &context->ydata[index], xorigin, yorigin, rmin, rmax, rscale,
+     DrawLinesPolar(context, npts, &context->xdata[index], &context->ydata[index], xorigin, yorigin, rmin, rmax, rscale,
                      context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1], linetype);
 
    return;

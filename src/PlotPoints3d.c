@@ -193,7 +193,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot, int index, int npts )
             points->coords[2] = x;
             points->coords[3] = y;
 
-            DrawLine(&gse_context, points, context->outline_colors_rgba[iplot-1], 1);
+            DrawLine(context, points, context->outline_colors_rgba[iplot-1], 1);
             }
 
       gnome_canvas_points_unref(points);
@@ -240,7 +240,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot, int index, int npts )
 
             x = origin[1] + r[1];
             y = origin[2] - r[2];
-            context->symbol_func1[ifunc](&gse_context, x, y, context->fill_colors_rgba[iplot-1], context->outline_colors_rgba[iplot-1],
+            context->symbol_func1[ifunc](context, x, y, context->fill_colors_rgba[iplot-1], context->outline_colors_rgba[iplot-1],
                                 context->stylesizes[iplot-1]);
             }
       }
@@ -265,7 +265,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot, int index, int npts )
 
             x = origin[1] + r[1];
             y = origin[2] - r[2];
-            context->symbol_func2[ifunc](&gse_context, x, y, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
+            context->symbol_func2[ifunc](context, x, y, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
             }
       }
 
@@ -303,7 +303,7 @@ static void DrawLineSegments3d (struct gse_ctx *context,
          {
          idraw++;
          npts_seg = context->nlinebreak[iseg-1] - iseg1;
-         DrawLines3d(npts_seg, &context->xdata[iseg1], &context->ydata[iseg1], &context->zdata[iseg1], origin, Ryz,
+         DrawLines3d(context, npts_seg, &context->xdata[iseg1], &context->ydata[iseg1], &context->zdata[iseg1], origin, Ryz,
                      xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
                      context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1], linetype);
          iseg1 = context->nlinebreak[iseg-1];
@@ -315,14 +315,14 @@ static void DrawLineSegments3d (struct gse_ctx *context,
    if ( idraw > 0 )
       {
       npts_seg = index + npts - iseg1;
-      DrawLines3d(npts_seg, &context->xdata[iseg1], &context->ydata[iseg1], &context->zdata[iseg1], origin, Ryz,
+      DrawLines3d(context, npts_seg, &context->xdata[iseg1], &context->ydata[iseg1], &context->zdata[iseg1], origin, Ryz,
                   xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
                   context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1], linetype);
       }
 
    /* Draw continuous line */
    else
-      DrawLines3d(npts, &context->xdata[index], &context->ydata[index], &context->zdata[index], origin, Ryz,
+     DrawLines3d(context, npts, &context->xdata[index], &context->ydata[index], &context->zdata[index], origin, Ryz,
                   xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
                   context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1], linetype);
 

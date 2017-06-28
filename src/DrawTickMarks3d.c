@@ -157,7 +157,7 @@ void DrawTickMarks3d (struct gse_ctx *context)
         ((quadrant == 2 || quadrant == 4) && strcmp(context->p_plot_param->y_tick_marks, "on") == 0) )
       {
       angle = atan2(axis2[2], axis2[1]) - M_PI;
-      DrawTickMarks(&gse_context, "linear", context->minor_ticks_flag, 0,
+      DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                     x1, y1, x2, y2,
                     nticks, tickvalues, offset1, offset2,
                     angle);
@@ -178,7 +178,7 @@ void DrawTickMarks3d (struct gse_ctx *context)
       x22 = x2 - axis2[1];
       y22 = y2 + axis2[2];
       angle = atan2(axis2[2], axis2[1]);
-      DrawTickMarks(&gse_context, "linear", context->minor_ticks_flag, 0,
+      DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                     x11, y11, x22, y22,
                     nticks, tickvalues, offset1, offset2,
                     angle);
@@ -188,7 +188,7 @@ void DrawTickMarks3d (struct gse_ctx *context)
       x22 = x2 - axis2[1];
       y22 = y2 + axis2[2];
       angle = atan2(axis3[2], axis3[1]);
-      DrawTickMarks(&gse_context, "linear", context->minor_ticks_flag, 0,
+      DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                     x11, y11, x22, y22,
                     nticks, tickvalues, offset1, offset2,
                     angle);
@@ -198,7 +198,7 @@ void DrawTickMarks3d (struct gse_ctx *context)
       x22 = x2 - axis2[1] + axis3[1];
       y22 = y2 + axis2[2] - axis3[2];
       angle = atan2(axis3[2], axis3[1]) - M_PI;
-      DrawTickMarks(&gse_context, "linear", context->minor_ticks_flag, 0,
+      DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                     x11, y11, x22, y22,
                     nticks, tickvalues, offset1, offset2,
                     angle);
@@ -276,7 +276,7 @@ void DrawTickMarks3d (struct gse_ctx *context)
         ((quadrant == 1 || quadrant == 3) && strcmp(context->p_plot_param->y_tick_marks, "on") == 0) )
       {
       angle = atan2(axis1[2], axis1[1]) - M_PI;
-      DrawTickMarks(&gse_context, "linear", context->minor_ticks_flag, 0,
+      DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                     x1, y1, x2, y2,
                     nticks, tickvalues, offset1, offset2,
                     angle);
@@ -297,7 +297,7 @@ void DrawTickMarks3d (struct gse_ctx *context)
       x22 = x2 - axis1[1];
       y22 = y2 + axis1[2];
       angle = atan2(axis1[2], axis1[1]);
-      DrawTickMarks(&gse_context, "linear", context->minor_ticks_flag, 0,
+      DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                     x11, y11, x22, y22,
                     nticks, tickvalues, offset1, offset2,
                     angle);
@@ -307,7 +307,7 @@ void DrawTickMarks3d (struct gse_ctx *context)
       x22 = x2 - axis1[1];
       y22 = y2 + axis1[2];
       angle = atan2(axis3[2], axis3[1]);
-      DrawTickMarks(&gse_context, "linear", context->minor_ticks_flag, 0,
+      DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                     x11, y11, x22, y22,
                     nticks, tickvalues, offset1, offset2,
                     angle);
@@ -317,7 +317,7 @@ void DrawTickMarks3d (struct gse_ctx *context)
       x22 = x2 - axis1[1] + axis3[1];
       y22 = y2 + axis1[2] - axis3[2];
       angle = atan2(axis3[2], axis3[1]) - M_PI;
-      DrawTickMarks(&gse_context, "linear", context->minor_ticks_flag, 0,
+      DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                     x11, y11, x22, y22,
                     nticks, tickvalues, offset1, offset2,
                     angle);
@@ -332,7 +332,7 @@ void DrawTickMarks3d (struct gse_ctx *context)
       x2 = origin[1] + axis1[1] + axis3[1];
       y2 = origin[2] - axis1[2] - axis3[2];
       angle = atan2(axis1[2], axis1[1]) - M_PI;
-      DrawTickMarks(&gse_context, "linear", context->minor_ticks_flag, 0,
+      DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                     x1, y1, x2, y2,
                     context->p_ticklabels->nzvalues, &context->p_ticklabels->zvalues[0],
                     context->p_ticklabels->zoffset1, context->p_ticklabels->zoffset2,
@@ -353,7 +353,7 @@ void DrawTickMarks3d (struct gse_ctx *context)
       x2 = origin[1] + axis3[1];
       y2 = origin[2] - axis3[2];
       angle = atan2(axis1[2], axis1[1]);
-      DrawTickMarks(&gse_context, "linear", context->minor_ticks_flag, 0,
+      DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                     x1, y1, x2, y2,
                     context->p_ticklabels->nzvalues, &context->p_ticklabels->zvalues[0],
                     context->p_ticklabels->zoffset1, context->p_ticklabels->zoffset2,
@@ -364,7 +364,7 @@ void DrawTickMarks3d (struct gse_ctx *context)
       x2 = origin[1] + axis3[1];
       y2 = origin[2] - axis3[2];
       angle = atan2(axis2[2], axis2[1]);
-      DrawTickMarks(&gse_context, "linear", context->minor_ticks_flag, 0,
+      DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                     x1, y1, x2, y2,
                     context->p_ticklabels->nzvalues, &context->p_ticklabels->zvalues[0],
                     context->p_ticklabels->zoffset1, context->p_ticklabels->zoffset2,
@@ -375,7 +375,7 @@ void DrawTickMarks3d (struct gse_ctx *context)
       x2 = origin[1] + axis2[1] + axis3[1];
       y2 = origin[2] - axis2[2] - axis3[2];
       angle = atan2(axis2[2], axis2[1]) - M_PI;
-      DrawTickMarks(&gse_context, "linear", context->minor_ticks_flag, 0,
+      DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                     x1, y1, x2, y2,
                     context->p_ticklabels->nzvalues, &context->p_ticklabels->zvalues[0],
                     context->p_ticklabels->zoffset1, context->p_ticklabels->zoffset2,

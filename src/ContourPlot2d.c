@@ -99,7 +99,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
       for ( i=1; i<=nc; i++ )
          {
          fraction = (double)(i - 1)/(double)(nc - 1);
-         color0[i-1] = interp_color_1(&gse_context, fraction);   /* alpha = 0xFF */
+         color0[i-1] = interp_color_1(context, fraction);   /* alpha = 0xFF */
          }
 
 
@@ -160,7 +160,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
             /* Draw tick marks and tick-mark labels */
             if ( strcmp(context->p_plot_param->z_tick_marks, "on") == 0 )
                {
-		 DrawTickMarks(&gse_context, "linear", context->minor_ticks_flag, 0,
+		 DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                              x2_bar + 8.0 + context->tick_major, y1_bar, x2_bar + 8.0 + context->tick_major, y2_bar,
                              context->p_ticklabels->nzvalues, &context->p_ticklabels->zvalues[0],
                              context->p_ticklabels->zoffset1, context->p_ticklabels->zoffset2,

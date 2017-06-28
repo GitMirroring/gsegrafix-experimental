@@ -61,7 +61,7 @@ void DrawImage (struct gse_ctx *context)
       if ( strncmp(context->line, "image_filename", 14) == 0 )
          {
          size = strlen(&context->line[14]);
-         if ( (string = get_string(&gse_context, &context->line[14], &i1_str, &i2_str, &size, 0)) != NULL )
+         if ( (string = get_string(context, &context->line[14], &i1_str, &i2_str, &size, 0)) != NULL )
             {
             image_file = NULL;
             image_file = xmalloc(size + 1);
@@ -117,7 +117,7 @@ void DrawImage (struct gse_ctx *context)
                   {
                   memset(anchor, 0, sizeof(anchor));
                   size = strlen(&context->line[12]);
-                  if ( (string = get_string(&gse_context, &context->line[12], &i1_str, &i2_str, &size, 0)) != NULL )
+                  if ( (string = get_string(context, &context->line[12], &i1_str, &i2_str, &size, 0)) != NULL )
                      strncpy(&anchor[0], string, 9);
                   else
                      {
@@ -195,7 +195,7 @@ void DrawImage (struct gse_ctx *context)
                   plot_coords[0] = ximage;
                   plot_coords[1] = yimage;
                   }
-               GetWindowCoords(&gse_context, plot_coords, window_coords);
+               GetWindowCoords(context, plot_coords, window_coords);
                xanchor = window_coords[0];
                yanchor = window_coords[1];
                }

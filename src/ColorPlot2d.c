@@ -98,7 +98,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
          for ( j=height; j>=1; j-- )
             {
             fraction = (j - 1.0)/(height - 1.0);
-            color = interp_color_1(&gse_context, fraction);
+            color = interp_color_1(context, fraction);
             for ( i=1; i<=width; i++ )
                put_pixel(pixbuf_colorbar, i-1, height-j, color);
             }
@@ -138,7 +138,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
          /* Draw tick marks and tick-mark labels */
          if ( strcmp(context->p_plot_param->z_tick_marks, "on") == 0 )
             {
-	      DrawTickMarks(&gse_context, "linear", context->minor_ticks_flag, 0,
+	      DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                           x2_bar + 8.0 + context->tick_major, y1_bar, x2_bar + 8.0 + context->tick_major, y2_bar,
                           context->p_ticklabels->nzvalues, &context->p_ticklabels->zvalues[0],
                           context->p_ticklabels->zoffset1, context->p_ticklabels->zoffset2,
@@ -319,7 +319,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
          else if ( z > context->zwhite[iplot-1] )
             color = 0xFFFFFFFF;
          else
-	   color = interp_color_1(&gse_context, fraction);
+	   color = interp_color_1(context, fraction);
          put_pixel(pixbuf_color, i-1, height-j, color);
          }
 
@@ -336,8 +336,8 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
 
 
    /* Draw grid */
-   DrawGrid2d(&gse_context);
-   DrawGridLog(&gse_context);
+   DrawGrid2d(context);
+   DrawGridLog(context);
 
 
    /* Free memory */

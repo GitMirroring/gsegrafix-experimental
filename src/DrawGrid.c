@@ -63,7 +63,7 @@ void DrawGrid (struct gse_ctx *context, char *axis_type,
          else if ( context->gridchar1 == 'd' )
 	   DrawDashedLine(context, points, context->gridcolor, 1);
          else if ( context->gridchar1 == '.' )
-	   DrawDottedLine(&gse_context, points, context->gridcolor, 1);
+	   DrawDottedLine(context, points, context->gridcolor, 1);
          }
       gnome_canvas_points_unref(points);
       }
@@ -90,7 +90,7 @@ void DrawGrid (struct gse_ctx *context, char *axis_type,
          else if ( context->gridchar1 == 'd' )
 	   DrawDashedLine(context, points, context->gridcolor, 1);
          else if ( context->gridchar1 == '.' )
-	   DrawDottedLine(&gse_context, points, context->gridcolor, 1);
+	   DrawDottedLine(context, points, context->gridcolor, 1);
          }
       gnome_canvas_points_unref(points);
       }

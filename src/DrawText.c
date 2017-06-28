@@ -86,7 +86,7 @@ DrawText (struct gse_ctx *context)
             {
             fgets(context->line, context->maxline, fptr);
             size = strlen(&context->line[11]);
-            if ( (string = get_string(&gse_context, &context->line[11], &i1_str, &i2_str, &size, 1)) != NULL )
+            if ( (string = get_string(context, &context->line[11], &i1_str, &i2_str, &size, 1)) != NULL )
                nchar = nchar + size + 1;
             }
 
@@ -100,7 +100,7 @@ DrawText (struct gse_ctx *context)
             {
             fgets(context->line, context->maxline, fptr);
             size = strlen(&context->line[11]);
-            if ( (string = get_string(&gse_context, &context->line[11], &i1_str, &i2_str, &size, 1)) != NULL )
+            if ( (string = get_string(context, &context->line[11], &i1_str, &i2_str, &size, 1)) != NULL )
                {
                strcpy(&text_str[index], string);
                index = index + size + 1;
@@ -146,7 +146,7 @@ DrawText (struct gse_ctx *context)
                   {
                   memset(anchor, 0, sizeof(anchor));
                   size = strlen(&context->line[11]);
-                  if ( (string = get_string(&gse_context, &context->line[11], &i1_str, &i2_str, &size, 0)) != NULL )
+                  if ( (string = get_string(context, &context->line[11], &i1_str, &i2_str, &size, 0)) != NULL )
                      strncpy(&anchor[0], string, 9);
                   else
                      {

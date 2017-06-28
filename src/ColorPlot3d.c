@@ -200,7 +200,7 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int xindex, int yindex, in
             index_zi = ny_interp*(i-1)+(j-1);
             fraction = (zi[index_zi] - zmin)*zscale2;
             if ( 0.0 <= fraction && fraction <= 1.0  )
-	      colors[index_colors] = interp_color_1(&gse_context, fraction) - 0xFF + context->alphacolor[iplot-1];
+	      colors[index_colors] = interp_color_1(context, fraction) - 0xFF + context->alphacolor[iplot-1];
             }
 
    else if ( quadrant == 2 || quadrant == 3 )
@@ -223,7 +223,7 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int xindex, int yindex, in
             index_zi = ny_interp*(i-1)+(j-1);
             fraction = (zi[index_zi] - zmin)*zscale2;
             if ( 0.0 <= fraction && fraction <= 1.0  )
-	      colors[index_colors] = interp_color_1(&gse_context, fraction) - 0xFF + context->alphacolor[iplot-1];
+	      colors[index_colors] = interp_color_1(context, fraction) - 0xFF + context->alphacolor[iplot-1];
             }
 
 

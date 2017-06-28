@@ -200,7 +200,7 @@ void ReadParamFile (struct gse_ctx *context)
             {
             iplot++;
             size = strlen(&context->line[9]);
-            if ( (string = get_string (&gse_context, &context->line[9], &i1_str, &i2_str, &size, 0)) != NULL )
+            if ( (string = get_string (context, &context->line[9], &i1_str, &i2_str, &size, 0)) != NULL )
                context->nfilenames[iplot-1] = size + 1;
             else
                {
@@ -229,7 +229,7 @@ void ReadParamFile (struct gse_ctx *context)
             {
             iformat++;
             size = strlen(&context->line[11]);
-            if ( (string = get_string (&gse_context, &context->line[11], &i1_str, &i2_str, &size, 0)) != NULL )
+            if ( (string = get_string (context, &context->line[11], &i1_str, &i2_str, &size, 0)) != NULL )
                context->nformats[iformat-1] = size + 1;
             else
                {
@@ -253,7 +253,7 @@ void ReadParamFile (struct gse_ctx *context)
       if ( strncmp(context->line, "background_color", 16) == 0 )
          {
          size = strlen(&context->line[16]);
-         if ( (string = get_string (&gse_context, &context->line[16], &i1_str, &i2_str, &size, 0)) != NULL )
+         if ( (string = get_string (context, &context->line[16], &i1_str, &i2_str, &size, 0)) != NULL )
             if ( strcmp(string, "black") == 0 )
                {
                context->canvas_bg_color = 0x000000FF;   /* black */
@@ -264,14 +264,14 @@ void ReadParamFile (struct gse_ctx *context)
       else if ( strncmp(context->line, "background_image", 16) == 0 )
          {
          size = strlen(&context->line[16]);
-         if ( (string = get_string (&gse_context, &context->line[16], &i1_str, &i2_str, &size, 0)) != NULL )
+         if ( (string = get_string (context, &context->line[16], &i1_str, &i2_str, &size, 0)) != NULL )
             {
             context->background_image_file = xmalloc(size + 1);
             strcpy(context->background_image_file, string);
             }
          index = 16 + i2_str + 2;
          size = strlen(&context->line[index]);
-         if ( (string = get_string (&gse_context, &context->line[index], &i1_str, &i2_str, &size, 0)) != NULL )
+         if ( (string = get_string (context, &context->line[index], &i1_str, &i2_str, &size, 0)) != NULL )
             {
             if ( strcmp(string, "center") == 0 )
                context->background_image_style = 1;
@@ -386,7 +386,7 @@ void ReadParamFile (struct gse_ctx *context)
             {
             iplot++;
             size = strlen(&context->line[9]);
-            if ( (string = get_string (&gse_context, &context->line[9], &i1_str, &i2_str, &size, 0)) != NULL )
+            if ( (string = get_string (context, &context->line[9], &i1_str, &i2_str, &size, 0)) != NULL )
                {
                strcpy(&context->filenames[index_filenames], string);
                index_filenames = index_filenames + context->nfilenames[iplot-1];
@@ -412,7 +412,7 @@ void ReadParamFile (struct gse_ctx *context)
             {
             iformat++;
             size = strlen(&context->line[11]);
-            if ( (string = get_string (&gse_context, &context->line[11], &i1_str, &i2_str, &size, 0)) != NULL )
+            if ( (string = get_string (context, &context->line[11], &i1_str, &i2_str, &size, 0)) != NULL )
                {
                strcpy(&context->formats[index_formats], string);
                index_formats = index_formats + context->nformats[iformat-1];
@@ -432,7 +432,7 @@ void ReadParamFile (struct gse_ctx *context)
       if ( strncmp(context->line, "axis_type", 9) == 0 )
          {
          size = strlen(&context->line[9]);
-         if ( (string = get_string (&gse_context, &context->line[9], &i1_str, &i2_str, &size, 0)) != NULL )
+         if ( (string = get_string (context, &context->line[9], &i1_str, &i2_str, &size, 0)) != NULL )
             strncpy(&context->p_plot_param->axis_type[0], string, 8);
          }
 
@@ -464,7 +464,7 @@ void ReadParamFile (struct gse_ctx *context)
             {
             iplot++;
             size = strlen(&context->line[9]);
-            if ( (string = get_string (&gse_context, &context->line[9], &i1_str, &i2_str, &size, 0)) != NULL )
+            if ( (string = get_string (context, &context->line[9], &i1_str, &i2_str, &size, 0)) != NULL )
                {
                strncpy(&context->plot_types[index_plot_types], string, 9);
                index_plot_types = index_plot_types + 10;
@@ -563,7 +563,7 @@ void ReadParamFile (struct gse_ctx *context)
                       strcmp(context->p_plot_param->axis_type, "linear") == 0 )
                {
                size = strlen(&context->line[10]);
-               if ( (string = get_string (&gse_context, &context->line[10], &i1_str, &i2_str, &size, 0)) != NULL )
+               if ( (string = get_string (context, &context->line[10], &i1_str, &i2_str, &size, 0)) != NULL )
                   {
                   /************************************************************
                   *
@@ -588,7 +588,7 @@ void ReadParamFile (struct gse_ctx *context)
                       strcmp(context->p_plot_param->axis_type, "linear") == 0 )
                {
                size = strlen(&context->line[10]);
-               if ( (string = get_string (&gse_context, &context->line[10], &i1_str, &i2_str, &size, 0)) != NULL )
+               if ( (string = get_string (context, &context->line[10], &i1_str, &i2_str, &size, 0)) != NULL )
                   {
                   /************************************************************
                   *
@@ -643,7 +643,7 @@ void ReadParamFile (struct gse_ctx *context)
                size = strlen(&context->line[10]);
                if ( (strcmp(&context->plot_types[index_plot_types], "color") == 0 ||
                      strcmp(&context->plot_types[index_plot_types], "mesh")  == 0) &&
-                    (string = get_string (&gse_context, &context->line[10], &i1_str, &i2_str, &size, 0)) != NULL )
+                    (string = get_string (context, &context->line[10], &i1_str, &i2_str, &size, 0)) != NULL )
                   {
                   /************************************************************
                   *
@@ -740,7 +740,7 @@ void ReadParamFile (struct gse_ctx *context)
       if ( strncmp(context->line, "axis_scale", 10) == 0 )
          {
          size = strlen(&context->line[10]);
-         if ( (string = get_string (&gse_context, &context->line[10], &i1_str, &i2_str, &size, 0)) != NULL )
+         if ( (string = get_string (context, &context->line[10], &i1_str, &i2_str, &size, 0)) != NULL )
             strncpy(&context->p_plot_param->axis_scale[0], string, 5);
          }
 
@@ -785,7 +785,7 @@ void ReadParamFile (struct gse_ctx *context)
       else if ( strncmp(context->line, "minor_ticks", 11) == 0 )
          {
          size = strlen(&context->line[11]);
-         if ( (string = get_string (&gse_context, &context->line[11], &i1_str, &i2_str, &size, 0)) != NULL )
+         if ( (string = get_string (context, &context->line[11], &i1_str, &i2_str, &size, 0)) != NULL )
             {
             strncpy(&context->p_plot_param->minor_ticks[0], string, 3);
             if ( strcmp(string, "on") == 0 )
@@ -796,7 +796,7 @@ void ReadParamFile (struct gse_ctx *context)
       else if ( strncmp(context->line, "grid", 4) == 0 )
          {
          size = strlen(&context->line[4]);
-         if ( (string = get_string (&gse_context, &context->line[4], &i1_str, &i2_str, &size, 0)) != NULL &&
+         if ( (string = get_string (context, &context->line[4], &i1_str, &i2_str, &size, 0)) != NULL &&
               strcmp(string, "off") == 0 )
             {
             strncpy(&context->p_plot_param->grid[0], string, 3);
@@ -823,7 +823,7 @@ void ReadParamFile (struct gse_ctx *context)
       else if ( strncmp(context->line, "xlabel", 6) == 0 )
          {
          size = strlen(&context->line[6]);
-         if ( (string = get_string (&gse_context, &context->line[6], &i1_str, &i2_str, &size, 1)) != NULL )
+         if ( (string = get_string (context, &context->line[6], &i1_str, &i2_str, &size, 1)) != NULL )
             {
             context->xlabel = xmalloc(size + 1);
             strcpy(context->xlabel, string);
@@ -833,7 +833,7 @@ void ReadParamFile (struct gse_ctx *context)
       else if ( strncmp(context->line, "ylabel", 6) == 0 )
          {
          size = strlen(&context->line[6]);
-         if ( (string = get_string (&gse_context, &context->line[6], &i1_str, &i2_str, &size, 1)) != NULL )
+         if ( (string = get_string (context, &context->line[6], &i1_str, &i2_str, &size, 1)) != NULL )
             {
 	      context->ylabel = xmalloc(size + 1);
             strcpy(context->ylabel, string);
@@ -843,7 +843,7 @@ void ReadParamFile (struct gse_ctx *context)
       else if ( strncmp(context->line, "zlabel", 6) == 0 )
          {
          size = strlen(&context->line[6]);
-         if ( (string = get_string (&gse_context, &context->line[6], &i1_str, &i2_str, &size, 1)) != NULL )
+         if ( (string = get_string (context, &context->line[6], &i1_str, &i2_str, &size, 1)) != NULL )
             {
 	      context->zlabel = xmalloc(size + 1);
             strcpy(context->zlabel, string);
@@ -853,7 +853,7 @@ void ReadParamFile (struct gse_ctx *context)
       else if ( strncmp(context->line, "title", 5) == 0 )
          {
          size = strlen(&context->line[5]);
-         if ( (string = get_string (&gse_context, &context->line[5], &i1_str, &i2_str, &size, 1)) != NULL )
+         if ( (string = get_string (context, &context->line[5], &i1_str, &i2_str, &size, 1)) != NULL )
             {
             context->title = xmalloc(size + 1);
             strcpy(context->title, string);
@@ -877,7 +877,7 @@ void ReadParamFile (struct gse_ctx *context)
          if ( ibinvalue <= nplots )
             {
             size = strlen(&context->line[9]);
-            if ( (string = get_string (&gse_context, &context->line[9], &i1_str, &i2_str, &size, 0)) != NULL )
+            if ( (string = get_string (context, &context->line[9], &i1_str, &i2_str, &size, 0)) != NULL )
                {
                strncpy(&context->bin_values[index_bin_values], string, 8);
                index_bin_values = index_bin_values + 9;
@@ -891,7 +891,7 @@ void ReadParamFile (struct gse_ctx *context)
          if ( ibinref <= nplots )
             {
             size = strlen(&context->line[7]);
-            if ( (string = get_string (&gse_context, &context->line[7], &i1_str, &i2_str, &size, 0)) != NULL )
+            if ( (string = get_string (context, &context->line[7], &i1_str, &i2_str, &size, 0)) != NULL )
                {
                strncpy(&context->bin_refs[index_bin_refs], string, 8);
                index_bin_refs = index_bin_refs + 9;
@@ -986,7 +986,7 @@ void ReadParamFile (struct gse_ctx *context)
             else
                {
                size = strlen(&context->line[5]);
-               if ( (string = get_string (&gse_context, &context->line[5], &i1_str, &i2_str, &size, 0)) != NULL )
+               if ( (string = get_string (context, &context->line[5], &i1_str, &i2_str, &size, 0)) != NULL )
                   {
                   strncpy(&context->stemflags[index_stemflags], string, 3);
                   index_stemflags = index_stemflags + 4;
@@ -998,14 +998,14 @@ void ReadParamFile (struct gse_ctx *context)
       else if ( strncmp(context->line, "date_time", 9) == 0 )
          {
          size = strlen(&context->line[9]);
-         if ( (string = get_string (&gse_context, &context->line[9], &i1_str, &i2_str, &size, 0)) != NULL )
+         if ( (string = get_string (context, &context->line[9], &i1_str, &i2_str, &size, 0)) != NULL )
             strncpy(&context->p_plot_param->date_time_anchor[0], string, 9);
          }
 
       else if ( strncmp(context->line, "save_close", 10) == 0 )
          {
          size = strlen(&context->line[10]);
-         if ( (string = get_string (&gse_context, &context->line[10], &i1_str, &i2_str, &size, 0)) != NULL )
+         if ( (string = get_string (context, &context->line[10], &i1_str, &i2_str, &size, 0)) != NULL )
             {
             gse_user_interface.save_filename = xmalloc(size + 1);
             strcpy(gse_user_interface.save_filename, string);
@@ -1016,7 +1016,7 @@ void ReadParamFile (struct gse_ctx *context)
       else if ( strncmp(context->line, "save", 4) == 0 )
          {
          size = strlen(&context->line[4]);
-         if ( (string = get_string (&gse_context, &context->line[4], &i1_str, &i2_str, &size, 0)) != NULL )
+         if ( (string = get_string (context, &context->line[4], &i1_str, &i2_str, &size, 0)) != NULL )
             {
             gse_user_interface.save_filename = xmalloc(size + 1);
             strcpy(gse_user_interface.save_filename, string);
@@ -1035,56 +1035,56 @@ void ReadParamFile (struct gse_ctx *context)
       else if ( strncmp(context->line, "plot_box", 8) == 0 )
          {
          size = strlen(&context->line[8]);
-         if ( (string = get_string (&gse_context, &context->line[8], &i1_str, &i2_str, &size, 0)) != NULL )
+         if ( (string = get_string (context, &context->line[8], &i1_str, &i2_str, &size, 0)) != NULL )
             strncpy(&context->p_plot_param->plot_box[0], string, 3);
          }
 
       else if ( strncmp(context->line, "x_tick_marks", 12) == 0 )
          {
          size = strlen(&context->line[12]);
-         if ( (string = get_string (&gse_context, &context->line[12], &i1_str, &i2_str, &size, 0)) != NULL )
+         if ( (string = get_string (context, &context->line[12], &i1_str, &i2_str, &size, 0)) != NULL )
             strncpy(&context->p_plot_param->x_tick_marks[0], string, 3);
          }
 
       else if ( strncmp(context->line, "y_tick_marks", 12) == 0 )
          {
          size = strlen(&context->line[12]);
-         if ( (string = get_string (&gse_context, &context->line[12], &i1_str, &i2_str, &size, 0)) != NULL )
+         if ( (string = get_string (context, &context->line[12], &i1_str, &i2_str, &size, 0)) != NULL )
             strncpy(&context->p_plot_param->y_tick_marks[0], string, 3);
          }
 
       else if ( strncmp(context->line, "z_tick_marks", 12) == 0 )
          {
          size = strlen(&context->line[12]);
-         if ( (string = get_string (&gse_context, &context->line[12], &i1_str, &i2_str, &size, 0)) != NULL )
+         if ( (string = get_string (context, &context->line[12], &i1_str, &i2_str, &size, 0)) != NULL )
             strncpy(&context->p_plot_param->z_tick_marks[0], string, 3);
          }
 
       else if ( strncmp(context->line, "x_tick_labels", 13) == 0 )
          {
          size = strlen(&context->line[13]);
-         if ( (string = get_string (&gse_context, &context->line[13], &i1_str, &i2_str, &size, 0)) != NULL )
+         if ( (string = get_string (context, &context->line[13], &i1_str, &i2_str, &size, 0)) != NULL )
             strncpy(&context->p_plot_param->x_tick_labels[0], string, 3);
          }
 
       else if ( strncmp(context->line, "y_tick_labels", 13) == 0 )
          {
          size = strlen(&context->line[13]);
-         if ( (string = get_string (&gse_context, &context->line[13], &i1_str, &i2_str, &size, 0)) != NULL )
+         if ( (string = get_string (context, &context->line[13], &i1_str, &i2_str, &size, 0)) != NULL )
             strncpy(&context->p_plot_param->y_tick_labels[0], string, 3);
          }
 
       else if ( strncmp(context->line, "z_tick_labels", 13) == 0 )
          {
          size = strlen(&context->line[13]);
-         if ( (string = get_string (&gse_context, &context->line[13], &i1_str, &i2_str, &size, 0)) != NULL )
+         if ( (string = get_string (context, &context->line[13], &i1_str, &i2_str, &size, 0)) != NULL )
             strncpy(&context->p_plot_param->z_tick_labels[0], string, 3);
          }
 
       else if ( strncmp(context->line, "font_name", 9) == 0 )
          {
          size = strlen(&context->line[9]);
-         if ( (string = get_string (&gse_context, &context->line[9], &i1_str, &i2_str, &size, 0)) != NULL )
+         if ( (string = get_string (context, &context->line[9], &i1_str, &i2_str, &size, 0)) != NULL )
             {
             free(context->font_name);
             context->font_name = xmalloc(size + 1);
