@@ -417,7 +417,7 @@ guint32 interp_color_2 ( double fraction )
    }
 
 
-double *pi1, *pi2;
+static double *pi1, *pi2;
 int find_indices ( int index1, int index2, double *x, double xi )
    {
    /********************************************************************************
