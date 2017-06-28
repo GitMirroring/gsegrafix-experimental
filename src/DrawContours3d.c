@@ -26,7 +26,6 @@
 
 #include "DrawContours3d.h"
 #include "Misc.h"
-#include "Dialogs.h"
 #include <math.h>
 #include "gsegraf.h"
 

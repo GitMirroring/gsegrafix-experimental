@@ -27,7 +27,6 @@
 
 #include "AxesEqual.h"
 #include "AxisLimits.h"
-#include "Dialogs.h"
 #include "Misc.h"
 #include <math.h>
 #include "gsegraf.h"
