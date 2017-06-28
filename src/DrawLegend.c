@@ -108,7 +108,7 @@ void DrawLegend (struct gse_ctx *context)
       {
       fgets(context->line, context->maxline, fptr);
       size = strlen(&context->line[13]);
-      if ( (string = get_string(&gse_context, &context->line[13], &i1_str, &i2_str, &size, 1)) != NULL )
+      if ( (string = get_string(context, &context->line[13], &i1_str, &i2_str, &size, 1)) != NULL )
          nchar = nchar + size + 1;
       }
 
@@ -122,7 +122,7 @@ void DrawLegend (struct gse_ctx *context)
       {
       fgets(context->line, context->maxline, fptr);
       size = strlen(&context->line[13]);
-      if ( (string = get_string(&gse_context, &context->line[13], &i1_str, &i2_str, &size, 1)) != NULL )
+      if ( (string = get_string(context, &context->line[13], &i1_str, &i2_str, &size, 1)) != NULL )
          {
          strcpy(&legend_str[index], string);
          index = index + size + 1;
@@ -164,7 +164,7 @@ void DrawLegend (struct gse_ctx *context)
             {
             memset(anchor, 0, sizeof(anchor));
             size = strlen(&context->line[13]);
-            if ( (string = get_string(&gse_context, &context->line[13], &i1_str, &i2_str, &size, 0)) != NULL )
+            if ( (string = get_string(context, &context->line[13], &i1_str, &i2_str, &size, 0)) != NULL )
                strncpy(&anchor[0], string, 9);
             else
                {
@@ -285,7 +285,7 @@ void DrawLegend (struct gse_ctx *context)
          plot_coords[0] = xlegend;
          plot_coords[1] = ylegend;
          }
-      GetWindowCoords(&gse_context, plot_coords, window_coords);
+      GetWindowCoords(context, plot_coords, window_coords);
       xanchor = window_coords[0];
       yanchor = window_coords[1];
       }
@@ -346,7 +346,7 @@ void DrawLegend (struct gse_ctx *context)
             points->coords[1] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
             points->coords[2] = xanchor_symbol + 60.0;
             points->coords[3] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-            DrawLine(&gse_context, points, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
+            DrawLine(context, points, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
             gnome_canvas_points_unref(points);
             }
 
@@ -359,7 +359,7 @@ void DrawLegend (struct gse_ctx *context)
             points->coords[1] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
             points->coords[2] = xanchor_symbol + 60.0;
             points->coords[3] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-            DrawDashedLine(&gse_context, points, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
+            DrawDashedLine(context, points, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
             gnome_canvas_points_unref(points);
             }
 
@@ -372,7 +372,7 @@ void DrawLegend (struct gse_ctx *context)
             points->coords[1] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
             points->coords[2] = xanchor_symbol + 60.0;
             points->coords[3] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-            DrawDottedLine(&gse_context, points, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
+            DrawDottedLine(context, points, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
             gnome_canvas_points_unref(points);
             }
 
@@ -385,7 +385,7 @@ void DrawLegend (struct gse_ctx *context)
                {
                x = xanchor_symbol + 10.0 + (i-1)*20.0;
                y = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-               gse_context.symbol_func1[ifunc](&gse_context, x, y, context->fill_colors_rgba[iplot-1], context->outline_colors_rgba[iplot-1],
+               context->symbol_func1[ifunc](context, x, y, context->fill_colors_rgba[iplot-1], context->outline_colors_rgba[iplot-1],
                                    context->stylesizes[iplot-1]);
                }
             }
@@ -399,7 +399,7 @@ void DrawLegend (struct gse_ctx *context)
                {
                x = xanchor_symbol + 10.0 + (i-1)*20.0;
                y = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-               gse_context.symbol_func2[ifunc](&gse_context, x, y, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
+               context->symbol_func2[ifunc](context, x, y, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
                }
             }
 
@@ -417,8 +417,8 @@ void DrawLegend (struct gse_ctx *context)
                y1 = y + 6.0;
                y2 = y - dy_bar[i-1];
 
-               DrawBar(&gse_context, x1+1.0, y1, x2-1.0, y2, context->fill_colors_rgba[iplot-1], context->outline_colors_rgba[iplot-1]);
-               DrawBar(&gse_context, x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, context->canvas_bg_color);
+               DrawBar(context, x1+1.0, y1, x2-1.0, y2, context->fill_colors_rgba[iplot-1], context->outline_colors_rgba[iplot-1]);
+               DrawBar(context, x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, context->canvas_bg_color);
                }
             }
          }
@@ -437,15 +437,15 @@ void DrawLegend (struct gse_ctx *context)
             if ( (pchar = strchr(color_string, context->stylechar1[iplot-1])) != NULL )
                {
                index = pchar - &color_string[0];
-               DrawMesh(&gse_context, x1, y1, x2, y2, context->color_rgba[index], context->meshcolors[imesh-1], context->styleflags[iplot-1]);
+               DrawMesh(context, x1, y1, x2, y2, context->color_rgba[index], context->meshcolors[imesh-1], context->styleflags[iplot-1]);
                }
             }
 
          else if ( context->styleflags[iplot-1] == 5 || context->styleflags[iplot-1] == 6 )
-	   DrawMesh(&gse_context, x1, y1, x2, y2, context->stylecolor1[iplot-1], context->meshcolors[imesh-1], context->styleflags[iplot-1]);
+	   DrawMesh(context, x1, y1, x2, y2, context->stylecolor1[iplot-1], context->meshcolors[imesh-1], context->styleflags[iplot-1]);
 
          else if ( context->styleflags[iplot-1] == 7 )
-	   DrawMesh(&gse_context, x1, y1, x2, y2, context->alphacolor[iplot-1], context->meshcolors[imesh-1], context->styleflags[iplot-1]);
+	   DrawMesh(context, x1, y1, x2, y2, context->alphacolor[iplot-1], context->meshcolors[imesh-1], context->styleflags[iplot-1]);
          }
 
 
@@ -463,20 +463,20 @@ void DrawLegend (struct gse_ctx *context)
             if ( (pchar = strchr(color_string, context->stylechar1[iplot-1])) != NULL )
                {
                index = pchar - &color_string[0];
-               DrawContour(&gse_context, x1, y1, x2, y2, context->color_rgba[index], 0xFFFFFF00, context->styleflags[iplot-1]);
+               DrawContour(context, x1, y1, x2, y2, context->color_rgba[index], 0xFFFFFF00, context->styleflags[iplot-1]);
                }
             }
 
          else if ( context->styleflags[iplot-1] == 3 )
             {
             /* 2d contour plot */
-	      DrawContour(&gse_context, x1, y1, x2, y2, context->stylecolor1[iplot-1], 0xFFFFFF00, context->styleflags[iplot-1]);
+	      DrawContour(context, x1, y1, x2, y2, context->stylecolor1[iplot-1], 0xFFFFFF00, context->styleflags[iplot-1]);
             }
 
          else if ( context->styleflags[iplot-1] == 7 )
             {
             /* 2d contour plot */
-	      DrawContour(&gse_context, x1, y1, x2, y2, context->color_rgba[3], 0xFFFFFF00, context->styleflags[iplot-1]);
+	      DrawContour(context, x1, y1, x2, y2, context->color_rgba[3], 0xFFFFFF00, context->styleflags[iplot-1]);
             }
 
          else if ( context->styleflags[iplot-1] == 2 || context->styleflags[iplot-1] == 4 )
@@ -485,14 +485,14 @@ void DrawLegend (struct gse_ctx *context)
             if ( (pchar = strchr(color_string, context->stylechar1[iplot-1])) != NULL )
                {
                index = pchar - &color_string[0];
-               DrawContour(&gse_context, x1, y1, x2, y2, context->color_rgba[index], context->contourcolors[icontour-1], context->styleflags[iplot-1]);
+               DrawContour(context, x1, y1, x2, y2, context->color_rgba[index], context->contourcolors[icontour-1], context->styleflags[iplot-1]);
                }
             }
 
          else if ( context->styleflags[iplot-1] == 5 || context->styleflags[iplot-1] == 6 )
             {
             /* 3d contour plot */
-	      DrawContour(&gse_context, x1, y1, x2, y2, context->stylecolor1[iplot-1], context->contourcolors[icontour-1], context->styleflags[iplot-1]);
+	      DrawContour(context, x1, y1, x2, y2, context->stylecolor1[iplot-1], context->contourcolors[icontour-1], context->styleflags[iplot-1]);
             }
          }
 
@@ -503,7 +503,7 @@ void DrawLegend (struct gse_ctx *context)
          y1 = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
          x2 = xanchor_symbol + 60.0;
          y2 = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-         DrawColorPlot(&gse_context, x1, y1, x2, y2);                                            /* 2d color plot */
+         DrawColorPlot(context, x1, y1, x2, y2);                                            /* 2d color plot */
          }
 
 
