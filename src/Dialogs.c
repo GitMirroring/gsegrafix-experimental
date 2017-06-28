@@ -116,31 +116,28 @@ RequestDialog ( const char *prompt_str, const char *text_str,
 void ErrorDialog ( const char *message_str )
    {
    /* Declare variables */
-   GtkWindow *dialog_error;
-   GtkVBox *vbox, *hbox;
-   GtkHButtonBox *hbuttonbox;
+   GtkWidget *dialog_error;
+   GtkWidget *hbox;
    GtkWidget *image;
    GtkLabel *label;
    GtkAccelGroup *accel_group;
-   GtkButton *ok_button;
 
 
    /* Create dialog box */
-   dialog_error = g_object_new(GTK_TYPE_WINDOW,
-                               "title", "Error",
-                               "window-position", GTK_WIN_POS_CENTER,
-                               "resizable", FALSE,
-                               "border-width", 12,
-                               NULL);
+  dialog_error = gtk_dialog_new_with_buttons (_("Error"),
+						NULL,
+						GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
+						_("_OK"),   GTK_RESPONSE_ACCEPT,
+						NULL);
 
+  g_object_set (dialog_error,
+		"window-position", GTK_WIN_POS_CENTER,
+		"resizable", FALSE,
+		"border-width", 12,
+		NULL);
 
    /* Create packing boxes */
-   vbox  = g_object_new(GTK_TYPE_VBOX, "spacing", 18, NULL);
    hbox  = g_object_new(GTK_TYPE_HBOX, "spacing", 18, NULL);
-   hbuttonbox = g_object_new(GTK_TYPE_HBUTTON_BOX,
-                             "layout-style", GTK_BUTTONBOX_END,
-                             NULL);
-
 
    /* Create image */
    image = gtk_image_new_from_stock(GTK_STOCK_DIALOG_ERROR,
@@ -158,43 +155,20 @@ void ErrorDialog ( const char *message_str )
    gtk_box_pack_start_defaults(GTK_BOX(hbox), GTK_WIDGET(label));
 
 
-   /* Create buttons */
-   ok_button = g_object_new(GTK_TYPE_BUTTON,
-                            "label", GTK_STOCK_OK,
-                            "use-stock", TRUE,
-                            NULL);
+   GtkWidget *content_area =
+     gtk_dialog_get_content_area (GTK_DIALOG (dialog_error));
 
+   gtk_widget_show_all (hbox);
+   gtk_container_add (GTK_CONTAINER(content_area), GTK_WIDGET(hbox));
 
-   /* Add buttons to hbuttonbox */
-   gtk_box_pack_end(GTK_BOX(hbuttonbox), GTK_WIDGET(ok_button), FALSE, FALSE, 0);
-
-
-   /* Add hbox and hbutton box to vbox; add vbox to window */
-   gtk_container_add(GTK_CONTAINER(vbox), GTK_WIDGET(hbox));
-   gtk_container_add(GTK_CONTAINER(vbox), GTK_WIDGET(hbuttonbox));
-   gtk_container_add(GTK_CONTAINER(dialog_error), GTK_WIDGET(vbox));
 
 
    /* Add accelerator key */
    accel_group = gtk_accel_group_new();
-   gtk_window_add_accel_group(dialog_error, accel_group);
+   gtk_window_add_accel_group(GTK_WINDOW (dialog_error), accel_group);
 
-
-   /* Connect signal handlers */
-   g_signal_connect(ok_button, "clicked", G_CALLBACK(gtk_main_quit), NULL);
-   g_signal_connect_swapped(ok_button, "clicked", G_CALLBACK(gtk_widget_destroy), dialog_error);
-
-   g_signal_connect(dialog_error, "delete-event", G_CALLBACK(gtk_main_quit), NULL);
-
-
-   /* Show dialog */
-   gtk_widget_grab_focus(GTK_WIDGET(ok_button));
-   gtk_widget_show_all(GTK_WIDGET(dialog_error));
-   gtk_window_present(dialog_error);
-
-   gtk_main();
-
-   return;
+   gtk_dialog_run (GTK_DIALOG (dialog_error));
+   gtk_widget_destroy (dialog_error);
    }
 
 
