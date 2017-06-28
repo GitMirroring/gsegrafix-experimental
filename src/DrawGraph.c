@@ -80,7 +80,7 @@ DrawGraph (struct gse_ctx *context)
          PlotEllipses(context);
          }
       PlotLines();
-      PlotSymbols();
+      PlotSymbols(context);
       DrawTickLabels2d(context);
       DrawTickLabelsLog();
       DrawAxisLabels();
@@ -110,7 +110,7 @@ DrawGraph (struct gse_ctx *context)
       DrawLabels3d();
       PlotData3d();
       PlotLines();
-      PlotSymbols();
+      PlotSymbols(context);
       DrawLegend();
       DrawText();
       DrawImage();

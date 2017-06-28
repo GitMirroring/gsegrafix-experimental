@@ -169,7 +169,7 @@ void ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double
          PlotEllipses(context);
          }
       PlotLines();
-      PlotSymbols();
+      PlotSymbols(context);
       DrawTickLabels2d(context);
       DrawTickLabelsLog();
       DrawAxisLabels();

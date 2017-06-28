@@ -349,7 +349,7 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
             PlotEllipses(context);
             }
          PlotLines();
-         PlotSymbols();
+         PlotSymbols(context);
          DrawTickLabels2d(context);
          DrawTickLabelsLog();
          DrawAxisLabels();
@@ -401,7 +401,7 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
          DrawLabels3d();
          PlotData3d();
          PlotLines();
-         PlotSymbols();
+         PlotSymbols(context);
          DrawLegend();
          DrawText();
          DrawImage();
@@ -489,7 +489,7 @@ ViewRotateCallback (GtkEntry *entry_box, gpointer ud)
          DrawLabels3d();
          PlotData3d();
          PlotLines();
-         PlotSymbols();
+         PlotSymbols(context);
          DrawLegend();
          DrawText();
          DrawImage();

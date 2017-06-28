@@ -524,7 +524,7 @@ void PolarPlot (struct gse_ctx *context)
 
    /* Plot specified lines and symbols */
    PlotLines();
-   PlotSymbols();
+   PlotSymbols(context);
 
 
    /* Draw r tick-mark labels on translucent rectangles */
