@@ -217,7 +217,7 @@ void PolarPlot (struct gse_ctx *context)
                             "width_pixels", 1,
                             NULL);
 
-      DrawTickMarks("linear", context->minor_ticks_flag, 1,
+      DrawTickMarks(&gse_context, "linear", context->minor_ticks_flag, 1,
                     xorigin, yorigin, xorigin + radius*cos(45.0*deg2rad), yorigin - radius*sin(theta),
                     context->p_ticklabels->nyvalues, &context->p_ticklabels->yvalues[0],
                     context->p_ticklabels->yoffset1, context->p_ticklabels->yoffset2,

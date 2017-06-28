@@ -160,7 +160,7 @@ void ContourPlot2d ( int iplot, int icontour, int xindex, int yindex, int zindex
             /* Draw tick marks and tick-mark labels */
             if ( strcmp(gse_context.p_plot_param->z_tick_marks, "on") == 0 )
                {
-               DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
+		 DrawTickMarks(&gse_context, "linear", gse_context.minor_ticks_flag, 0,
                              x2_bar + 8.0 + gse_context.tick_major, y1_bar, x2_bar + 8.0 + gse_context.tick_major, y2_bar,
                              gse_context.p_ticklabels->nzvalues, &gse_context.p_ticklabels->zvalues[0],
                              gse_context.p_ticklabels->zoffset1, gse_context.p_ticklabels->zoffset2,

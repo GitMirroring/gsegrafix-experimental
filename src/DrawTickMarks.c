@@ -30,8 +30,7 @@
 #include <math.h>
 #include "gsegraf.h"
 
-
-void DrawTickMarks ( char *axis_type, int minor_ticks_flag, int center_flag,
+void DrawTickMarks (struct gse_ctx *context, char *axis_type, int minor_ticks_flag, int center_flag,
                      double x1_screen, double y1_screen, double x2_screen, double y2_screen,
                      int nticks, double *tick_values, double offset1, double offset2,
                      double tick_angle )
@@ -84,21 +83,21 @@ void DrawTickMarks ( char *axis_type, int minor_ticks_flag, int center_flag,
          {
          points->coords[0] = x1_screen + (tick_values[i-1] - axis_min)*xscale;
          points->coords[1] = y1_screen + (tick_values[i-1] - axis_min)*yscale;
-         points->coords[2] = points->coords[0] + gse_context.tick_major*cos(tick_angle);
-         points->coords[3] = points->coords[1] + gse_context.tick_major*sin(tick_angle);
+         points->coords[2] = points->coords[0] + context->tick_major*cos(tick_angle);
+         points->coords[3] = points->coords[1] + context->tick_major*sin(tick_angle);
 
          if ( center_flag == 1 )
             {
-            points->coords[0] = points->coords[0] - 0.5*gse_context.tick_major*cos(tick_angle);
-            points->coords[1] = points->coords[1] - 0.5*gse_context.tick_major*sin(tick_angle);
-            points->coords[2] = points->coords[2] - 0.5*gse_context.tick_major*cos(tick_angle);
-            points->coords[3] = points->coords[3] - 0.5*gse_context.tick_major*sin(tick_angle);
+            points->coords[0] = points->coords[0] - 0.5*context->tick_major*cos(tick_angle);
+            points->coords[1] = points->coords[1] - 0.5*context->tick_major*sin(tick_angle);
+            points->coords[2] = points->coords[2] - 0.5*context->tick_major*cos(tick_angle);
+            points->coords[3] = points->coords[3] - 0.5*context->tick_major*sin(tick_angle);
             }
 
-         line = gnome_canvas_item_new(gse_context.group,
+         line = gnome_canvas_item_new(context->group,
                                       GNOME_TYPE_CANVAS_LINE,
                                       "points", points,
-                                      "fill_color_rgba", gse_context.canvas_fg_color,
+                                      "fill_color_rgba", context->canvas_fg_color,
                                       "width_pixels", 1,
                                       NULL);
          }
@@ -115,21 +114,21 @@ void DrawTickMarks ( char *axis_type, int minor_ticks_flag, int center_flag,
                {
                points->coords[0] = x1_tick + j*minor_increment*xscale;
                points->coords[1] = y1_tick + j*minor_increment*yscale;
-               points->coords[2] = points->coords[0] + gse_context.tick_minor*cos(tick_angle);
-               points->coords[3] = points->coords[1] + gse_context.tick_minor*sin(tick_angle);
+               points->coords[2] = points->coords[0] + context->tick_minor*cos(tick_angle);
+               points->coords[3] = points->coords[1] + context->tick_minor*sin(tick_angle);
 
                if ( center_flag == 1 )
                   {
-                  points->coords[0] = points->coords[0] - 0.5*gse_context.tick_minor*cos(tick_angle);
-                  points->coords[1] = points->coords[1] - 0.5*gse_context.tick_minor*sin(tick_angle);
-                  points->coords[2] = points->coords[2] - 0.5*gse_context.tick_minor*cos(tick_angle);
-                  points->coords[3] = points->coords[3] - 0.5*gse_context.tick_minor*sin(tick_angle);
+                  points->coords[0] = points->coords[0] - 0.5*context->tick_minor*cos(tick_angle);
+                  points->coords[1] = points->coords[1] - 0.5*context->tick_minor*sin(tick_angle);
+                  points->coords[2] = points->coords[2] - 0.5*context->tick_minor*cos(tick_angle);
+                  points->coords[3] = points->coords[3] - 0.5*context->tick_minor*sin(tick_angle);
                   }
 
-               line = gnome_canvas_item_new(gse_context.group,
+               line = gnome_canvas_item_new(context->group,
                                             GNOME_TYPE_CANVAS_LINE,
                                             "points", points,
-                                            "fill_color_rgba", gse_context.canvas_fg_color,
+                                            "fill_color_rgba", context->canvas_fg_color,
                                             "width_pixels", 1,
                                             NULL);
                }
@@ -146,21 +145,21 @@ void DrawTickMarks ( char *axis_type, int minor_ticks_flag, int center_flag,
                {
                points->coords[0] = x1_screen + (offset1 - j*minor_increment)*xscale;
                points->coords[1] = y1_screen + (offset1 - j*minor_increment)*yscale;
-               points->coords[2] = points->coords[0] + gse_context.tick_minor*cos(tick_angle);
-               points->coords[3] = points->coords[1] + gse_context.tick_minor*sin(tick_angle);
+               points->coords[2] = points->coords[0] + context->tick_minor*cos(tick_angle);
+               points->coords[3] = points->coords[1] + context->tick_minor*sin(tick_angle);
 
                if ( center_flag == 1 )
                   {
-                  points->coords[0] = points->coords[0] - 0.5*gse_context.tick_minor*cos(tick_angle);
-                  points->coords[1] = points->coords[1] - 0.5*gse_context.tick_minor*sin(tick_angle);
-                  points->coords[2] = points->coords[2] - 0.5*gse_context.tick_minor*cos(tick_angle);
-                  points->coords[3] = points->coords[3] - 0.5*gse_context.tick_minor*sin(tick_angle);
+                  points->coords[0] = points->coords[0] - 0.5*context->tick_minor*cos(tick_angle);
+                  points->coords[1] = points->coords[1] - 0.5*context->tick_minor*sin(tick_angle);
+                  points->coords[2] = points->coords[2] - 0.5*context->tick_minor*cos(tick_angle);
+                  points->coords[3] = points->coords[3] - 0.5*context->tick_minor*sin(tick_angle);
                   }
 
-               line = gnome_canvas_item_new(gse_context.group,
+               line = gnome_canvas_item_new(context->group,
                                             GNOME_TYPE_CANVAS_LINE,
                                             "points", points,
-                                            "fill_color_rgba", gse_context.canvas_fg_color,
+                                            "fill_color_rgba", context->canvas_fg_color,
                                             "width_pixels", 1,
                                             NULL);
                }
@@ -173,21 +172,21 @@ void DrawTickMarks ( char *axis_type, int minor_ticks_flag, int center_flag,
                {
                points->coords[0] = x2_screen - (offset2 - j*minor_increment)*xscale;
                points->coords[1] = y2_screen - (offset2 - j*minor_increment)*yscale;
-               points->coords[2] = points->coords[0] + gse_context.tick_minor*cos(tick_angle);
-               points->coords[3] = points->coords[1] + gse_context.tick_minor*sin(tick_angle);
+               points->coords[2] = points->coords[0] + context->tick_minor*cos(tick_angle);
+               points->coords[3] = points->coords[1] + context->tick_minor*sin(tick_angle);
 
                if ( center_flag == 1 )
                   {
-                  points->coords[0] = points->coords[0] - 0.5*gse_context.tick_minor*cos(tick_angle);
-                  points->coords[1] = points->coords[1] - 0.5*gse_context.tick_minor*sin(tick_angle);
-                  points->coords[2] = points->coords[2] - 0.5*gse_context.tick_minor*cos(tick_angle);
-                  points->coords[3] = points->coords[3] - 0.5*gse_context.tick_minor*sin(tick_angle);
+                  points->coords[0] = points->coords[0] - 0.5*context->tick_minor*cos(tick_angle);
+                  points->coords[1] = points->coords[1] - 0.5*context->tick_minor*sin(tick_angle);
+                  points->coords[2] = points->coords[2] - 0.5*context->tick_minor*cos(tick_angle);
+                  points->coords[3] = points->coords[3] - 0.5*context->tick_minor*sin(tick_angle);
                   }
 
-               line = gnome_canvas_item_new(gse_context.group,
+               line = gnome_canvas_item_new(context->group,
                                             GNOME_TYPE_CANVAS_LINE,
                                             "points", points,
-                                            "fill_color_rgba", gse_context.canvas_fg_color,
+                                            "fill_color_rgba", context->canvas_fg_color,
                                             "width_pixels", 1,
                                             NULL);
                }
@@ -214,21 +213,21 @@ void DrawTickMarks ( char *axis_type, int minor_ticks_flag, int center_flag,
          {
          points->coords[0] = x1_screen + (i - 1)*xscale;
          points->coords[1] = y1_screen + (i - 1)*yscale;
-         points->coords[2] = points->coords[0] + gse_context.tick_major*cos(tick_angle);
-         points->coords[3] = points->coords[1] + gse_context.tick_major*sin(tick_angle);
+         points->coords[2] = points->coords[0] + context->tick_major*cos(tick_angle);
+         points->coords[3] = points->coords[1] + context->tick_major*sin(tick_angle);
 
          if ( center_flag == 1 )
             {
-            points->coords[0] = points->coords[0] - 0.5*gse_context.tick_major*cos(tick_angle);
-            points->coords[1] = points->coords[1] - 0.5*gse_context.tick_major*sin(tick_angle);
-            points->coords[2] = points->coords[2] - 0.5*gse_context.tick_major*cos(tick_angle);
-            points->coords[3] = points->coords[3] - 0.5*gse_context.tick_major*sin(tick_angle);
+            points->coords[0] = points->coords[0] - 0.5*context->tick_major*cos(tick_angle);
+            points->coords[1] = points->coords[1] - 0.5*context->tick_major*sin(tick_angle);
+            points->coords[2] = points->coords[2] - 0.5*context->tick_major*cos(tick_angle);
+            points->coords[3] = points->coords[3] - 0.5*context->tick_major*sin(tick_angle);
             }
 
-         line = gnome_canvas_item_new(gse_context.group,
+         line = gnome_canvas_item_new(context->group,
                                       GNOME_TYPE_CANVAS_LINE,
                                       "points", points,
-                                      "fill_color_rgba", gse_context.canvas_fg_color,
+                                      "fill_color_rgba", context->canvas_fg_color,
                                       "width_pixels", 1,
                                       NULL);
          }
@@ -244,21 +243,21 @@ void DrawTickMarks ( char *axis_type, int minor_ticks_flag, int center_flag,
                {
                points->coords[0] = x1_tick + log10((double) j)*xscale;
                points->coords[1] = y1_tick + log10((double) j)*yscale;
-               points->coords[2] = points->coords[0] + gse_context.tick_minor*cos(tick_angle);
-               points->coords[3] = points->coords[1] + gse_context.tick_minor*sin(tick_angle);
+               points->coords[2] = points->coords[0] + context->tick_minor*cos(tick_angle);
+               points->coords[3] = points->coords[1] + context->tick_minor*sin(tick_angle);
 
                if ( center_flag == 1 )
                   {
-                  points->coords[0] = points->coords[0] - 0.5*gse_context.tick_minor*cos(tick_angle);
-                  points->coords[1] = points->coords[1] - 0.5*gse_context.tick_minor*sin(tick_angle);
-                  points->coords[2] = points->coords[2] - 0.5*gse_context.tick_minor*cos(tick_angle);
-                  points->coords[3] = points->coords[3] - 0.5*gse_context.tick_minor*sin(tick_angle);
+                  points->coords[0] = points->coords[0] - 0.5*context->tick_minor*cos(tick_angle);
+                  points->coords[1] = points->coords[1] - 0.5*context->tick_minor*sin(tick_angle);
+                  points->coords[2] = points->coords[2] - 0.5*context->tick_minor*cos(tick_angle);
+                  points->coords[3] = points->coords[3] - 0.5*context->tick_minor*sin(tick_angle);
                   }
 
-               line = gnome_canvas_item_new(gse_context.group,
+               line = gnome_canvas_item_new(context->group,
                                             GNOME_TYPE_CANVAS_LINE,
                                             "points", points,
-                                            "fill_color_rgba", gse_context.canvas_fg_color,
+                                            "fill_color_rgba", context->canvas_fg_color,
                                             "width_pixels", 1,
                                             NULL);
                }
