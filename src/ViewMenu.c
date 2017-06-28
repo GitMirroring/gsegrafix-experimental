@@ -88,21 +88,21 @@ ViewAxesHandler (struct gse_ctx *context)
 
 
   /* Get old axis data */
-  nxvalues = context->p_ticklabels->nxvalues;
-  nyvalues = context->p_ticklabels->nyvalues;
-  nzvalues = context->p_ticklabels->nzvalues;
-  xmin = context->p_ticklabels->xvalues[0];
-  xmax = context->p_ticklabels->xvalues[nxvalues-1];
-  ymin = context->p_ticklabels->yvalues[0];
-  ymax = context->p_ticklabels->yvalues[nyvalues-1];
-  zmin = context->p_ticklabels->zvalues[0];
-  zmax = context->p_ticklabels->zvalues[nzvalues-1];
-  xmin = xmin - context->p_ticklabels->xoffset1;
-  xmax = xmax + context->p_ticklabels->xoffset2;
-  ymin = ymin - context->p_ticklabels->yoffset1;
-  ymax = ymax + context->p_ticklabels->yoffset2;
-  zmin = zmin - context->p_ticklabels->zoffset1;
-  zmax = zmax + context->p_ticklabels->zoffset2;
+  nxvalues = context->ticklabels.nxvalues;
+  nyvalues = context->ticklabels.nyvalues;
+  nzvalues = context->ticklabels.nzvalues;
+  xmin = context->ticklabels.xvalues[0];
+  xmax = context->ticklabels.xvalues[nxvalues-1];
+  ymin = context->ticklabels.yvalues[0];
+  ymax = context->ticklabels.yvalues[nyvalues-1];
+  zmin = context->ticklabels.zvalues[0];
+  zmax = context->ticklabels.zvalues[nzvalues-1];
+  xmin = xmin - context->ticklabels.xoffset1;
+  xmax = xmax + context->ticklabels.xoffset2;
+  ymin = ymin - context->ticklabels.yoffset1;
+  ymax = ymax + context->ticklabels.yoffset2;
+  zmin = zmin - context->ticklabels.zoffset1;
+  zmax = zmax + context->ticklabels.zoffset2;
 
 
   /* Get axis-data string */
@@ -587,21 +587,21 @@ ViewLabelCallback (struct gse_ctx *context, int inc)
 
 
    /* Get axis minimum and maximum values */
-   nxvalues = context->p_ticklabels->nxvalues;
-   nyvalues = context->p_ticklabels->nyvalues;
-   nzvalues = context->p_ticklabels->nzvalues;
-   xmin = context->p_ticklabels->xvalues[0];
-   xmax = context->p_ticklabels->xvalues[nxvalues-1];
-   ymin = context->p_ticklabels->yvalues[0];
-   ymax = context->p_ticklabels->yvalues[nyvalues-1];
-   zmin = context->p_ticklabels->zvalues[0];
-   zmax = context->p_ticklabels->zvalues[nzvalues-1];
-   xmin = xmin - context->p_ticklabels->xoffset1;
-   xmax = xmax + context->p_ticklabels->xoffset2;
-   ymin = ymin - context->p_ticklabels->yoffset1;
-   ymax = ymax + context->p_ticklabels->yoffset2;
-   zmin = zmin - context->p_ticklabels->zoffset1;
-   zmax = zmax + context->p_ticklabels->zoffset2;
+   nxvalues = context->ticklabels.nxvalues;
+   nyvalues = context->ticklabels.nyvalues;
+   nzvalues = context->ticklabels.nzvalues;
+   xmin = context->ticklabels.xvalues[0];
+   xmax = context->ticklabels.xvalues[nxvalues-1];
+   ymin = context->ticklabels.yvalues[0];
+   ymax = context->ticklabels.yvalues[nyvalues-1];
+   zmin = context->ticklabels.zvalues[0];
+   zmax = context->ticklabels.zvalues[nzvalues-1];
+   xmin = xmin - context->ticklabels.xoffset1;
+   xmax = xmax + context->ticklabels.xoffset2;
+   ymin = ymin - context->ticklabels.yoffset1;
+   ymax = ymax + context->ticklabels.yoffset2;
+   zmin = zmin - context->ticklabels.zoffset1;
+   zmax = zmax + context->ticklabels.zoffset2;
    xscale = (x2_box - x1_box)/(xmax - xmin);
    yscale = (y2_box - y1_box)/(ymax - ymin);
 
@@ -823,53 +823,53 @@ ViewCoordsDisplayCallback (struct gse_ctx *context, int inc )
       /* Get axis minimum and maximum values for 2d rectangular coordinates */
       if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
          {
-         nxvalues = context->p_ticklabels->nxvalues;
-         xmin = context->p_ticklabels->xvalues[0];
-         xmax = context->p_ticklabels->xvalues[nxvalues-1];
-         nyvalues = context->p_ticklabels->nyvalues;
-         ymin = context->p_ticklabels->yvalues[0];
-         ymax = context->p_ticklabels->yvalues[nyvalues-1];
-         xmin = xmin - context->p_ticklabels->xoffset1;
-         xmax = xmax + context->p_ticklabels->xoffset2;
-         ymin = ymin - context->p_ticklabels->yoffset1;
-         ymax = ymax + context->p_ticklabels->yoffset2;
+         nxvalues = context->ticklabels.nxvalues;
+         xmin = context->ticklabels.xvalues[0];
+         xmax = context->ticklabels.xvalues[nxvalues-1];
+         nyvalues = context->ticklabels.nyvalues;
+         ymin = context->ticklabels.yvalues[0];
+         ymax = context->ticklabels.yvalues[nyvalues-1];
+         xmin = xmin - context->ticklabels.xoffset1;
+         xmax = xmax + context->ticklabels.xoffset2;
+         ymin = ymin - context->ticklabels.yoffset1;
+         ymax = ymax + context->ticklabels.yoffset2;
          }
 
       else if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
          {
-         nxvalues = context->p_ticklabels->nxvalues;
-         xmin = floor(context->p_ticklabels->xvalues[0]);
-         xmax = ceil(context->p_ticklabels->xvalues[nxvalues-1]);
+         nxvalues = context->ticklabels.nxvalues;
+         xmin = floor(context->ticklabels.xvalues[0]);
+         xmax = ceil(context->ticklabels.xvalues[nxvalues-1]);
          nxvalues = roundint(xmax - xmin + 1.0);
-         nyvalues = context->p_ticklabels->nyvalues;
-         ymin = context->p_ticklabels->yvalues[0];
-         ymax = context->p_ticklabels->yvalues[nyvalues-1];
-         ymin = ymin - context->p_ticklabels->yoffset1;
-         ymax = ymax + context->p_ticklabels->yoffset2;
+         nyvalues = context->ticklabels.nyvalues;
+         ymin = context->ticklabels.yvalues[0];
+         ymax = context->ticklabels.yvalues[nyvalues-1];
+         ymin = ymin - context->ticklabels.yoffset1;
+         ymax = ymax + context->ticklabels.yoffset2;
          }
 
       else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
          {
-         nxvalues = context->p_ticklabels->nxvalues;
-         xmin = context->p_ticklabels->xvalues[0];
-         xmax = context->p_ticklabels->xvalues[nxvalues-1];
-         nyvalues = context->p_ticklabels->nyvalues;
-         ymin = floor(context->p_ticklabels->yvalues[0]);
-         ymax = ceil(context->p_ticklabels->yvalues[nyvalues-1]);
+         nxvalues = context->ticklabels.nxvalues;
+         xmin = context->ticklabels.xvalues[0];
+         xmax = context->ticklabels.xvalues[nxvalues-1];
+         nyvalues = context->ticklabels.nyvalues;
+         ymin = floor(context->ticklabels.yvalues[0]);
+         ymax = ceil(context->ticklabels.yvalues[nyvalues-1]);
          nyvalues = roundint(ymax - ymin + 1.0);
-         xmin = xmin - context->p_ticklabels->xoffset1;
-         xmax = xmax + context->p_ticklabels->xoffset2;
+         xmin = xmin - context->ticklabels.xoffset1;
+         xmax = xmax + context->ticklabels.xoffset2;
          }
 
       else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
          {
-         nxvalues = context->p_ticklabels->nxvalues;
-         xmin = floor(context->p_ticklabels->xvalues[0]);
-         xmax = ceil(context->p_ticklabels->xvalues[nxvalues-1]);
+         nxvalues = context->ticklabels.nxvalues;
+         xmin = floor(context->ticklabels.xvalues[0]);
+         xmax = ceil(context->ticklabels.xvalues[nxvalues-1]);
          nxvalues = roundint(xmax - xmin + 1.0);
-         nyvalues = context->p_ticklabels->nyvalues;
-         ymin = floor(context->p_ticklabels->yvalues[0]);
-         ymax = ceil(context->p_ticklabels->yvalues[nyvalues-1]);
+         nyvalues = context->ticklabels.nyvalues;
+         ymin = floor(context->ticklabels.yvalues[0]);
+         ymax = ceil(context->ticklabels.yvalues[nyvalues-1]);
          nyvalues = roundint(ymax - ymin + 1.0);
          }
 
@@ -881,11 +881,11 @@ ViewCoordsDisplayCallback (struct gse_ctx *context, int inc )
    else if ( context->flag_polar == 1 )
       {
       /* Get axis minimum and maximum values for polar coordinates */
-      nyvalues = context->p_ticklabels->nyvalues;
-      rmin = context->p_ticklabels->yvalues[0];
-      rmax = context->p_ticklabels->yvalues[nyvalues-1];
-      rmin = rmin - context->p_ticklabels->yoffset1;
-      rmax = rmax + context->p_ticklabels->yoffset2;
+      nyvalues = context->ticklabels.nyvalues;
+      rmin = context->ticklabels.yvalues[0];
+      rmax = context->ticklabels.yvalues[nyvalues-1];
+      rmin = rmin - context->ticklabels.yoffset1;
+      rmax = rmax + context->ticklabels.yoffset2;
       rscale = radius/(rmax - rmin);
       }
 

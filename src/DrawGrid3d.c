@@ -71,10 +71,10 @@ void DrawGrid3d (struct gse_ctx *context)
       y1 = origin[2] - axis2[2];
       x2 = origin[1] + axis1[1] + axis2[1];
       y2 = origin[2] - axis1[2] - axis2[2];
-      nticks = context->p_ticklabels->nxvalues;
-      tickvalues = &context->p_ticklabels->xvalues[0];
-      offset1 = context->p_ticklabels->xoffset1;
-      offset2 = context->p_ticklabels->xoffset2;
+      nticks = context->ticklabels.nxvalues;
+      tickvalues = &context->ticklabels.xvalues[0];
+      offset1 = context->ticklabels.xoffset1;
+      offset2 = context->ticklabels.xoffset2;
       }
 
    else if ( quadrant == 2 )
@@ -83,10 +83,10 @@ void DrawGrid3d (struct gse_ctx *context)
       y1 = origin[2] - axis2[2];
       x2 = origin[1] + axis1[1] + axis2[1];
       y2 = origin[2] - axis1[2] - axis2[2];
-      nticks = context->p_ticklabels->nyvalues;
-      tickvalues = &context->p_ticklabels->yvalues[0];
-      offset1 = context->p_ticklabels->yoffset1;
-      offset2 = context->p_ticklabels->yoffset2;
+      nticks = context->ticklabels.nyvalues;
+      tickvalues = &context->ticklabels.yvalues[0];
+      offset1 = context->ticklabels.yoffset1;
+      offset2 = context->ticklabels.yoffset2;
       }
 
    else if ( quadrant == 3 )
@@ -95,10 +95,10 @@ void DrawGrid3d (struct gse_ctx *context)
       y1 = origin[2] - axis1[2] - axis2[2];
       x2 = origin[1] + axis2[1];
       y2 = origin[2] - axis2[2];
-      nticks = context->p_ticklabels->nxvalues;
-      tickvalues = &context->p_ticklabels->xvalues[0];
-      offset1 = context->p_ticklabels->xoffset1;
-      offset2 = context->p_ticklabels->xoffset2;
+      nticks = context->ticklabels.nxvalues;
+      tickvalues = &context->ticklabels.xvalues[0];
+      offset1 = context->ticklabels.xoffset1;
+      offset2 = context->ticklabels.xoffset2;
       }
 
    else if ( quadrant == 4 )
@@ -107,10 +107,10 @@ void DrawGrid3d (struct gse_ctx *context)
       y1 = origin[2] - axis1[2] - axis2[2];
       x2 = origin[1] + axis2[1];
       y2 = origin[2] - axis2[2];
-      nticks = context->p_ticklabels->nyvalues;
-      tickvalues = &context->p_ticklabels->yvalues[0];
-      offset1 = context->p_ticklabels->yoffset1;
-      offset2 = context->p_ticklabels->yoffset2;
+      nticks = context->ticklabels.nyvalues;
+      tickvalues = &context->ticklabels.yvalues[0];
+      offset1 = context->ticklabels.yoffset1;
+      offset2 = context->ticklabels.yoffset2;
       }
 
 
@@ -151,10 +151,10 @@ void DrawGrid3d (struct gse_ctx *context)
       y1 = origin[2] - axis1[2];
       x2 = origin[1] + axis1[1] + axis2[1];
       y2 = origin[2] - axis1[2] - axis2[2];
-      nticks = context->p_ticklabels->nyvalues;
-      tickvalues = &context->p_ticklabels->yvalues[0];
-      offset1 = context->p_ticklabels->yoffset1;
-      offset2 = context->p_ticklabels->yoffset2;
+      nticks = context->ticklabels.nyvalues;
+      tickvalues = &context->ticklabels.yvalues[0];
+      offset1 = context->ticklabels.yoffset1;
+      offset2 = context->ticklabels.yoffset2;
       }
 
    else if ( quadrant == 2 )
@@ -163,10 +163,10 @@ void DrawGrid3d (struct gse_ctx *context)
       y1 = origin[2] - axis1[2] - axis2[2];
       x2 = origin[1] + axis1[1];
       y2 = origin[2] - axis1[2];
-      nticks = context->p_ticklabels->nxvalues;
-      tickvalues = &context->p_ticklabels->xvalues[0];
-      offset1 = context->p_ticklabels->xoffset1;
-      offset2 = context->p_ticklabels->xoffset2;
+      nticks = context->ticklabels.nxvalues;
+      tickvalues = &context->ticklabels.xvalues[0];
+      offset1 = context->ticklabels.xoffset1;
+      offset2 = context->ticklabels.xoffset2;
       }
 
    else if ( quadrant == 3 )
@@ -175,10 +175,10 @@ void DrawGrid3d (struct gse_ctx *context)
       y1 = origin[2] - axis1[2] - axis2[2];
       x2 = origin[1] + axis1[1];
       y2 = origin[2] - axis1[2];
-      nticks = context->p_ticklabels->nyvalues;
-      tickvalues = &context->p_ticklabels->yvalues[0];
-      offset1 = context->p_ticklabels->yoffset1;
-      offset2 = context->p_ticklabels->yoffset2;
+      nticks = context->ticklabels.nyvalues;
+      tickvalues = &context->ticklabels.yvalues[0];
+      offset1 = context->ticklabels.yoffset1;
+      offset2 = context->ticklabels.yoffset2;
       }
 
    else if ( quadrant == 4 )
@@ -187,10 +187,10 @@ void DrawGrid3d (struct gse_ctx *context)
       y1 = origin[2] - axis1[2];
       x2 = origin[1] + axis1[1] + axis2[1];
       y2 = origin[2] - axis1[2] - axis2[2];
-      nticks = context->p_ticklabels->nxvalues;
-      tickvalues = &context->p_ticklabels->xvalues[0];
-      offset1 = context->p_ticklabels->xoffset1;
-      offset2 = context->p_ticklabels->xoffset2;
+      nticks = context->ticklabels.nxvalues;
+      tickvalues = &context->ticklabels.xvalues[0];
+      offset1 = context->ticklabels.xoffset1;
+      offset2 = context->ticklabels.xoffset2;
       }
 
 
@@ -237,8 +237,8 @@ void DrawGrid3d (struct gse_ctx *context)
       y4 = origin[2] - axis1[2] - axis3[2];
       DrawGrid(context, "linear",
                x1, y1, x2, y2, x3, y3,
-               context->p_ticklabels->nzvalues, &context->p_ticklabels->zvalues[0],
-               context->p_ticklabels->zoffset1, context->p_ticklabels->zoffset2);
+               context->ticklabels.nzvalues, &context->ticklabels.zvalues[0],
+               context->ticklabels.zoffset1, context->ticklabels.zoffset2);
 
       x1 = origin[1];
       y1 = origin[2];
@@ -250,8 +250,8 @@ void DrawGrid3d (struct gse_ctx *context)
       y4 = origin[2] - axis2[2] - axis3[2];
       DrawGrid(context, "linear",
                x1, y1, x2, y2, x3, y3,
-               context->p_ticklabels->nzvalues, &context->p_ticklabels->zvalues[0],
-               context->p_ticklabels->zoffset1, context->p_ticklabels->zoffset2);
+               context->ticklabels.nzvalues, &context->ticklabels.zvalues[0],
+               context->ticklabels.zoffset1, context->ticklabels.zoffset2);
       }
 
    return;

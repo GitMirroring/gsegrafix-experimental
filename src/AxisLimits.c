@@ -127,15 +127,15 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
 
 
    /* Get old tick-mark label values */
-   nx = context->p_ticklabels->nxvalues;
-   ny = context->p_ticklabels->nyvalues;
-   nz = context->p_ticklabels->nzvalues;
-   x1 = context->p_ticklabels->xvalues[0];
-   x2 = context->p_ticklabels->xvalues[nx-1];
-   y1 = context->p_ticklabels->yvalues[0];
-   y2 = context->p_ticklabels->yvalues[ny-1];
-   z1 = context->p_ticklabels->zvalues[0];
-   z2 = context->p_ticklabels->zvalues[nz-1];
+   nx = context->ticklabels.nxvalues;
+   ny = context->ticklabels.nyvalues;
+   nz = context->ticklabels.nzvalues;
+   x1 = context->ticklabels.xvalues[0];
+   x2 = context->ticklabels.xvalues[nx-1];
+   y1 = context->ticklabels.yvalues[0];
+   y2 = context->ticklabels.yvalues[ny-1];
+   z1 = context->ticklabels.zvalues[0];
+   z2 = context->ticklabels.zvalues[nz-1];
    deltax = (x2 - x1)/(nx - 1.0);
    deltay = (y2 - y1)/(ny - 1.0);
    deltaz = (z2 - z1)/(nz - 1.0);
@@ -153,10 +153,10 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
          {
          nx--;
          x1 = x1 + deltax;
-         context->p_ticklabels->xoffset1 = x1 - context->plot_param.axis_limits[0];
+         context->ticklabels.xoffset1 = x1 - context->plot_param.axis_limits[0];
          }
       else
-         context->p_ticklabels->xoffset1 = 0.0;
+         context->ticklabels.xoffset1 = 0.0;
       }
 
    if ( context->axis_limits[1] == 1 && 
@@ -167,10 +167,10 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
          {
          nx--;
          x2 = x2 - deltax;
-         context->p_ticklabels->xoffset2 = context->plot_param.axis_limits[1] - x2;
+         context->ticklabels.xoffset2 = context->plot_param.axis_limits[1] - x2;
          }
       else
-         context->p_ticklabels->xoffset2 = 0.0;
+         context->ticklabels.xoffset2 = 0.0;
       }
 
    if ( context->axis_limits[2] == 1 &&
@@ -181,10 +181,10 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
          {
          ny--;
          y1 = y1 + deltay;
-         context->p_ticklabels->yoffset1 = y1 - context->plot_param.axis_limits[2];
+         context->ticklabels.yoffset1 = y1 - context->plot_param.axis_limits[2];
          }
       else
-         context->p_ticklabels->yoffset1 = 0.0;
+         context->ticklabels.yoffset1 = 0.0;
       }
 
    if ( context->axis_limits[3] == 1 &&
@@ -195,10 +195,10 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
          {
          ny--;
          y2 = y2 - deltay;
-         context->p_ticklabels->yoffset2 = context->plot_param.axis_limits[3] - y2;
+         context->ticklabels.yoffset2 = context->plot_param.axis_limits[3] - y2;
          }
       else
-         context->p_ticklabels->yoffset2 = 0.0;
+         context->ticklabels.yoffset2 = 0.0;
       }
 
    if ( context->axis_limits[4] == 1 )
@@ -207,10 +207,10 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
          {
          nz--;
          z1 = z1 + deltaz;
-         context->p_ticklabels->zoffset1 = z1 - context->plot_param.axis_limits[4];
+         context->ticklabels.zoffset1 = z1 - context->plot_param.axis_limits[4];
          }
       else
-         context->p_ticklabels->zoffset1 = 0.0;
+         context->ticklabels.zoffset1 = 0.0;
       }
 
    if ( context->axis_limits[5] == 1 )
@@ -219,46 +219,46 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
          {
          nz--;
          z2 = z2 - deltaz;
-         context->p_ticklabels->zoffset2 = context->plot_param.axis_limits[5] - z2;
+         context->ticklabels.zoffset2 = context->plot_param.axis_limits[5] - z2;
          }
       else
-         context->p_ticklabels->zoffset2 = 0.0;
+         context->ticklabels.zoffset2 = 0.0;
       }
 
 
    /* Save new tick-mark label values */
-   context->p_ticklabels->nxvalues = nx;
-   context->p_ticklabels->nyvalues = ny;
-   context->p_ticklabels->nzvalues = nz;
+   context->ticklabels.nxvalues = nx;
+   context->ticklabels.nyvalues = ny;
+   context->ticklabels.nzvalues = nz;
    for ( i=1; i<=nx; i++ )
-      context->p_ticklabels->xvalues[i-1] = x1 + (i - 1)*((x2 - x1)/(nx - 1.0));
+      context->ticklabels.xvalues[i-1] = x1 + (i - 1)*((x2 - x1)/(nx - 1.0));
    for ( i=1; i<=ny; i++ )
-      context->p_ticklabels->yvalues[i-1] = y1 + (i - 1)*((y2 - y1)/(ny - 1.0));
+      context->ticklabels.yvalues[i-1] = y1 + (i - 1)*((y2 - y1)/(ny - 1.0));
    for ( i=1; i<=nz; i++ )
-      context->p_ticklabels->zvalues[i-1] = z1 + (i - 1)*((z2 - z1)/(nz - 1.0));
+      context->ticklabels.zvalues[i-1] = z1 + (i - 1)*((z2 - z1)/(nz - 1.0));
 
 
    /* Save tick-mark reference data */
    if ( flag_ref == 1 )
       {
-      nx = context->p_ticklabels->nxvalues;
-      ny = context->p_ticklabels->nyvalues;
-      nz = context->p_ticklabels->nzvalues;
-      context->p_ticklabels->nxvalues_ref = nx;
-      context->p_ticklabels->nyvalues_ref = ny;
-      context->p_ticklabels->nzvalues_ref = nz;
+      nx = context->ticklabels.nxvalues;
+      ny = context->ticklabels.nyvalues;
+      nz = context->ticklabels.nzvalues;
+      context->ticklabels.nxvalues_ref = nx;
+      context->ticklabels.nyvalues_ref = ny;
+      context->ticklabels.nzvalues_ref = nz;
       for ( i=1; i<=nx; i++ )
-         context->p_ticklabels->xvalues_ref[i-1] = context->p_ticklabels->xvalues[i-1];
+         context->ticklabels.xvalues_ref[i-1] = context->ticklabels.xvalues[i-1];
       for ( i=1; i<=ny; i++ )
-         context->p_ticklabels->yvalues_ref[i-1] = context->p_ticklabels->yvalues[i-1];
+         context->ticklabels.yvalues_ref[i-1] = context->ticklabels.yvalues[i-1];
       for ( i=1; i<=nz; i++ )
-         context->p_ticklabels->zvalues_ref[i-1] = context->p_ticklabels->zvalues[i-1];
-      context->p_ticklabels->xoffset1_ref = context->p_ticklabels->xoffset1;
-      context->p_ticklabels->xoffset2_ref = context->p_ticklabels->xoffset2;
-      context->p_ticklabels->yoffset1_ref = context->p_ticklabels->yoffset1;
-      context->p_ticklabels->yoffset2_ref = context->p_ticklabels->yoffset2;
-      context->p_ticklabels->zoffset1_ref = context->p_ticklabels->zoffset1;
-      context->p_ticklabels->zoffset2_ref = context->p_ticklabels->zoffset2;
+         context->ticklabels.zvalues_ref[i-1] = context->ticklabels.zvalues[i-1];
+      context->ticklabels.xoffset1_ref = context->ticklabels.xoffset1;
+      context->ticklabels.xoffset2_ref = context->ticklabels.xoffset2;
+      context->ticklabels.yoffset1_ref = context->ticklabels.yoffset1;
+      context->ticklabels.yoffset2_ref = context->ticklabels.yoffset2;
+      context->ticklabels.zoffset1_ref = context->ticklabels.zoffset1;
+      context->ticklabels.zoffset2_ref = context->ticklabels.zoffset2;
 
       context->p_plot_param_3d->phi_ref   = context->p_plot_param_3d->phi;
       context->p_plot_param_3d->theta_ref = context->p_plot_param_3d->theta;

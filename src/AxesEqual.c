@@ -55,16 +55,16 @@ void AxesEqual (struct gse_ctx *context, int flag_ref )
 
 
    /* Get initial tick-mark label values */
-   nx = context->p_ticklabels->nxvalues;
-   ny = context->p_ticklabels->nyvalues;
-   xmin = context->p_ticklabels->xvalues[0];
-   xmax = context->p_ticklabels->xvalues[nx-1];
-   ymin = context->p_ticklabels->yvalues[0];
-   ymax = context->p_ticklabels->yvalues[ny-1];
-   xmin = xmin - context->p_ticklabels->xoffset1;
-   xmax = xmax + context->p_ticklabels->xoffset2;
-   ymin = ymin - context->p_ticklabels->yoffset1;
-   ymax = ymax + context->p_ticklabels->yoffset2;
+   nx = context->ticklabels.nxvalues;
+   ny = context->ticklabels.nyvalues;
+   xmin = context->ticklabels.xvalues[0];
+   xmax = context->ticklabels.xvalues[nx-1];
+   ymin = context->ticklabels.yvalues[0];
+   ymax = context->ticklabels.yvalues[ny-1];
+   xmin = xmin - context->ticklabels.xoffset1;
+   xmax = xmax + context->ticklabels.xoffset2;
+   ymin = ymin - context->ticklabels.yoffset1;
+   ymax = ymax + context->ticklabels.yoffset2;
 
 
    /* Get data minimum and maximum values */
@@ -86,11 +86,11 @@ void AxesEqual (struct gse_ctx *context, int flag_ref )
       context->plot_param.axis_limits[0] = x1;
       context->plot_param.axis_limits[1] = x2;
       AxisLimits(context, 0);
-      nx = context->p_ticklabels->nxvalues;
-      xmin = context->p_ticklabels->xvalues[0];
-      xmax = context->p_ticklabels->xvalues[nx-1];
-      xmin = xmin - context->p_ticklabels->xoffset1;
-      xmax = xmax + context->p_ticklabels->xoffset2;
+      nx = context->ticklabels.nxvalues;
+      xmin = context->ticklabels.xvalues[0];
+      xmax = context->ticklabels.xvalues[nx-1];
+      xmin = xmin - context->ticklabels.xoffset1;
+      xmax = xmax + context->ticklabels.xoffset2;
       }
 
 

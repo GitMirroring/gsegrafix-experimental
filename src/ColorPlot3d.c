@@ -55,21 +55,21 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int xindex, int yindex, in
 
 
    /* Get minimum and maximum axis values */
-   nxvalues = context->p_ticklabels->nxvalues;
-   nyvalues = context->p_ticklabels->nyvalues;
-   nzvalues = context->p_ticklabels->nzvalues;
-   xmin = context->p_ticklabels->xvalues[0];
-   xmax = context->p_ticklabels->xvalues[nxvalues-1];
-   ymin = context->p_ticklabels->yvalues[0];
-   ymax = context->p_ticklabels->yvalues[nyvalues-1];
-   zmin = context->p_ticklabels->zvalues[0];
-   zmax = context->p_ticklabels->zvalues[nzvalues-1];
-   xmin = xmin - context->p_ticklabels->xoffset1;
-   xmax = xmax + context->p_ticklabels->xoffset2;
-   ymin = ymin - context->p_ticklabels->yoffset1;
-   ymax = ymax + context->p_ticklabels->yoffset2;
-   zmin = zmin - context->p_ticklabels->zoffset1;
-   zmax = zmax + context->p_ticklabels->zoffset2;
+   nxvalues = context->ticklabels.nxvalues;
+   nyvalues = context->ticklabels.nyvalues;
+   nzvalues = context->ticklabels.nzvalues;
+   xmin = context->ticklabels.xvalues[0];
+   xmax = context->ticklabels.xvalues[nxvalues-1];
+   ymin = context->ticklabels.yvalues[0];
+   ymax = context->ticklabels.yvalues[nyvalues-1];
+   zmin = context->ticklabels.zvalues[0];
+   zmax = context->ticklabels.zvalues[nzvalues-1];
+   xmin = xmin - context->ticklabels.xoffset1;
+   xmax = xmax + context->ticklabels.xoffset2;
+   ymin = ymin - context->ticklabels.yoffset1;
+   ymax = ymax + context->ticklabels.yoffset2;
+   zmin = zmin - context->ticklabels.zoffset1;
+   zmax = zmax + context->ticklabels.zoffset2;
 
 
    /* Calculate axis scale factors */

@@ -66,21 +66,21 @@ void ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double
 
 
    /* Get axis minimum and maximum values */
-   nxvalues = context->p_ticklabels->nxvalues;
-   nyvalues = context->p_ticklabels->nyvalues;
-   nzvalues = context->p_ticklabels->nzvalues;
-   xmin = context->p_ticklabels->xvalues[0];
-   xmax = context->p_ticklabels->xvalues[nxvalues-1];
-   ymin = context->p_ticklabels->yvalues[0];
-   ymax = context->p_ticklabels->yvalues[nyvalues-1];
-   zmin = context->p_ticklabels->zvalues[0];
-   zmax = context->p_ticklabels->zvalues[nzvalues-1];
-   xmin = xmin - context->p_ticklabels->xoffset1;
-   xmax = xmax + context->p_ticklabels->xoffset2;
-   ymin = ymin - context->p_ticklabels->yoffset1;
-   ymax = ymax + context->p_ticklabels->yoffset2;
-   zmin = zmin - context->p_ticklabels->zoffset1;
-   zmax = zmax + context->p_ticklabels->zoffset2;
+   nxvalues = context->ticklabels.nxvalues;
+   nyvalues = context->ticklabels.nyvalues;
+   nzvalues = context->ticklabels.nzvalues;
+   xmin = context->ticklabels.xvalues[0];
+   xmax = context->ticklabels.xvalues[nxvalues-1];
+   ymin = context->ticklabels.yvalues[0];
+   ymax = context->ticklabels.yvalues[nyvalues-1];
+   zmin = context->ticklabels.zvalues[0];
+   zmax = context->ticklabels.zvalues[nzvalues-1];
+   xmin = xmin - context->ticklabels.xoffset1;
+   xmax = xmax + context->ticklabels.xoffset2;
+   ymin = ymin - context->ticklabels.yoffset1;
+   ymax = ymax + context->ticklabels.yoffset2;
+   zmin = zmin - context->ticklabels.zoffset1;
+   zmax = zmax + context->ticklabels.zoffset2;
 
    if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 ||
         strcmp(context->plot_param.axis_type, "loglog")   == 0 )
@@ -134,10 +134,10 @@ void ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double
 
 
    /* Set tick-label offsets to zero */
-   context->p_ticklabels->xoffset1 = 0.0;
-   context->p_ticklabels->xoffset2 = 0.0;
-   context->p_ticklabels->yoffset1 = 0.0;
-   context->p_ticklabels->yoffset2 = 0.0;
+   context->ticklabels.xoffset1 = 0.0;
+   context->ticklabels.xoffset2 = 0.0;
+   context->ticklabels.yoffset1 = 0.0;
+   context->ticklabels.yoffset2 = 0.0;
 
 
    /* Turn axis limits off */

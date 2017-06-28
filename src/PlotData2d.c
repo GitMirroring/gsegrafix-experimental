@@ -66,53 +66,53 @@ void PlotData2d (struct gse_ctx *context)
    /* Get minimum and maximum axis values */
    if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
       {
-      nx = context->p_ticklabels->nxvalues;
-      xmin = context->p_ticklabels->xvalues[0];
-      xmax = context->p_ticklabels->xvalues[nx-1];
-      ny = context->p_ticklabels->nyvalues;
-      ymin = context->p_ticklabels->yvalues[0];
-      ymax = context->p_ticklabels->yvalues[ny-1];
-      xmin = xmin - context->p_ticklabels->xoffset1;
-      xmax = xmax + context->p_ticklabels->xoffset2;
-      ymin = ymin - context->p_ticklabels->yoffset1;
-      ymax = ymax + context->p_ticklabels->yoffset2;
+      nx = context->ticklabels.nxvalues;
+      xmin = context->ticklabels.xvalues[0];
+      xmax = context->ticklabels.xvalues[nx-1];
+      ny = context->ticklabels.nyvalues;
+      ymin = context->ticklabels.yvalues[0];
+      ymax = context->ticklabels.yvalues[ny-1];
+      xmin = xmin - context->ticklabels.xoffset1;
+      xmax = xmax + context->ticklabels.xoffset2;
+      ymin = ymin - context->ticklabels.yoffset1;
+      ymax = ymax + context->ticklabels.yoffset2;
       }
 
    else if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
       {
-      nx = context->p_ticklabels->nxvalues;
-      xmin = floor(context->p_ticklabels->xvalues[0]);
-      xmax = ceil(context->p_ticklabels->xvalues[nx-1]);
+      nx = context->ticklabels.nxvalues;
+      xmin = floor(context->ticklabels.xvalues[0]);
+      xmax = ceil(context->ticklabels.xvalues[nx-1]);
       nx = roundint(xmax - xmin + 1.0);
-      ny = context->p_ticklabels->nyvalues;
-      ymin = context->p_ticklabels->yvalues[0];
-      ymax = context->p_ticklabels->yvalues[ny-1];
-      ymin = ymin - context->p_ticklabels->yoffset1;
-      ymax = ymax + context->p_ticklabels->yoffset2;
+      ny = context->ticklabels.nyvalues;
+      ymin = context->ticklabels.yvalues[0];
+      ymax = context->ticklabels.yvalues[ny-1];
+      ymin = ymin - context->ticklabels.yoffset1;
+      ymax = ymax + context->ticklabels.yoffset2;
       }
 
    else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
       {
-      nx = context->p_ticklabels->nxvalues;
-      xmin = context->p_ticklabels->xvalues[0];
-      xmax = context->p_ticklabels->xvalues[nx-1];
-      ny = context->p_ticklabels->nyvalues;
-      ymin = floor(context->p_ticklabels->yvalues[0]);
-      ymax = ceil(context->p_ticklabels->yvalues[ny-1]);
+      nx = context->ticklabels.nxvalues;
+      xmin = context->ticklabels.xvalues[0];
+      xmax = context->ticklabels.xvalues[nx-1];
+      ny = context->ticklabels.nyvalues;
+      ymin = floor(context->ticklabels.yvalues[0]);
+      ymax = ceil(context->ticklabels.yvalues[ny-1]);
       ny = roundint(ymax - ymin + 1.0);
-      xmin = xmin - context->p_ticklabels->xoffset1;
-      xmax = xmax + context->p_ticklabels->xoffset2;
+      xmin = xmin - context->ticklabels.xoffset1;
+      xmax = xmax + context->ticklabels.xoffset2;
       }
 
    else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
       {
-      nx = context->p_ticklabels->nxvalues;
-      xmin = floor(context->p_ticklabels->xvalues[0]);
-      xmax = ceil(context->p_ticklabels->xvalues[nx-1]);
+      nx = context->ticklabels.nxvalues;
+      xmin = floor(context->ticklabels.xvalues[0]);
+      xmax = ceil(context->ticklabels.xvalues[nx-1]);
       nx = roundint(xmax - xmin + 1.0);
-      ny = context->p_ticklabels->nyvalues;
-      ymin = floor(context->p_ticklabels->yvalues[0]);
-      ymax = ceil(context->p_ticklabels->yvalues[ny-1]);
+      ny = context->ticklabels.nyvalues;
+      ymin = floor(context->ticklabels.yvalues[0]);
+      ymax = ceil(context->ticklabels.yvalues[ny-1]);
       ny = roundint(ymax - ymin + 1.0);
       }
 

@@ -58,7 +58,7 @@ void InitializeVariables ( void )
    gse_context.plot_box_data = plot_box_data;
    gse_context.plot_param = plot_param;
    gse_context.p_data_min_max = &data_min_max;
-   gse_context.p_ticklabels = &ticklabels;
+   gse_context.ticklabels = ticklabels;
    gse_context.p_plot_param_3d = &plot_param_3d;
 
 

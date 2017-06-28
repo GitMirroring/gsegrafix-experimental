@@ -62,8 +62,8 @@ void DrawTickLabelsLog (struct gse_ctx *context)
       {
 	DrawTickLabels(context, "log",
                      x1_box, y2_box, x2_box, y2_box,
-                     context->p_ticklabels->nxvalues, &context->p_ticklabels->xvalues[0],
-                     context->p_ticklabels->xoffset1, context->p_ticklabels->xoffset2,
+                     context->ticklabels.nxvalues, &context->ticklabels.xvalues[0],
+                     context->ticklabels.xoffset1, context->ticklabels.xoffset2,
                      0.0, 8.0, GTK_ANCHOR_NORTH);
       }
 
@@ -76,8 +76,8 @@ void DrawTickLabelsLog (struct gse_ctx *context)
       {
 	context->width_ytick_labels = DrawTickLabels(context, "log",
                                           x1_box, y2_box, x1_box, y1_box,
-                                          context->p_ticklabels->nyvalues, &context->p_ticklabels->yvalues[0],
-                                          context->p_ticklabels->yoffset1, context->p_ticklabels->yoffset2,
+                                          context->ticklabels.nyvalues, &context->ticklabels.yvalues[0],
+                                          context->ticklabels.yoffset1, context->ticklabels.yoffset2,
                                           -8.0, 0.0, GTK_ANCHOR_EAST);
       }
 

@@ -56,21 +56,21 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
 
 
    /* Get minimum and maximum axis values */
-   nxvalues = context->p_ticklabels->nxvalues;
-   xmin = context->p_ticklabels->xvalues[0];
-   xmax = context->p_ticklabels->xvalues[nxvalues-1];
-   nyvalues = context->p_ticklabels->nyvalues;
-   ymin = context->p_ticklabels->yvalues[0];
-   ymax = context->p_ticklabels->yvalues[nyvalues-1];
-   nzvalues = context->p_ticklabels->nzvalues;
-   zmin = context->p_ticklabels->zvalues[0];
-   zmax = context->p_ticklabels->zvalues[nzvalues-1];
-   xmin = xmin - context->p_ticklabels->xoffset1;
-   xmax = xmax + context->p_ticklabels->xoffset2;
-   ymin = ymin - context->p_ticklabels->yoffset1;
-   ymax = ymax + context->p_ticklabels->yoffset2;
-   zmin = zmin - context->p_ticklabels->zoffset1;
-   zmax = zmax + context->p_ticklabels->zoffset2;
+   nxvalues = context->ticklabels.nxvalues;
+   xmin = context->ticklabels.xvalues[0];
+   xmax = context->ticklabels.xvalues[nxvalues-1];
+   nyvalues = context->ticklabels.nyvalues;
+   ymin = context->ticklabels.yvalues[0];
+   ymax = context->ticklabels.yvalues[nyvalues-1];
+   nzvalues = context->ticklabels.nzvalues;
+   zmin = context->ticklabels.zvalues[0];
+   zmax = context->ticklabels.zvalues[nzvalues-1];
+   xmin = xmin - context->ticklabels.xoffset1;
+   xmax = xmax + context->ticklabels.xoffset2;
+   ymin = ymin - context->ticklabels.yoffset1;
+   ymax = ymax + context->ticklabels.yoffset2;
+   zmin = zmin - context->ticklabels.zoffset1;
+   zmax = zmax + context->ticklabels.zoffset2;
 
 
    /* Calculate axis scale factors */
@@ -162,8 +162,8 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
                {
 		 DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                              x2_bar + 8.0 + context->tick_major, y1_bar, x2_bar + 8.0 + context->tick_major, y2_bar,
-                             context->p_ticklabels->nzvalues, &context->p_ticklabels->zvalues[0],
-                             context->p_ticklabels->zoffset1, context->p_ticklabels->zoffset2,
+                             context->ticklabels.nzvalues, &context->ticklabels.zvalues[0],
+                             context->ticklabels.zoffset1, context->ticklabels.zoffset2,
                              180*deg2rad);
 
                if ( strcmp(context->plot_param.z_tick_labels, "on") == 0 )
@@ -174,16 +174,16 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
                   for ( i=1; i<=nzvalues; i++ )
                      {
                      memset(string, 0, sizeof(string));
-                     if ( fabs(context->p_ticklabels->zvalues[i-1]) < 0.01*dz )
+                     if ( fabs(context->ticklabels.zvalues[i-1]) < 0.01*dz )
                         snprintf(string, sizeof(string), "%1.0f", 0.0);
                      else
-                        snprintf(string, sizeof(string), "%g", context->p_ticklabels->zvalues[i-1]);
+                        snprintf(string, sizeof(string), "%g", context->ticklabels.zvalues[i-1]);
 
                      text = gnome_canvas_item_new(context->group,
                                                   GNOME_TYPE_CANVAS_TEXT,
                                                   "text", string,
                                                   "x", x2_bar + 8.0 + context->tick_major + 8.0,
-                                                  "y", y1_bar - (context->p_ticklabels->zvalues[i-1] - zmin)*zscale,
+                                                  "y", y1_bar - (context->ticklabels.zvalues[i-1] - zmin)*zscale,
                                                   "anchor", GTK_ANCHOR_WEST,
                                                   "font-desc", context->font_tick_labels,
                                                   "fill_color_rgba", context->canvas_fg_color,
