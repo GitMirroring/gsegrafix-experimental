@@ -38,7 +38,6 @@
 #include "gsegraf.h"
 #include "gse-ui.h"
 
-struct gse_ctx gse_context;
 struct gse_ui  gse_user_interface;
 
 /* Declare external variables */

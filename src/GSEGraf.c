@@ -3,7 +3,7 @@
 * GSEGraf.c
 *
 * Build window, specify plot-box position and size, create anti-aliased canvas,
-* connect event handler, create child canvas gse_context.groups, create window menu bar,
+* connect event handler, create child canvas groups, create window menu bar,
 * get plot-parameter filename, and draw graph.
 *
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
@@ -36,8 +36,8 @@
 #include "CreateMenuBar.h"
 #include "gsegraf.h"
 #include "gse-ui.h"
+#include "gse-context.h"
 
-struct gse_ctx gse_context;
 struct gse_ui gse_user_interface;
 
 /* Declare external variables */
@@ -88,6 +88,7 @@ int main ( int argc, char *argv[] )
       free(filename_logo);
       }
 
+   struct gse_ctx *context = gse_context_create ();
 
    /* Read argument vector */
    if ( argc < 2 )
@@ -104,7 +105,7 @@ int main ( int argc, char *argv[] )
          exit(0);
          }
       else
-         gse_context.p_param_file = argv[1];
+         context->p_param_file = argv[1];
       }
 
    else if ( argc > 3 )
@@ -113,25 +114,25 @@ int main ( int argc, char *argv[] )
       exit(1);
       }
 
-   gse_context.p_tempfile = NULL;
+   context->p_tempfile = NULL;
    if ( argc == 3 )
-      gse_context.p_tempfile = argv[2];
+      context->p_tempfile = argv[2];
 
 
    /* Initialize plot */
-   InitializePlot(&gse_context);
+   InitializePlot(context);
    gse_user_interface.flag = 1;   /* flag used by EventHandler and GetAxisLabelPixbufs */
 
 
    /* Create main window */
-   size = strlen("GSEGrafix: ") + strlen(gse_context.p_param_file);
+   size = strlen("GSEGrafix: ") + strlen(context->p_param_file);
    window_title = xmalloc(size + 1);
-   sprintf(window_title, "%s%s", "GSEGrafix: ", gse_context.p_param_file);
+   sprintf(window_title, "%s%s", "GSEGrafix: ", context->p_param_file);
    window = g_object_new(GNOME_TYPE_APP,
                          "title", window_title,
                          "app-id", app_id,
-                         "default-width", gse_context.window_data.width,
-                         "default-height", gse_context.window_data.height,
+                         "default-width", context->window_data.width,
+                         "default-height", context->window_data.height,
                          NULL);
 
 
@@ -140,7 +141,7 @@ int main ( int argc, char *argv[] )
 
 
    /* Create menu bar */
-   CreateMenuBar(&gse_context);
+   CreateMenuBar(context);
 
 
    /* Create antialiased canvas */
@@ -149,10 +150,10 @@ int main ( int argc, char *argv[] )
 
 
    /* Set canvas background color */
-   rr = (gse_context.canvas_bg_color/0x1000000);
-   gg = (gse_context.canvas_bg_color - rr*0x1000000)/0x10000;
-   bb = (gse_context.canvas_bg_color - rr*0x1000000 - gg*0x10000)/0x100;
-   color.pixel = gse_context.canvas_bg_color;
+   rr = (context->canvas_bg_color/0x1000000);
+   gg = (context->canvas_bg_color - rr*0x1000000)/0x10000;
+   bb = (context->canvas_bg_color - rr*0x1000000 - gg*0x10000)/0x100;
+   color.pixel = context->canvas_bg_color;
    color.red   = rr*0x100 + 0xFF;
    color.green = gg*0x100 + 0xFF;
    color.blue  = bb*0x100 + 0xFF;
@@ -166,18 +167,18 @@ int main ( int argc, char *argv[] )
    gnome_canvas_set_scroll_region(GNOME_CANVAS(canvas),
                                   0.0,
                                   0.0,
-                                  (double) gse_context.width_screen,
-                                  (double) gse_context.height_screen);
+                                  (double) context->width_screen,
+                                  (double) context->height_screen);
    gnome_canvas_set_center_scroll_region(GNOME_CANVAS(canvas), 1);
 
 
    /* Connect EventHandler function */
-   g_signal_connect (window, "event", G_CALLBACK(EventHandler), &gse_context);
+   g_signal_connect (window, "event", G_CALLBACK(EventHandler), context);
 
 
-   /* Retrieve canvas root gse_context.group and create child canvas gse_context.group */
+   /* Retrieve canvas root context->group and create child canvas context->group */
    gse_user_interface.group_root = gnome_canvas_root(GNOME_CANVAS(canvas));
-   gse_context.group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(gse_user_interface.group_root,
+   context->group = GNOME_CANVAS_GROUP(gnome_canvas_item_new(gse_user_interface.group_root,
                                                     GNOME_TYPE_CANVAS_GROUP,
                                                     "x", 0.0,
                                                     "y", 0.0,
