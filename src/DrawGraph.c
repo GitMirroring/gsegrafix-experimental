@@ -72,7 +72,7 @@ DrawCartesian (struct gse_ctx *context)
   DrawLegend(context);
   DrawText(context);
   DrawImage();
-  DrawDateTime();
+  DrawDateTime(context);
 }
 
 void
@@ -84,7 +84,7 @@ DrawPolar (struct gse_ctx *context)
   DrawLegend(context);
   DrawText(context);
   DrawImage();
-  DrawDateTime();
+  DrawDateTime(context);
 }
 
 void
@@ -100,7 +100,7 @@ DrawCartesian3d (struct gse_ctx *context)
       DrawLegend(context);
       DrawText(context);
       DrawImage();
-      DrawDateTime();
+      DrawDateTime(context);
 }
 
 void

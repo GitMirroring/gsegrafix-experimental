@@ -29,7 +29,7 @@
 #include "gsegraf.h"
 
 
-void DrawDateTime ( void )
+void DrawDateTime (struct gse_ctx *context)
    {
    /* Declare variables */
    int x1, x2, y1, y2, anchor;
@@ -38,51 +38,50 @@ void DrawDateTime ( void )
       { "Invalid date_time location." };
    GnomeCanvasItem *text;
 
-
-   if ( strcmp(gse_context.p_plot_param->date_time_anchor, "off") == 0 )
+   if ( strcmp(context->p_plot_param->date_time_anchor, "off") == 0 )
       return;
 
 
    /* Specify window minimum and maximum values */
-   x1 = gse_context.p_window_data->x;
-   x2 = gse_context.p_window_data->width;
-   y1 = gse_context.p_window_data->y;
+   x1 = context->p_window_data->x;
+   x2 = context->p_window_data->width;
+   y1 = context->p_window_data->y;
 
-   y2 = gse_context.p_window_data->height - 24;
+   y2 = context->p_window_data->height - 24;
 
 
    /* Define anchor and text position */
-   if ( strcmp(gse_context.p_plot_param->date_time_anchor, "north") == 0 )
+   if ( strcmp(context->p_plot_param->date_time_anchor, "north") == 0 )
       {
       anchor = GTK_ANCHOR_NORTH;
       xposition = (x1 + x2)/2.0;
       yposition = y1 + 2.0;
       }
-   else if ( strcmp(gse_context.p_plot_param->date_time_anchor, "northeast") == 0 )
+   else if ( strcmp(context->p_plot_param->date_time_anchor, "northeast") == 0 )
       {
       anchor = GTK_ANCHOR_NORTH_EAST;
       xposition = x2 - 2.0;
       yposition = y1 + 2.0;
       }
-   else if ( strcmp(gse_context.p_plot_param->date_time_anchor, "southeast") == 0 )
+   else if ( strcmp(context->p_plot_param->date_time_anchor, "southeast") == 0 )
       {
       anchor = GTK_ANCHOR_SOUTH_EAST;
       xposition = x2 - 2.0;
       yposition = y2 - 2.0;
       }
-   else if ( strcmp(gse_context.p_plot_param->date_time_anchor, "south") == 0 )
+   else if ( strcmp(context->p_plot_param->date_time_anchor, "south") == 0 )
       {
       anchor = GTK_ANCHOR_SOUTH;
       xposition = (x1 + x2)/2.0;
       yposition = y2 - 2.0;
       }
-   else if ( strcmp(gse_context.p_plot_param->date_time_anchor, "southwest") == 0 )
+   else if ( strcmp(context->p_plot_param->date_time_anchor, "southwest") == 0 )
       {
       anchor = GTK_ANCHOR_SOUTH_WEST;
       xposition = x1 + 2.0;
       yposition = y2 - 2.0;
       }
-   else if ( strcmp(gse_context.p_plot_param->date_time_anchor, "northwest") == 0 )
+   else if ( strcmp(context->p_plot_param->date_time_anchor, "northwest") == 0 )
       {
       anchor = GTK_ANCHOR_NORTH_WEST;
       xposition = x1 + 2.0;
@@ -96,14 +95,14 @@ void DrawDateTime ( void )
 
 
    /* Draw text */
-   text = gnome_canvas_item_new(gse_context.group,
+   text = gnome_canvas_item_new(context->group,
                                 GNOME_TYPE_CANVAS_TEXT,
-                                "text", gse_context.date_time,
+                                "text", context->date_time,
                                 "x", xposition,
                                 "y", yposition,
                                 "anchor", anchor,
-                                "font-desc", gse_context.font_date_time,
-                                "fill_color_rgba", gse_context.canvas_fg_color,
+                                "font-desc", context->font_date_time,
+                                "fill_color_rgba", context->canvas_fg_color,
                                 NULL);
 
    return;
