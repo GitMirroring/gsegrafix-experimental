@@ -32,7 +32,7 @@
 #include "gsegraf.h"
 
 
-void ContourPlot2d ( int iplot, int icontour, int xindex, int yindex, int zindex, int nx, int ny )
+void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex, int yindex, int zindex, int nx, int ny )
    {
    /* Declare variables */
    int i, j, k, nxvalues, nyvalues, nzvalues, width, height, nc, linewidth;
@@ -49,28 +49,28 @@ void ContourPlot2d ( int iplot, int icontour, int xindex, int yindex, int zindex
 
 
    /* Get plot box minimum and maximum values */
-   x1_box = gse_context.p_plot_box_data->xmin;
-   x2_box = gse_context.p_plot_box_data->xmax;
-   y1_box = gse_context.p_plot_box_data->ymin;
-   y2_box = gse_context.p_plot_box_data->ymax;
+   x1_box = context->p_plot_box_data->xmin;
+   x2_box = context->p_plot_box_data->xmax;
+   y1_box = context->p_plot_box_data->ymin;
+   y2_box = context->p_plot_box_data->ymax;
 
 
    /* Get minimum and maximum axis values */
-   nxvalues = gse_context.p_ticklabels->nxvalues;
-   xmin = gse_context.p_ticklabels->xvalues[0];
-   xmax = gse_context.p_ticklabels->xvalues[nxvalues-1];
-   nyvalues = gse_context.p_ticklabels->nyvalues;
-   ymin = gse_context.p_ticklabels->yvalues[0];
-   ymax = gse_context.p_ticklabels->yvalues[nyvalues-1];
-   nzvalues = gse_context.p_ticklabels->nzvalues;
-   zmin = gse_context.p_ticklabels->zvalues[0];
-   zmax = gse_context.p_ticklabels->zvalues[nzvalues-1];
-   xmin = xmin - gse_context.p_ticklabels->xoffset1;
-   xmax = xmax + gse_context.p_ticklabels->xoffset2;
-   ymin = ymin - gse_context.p_ticklabels->yoffset1;
-   ymax = ymax + gse_context.p_ticklabels->yoffset2;
-   zmin = zmin - gse_context.p_ticklabels->zoffset1;
-   zmax = zmax + gse_context.p_ticklabels->zoffset2;
+   nxvalues = context->p_ticklabels->nxvalues;
+   xmin = context->p_ticklabels->xvalues[0];
+   xmax = context->p_ticklabels->xvalues[nxvalues-1];
+   nyvalues = context->p_ticklabels->nyvalues;
+   ymin = context->p_ticklabels->yvalues[0];
+   ymax = context->p_ticklabels->yvalues[nyvalues-1];
+   nzvalues = context->p_ticklabels->nzvalues;
+   zmin = context->p_ticklabels->zvalues[0];
+   zmax = context->p_ticklabels->zvalues[nzvalues-1];
+   xmin = xmin - context->p_ticklabels->xoffset1;
+   xmax = xmax + context->p_ticklabels->xoffset2;
+   ymin = ymin - context->p_ticklabels->yoffset1;
+   ymax = ymax + context->p_ticklabels->yoffset2;
+   zmin = zmin - context->p_ticklabels->zoffset1;
+   zmax = zmax + context->p_ticklabels->zoffset2;
 
 
    /* Calculate axis scale factors */
@@ -79,10 +79,10 @@ void ContourPlot2d ( int iplot, int icontour, int xindex, int yindex, int zindex
 
 
    /* Get number of contour lines */
-   if ( gse_context.ncontours < 2 )
+   if ( context->ncontours < 2 )
       nc = 2*nzvalues - 1;
    else
-      nc = gse_context.ncontours;
+      nc = context->ncontours;
    contours = xmalloc(nc*sizeof(double));
 
 
@@ -92,7 +92,7 @@ void ContourPlot2d ( int iplot, int icontour, int xindex, int yindex, int zindex
 
 
    /* Contour plot with variable-color contour lines */
-   if ( gse_context.styleflags[iplot-1] == 7 )
+   if ( context->styleflags[iplot-1] == 7 )
       {
       /* Calculate contour-line colors */
       color0 = xmalloc(nc*sizeof(guint32));
@@ -112,7 +112,7 @@ void ContourPlot2d ( int iplot, int icontour, int xindex, int yindex, int zindex
          x2_bar = x1_bar + width_bar;
          y1_bar = (y1_box + y2_box)/2.0 + height_bar/2.0;
          y2_bar = (y1_box + y2_box)/2.0 - height_bar/2.0;
-         if ( strcmp(gse_context.p_plot_param->plot_box, "on") == 0 )
+         if ( strcmp(context->p_plot_param->plot_box, "on") == 0 )
             {
             points = gnome_canvas_points_new(2);
             for ( i=1; i<=nc; i++ )
@@ -121,7 +121,7 @@ void ContourPlot2d ( int iplot, int icontour, int xindex, int yindex, int zindex
                points->coords[1] = y1_bar + (i - 1.0)*(y2_bar - y1_bar)/(nc - 1.0);
                points->coords[2] = x2_bar;
                points->coords[3] = points->coords[1];
-               line = gnome_canvas_item_new(gse_context.group,
+               line = gnome_canvas_item_new(context->group,
                                             GNOME_TYPE_CANVAS_LINE,
                                             "points", points,
                                             "fill_color_rgba", color0[i-1],
@@ -134,39 +134,39 @@ void ContourPlot2d ( int iplot, int icontour, int xindex, int yindex, int zindex
 
          /* Draw and label color-bar tick marks */
          x1_tick = x2_bar + 8.0;
-         x2_tick = x2_bar + 8.0 + gse_context.tick_major;
+         x2_tick = x2_bar + 8.0 + context->tick_major;
          y1_tick = y1_bar;
          y2_tick = y2_bar;
-         if ( strcmp(gse_context.p_plot_param->plot_box, "on") == 0 )
+         if ( strcmp(context->p_plot_param->plot_box, "on") == 0 )
             {
             /* Draw vertical line */
             points = gnome_canvas_points_new(4);
             points->coords[0] = x2_bar + 8.0;
             points->coords[1] = y1_bar;
-            points->coords[2] = x2_bar + 8.0 + gse_context.tick_major;
+            points->coords[2] = x2_bar + 8.0 + context->tick_major;
             points->coords[3] = y1_bar;
-            points->coords[4] = x2_bar + 8.0 + gse_context.tick_major;
+            points->coords[4] = x2_bar + 8.0 + context->tick_major;
             points->coords[5] = y2_bar;
             points->coords[6] = x2_bar + 8.0;
             points->coords[7] = y2_bar;
-            line = gnome_canvas_item_new(gse_context.group,
+            line = gnome_canvas_item_new(context->group,
                                          GNOME_TYPE_CANVAS_LINE,
                                          "points", points,
-                                         "fill_color_rgba", gse_context.canvas_fg_color,
+                                         "fill_color_rgba", context->canvas_fg_color,
                                          "width_pixels", 2,
                                          NULL);
             gnome_canvas_points_unref(points);
 
             /* Draw tick marks and tick-mark labels */
-            if ( strcmp(gse_context.p_plot_param->z_tick_marks, "on") == 0 )
+            if ( strcmp(context->p_plot_param->z_tick_marks, "on") == 0 )
                {
-		 DrawTickMarks(&gse_context, "linear", gse_context.minor_ticks_flag, 0,
-                             x2_bar + 8.0 + gse_context.tick_major, y1_bar, x2_bar + 8.0 + gse_context.tick_major, y2_bar,
-                             gse_context.p_ticklabels->nzvalues, &gse_context.p_ticklabels->zvalues[0],
-                             gse_context.p_ticklabels->zoffset1, gse_context.p_ticklabels->zoffset2,
+		 DrawTickMarks(&gse_context, "linear", context->minor_ticks_flag, 0,
+                             x2_bar + 8.0 + context->tick_major, y1_bar, x2_bar + 8.0 + context->tick_major, y2_bar,
+                             context->p_ticklabels->nzvalues, &context->p_ticklabels->zvalues[0],
+                             context->p_ticklabels->zoffset1, context->p_ticklabels->zoffset2,
                              180*deg2rad);
 
-               if ( strcmp(gse_context.p_plot_param->z_tick_labels, "on") == 0 )
+               if ( strcmp(context->p_plot_param->z_tick_labels, "on") == 0 )
                   {
                   zscale = height_bar/(zmax - zmin);
                   dz = (zmax - zmin)/(nzvalues - 1);
@@ -174,19 +174,19 @@ void ContourPlot2d ( int iplot, int icontour, int xindex, int yindex, int zindex
                   for ( i=1; i<=nzvalues; i++ )
                      {
                      memset(string, 0, sizeof(string));
-                     if ( fabs(gse_context.p_ticklabels->zvalues[i-1]) < 0.01*dz )
+                     if ( fabs(context->p_ticklabels->zvalues[i-1]) < 0.01*dz )
                         snprintf(string, sizeof(string), "%1.0f", 0.0);
                      else
-                        snprintf(string, sizeof(string), "%g", gse_context.p_ticklabels->zvalues[i-1]);
+                        snprintf(string, sizeof(string), "%g", context->p_ticklabels->zvalues[i-1]);
 
-                     text = gnome_canvas_item_new(gse_context.group,
+                     text = gnome_canvas_item_new(context->group,
                                                   GNOME_TYPE_CANVAS_TEXT,
                                                   "text", string,
-                                                  "x", x2_bar + 8.0 + gse_context.tick_major + 8.0,
-                                                  "y", y1_bar - (gse_context.p_ticklabels->zvalues[i-1] - zmin)*zscale,
+                                                  "x", x2_bar + 8.0 + context->tick_major + 8.0,
+                                                  "y", y1_bar - (context->p_ticklabels->zvalues[i-1] - zmin)*zscale,
                                                   "anchor", GTK_ANCHOR_WEST,
-                                                  "font-desc", gse_context.font_tick_labels,
-                                                  "fill_color_rgba", gse_context.canvas_fg_color,
+                                                  "font-desc", context->font_tick_labels,
+                                                  "fill_color_rgba", context->canvas_fg_color,
                                                   NULL);
 
                      gnome_canvas_item_get_bounds(text, &x1, &y1, &x2, &y2);
@@ -199,13 +199,13 @@ void ContourPlot2d ( int iplot, int icontour, int xindex, int yindex, int zindex
          }
 
       /* Label color-bar */
-      if ( strcmp(gse_context.p_plot_param->plot_box, "on") == 0 &&
-           icontour == 1 && gse_context.zlabel != NULL && gse_context.pixbuf_zlabel != NULL )
+      if ( strcmp(context->p_plot_param->plot_box, "on") == 0 &&
+           icontour == 1 && context->zlabel != NULL && context->pixbuf_zlabel != NULL )
          {
          /* Draw zlabel pixbuf canvas item */
-         pixbuf_item = gnome_canvas_item_new(gse_context.group,
+         pixbuf_item = gnome_canvas_item_new(context->group,
                                              GNOME_TYPE_CANVAS_PIXBUF,
-                                             "pixbuf", gse_context.pixbuf_zlabel,
+                                             "pixbuf", context->pixbuf_zlabel,
                                              "x", 0.0,
                                              "y", 0.0,
                                              "anchor", GTK_ANCHOR_NORTH,
@@ -215,8 +215,8 @@ void ContourPlot2d ( int iplot, int icontour, int xindex, int yindex, int zindex
          art_affine_rotate(affine1, -90.0);
          gnome_canvas_item_affine_absolute(pixbuf_item, affine1);
          x = -(y1_box + y2_box)/2.0;
-         if ( strcmp(gse_context.p_plot_param->z_tick_marks, "on") == 0 &&
-              strcmp(gse_context.p_plot_param->z_tick_labels, "on") == 0 )
+         if ( strcmp(context->p_plot_param->z_tick_marks, "on") == 0 &&
+              strcmp(context->p_plot_param->z_tick_labels, "on") == 0 )
             y = x2_tick + 8.0 + width_ztick_labels + 8.0;
          else
             y = x2_tick + 8.0;
@@ -232,36 +232,36 @@ void ContourPlot2d ( int iplot, int icontour, int xindex, int yindex, int zindex
    dy1 = 0.0;
    dy2 = 0.0;
 
-   if ( xmin >= gse_context.xcontour[xindex] )
+   if ( xmin >= context->xcontour[xindex] )
       x1 = xmin;
    else
       {
-      x1 = gse_context.xcontour[xindex];
-      dx1 = gse_context.xcontour[xindex] - xmin;
+      x1 = context->xcontour[xindex];
+      dx1 = context->xcontour[xindex] - xmin;
       }
 
-   if ( xmax <= gse_context.xcontour[xindex+nx-1] )
+   if ( xmax <= context->xcontour[xindex+nx-1] )
       x2 = xmax;
    else
       {
-      x2 = gse_context.xcontour[xindex+nx-1];
-      dx2 = xmax - gse_context.xcontour[xindex+nx-1];
+      x2 = context->xcontour[xindex+nx-1];
+      dx2 = xmax - context->xcontour[xindex+nx-1];
       }
 
-   if ( ymin >= gse_context.ycontour[yindex] )
+   if ( ymin >= context->ycontour[yindex] )
       y1 = ymin;
    else
       {
-      y1 = gse_context.ycontour[yindex];
-      dy1 = gse_context.ycontour[yindex] - ymin;
+      y1 = context->ycontour[yindex];
+      dy1 = context->ycontour[yindex] - ymin;
       }
 
-   if ( ymax <= gse_context.ycontour[yindex+ny-1] )
+   if ( ymax <= context->ycontour[yindex+ny-1] )
       y2 = ymax;
    else
       {
-      y2 = gse_context.ycontour[yindex+ny-1];
-      dy2 = ymax - gse_context.ycontour[yindex+ny-1];
+      y2 = context->ycontour[yindex+ny-1];
+      dy2 = ymax - context->ycontour[yindex+ny-1];
       }
 
    width  = roundint(x2_box - x1_box + 1.0 - (dx1 + dx2)*xscale);
@@ -286,7 +286,7 @@ void ContourPlot2d ( int iplot, int icontour, int xindex, int yindex, int zindex
    /* Get interpolated values of z (bilinear interpolation) */
    for ( i=1; i<=width; i++ )
       for ( j=1; j<=height; j++ )
-         interp2(nx, ny, 1, &gse_context.xcontour[xindex], &gse_context.ycontour[yindex], &gse_context.zcontour[zindex],
+         interp2(nx, ny, 1, &context->xcontour[xindex], &context->ycontour[yindex], &context->zcontour[zindex],
                  &xi[i-1], &yi[j-1], &zi[height*(i-1)+(j-1)]);
 
 
@@ -296,10 +296,10 @@ void ContourPlot2d ( int iplot, int icontour, int xindex, int yindex, int zindex
 
 
    /* Contour plot with variable-color contour lines */
-   if ( gse_context.styleflags[iplot-1] == 7 )
+   if ( context->styleflags[iplot-1] == 7 )
       {
       /* Draw contour lines */
-      linewidth = gse_context.stylesizes[iplot-1];
+      linewidth = context->stylesizes[iplot-1];
       dr0 = (linewidth + 1.0)/2.0;
       for ( i=2; i<width; i++ )
          for ( j=height-1; j>1; j-- )
@@ -326,10 +326,10 @@ void ContourPlot2d ( int iplot, int icontour, int xindex, int yindex, int zindex
       }
 
    /* Contour plot with constant-color contour lines */
-   else if ( gse_context.styleflags[iplot-1] == 1 || gse_context.styleflags[iplot-1] == 3 )
+   else if ( context->styleflags[iplot-1] == 1 || context->styleflags[iplot-1] == 3 )
       {
       /* Draw contour lines */
-      linewidth = gse_context.stylesizes[iplot-1];
+      linewidth = context->stylesizes[iplot-1];
       dr0 = (linewidth + 1.0)/2.0;
       for ( i=2; i<width; i++ )
          for ( j=height-1; j>1; j-- )
@@ -343,12 +343,12 @@ void ContourPlot2d ( int iplot, int icontour, int xindex, int yindex, int zindex
                dr = dz/grad;
                if ( dr <= dr0 - 1.0 )
                   {
-                  color = gse_context.stylecolor1[iplot-1];                           /* alpha = 0xFF */
+                  color = context->stylecolor1[iplot-1];                           /* alpha = 0xFF */
                   put_pixel(pixbuf_contour, i-1, height-j, color);
                   }
                else if ( dr <= dr0 )
                   {
-                  color = gse_context.stylecolor1[iplot-1] - (1.0 - dr0 + dr)*0xFF;   /* alpha = (dr0 - dr)*0xFF */
+                  color = context->stylecolor1[iplot-1] - (1.0 - dr0 + dr)*0xFF;   /* alpha = (dr0 - dr)*0xFF */
                   put_pixel(pixbuf_contour, i-1, height-j, color);
                   }
                }
@@ -359,7 +359,7 @@ void ContourPlot2d ( int iplot, int icontour, int xindex, int yindex, int zindex
    /* Draw pixbuf on canvas */
    x = x1_box + dx1*xscale;
    y = y2_box - dy1*yscale;
-   pixbuf_item = gnome_canvas_item_new(gse_context.group,
+   pixbuf_item = gnome_canvas_item_new(context->group,
                                        GNOME_TYPE_CANVAS_PIXBUF,
                                        "pixbuf", pixbuf_contour,
                                        "x", x,

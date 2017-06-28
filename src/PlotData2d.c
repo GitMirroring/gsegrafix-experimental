@@ -250,7 +250,7 @@ void PlotData2d (struct gse_ctx *context)
          icontour++;
          nxcontourplot = context->nxcontour[icontour-1];
          nycontourplot = context->nycontour[icontour-1];
-         ContourPlot2d(iplot, icontour, xindex_contour, yindex_contour, zindex_contour, nxcontourplot, nycontourplot);
+         ContourPlot2d(context, iplot, icontour, xindex_contour, yindex_contour, zindex_contour, nxcontourplot, nycontourplot);
          xindex_contour = xindex_contour + nxcontourplot;
          yindex_contour = yindex_contour + nycontourplot;
          zindex_contour = zindex_contour + nxcontourplot*nycontourplot;
