@@ -45,22 +45,6 @@ void InitializeVariables ( void )
    int i;
    unsigned int size;
    time_t time_current;
-   static window_data_type window_data;
-   static plot_box_data_type plot_box_data;
-   static plot_param_type plot_param;
-   static data_min_max_type data_min_max;
-   static ticklabels_type ticklabels;
-   static plot_param_3d_type plot_param_3d;
-
-
-   /* Create pointers to structures */
-   gse_context.window_data = window_data;
-   gse_context.plot_box_data = plot_box_data;
-   gse_context.plot_param = plot_param;
-   gse_context.data_min_max = data_min_max;
-   gse_context.ticklabels = ticklabels;
-   gse_context.plot_param_3d = plot_param_3d;
-
 
    /* Define function arrays */
    gse_context.symbol_func1[0]  = DrawCircle;
