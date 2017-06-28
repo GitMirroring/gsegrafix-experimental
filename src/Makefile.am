@@ -23,25 +23,15 @@
 ##
 ################################################################################
 
-AM_CFLAGS = \
- $(GNOME_CFLAGS) \
- $(GNOME_PRINT_CFLAGS) \
- -DPREFIX=\""$(prefix)"\" \
- -DDATADIR=\""$(prefix)/share"\" \
- -DSYSCONFDIR=\""$(prefix)/etc"\" \
- -DLIBDIR=\""$(prefix)/lib"\"\
- -I$(top_srcdr)
+bin_PROGRAMS = gsegraf gsegrafix
 
-AM_LDFLAGS = \
-    $(GNOME_LIBS) \
-    $(GNOME_PRINT_LIBS) \
-   -lm
 
-bin_PROGRAMS = gsegrafix gsegraf
+noinst_LIBRARIES = libgsegrafix.a
 
-gsegrafix_SOURCES = Dialogs.c GSEGrafix.c HelpMenu.c gsegrafix.h
+libgsegrafix_a_CFLAGS = $(GNOME_CFLAGS)
 
-gsegraf_SOURCES = \
+
+libgsegrafix_a_SOURCES = \
 AutoScale.c \
 AutoScale.h \
 AxesEqual.c \
@@ -60,14 +50,10 @@ ContourPlot2d.c \
 ContourPlot2d.h \
 ContourPlot3d.c \
 ContourPlot3d.h \
-CreateMenuBar.c \
-CreateMenuBar.h \
 DataMinMax.c \
 DataMinMax.h \
 DataMinMax3d.c \
 DataMinMax3d.h \
-Dialogs.c \
-Dialogs.h \
 DrawAxisLabels.c \
 DrawAxisLabels.h \
 DrawBackgroundImage.c \
@@ -109,23 +95,14 @@ DrawTickMarks.c \
 DrawTickMarks.h \
 DrawTickMarks3d.c \
 DrawTickMarks3d.h \
-EditMenu.c \
-EditMenu.h \
-EventHandler.c \
-EventHandler.h \
-FileMenu.c \
-FileMenu.h \
 FileRead.c \
 FileRead.h \
 FileRead3d.c \
 FileRead3d.h \
-GSEGraf.c \
 GetAxisLabelPixbufs.c \
 GetAxisLabelPixbufs.h \
 GetWindowCoords.c \
 GetWindowCoords.h \
-HelpMenu.c \
-HelpMenu.h \
 Histogram.c \
 Histogram.h \
 Initialize3d.c \
@@ -161,15 +138,72 @@ PolarPlot.c \
 PolarPlot.h \
 ReadParamFile.c \
 ReadParamFile.h \
-ViewMenu.c \
-ViewMenu.h \
 ZoomIn.c \
 ZoomIn.h \
 ZoomOut.c \
 ZoomOut.h \
 gse-context.c \
 gse-context.h \
-gsegraf.h \
-gsegrafix.h \
-gse-ui.h
+gsegraf.h
+
+
+
+
+
+
+gsegraf_LDADD = libgsegrafix.a
+
+gsegraf_CFLAGS = $(GNOME_CFLAGS) \
+	 $(GNOME_PRINT_CFLAGS) \
+	-DPREFIX=\""$(prefix)"\" \
+	-DSYSCONFDIR=\""$(prefix)/etc"\" \
+	-DDATADIR=\""$(prefix)/share"\" \
+	-DLIBDIR=\""$(prefix)/lib"\"
+
+
+gsegraf_LDFLAGS = $(GNOME_LIBS) \
+	 $(GNOME_PRINT_LIBS) -lm
+
+
+gsegraf_SOURCES = \
+ CreateMenuBar.c \
+ CreateMenuBar.h \
+ Dialogs.c \
+ Dialogs.h \
+ EditMenu.c \
+ EditMenu.h \
+ EventHandler.c \
+ EventHandler.h \
+ FileMenu.c \
+ FileMenu.h \
+ GSEGraf.c \
+ HelpMenu.c \
+ HelpMenu.h \
+ ViewMenu.c \
+ ViewMenu.h \
+ gse-ui.h
+
+
+
+
+
+gsegrafix_CFLAGS = $(GNOME_CFLAGS) \
+	 $(GNOME_PRINT_CFLAGS) \
+  -DPREFIX=\""$(prefix)"\" \
+  -DDATADIR=\""$(prefix)/share"\" \
+  -DSYSCONFDIR=\""$(prefix)/etc"\" \
+  -DLIBDIR=\""$(prefix)/lib"\"\
+  -I$(top_srcdir)
+
+gsegrafix_LDFLAGS = $(GNOME_LIBS)
+
+
+gsegrafix_SOURCES = \
+ Dialogs.c \
+  Dialogs.h \
+  GSEGrafix.c \
+  HelpMenu.c \
+  HelpMenu.h \
+  gsegrafix.h
+
 
