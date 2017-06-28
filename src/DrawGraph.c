@@ -76,8 +76,8 @@ DrawGraph (struct gse_ctx *context)
       PlotData2d(context);
       if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
          {
-         PlotRectangles();
-         PlotEllipses();
+         PlotRectangles(context);
+         PlotEllipses(context);
          }
       PlotLines();
       PlotSymbols();

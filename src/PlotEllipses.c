@@ -33,7 +33,7 @@
 #include "gsegraf.h"
 
 
-void PlotEllipses ( void )
+void PlotEllipses (struct gse_ctx *context)
    {
    /* Declare variables */
    int i, nx, ny, npts;
@@ -54,10 +54,10 @@ void PlotEllipses ( void )
 
 
    /* Return if no ellipses to plot */
-   fptr = fopen(gse_context.p_param_file, "r");
+   fptr = fopen(context->p_param_file, "r");
    i = 0;
-   while ( fgets(gse_context.line, gse_context.maxline, fptr) != NULL )
-      if ( strncmp(gse_context.line, "ellipse_coords", 14) == 0 )
+   while ( fgets(context->line, context->maxline, fptr) != NULL )
+      if ( strncmp(context->line, "ellipse_coords", 14) == 0 )
          i++;
    fclose(fptr);
    if ( i == 0 )
@@ -65,33 +65,33 @@ void PlotEllipses ( void )
 
 
    /* Get plot box minimum and maximum values */
-   if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
+   if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
       {
-      x1_box = gse_context.p_plot_box_data->xmin;
-      x2_box = gse_context.p_plot_box_data->xmax;
-      y1_box = gse_context.p_plot_box_data->ymin;
-      y2_box = gse_context.p_plot_box_data->ymax;
+      x1_box = context->p_plot_box_data->xmin;
+      x2_box = context->p_plot_box_data->xmax;
+      y1_box = context->p_plot_box_data->ymin;
+      y2_box = context->p_plot_box_data->ymax;
       }
 
 
    /* Get minimum and maximum axis values */
-   if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
+   if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
       {
-      nx = gse_context.p_ticklabels->nxvalues;
-      xmin = gse_context.p_ticklabels->xvalues[0];
-      xmax = gse_context.p_ticklabels->xvalues[nx-1];
-      ny = gse_context.p_ticklabels->nyvalues;
-      ymin = gse_context.p_ticklabels->yvalues[0];
-      ymax = gse_context.p_ticklabels->yvalues[ny-1];
-      xmin = xmin - gse_context.p_ticklabels->xoffset1;
-      xmax = xmax + gse_context.p_ticklabels->xoffset2;
-      ymin = ymin - gse_context.p_ticklabels->yoffset1;
-      ymax = ymax + gse_context.p_ticklabels->yoffset2;
+      nx = context->p_ticklabels->nxvalues;
+      xmin = context->p_ticklabels->xvalues[0];
+      xmax = context->p_ticklabels->xvalues[nx-1];
+      ny = context->p_ticklabels->nyvalues;
+      ymin = context->p_ticklabels->yvalues[0];
+      ymax = context->p_ticklabels->yvalues[ny-1];
+      xmin = xmin - context->p_ticklabels->xoffset1;
+      xmax = xmax + context->p_ticklabels->xoffset2;
+      ymin = ymin - context->p_ticklabels->yoffset1;
+      ymax = ymax + context->p_ticklabels->yoffset2;
       }
 
 
    /* Calculate axis scale factors */
-   if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
+   if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
       {
       xscale = (x2_box - x1_box)/(xmax - xmin);
       yscale = (y2_box - y1_box)/(ymax - ymin);
@@ -99,13 +99,13 @@ void PlotEllipses ( void )
 
 
    /* Draw ellipses */
-   fptr = fopen(gse_context.p_param_file, "r");
-   while ( fgets(gse_context.line, gse_context.maxline, fptr) != NULL )
+   fptr = fopen(context->p_param_file, "r");
+   while ( fgets(context->line, context->maxline, fptr) != NULL )
       {
       /* Get ellipse shape parameters */
-      if ( strncmp(gse_context.line, "ellipse_coords", 14) == 0 )
+      if ( strncmp(context->line, "ellipse_coords", 14) == 0 )
          {
-         if ( sscanf(&gse_context.line[14], "%lf %lf %lf %lf %lf",
+         if ( sscanf(&context->line[14], "%lf %lf %lf %lf %lf",
                      &x0, &y0, &width, &height, &angle) != 5 )
             {
             ErrorDialog(error_str[0]);
@@ -113,14 +113,14 @@ void PlotEllipses ( void )
             }
 
          line_width = 1;
-         if ( fgets(gse_context.line, gse_context.maxline, fptr) != NULL )
-            if ( strncmp(gse_context.line, "ellipse_style", 13) == 0 )
+         if ( fgets(context->line, context->maxline, fptr) != NULL )
+            if ( strncmp(context->line, "ellipse_style", 13) == 0 )
                {
-               if ( sscanf(&gse_context.line[13], " %c 0x%x", &line_char, (unsigned int *) &line_color) == 2 ||
-                    sscanf(&gse_context.line[13], " %c 0X%x", &line_char, (unsigned int *) &line_color) == 2 )
-                  sscanf(&gse_context.line[13], " %*c %*s %u", &line_width);
+               if ( sscanf(&context->line[13], " %c 0x%x", &line_char, (unsigned int *) &line_color) == 2 ||
+                    sscanf(&context->line[13], " %c 0X%x", &line_char, (unsigned int *) &line_color) == 2 )
+                  sscanf(&context->line[13], " %*c %*s %u", &line_width);
 
-               else if ( sscanf(&gse_context.line[13], " %c %c", &line_char, &color_char) == 2 )
+               else if ( sscanf(&context->line[13], " %c %c", &line_char, &color_char) == 2 )
                   {
                   if ( (pchar = strchr(color_string, color_char)) == NULL )
                      {
@@ -131,8 +131,8 @@ void PlotEllipses ( void )
                   else
                      {
                      index = pchar - &color_string[0];   /* get index to color character */
-                     line_color = gse_context.color_rgba[index];
-                     sscanf(&gse_context.line[13], " %*c %*c %u", &line_width);
+                     line_color = context->color_rgba[index];
+                     sscanf(&context->line[13], " %*c %*c %u", &line_width);
                      }
                   }
 
@@ -189,17 +189,17 @@ void PlotEllipses ( void )
 
          /* Draw ellipse */
          if ( line_char == 'l' )
-	   DrawLines2d(&gse_context, npts, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
+	   DrawLines2d(context, npts, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
                         line_color, line_width, "solid");
          else if ( line_char == 'd' )
-	   DrawLines2d(&gse_context, npts, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
+	   DrawLines2d(context, npts, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
                         line_color, line_width, "dashed");
          else if ( line_char == '.' )
-	   DrawLines2d(&gse_context, npts, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
+	   DrawLines2d(context, npts, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
                         line_color, line_width, "dotted");
          }
 
-      else if ( strncmp(gse_context.line, "#####", 5) == 0 )
+      else if ( strncmp(context->line, "#####", 5) == 0 )
          break;
       }
 
