@@ -121,7 +121,7 @@ void InitializePlot ( void )
       FileRead();
 
       /* Find minimum and maximum values of plot data */
-      DataMinMax();
+      DataMinMax(&gse_context);
 
       /* Calculate axes */
       AxisLimits(&gse_context, 1);
@@ -133,7 +133,7 @@ void InitializePlot ( void )
       FileRead();
 
       /* Find minimum and maximum values of plot data */
-      DataMinMax();
+      DataMinMax(&gse_context);
 
       /* Adjust axes */
       AxisLimits(&gse_context, 1);
