@@ -31,7 +31,8 @@
 #include "gsegraf.h"
 
 
-void GetAxisLabelPixbufs ( void )
+void
+GetAxisLabelPixbufs (struct gse_ctx *context)
    {
    /* Declare variables */
    int size;
@@ -39,10 +40,10 @@ void GetAxisLabelPixbufs ( void )
    FILE *fp;
    GError *gerror = 0;
 
-   if ( gse_context.flag_2d_rect == 1 )
+   if ( context->flag_2d_rect == 1 )
       {
       /* Get pixbuf for ylabel */
-      if ( gse_context.ylabel != NULL )
+      if ( context->ylabel != NULL )
          {
          /* Get temporary filename and open file */
          tempfilename = tmpnam(NULL);
@@ -52,22 +53,22 @@ void GetAxisLabelPixbufs ( void )
          /* References:
                http://www.imagemagick.org/Usage/text/
                http://www.imagemagick.org/script/command-line-processing.php */
-         size = 84 + strlen(gse_context.font_name) + strlen(gse_context.ylabel) + strlen(tempfilename);
+         size = 84 + strlen(context->font_name) + strlen(context->ylabel) + strlen(tempfilename);
          command = xmalloc((size + 1)*sizeof(char));
-         if ( gse_context.canvas_bg_color == 0xFFFFFFFF )
+         if ( context->canvas_bg_color == 0xFFFFFFFF )
             sprintf(command, "%s %s %s %1.0f %s\"%s\" %s%s",
-                    "convert -background white -fill black -font", gse_context.font_name,
-                    "-pointsize", gse_context.font_size_axis_labels, "-rotate -90 label:", gse_context.ylabel,
+                    "convert -background white -fill black -font", context->font_name,
+                    "-pointsize", context->font_size_axis_labels, "-rotate -90 label:", context->ylabel,
                     "png:", tempfilename);
-         else if (gse_context.canvas_bg_color == 0x000000FF )
+         else if (context->canvas_bg_color == 0x000000FF )
             sprintf(command, "%s %s %s %1.0f %s\"%s\" %s%s",
-                    "convert -background black -fill white -font", gse_context.font_name,
-                    "-pointsize", gse_context.font_size_axis_labels, "-rotate -90 label:", gse_context.ylabel,
+                    "convert -background black -fill white -font", context->font_name,
+                    "-pointsize", context->font_size_axis_labels, "-rotate -90 label:", context->ylabel,
                     "png:", tempfilename);
          system(command);
 
          /* Get ylabel image from file and convert it to a pixbuf */
-         gse_context.pixbuf_ylabel = gdk_pixbuf_new_from_file(tempfilename, &gerror);
+         context->pixbuf_ylabel = gdk_pixbuf_new_from_file(tempfilename, &gerror);
 
          /* Remove image file */
          fclose(fp);
@@ -78,30 +79,30 @@ void GetAxisLabelPixbufs ( void )
 
 
    /* Get pixbuf for zlabel */
-   if ( gse_context.zlabel != NULL )
+   if ( context->zlabel != NULL )
       {
       /* Get temporary filename and open file */
       tempfilename = tmpnam(NULL);
       fp = fopen(tempfilename, "wb");
 
       /* Store rotated image of zlabel in png file */
-      size = 84 + strlen(gse_context.font_name) + strlen(gse_context.zlabel) + strlen(tempfilename);
+      size = 84 + strlen(context->font_name) + strlen(context->zlabel) + strlen(tempfilename);
       command = xmalloc((size + 1)*sizeof(char));
-      if ( gse_context.canvas_bg_color == 0xFFFFFFFF )
+      if ( context->canvas_bg_color == 0xFFFFFFFF )
          sprintf(command, "%s %s %s %1.0f %s\"%s\" %s%s",
-                 "convert -background white -fill black -font", gse_context.font_name,
-                 "-pointsize", gse_context.font_size_axis_labels, "-rotate -90 label:", gse_context.zlabel,
+                 "convert -background white -fill black -font", context->font_name,
+                 "-pointsize", context->font_size_axis_labels, "-rotate -90 label:", context->zlabel,
                  "png:", tempfilename);
 
-      else if (gse_context.canvas_bg_color == 0x000000FF )
+      else if (context->canvas_bg_color == 0x000000FF )
          sprintf(command, "%s %s %s %1.0f %s\"%s\" %s%s",
-                 "convert -background black -fill white -font", gse_context.font_name,
-                 "-pointsize", gse_context.font_size_axis_labels, "-rotate -90 label:", gse_context.zlabel,
+                 "convert -background black -fill white -font", context->font_name,
+                 "-pointsize", context->font_size_axis_labels, "-rotate -90 label:", context->zlabel,
                  "png:", tempfilename);
       system(command);
 
       /* Get zlabel image from file and convert it to a pixbuf */
-      gse_context.pixbuf_zlabel = gdk_pixbuf_new_from_file(tempfilename, &gerror);
+      context->pixbuf_zlabel = gdk_pixbuf_new_from_file(tempfilename, &gerror);
 
       /* Remove image file */
       fclose(fp);

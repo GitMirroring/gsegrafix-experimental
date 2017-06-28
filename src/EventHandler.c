@@ -407,7 +407,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
          if ( gse_user_interface.flag == 1 )
             {
             /* Draw graph */
-            GetAxisLabelPixbufs();
+            GetAxisLabelPixbufs(context);
             DrawGraph(context);
             gse_user_interface.flag = 2;
             flag_button1 = 0;
