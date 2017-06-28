@@ -61,7 +61,7 @@ void InitializePlot (struct gse_ctx *context)
 
 
    /* Check plot-parameter values */
-   CheckParamData();
+   CheckParamData(context);
 
 
    /* Set axis_type flags */

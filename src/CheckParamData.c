@@ -32,7 +32,7 @@
 #include "gsegraf.h"
 
 
-void CheckParamData ( void )
+void CheckParamData (struct gse_ctx *context)
    {
    /* Declare variables */
    int iplot, nplots, iformat, index_filenames, index_formats, index_plot_types,
@@ -72,8 +72,8 @@ void CheckParamData ( void )
 
 
    /* Check window size */
-   if ( gse_context.p_window_data->width  > gse_context.width_screen ||
-        gse_context.p_window_data->height > gse_context.height_screen )
+   if ( context->p_window_data->width  > context->width_screen ||
+        context->p_window_data->height > context->height_screen )
       {
       ErrorDialog(error_str[0]);
       exit(1);
@@ -81,18 +81,18 @@ void CheckParamData ( void )
 
 
    /* Get number of plots */
-   nplots = gse_context.p_plot_param->nplots;
+   nplots = context->p_plot_param->nplots;
 
 
    /* Check data filenames */
    index_filenames = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( (fptr = fopen(&gse_context.filenames[index_filenames], "r")) == NULL )
+      if ( (fptr = fopen(&context->filenames[index_filenames], "r")) == NULL )
          {
-         size = strlen("Cannot open data file:\n") + strlen(&gse_context.filenames[index_filenames]);
+         size = strlen("Cannot open data file:\n") + strlen(&context->filenames[index_filenames]);
          string = xmalloc(size + 1);
-         sprintf(string, "%s%s", "Cannot open data file:\n", &gse_context.filenames[index_filenames]);
+         sprintf(string, "%s%s", "Cannot open data file:\n", &context->filenames[index_filenames]);
          ErrorDialog(string);
          free(string);
          exit(1);
@@ -100,18 +100,18 @@ void CheckParamData ( void )
       else
          {
          fclose(fptr);
-         index_filenames = index_filenames + gse_context.nfilenames[iplot-1];
+         index_filenames = index_filenames + context->nfilenames[iplot-1];
          }
       }
 
 
    /* Check axis_type parameter */
-   if ( strcmp(gse_context.p_plot_param->axis_type, "linear")   != 0 &&
-        strcmp(gse_context.p_plot_param->axis_type, "semilogx") != 0 &&
-        strcmp(gse_context.p_plot_param->axis_type, "semilogy") != 0 &&
-        strcmp(gse_context.p_plot_param->axis_type, "loglog")   != 0 &&
-        strcmp(gse_context.p_plot_param->axis_type, "polar")    != 0 &&
-        strcmp(gse_context.p_plot_param->axis_type, "3d")       != 0 )
+   if ( strcmp(context->p_plot_param->axis_type, "linear")   != 0 &&
+        strcmp(context->p_plot_param->axis_type, "semilogx") != 0 &&
+        strcmp(context->p_plot_param->axis_type, "semilogy") != 0 &&
+        strcmp(context->p_plot_param->axis_type, "loglog")   != 0 &&
+        strcmp(context->p_plot_param->axis_type, "polar")    != 0 &&
+        strcmp(context->p_plot_param->axis_type, "3d")       != 0 )
       {
       ErrorDialog(error_str[1]);
       exit(1);
@@ -122,11 +122,11 @@ void CheckParamData ( void )
    index_plot_types = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strcmp(&gse_context.plot_types[index_plot_types], "points")    != 0 &&
-           strcmp(&gse_context.plot_types[index_plot_types], "histogram") != 0 &&
-           strcmp(&gse_context.plot_types[index_plot_types], "mesh")      != 0 &&
-           strcmp(&gse_context.plot_types[index_plot_types], "contour")   != 0 &&
-           strcmp(&gse_context.plot_types[index_plot_types], "color")     != 0 )
+      if ( strcmp(&context->plot_types[index_plot_types], "points")    != 0 &&
+           strcmp(&context->plot_types[index_plot_types], "histogram") != 0 &&
+           strcmp(&context->plot_types[index_plot_types], "mesh")      != 0 &&
+           strcmp(&context->plot_types[index_plot_types], "contour")   != 0 &&
+           strcmp(&context->plot_types[index_plot_types], "color")     != 0 )
          {
          ErrorDialog(error_str[2]);
          exit(1);
@@ -141,49 +141,49 @@ void CheckParamData ( void )
    index_plot_types = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 &&
-           strcmp(&gse_context.plot_types[index_plot_types], "points")    != 0 &&
-           strcmp(&gse_context.plot_types[index_plot_types], "histogram") != 0 &&
-           strcmp(&gse_context.plot_types[index_plot_types], "contour")   != 0 &&
-           strcmp(&gse_context.plot_types[index_plot_types], "color")     != 0 )
+      if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 &&
+           strcmp(&context->plot_types[index_plot_types], "points")    != 0 &&
+           strcmp(&context->plot_types[index_plot_types], "histogram") != 0 &&
+           strcmp(&context->plot_types[index_plot_types], "contour")   != 0 &&
+           strcmp(&context->plot_types[index_plot_types], "color")     != 0 )
          {
          ErrorDialog(error_str[3]);
          exit(1);
          }
 
-      else if ( strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0 &&
-                strcmp(&gse_context.plot_types[index_plot_types], "points") != 0 )
+      else if ( strcmp(context->p_plot_param->axis_type, "semilogx") == 0 &&
+                strcmp(&context->plot_types[index_plot_types], "points") != 0 )
          {
          ErrorDialog(error_str[4]);
          exit(1);
          }
 
-      else if ( strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0 &&
-                strcmp(&gse_context.plot_types[index_plot_types], "points") != 0 )
+      else if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 &&
+                strcmp(&context->plot_types[index_plot_types], "points") != 0 )
          {
          ErrorDialog(error_str[5]);
          exit(1);
          }
 
-      else if ( strcmp(gse_context.p_plot_param->axis_type, "loglog") == 0 &&
-                strcmp(&gse_context.plot_types[index_plot_types], "points") != 0 )
+      else if ( strcmp(context->p_plot_param->axis_type, "loglog") == 0 &&
+                strcmp(&context->plot_types[index_plot_types], "points") != 0 )
          {
          ErrorDialog(error_str[6]);
          exit(1);
          }
 
-      else if ( strcmp(gse_context.p_plot_param->axis_type, "polar") == 0 &&
-                strcmp(&gse_context.plot_types[index_plot_types], "points") != 0 )
+      else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 &&
+                strcmp(&context->plot_types[index_plot_types], "points") != 0 )
          {
          ErrorDialog(error_str[7]);
          exit(1);
          }
 
-      else if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 &&
-                strcmp(&gse_context.plot_types[index_plot_types], "points")  != 0 &&
-                strcmp(&gse_context.plot_types[index_plot_types], "mesh")    != 0 &&
-                strcmp(&gse_context.plot_types[index_plot_types], "contour") != 0 &&
-                strcmp(&gse_context.plot_types[index_plot_types], "color")   != 0 )
+      else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 &&
+                strcmp(&context->plot_types[index_plot_types], "points")  != 0 &&
+                strcmp(&context->plot_types[index_plot_types], "mesh")    != 0 &&
+                strcmp(&context->plot_types[index_plot_types], "contour") != 0 &&
+                strcmp(&context->plot_types[index_plot_types], "color")   != 0 )
          {
          ErrorDialog(error_str[8]);
          exit(1);
@@ -198,79 +198,79 @@ void CheckParamData ( void )
    index_plot_types = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strcmp(&gse_context.plot_types[index_plot_types], "points") == 0 )
+      if ( strcmp(&context->plot_types[index_plot_types], "points") == 0 )
          {
-         if ( gse_context.styleflags[iplot-1] != 2 &&
-              gse_context.styleflags[iplot-1] != 4 )
+         if ( context->styleflags[iplot-1] != 2 &&
+              context->styleflags[iplot-1] != 4 )
             {
             ErrorDialog(error_str[9]);
             exit(1);
             }
          }
 
-      else if ( strcmp(&gse_context.plot_types[index_plot_types], "histogram") == 0 )
+      else if ( strcmp(&context->plot_types[index_plot_types], "histogram") == 0 )
          {
-         if ( gse_context.styleflags[iplot-1] != 2 &&
-              gse_context.styleflags[iplot-1] != 4 )
+         if ( context->styleflags[iplot-1] != 2 &&
+              context->styleflags[iplot-1] != 4 )
             {
             ErrorDialog(error_str[9]);
             exit(1);
             }
          }
 
-      else if ( strcmp(&gse_context.plot_types[index_plot_types], "contour") == 0 &&
-                strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
+      else if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 &&
+                strcmp(context->p_plot_param->axis_type, "linear") == 0 )
          {
-         if ( gse_context.styleflags[iplot-1] != 1 &&
-              gse_context.styleflags[iplot-1] != 3 &&
-              gse_context.styleflags[iplot-1] != 7 )
+         if ( context->styleflags[iplot-1] != 1 &&
+              context->styleflags[iplot-1] != 3 &&
+              context->styleflags[iplot-1] != 7 )
             {
             ErrorDialog(error_str[9]);
             exit(1);
             }
          }
 
-      else if ( strcmp(&gse_context.plot_types[index_plot_types], "color") == 0 &&
-                strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
+      else if ( strcmp(&context->plot_types[index_plot_types], "color") == 0 &&
+                strcmp(context->p_plot_param->axis_type, "linear") == 0 )
          {
-         if ( gse_context.styleflags[iplot-1] != 8 &&
-              gse_context.styleflags[iplot-1] != 9 )
+         if ( context->styleflags[iplot-1] != 8 &&
+              context->styleflags[iplot-1] != 9 )
             {
             ErrorDialog(error_str[9]);
             exit(1);
             }
          }
 
-      else if ( strcmp(&gse_context.plot_types[index_plot_types], "mesh") == 0 )
+      else if ( strcmp(&context->plot_types[index_plot_types], "mesh") == 0 )
          {
-         if ( gse_context.styleflags[iplot-1] != 2 &&
-              gse_context.styleflags[iplot-1] != 4 &&
-              gse_context.styleflags[iplot-1] != 5 &&
-              gse_context.styleflags[iplot-1] != 6 &&
-              gse_context.styleflags[iplot-1] != 7 )
+         if ( context->styleflags[iplot-1] != 2 &&
+              context->styleflags[iplot-1] != 4 &&
+              context->styleflags[iplot-1] != 5 &&
+              context->styleflags[iplot-1] != 6 &&
+              context->styleflags[iplot-1] != 7 )
             {
             ErrorDialog(error_str[9]);
             exit(1);
             }
          }
 
-      else if ( strcmp(&gse_context.plot_types[index_plot_types], "contour") == 0 &&
-                strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
+      else if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 &&
+                strcmp(context->p_plot_param->axis_type, "3d") == 0 )
          {
-         if ( gse_context.styleflags[iplot-1] != 2 &&
-              gse_context.styleflags[iplot-1] != 4 &&
-              gse_context.styleflags[iplot-1] != 5 &&
-              gse_context.styleflags[iplot-1] != 6 )
+         if ( context->styleflags[iplot-1] != 2 &&
+              context->styleflags[iplot-1] != 4 &&
+              context->styleflags[iplot-1] != 5 &&
+              context->styleflags[iplot-1] != 6 )
             {
             ErrorDialog(error_str[9]);
             exit(1);
             }
          }
 
-      else if ( strcmp(&gse_context.plot_types[index_plot_types], "color") == 0 &&
-                strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
+      else if ( strcmp(&context->plot_types[index_plot_types], "color") == 0 &&
+                strcmp(context->p_plot_param->axis_type, "3d") == 0 )
          {
-         if ( gse_context.styleflags[iplot-1] != 7 )
+         if ( context->styleflags[iplot-1] != 7 )
             {
             ErrorDialog(error_str[9]);
             exit(1);
@@ -282,47 +282,47 @@ void CheckParamData ( void )
       }
 
 
-   /* Check gse_context.stylechar1 data */
+   /* Check context->stylechar1 data */
    index_filenames = 0;
    index_plot_types = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strcmp(&gse_context.plot_types[index_plot_types], "points") == 0 )
+      if ( strcmp(&context->plot_types[index_plot_types], "points") == 0 )
          {
-         if ( (pchar = strchr(symbol_string, gse_context.stylechar1[iplot-1])) == NULL )
+         if ( (pchar = strchr(symbol_string, context->stylechar1[iplot-1])) == NULL )
             {
-            size = strlen("Invalid or missing plot symbol for file:\n") + strlen(&gse_context.filenames[index_filenames]);
+            size = strlen("Invalid or missing plot symbol for file:\n") + strlen(&context->filenames[index_filenames]);
             string = xmalloc(size + 1);
-            sprintf(string, "%s%s", "Invalid or missing plot symbol for file:\n", &gse_context.filenames[index_filenames]);
+            sprintf(string, "%s%s", "Invalid or missing plot symbol for file:\n", &context->filenames[index_filenames]);
             ErrorDialog(string);
             free(string);
             exit(1);
             }
          }
 
-      else if ( strcmp(&gse_context.plot_types[index_plot_types], "histogram") == 0 )
+      else if ( strcmp(&context->plot_types[index_plot_types], "histogram") == 0 )
          {
-         if ( (pchar = strchr("lbB", gse_context.stylechar1[iplot-1])) == NULL )
+         if ( (pchar = strchr("lbB", context->stylechar1[iplot-1])) == NULL )
             {
-            size = strlen("Invalid or missing plot symbol for file:\n") + strlen(&gse_context.filenames[index_filenames]);
+            size = strlen("Invalid or missing plot symbol for file:\n") + strlen(&context->filenames[index_filenames]);
             string = xmalloc(size + 1);
-            sprintf(string, "%s%s", "Invalid or missing plot symbol for file:\n", &gse_context.filenames[index_filenames]);
+            sprintf(string, "%s%s", "Invalid or missing plot symbol for file:\n", &context->filenames[index_filenames]);
             ErrorDialog(string);
             free(string);
             exit(1);
             }
          }
 
-      else if ( strcmp(&gse_context.plot_types[index_plot_types], "mesh") == 0 )
+      else if ( strcmp(&context->plot_types[index_plot_types], "mesh") == 0 )
          {
-         if ( gse_context.styleflags[iplot-1] ==  2 ||
-              gse_context.styleflags[iplot-1] ==  4 )
+         if ( context->styleflags[iplot-1] ==  2 ||
+              context->styleflags[iplot-1] ==  4 )
             {
-            if ( (pchar = strchr(color_string, gse_context.stylechar1[iplot-1])) == NULL )
+            if ( (pchar = strchr(color_string, context->stylechar1[iplot-1])) == NULL )
                {
-               size = strlen("Invalid or missing plot color for file:\n") + strlen(&gse_context.filenames[index_filenames]);
+               size = strlen("Invalid or missing plot color for file:\n") + strlen(&context->filenames[index_filenames]);
                string = xmalloc(size + 1);
-               sprintf(string, "%s%s", "Invalid or missing plot color for file:\n", &gse_context.filenames[index_filenames]);
+               sprintf(string, "%s%s", "Invalid or missing plot color for file:\n", &context->filenames[index_filenames]);
                ErrorDialog(string);
                free(string);
                exit(1);
@@ -330,17 +330,17 @@ void CheckParamData ( void )
             }
          }
 
-      else if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 &&
-                strcmp(&gse_context.plot_types[index_plot_types], "contour") == 0 )
+      else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 &&
+                strcmp(&context->plot_types[index_plot_types], "contour") == 0 )
          {
-         if ( gse_context.styleflags[iplot-1] ==  2 ||
-              gse_context.styleflags[iplot-1] ==  4 )
+         if ( context->styleflags[iplot-1] ==  2 ||
+              context->styleflags[iplot-1] ==  4 )
             {
-            if ( (pchar = strchr(color_string, gse_context.stylechar1[iplot-1])) == NULL )
+            if ( (pchar = strchr(color_string, context->stylechar1[iplot-1])) == NULL )
                {
-               size = strlen("Invalid or missing plot color for file:\n") + strlen(&gse_context.filenames[index_filenames]);
+               size = strlen("Invalid or missing plot color for file:\n") + strlen(&context->filenames[index_filenames]);
                string = xmalloc(size + 1);
-               sprintf(string, "%s%s", "Invalid or missing plot color for file:\n", &gse_context.filenames[index_filenames]);
+               sprintf(string, "%s%s", "Invalid or missing plot color for file:\n", &context->filenames[index_filenames]);
                ErrorDialog(string);
                free(string);
                exit(1);
@@ -349,42 +349,42 @@ void CheckParamData ( void )
          }
 
       /* Increment indices */
-      index_filenames = index_filenames + gse_context.nfilenames[iplot-1];
+      index_filenames = index_filenames + context->nfilenames[iplot-1];
       index_plot_types = index_plot_types + 10;
       }
 
 
-   /* Check gse_context.stylechar2 data */
+   /* Check context->stylechar2 data */
    index_filenames = 0;
    index_plot_types = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strcmp(&gse_context.plot_types[index_plot_types], "points")    == 0 ||
-           strcmp(&gse_context.plot_types[index_plot_types], "histogram") == 0 ||
-           strcmp(&gse_context.plot_types[index_plot_types], "mesh")      == 0 ||
-           strcmp(&gse_context.plot_types[index_plot_types], "contour")   == 0 )
+      if ( strcmp(&context->plot_types[index_plot_types], "points")    == 0 ||
+           strcmp(&context->plot_types[index_plot_types], "histogram") == 0 ||
+           strcmp(&context->plot_types[index_plot_types], "mesh")      == 0 ||
+           strcmp(&context->plot_types[index_plot_types], "contour")   == 0 )
          {
-         if ( gse_context.styleflags[iplot-1] ==  2 ||
-              gse_context.styleflags[iplot-1] ==  5 )
-            if ( (pchar = strchr(color_string, gse_context.stylechar2[iplot-1])) == NULL )
+         if ( context->styleflags[iplot-1] ==  2 ||
+              context->styleflags[iplot-1] ==  5 )
+            if ( (pchar = strchr(color_string, context->stylechar2[iplot-1])) == NULL )
                {
-               size = strlen("Invalid or missing plot color for file:\n") + strlen(&gse_context.filenames[index_filenames]);
+               size = strlen("Invalid or missing plot color for file:\n") + strlen(&context->filenames[index_filenames]);
                string = xmalloc(size + 1);
-               sprintf(string, "%s%s", "Invalid or missing plot color for file:\n", &gse_context.filenames[index_filenames]);
+               sprintf(string, "%s%s", "Invalid or missing plot color for file:\n", &context->filenames[index_filenames]);
                ErrorDialog(string);
                free(string);
                exit(1);
                }
          }
 
-      index_filenames = index_filenames + gse_context.nfilenames[iplot-1];
+      index_filenames = index_filenames + context->nfilenames[iplot-1];
       index_plot_types = index_plot_types + 10;
       }
 
 
    /* Check axis_scale parameter */
-   if ( strcmp(gse_context.p_plot_param->axis_scale, "auto")  != 0 &&
-        strcmp(gse_context.p_plot_param->axis_scale, "equal") != 0 )
+   if ( strcmp(context->p_plot_param->axis_scale, "auto")  != 0 &&
+        strcmp(context->p_plot_param->axis_scale, "equal") != 0 )
       {
       ErrorDialog(error_str[10]);
       exit(1);
@@ -392,26 +392,26 @@ void CheckParamData ( void )
 
 
    /* Check grid parameters */
-   if ( strcmp(gse_context.p_plot_param->grid, "on1") != 0 &&
-        strcmp(gse_context.p_plot_param->grid, "on2") != 0 &&
-        strcmp(gse_context.p_plot_param->grid, "off") != 0 )
+   if ( strcmp(context->p_plot_param->grid, "on1") != 0 &&
+        strcmp(context->p_plot_param->grid, "on2") != 0 &&
+        strcmp(context->p_plot_param->grid, "off") != 0 )
       {
       ErrorDialog(error_str[11]);
       exit(1);
       }
 
-   if ( strcmp(gse_context.p_plot_param->grid, "on1") == 0 )
+   if ( strcmp(context->p_plot_param->grid, "on1") == 0 )
       {
-      if ( (gse_context.gridchar1 != 'l' && gse_context.gridchar1 != 'd' && gse_context.gridchar1 != '.') ||
-           (pchar = strchr(color_string, gse_context.gridchar2)) == NULL )
+      if ( (context->gridchar1 != 'l' && context->gridchar1 != 'd' && context->gridchar1 != '.') ||
+           (pchar = strchr(color_string, context->gridchar2)) == NULL )
          {
          ErrorDialog(error_str[11]);
          exit(1);
          }
       }
-   else if ( strcmp(gse_context.p_plot_param->grid, "on2") == 0 )
+   else if ( strcmp(context->p_plot_param->grid, "on2") == 0 )
       {
-      if ( gse_context.gridchar1 != 'l' && gse_context.gridchar1 != 'd' )
+      if ( context->gridchar1 != 'l' && context->gridchar1 != 'd' )
          {
          ErrorDialog(error_str[11]);
          exit(1);
@@ -423,9 +423,9 @@ void CheckParamData ( void )
    index_bin_values = 0;
    for ( i=1; i<=nplots; i++ )
       {
-      if ( strcmp(&gse_context.bin_values[index_bin_values], "number")   != 0 &&
-           strcmp(&gse_context.bin_values[index_bin_values], "fraction") != 0 &&
-           strcmp(&gse_context.bin_values[index_bin_values], "percent")  != 0 )
+      if ( strcmp(&context->bin_values[index_bin_values], "number")   != 0 &&
+           strcmp(&context->bin_values[index_bin_values], "fraction") != 0 &&
+           strcmp(&context->bin_values[index_bin_values], "percent")  != 0 )
          {
          ErrorDialog(error_str[12]);
          exit(1);
@@ -439,9 +439,9 @@ void CheckParamData ( void )
    index_bin_refs = 0;
    for ( i=1; i<=nplots; i++ )
       {
-      if ( strcmp(&gse_context.bin_refs[index_bin_refs], "mean")     != 0 &&
-           strcmp(&gse_context.bin_refs[index_bin_refs], "zero")     != 0 &&
-           strcmp(&gse_context.bin_refs[index_bin_refs], "integers") != 0 )
+      if ( strcmp(&context->bin_refs[index_bin_refs], "mean")     != 0 &&
+           strcmp(&context->bin_refs[index_bin_refs], "zero")     != 0 &&
+           strcmp(&context->bin_refs[index_bin_refs], "integers") != 0 )
          {
          ErrorDialog(error_str[13]);
          exit(1);
@@ -452,9 +452,9 @@ void CheckParamData ( void )
 
 
    /* Check view-direction angles for 3d plots */
-   if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
-      if ( gse_context.p_plot_param_3d->theta <  0.0 ||
-           gse_context.p_plot_param_3d->theta > 90.0 )
+   if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+      if ( context->p_plot_param_3d->theta <  0.0 ||
+           context->p_plot_param_3d->theta > 90.0 )
          {
          ErrorDialog(error_str[14]);
          exit(1);
@@ -462,13 +462,13 @@ void CheckParamData ( void )
 
 
    /* Check date_time parameter */
-   if ( strcmp(gse_context.p_plot_param->date_time_anchor, "off")       != 0 &&
-        strcmp(gse_context.p_plot_param->date_time_anchor, "north")     != 0 &&
-        strcmp(gse_context.p_plot_param->date_time_anchor, "northeast") != 0 &&
-        strcmp(gse_context.p_plot_param->date_time_anchor, "southeast") != 0 &&
-        strcmp(gse_context.p_plot_param->date_time_anchor, "south")     != 0 &&
-        strcmp(gse_context.p_plot_param->date_time_anchor, "southwest") != 0 &&
-        strcmp(gse_context.p_plot_param->date_time_anchor, "northwest") != 0 )
+   if ( strcmp(context->p_plot_param->date_time_anchor, "off")       != 0 &&
+        strcmp(context->p_plot_param->date_time_anchor, "north")     != 0 &&
+        strcmp(context->p_plot_param->date_time_anchor, "northeast") != 0 &&
+        strcmp(context->p_plot_param->date_time_anchor, "southeast") != 0 &&
+        strcmp(context->p_plot_param->date_time_anchor, "south")     != 0 &&
+        strcmp(context->p_plot_param->date_time_anchor, "southwest") != 0 &&
+        strcmp(context->p_plot_param->date_time_anchor, "northwest") != 0 )
       {
       ErrorDialog(error_str[15]);
       exit(1);
@@ -476,8 +476,8 @@ void CheckParamData ( void )
 
 
    /* Check plot_box parameter */
-   if ( strcmp(gse_context.p_plot_param->plot_box, "on")  != 0 &&
-        strcmp(gse_context.p_plot_param->plot_box, "off") != 0 )
+   if ( strcmp(context->p_plot_param->plot_box, "on")  != 0 &&
+        strcmp(context->p_plot_param->plot_box, "off") != 0 )
       {
       ErrorDialog(error_str[16]);
       exit(1);
@@ -485,8 +485,8 @@ void CheckParamData ( void )
 
 
    /* Check x_tick_marks parameter */
-   if ( strcmp(gse_context.p_plot_param->x_tick_marks, "on")  != 0 &&
-        strcmp(gse_context.p_plot_param->x_tick_marks, "off") != 0 )
+   if ( strcmp(context->p_plot_param->x_tick_marks, "on")  != 0 &&
+        strcmp(context->p_plot_param->x_tick_marks, "off") != 0 )
       {
       ErrorDialog(error_str[17]);
       exit(1);
@@ -494,8 +494,8 @@ void CheckParamData ( void )
 
 
    /* Check y_tick_marks parameter */
-   if ( strcmp(gse_context.p_plot_param->y_tick_marks, "on")  != 0 &&
-        strcmp(gse_context.p_plot_param->y_tick_marks, "off") != 0 )
+   if ( strcmp(context->p_plot_param->y_tick_marks, "on")  != 0 &&
+        strcmp(context->p_plot_param->y_tick_marks, "off") != 0 )
       {
       ErrorDialog(error_str[18]);
       exit(1);
@@ -503,8 +503,8 @@ void CheckParamData ( void )
 
 
    /* Check z_tick_marks parameter */
-   if ( strcmp(gse_context.p_plot_param->z_tick_marks, "on")  != 0 &&
-        strcmp(gse_context.p_plot_param->z_tick_marks, "off") != 0 )
+   if ( strcmp(context->p_plot_param->z_tick_marks, "on")  != 0 &&
+        strcmp(context->p_plot_param->z_tick_marks, "off") != 0 )
       {
       ErrorDialog(error_str[19]);
       exit(1);
@@ -512,8 +512,8 @@ void CheckParamData ( void )
 
 
    /* Check x_tick_labels parameter */
-   if ( strcmp(gse_context.p_plot_param->x_tick_labels, "on")  != 0 &&
-        strcmp(gse_context.p_plot_param->x_tick_labels, "off") != 0 )
+   if ( strcmp(context->p_plot_param->x_tick_labels, "on")  != 0 &&
+        strcmp(context->p_plot_param->x_tick_labels, "off") != 0 )
       {
       ErrorDialog(error_str[20]);
       exit(1);
@@ -521,8 +521,8 @@ void CheckParamData ( void )
 
 
    /* Check y_tick_labels parameter */
-   if ( strcmp(gse_context.p_plot_param->y_tick_labels, "on")  != 0 &&
-        strcmp(gse_context.p_plot_param->y_tick_labels, "off") != 0 )
+   if ( strcmp(context->p_plot_param->y_tick_labels, "on")  != 0 &&
+        strcmp(context->p_plot_param->y_tick_labels, "off") != 0 )
       {
       ErrorDialog(error_str[21]);
       exit(1);
@@ -530,8 +530,8 @@ void CheckParamData ( void )
 
 
    /* Check z_tick_labels parameter */
-   if ( strcmp(gse_context.p_plot_param->z_tick_labels, "on")  != 0 &&
-        strcmp(gse_context.p_plot_param->z_tick_labels, "off") != 0 )
+   if ( strcmp(context->p_plot_param->z_tick_labels, "on")  != 0 &&
+        strcmp(context->p_plot_param->z_tick_labels, "off") != 0 )
       {
       ErrorDialog(error_str[22]);
       exit(1);
@@ -544,15 +544,15 @@ void CheckParamData ( void )
    iformat = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strcmp(&gse_context.plot_types[index_plot_types], "points")    == 0 ||
-           strcmp(&gse_context.plot_types[index_plot_types], "histogram") == 0 )
+      if ( strcmp(&context->plot_types[index_plot_types], "points")    == 0 ||
+           strcmp(&context->plot_types[index_plot_types], "histogram") == 0 )
          {
          iformat++;
 
          /* Check that format is for double data type */
          icount = 0;
          i = 0;
-         while ( (pchar = strchr(&gse_context.formats[index_formats+i], '%')) != NULL )
+         while ( (pchar = strchr(&context->formats[index_formats+i], '%')) != NULL )
             {
             if ( *(pchar+1) != '*' )
                {
@@ -563,10 +563,10 @@ void CheckParamData ( void )
                     (*(pchar+j+2) == 'e' || *(pchar+j+2) == 'f' || *(pchar+j+2) == 'g') )
                   icount++;
                }
-            i = i + pchar - &gse_context.formats[index_formats+i] + j + 3;
+            i = i + pchar - &context->formats[index_formats+i] + j + 3;
             }
 
-         if ( strcmp(&gse_context.plot_types[index_plot_types], "histogram") == 0 )
+         if ( strcmp(&context->plot_types[index_plot_types], "histogram") == 0 )
             {
             if ( icount != 1 )
                {
@@ -574,13 +574,13 @@ void CheckParamData ( void )
                exit(1);
                }
             }
-         else if ( strcmp(&gse_context.plot_types[index_plot_types], "points") == 0 )
+         else if ( strcmp(&context->plot_types[index_plot_types], "points") == 0 )
             {
-            if ( strcmp(gse_context.p_plot_param->axis_type, "linear")    == 0 ||
-                 strcmp(gse_context.p_plot_param->axis_type, "semilogx")  == 0 ||
-                 strcmp(gse_context.p_plot_param->axis_type, "semilogy")  == 0 ||
-                 strcmp(gse_context.p_plot_param->axis_type, "loglog")    == 0 ||
-                 strcmp(gse_context.p_plot_param->axis_type, "polar")     == 0 )
+            if ( strcmp(context->p_plot_param->axis_type, "linear")    == 0 ||
+                 strcmp(context->p_plot_param->axis_type, "semilogx")  == 0 ||
+                 strcmp(context->p_plot_param->axis_type, "semilogy")  == 0 ||
+                 strcmp(context->p_plot_param->axis_type, "loglog")    == 0 ||
+                 strcmp(context->p_plot_param->axis_type, "polar")     == 0 )
                {
                if ( icount != 2 )
                   {
@@ -588,7 +588,7 @@ void CheckParamData ( void )
                   exit(1);
                   }
                }
-            else if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
+            else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
                {
                if ( icount != 3 )
                   {
@@ -599,7 +599,7 @@ void CheckParamData ( void )
             }
 
          /* Increment indices */
-         index_formats = index_formats + gse_context.nformats[iformat-1];
+         index_formats = index_formats + context->nformats[iformat-1];
          index_plot_types = index_plot_types + 10;
          }
       }
@@ -611,33 +611,33 @@ void CheckParamData ( void )
    iformat = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strcmp(&gse_context.plot_types[index_plot_types], "points")    == 0 ||
-           strcmp(&gse_context.plot_types[index_plot_types], "histogram") == 0 )
+      if ( strcmp(&context->plot_types[index_plot_types], "points")    == 0 ||
+           strcmp(&context->plot_types[index_plot_types], "histogram") == 0 )
          {
          iformat++;
 
-         strcpy(&gse_context.formats_mod[index_formats], &gse_context.formats[index_formats]);
+         strcpy(&context->formats_mod[index_formats], &context->formats[index_formats]);
 
          i = 0;
-         while ( (pchar = strchr(&gse_context.formats[index_formats+i], '%')) != NULL )
+         while ( (pchar = strchr(&context->formats[index_formats+i], '%')) != NULL )
             {
             if ( *(pchar+1) != '*' )
                {
-               j = pchar - &gse_context.formats[index_formats+i];
+               j = pchar - &context->formats[index_formats+i];
                k = 0;
                while ( isdigit(*(pchar+k+1)) != 0 )
                   {
-                  gse_context.formats_mod[index_formats+i+j+k+1] = ' ';
+                  context->formats_mod[index_formats+i+j+k+1] = ' ';
                   k++;
                   }
-               gse_context.formats_mod[index_formats+i+j+k+1] = ' ';
-               gse_context.formats_mod[index_formats+i+j+k+2] = ' ';
-               gse_context.formats_mod[index_formats+i+j+1] = 'c';
+               context->formats_mod[index_formats+i+j+k+1] = ' ';
+               context->formats_mod[index_formats+i+j+k+2] = ' ';
+               context->formats_mod[index_formats+i+j+1] = 'c';
                }
             i = i + j + k + 3;
             }
 
-         index_formats = index_formats + gse_context.nformats[iformat-1];
+         index_formats = index_formats + context->nformats[iformat-1];
          index_plot_types = index_plot_types + 10;
          }
       }
