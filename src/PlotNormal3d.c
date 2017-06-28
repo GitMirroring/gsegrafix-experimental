@@ -31,7 +31,7 @@
 #include "gsegraf.h"
 
 
-void PlotNormal3d ( int iplot, int imesh,
+void PlotNormal3d (struct gse_ctx *context, int iplot, int imesh,
                     double xmin, double ymin, double zmin, double zmax,
                     double xscale, double yscale, double zscale,
                     double *origin, double *Ryz, guint32 *fill_color,
@@ -79,9 +79,9 @@ void PlotNormal3d ( int iplot, int imesh,
 
    /* Draw polygon */
    index_plot_types = 10*(iplot - 1);
-   if ( strcmp(&gse_context.plot_types[index_plot_types], "mesh") == 0 )
+   if ( strcmp(&context->plot_types[index_plot_types], "mesh") == 0 )
       {
-      if ( gse_context.styleflags[iplot-1] == 7 )
+      if ( context->styleflags[iplot-1] == 7 )
          {
          zmin_polygon = zmax;
          zmax_polygon = zmin;
@@ -99,13 +99,13 @@ void PlotNormal3d ( int iplot, int imesh,
             color_polygon = interp_color_1(fraction);
          else
             color_polygon = interp_color_2(fraction);
-         color_polygon = color_polygon - 0xFF + gse_context.alphacolor[iplot-1];
+         color_polygon = color_polygon - 0xFF + context->alphacolor[iplot-1];
 
-         polygon = gnome_canvas_item_new(gse_context.group,
+         polygon = gnome_canvas_item_new(context->group,
                                          GNOME_TYPE_CANVAS_POLYGON,
                                          "points", points_polygon,
                                          "fill_color_rgba", color_polygon,
-                                         "outline_color_rgba", gse_context.meshcolors[imesh-1],
+                                         "outline_color_rgba", context->meshcolors[imesh-1],
                                          "width_pixels", 1,
                                          NULL);
          }
@@ -116,24 +116,24 @@ void PlotNormal3d ( int iplot, int imesh,
          else
             ifill = 1;
 
-         polygon = gnome_canvas_item_new(gse_context.group,
+         polygon = gnome_canvas_item_new(context->group,
                                          GNOME_TYPE_CANVAS_POLYGON,
                                          "points", points_polygon,
                                          "fill_color_rgba", fill_color[ifill],
-                                         "outline_color_rgba", gse_context.meshcolors[imesh-1],
+                                         "outline_color_rgba", context->meshcolors[imesh-1],
                                          "width_pixels", 1,
                                          NULL);
          }
       }
 
-   else if ( strcmp(&gse_context.plot_types[index_plot_types], "contour") == 0 )
+   else if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 )
       {
       if ( cross_prod >= 0.0 )
          ifill = 0;
       else
          ifill = 1;
 
-      polygon = gnome_canvas_item_new(gse_context.group,
+      polygon = gnome_canvas_item_new(context->group,
                                       GNOME_TYPE_CANVAS_POLYGON,
                                       "points", points_polygon,
                                       "fill_color_rgba", fill_color[ifill],
@@ -147,7 +147,7 @@ void PlotNormal3d ( int iplot, int imesh,
          points_line->coords[2*i-1] = origin[2] - r[i-1][2];
          }
 
-      line = gnome_canvas_item_new(gse_context.group,
+      line = gnome_canvas_item_new(context->group,
                                    GNOME_TYPE_CANVAS_LINE,
                                    "points", points_line,
                                    "fill_color_rgba", fill_color[ifill],

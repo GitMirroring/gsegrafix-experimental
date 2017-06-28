@@ -1,5 +1,6 @@
 #include <glib.h>
-void     PlotNormal3d ( int iplot, int imesh,
+struct gse_ctx;
+void     PlotNormal3d (struct gse_ctx *, int iplot, int imesh,
                         double xmin, double ymin, double zmin, double zmax,
                         double xscale, double yscale, double zscale,
                         double *origin, double *Ryz, guint32 *fill_color,

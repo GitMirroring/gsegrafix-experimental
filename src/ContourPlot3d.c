@@ -166,7 +166,7 @@ void ContourPlot3d ( int iplot, int icontour, int xindex, int yindex, int zindex
                        (zmin <= zpoints[2] && zpoints[2] <= zmax) &&
                        (zmin <= zpoints[3] && zpoints[3] <= zmax) )
                      {
-                     PlotNormal3d(iplot, -1, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+		       PlotNormal3d(&gse_context, iplot, -1, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
                                   &origin[0], &gse_context.p_plot_param_3d->Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
                      DrawContours3d(icontour, &xpoints[0], &ypoints[0], &zpoints[0]);
@@ -221,7 +221,7 @@ void ContourPlot3d ( int iplot, int icontour, int xindex, int yindex, int zindex
                        (zmin <= zpoints[2] && zpoints[2] <= zmax) &&
                        (zmin <= zpoints[3] && zpoints[3] <= zmax) )
                      {
-                     PlotNormal3d(iplot, -1, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+		       PlotNormal3d(&gse_context, iplot, -1, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
                                   &origin[0], &gse_context.p_plot_param_3d->Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
                      DrawContours3d(icontour, &xpoints[0], &ypoints[0], &zpoints[0]);
@@ -276,7 +276,7 @@ void ContourPlot3d ( int iplot, int icontour, int xindex, int yindex, int zindex
                        (zmin <= zpoints[2] && zpoints[2] <= zmax) &&
                        (zmin <= zpoints[3] && zpoints[3] <= zmax) )
                      {
-                     PlotNormal3d(iplot, -1, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+		       PlotNormal3d(&gse_context, iplot, -1, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
                                   &origin[0], &gse_context.p_plot_param_3d->Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
                      DrawContours3d(icontour, &xpoints[0], &ypoints[0], &zpoints[0]);
@@ -331,7 +331,7 @@ void ContourPlot3d ( int iplot, int icontour, int xindex, int yindex, int zindex
                        (zmin <= zpoints[2] && zpoints[2] <= zmax) &&
                        (zmin <= zpoints[3] && zpoints[3] <= zmax) )
                      {
-                     PlotNormal3d(iplot, -1, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+		       PlotNormal3d(&gse_context, iplot, -1, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
                                   &origin[0], &gse_context.p_plot_param_3d->Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
                      DrawContours3d(icontour, &xpoints[0], &ypoints[0], &zpoints[0]);
