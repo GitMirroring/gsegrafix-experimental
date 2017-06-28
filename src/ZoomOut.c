@@ -94,7 +94,7 @@ void ZoomOut (struct gse_ctx *context)
          }
       PlotLines();
       PlotSymbols();
-      DrawTickLabels2d();
+      DrawTickLabels2d(context);
       DrawTickLabelsLog();
       DrawAxisLabels();
       DrawLegend();

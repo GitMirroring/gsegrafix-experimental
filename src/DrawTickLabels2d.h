@@ -1,2 +1,3 @@
-void     DrawTickLabels2d ( void );
+struct gse_ctx;
+void     DrawTickLabels2d (struct gse_ctx *);
 

@@ -350,7 +350,7 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
             }
          PlotLines();
          PlotSymbols();
-         DrawTickLabels2d();
+         DrawTickLabels2d(context);
          DrawTickLabelsLog();
          DrawAxisLabels();
          DrawLegend();

@@ -109,7 +109,7 @@ void PolarPlot (struct gse_ctx *context)
             points->coords[3] = yorigin - radius*sin(theta);
 
             if ( context->gridchar1 == 'l' )
-               DrawLine(points, context->gridcolor, 1);
+	      DrawLine(context, points, context->gridcolor, 1);
             else if ( context->gridchar1 == 'd' )
                DrawDashedLine(points, context->gridcolor, 1);
             else if ( context->gridchar1 == '.' )
@@ -457,7 +457,7 @@ void PolarPlot (struct gse_ctx *context)
                y = yorigin - (r - rmin)*sin(theta)*rscale;
                points->coords[2] = x;
                points->coords[3] = y;
-               DrawLine(points, context->outline_colors_rgba[iplot-1], 1);
+               DrawLine(context, points, context->outline_colors_rgba[iplot-1], 1);
                }
             }
 
