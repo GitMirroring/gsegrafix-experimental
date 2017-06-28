@@ -100,7 +100,7 @@ void DataMinMax (struct gse_ctx *context)
          {
          ihist++;
          context->flag_hist = 1;
-         Histogram(iplot, ihist);
+         Histogram(context, iplot, ihist);
          context->flag_hist = 0;
 
          if ( context->binmin < xmin )

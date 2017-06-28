@@ -240,7 +240,7 @@ void PlotData2d (struct gse_ctx *context)
       else if ( strcmp(&context->plot_types[index_plot_types], "histogram") == 0 )
          {
          ihist++;
-         Histogram(iplot, ihist);
+         Histogram(context, iplot, ihist);
          index = index + context->ndata[ipoints+ihist-1];
          }
 
