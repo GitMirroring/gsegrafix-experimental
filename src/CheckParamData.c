@@ -72,8 +72,8 @@ void CheckParamData (struct gse_ctx *context)
 
 
    /* Check window size */
-   if ( context->p_window_data->width  > context->width_screen ||
-        context->p_window_data->height > context->height_screen )
+   if ( context->window_data.width  > context->width_screen ||
+        context->window_data.height > context->height_screen )
       {
       ErrorDialog(error_str[0]);
       exit(1);

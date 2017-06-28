@@ -1025,7 +1025,7 @@ void ReadParamFile (struct gse_ctx *context)
 
       else if ( strncmp(context->line, "window_size", 11) == 0 )
          {
-         if ( sscanf(&context->line[11], "%d %d", &context->p_window_data->width, &context->p_window_data->height ) != 2 )
+         if ( sscanf(&context->line[11], "%d %d", &context->window_data.width, &context->window_data.height ) != 2 )
             {
             ErrorDialog(error_str[12]);
             exit(1);

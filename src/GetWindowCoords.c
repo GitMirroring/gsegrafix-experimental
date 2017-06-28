@@ -143,8 +143,8 @@ GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_co
 
    else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
       {
-      window_width  = context->p_window_data->width;
-      window_height = context->p_window_data->height;
+      window_width  = context->window_data.width;
+      window_height = context->window_data.height;
       xorigin = 0.375*window_width;
       yorigin = 0.500*window_height;
       if ( window_width >= window_height )

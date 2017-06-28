@@ -718,7 +718,7 @@ ViewCoordsDisplayHandler (struct gse_ctx *context)
       gse_user_interface.text_xy_coords_data = gnome_canvas_item_new(context->group,
                                                   GNOME_TYPE_CANVAS_TEXT,
                                                   "x", 10.0,
-                                                  "y", context->p_window_data->height - gse_user_interface.height_menu_bar - 10.0,
+                                                  "y", context->window_data.height - gse_user_interface.height_menu_bar - 10.0,
                                                   "anchor", GTK_ANCHOR_SOUTH_WEST,
                                                   "justification", GTK_JUSTIFY_LEFT,
                                                   "font-desc", context->font_text,
@@ -807,8 +807,8 @@ ViewCoordsDisplayCallback (struct gse_ctx *context, int inc )
    /* Get plot-circle location and radius */
    if ( context->flag_polar == 1 )
       {
-      window_width  = context->p_window_data->width;
-      window_height = context->p_window_data->height;
+      window_width  = context->window_data.width;
+      window_height = context->window_data.height;
       xorigin = 0.375*window_width;
       yorigin = 0.500*window_height;
       if ( window_width >= window_height )

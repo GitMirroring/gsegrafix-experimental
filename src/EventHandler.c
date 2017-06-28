@@ -437,16 +437,16 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
             }
 
          /* Get old window size data */
-         window_width_old  = context->p_window_data->width;
-         window_height_old = context->p_window_data->height;
+         window_width_old  = context->window_data.width;
+         window_height_old = context->window_data.height;
 
          /* Save new window size data */
-         context->p_window_data->width  = ((GdkEventConfigure*) event)->width;
-         context->p_window_data->height = ((GdkEventConfigure*) event)->height;
+         context->window_data.width  = ((GdkEventConfigure*) event)->width;
+         context->window_data.height = ((GdkEventConfigure*) event)->height;
 
          /* Get new window size data */
-         window_width_new  = context->p_window_data->width;
-         window_height_new = context->p_window_data->height;
+         window_width_new  = context->window_data.width;
+         window_height_new = context->window_data.height;
 
          /* Check window size change */
          if ( window_width_new  == window_width_old &&

@@ -285,7 +285,7 @@ background_text (struct gse_ctx *context, char *text_str, double height_lines, d
 
 
    /* Get lengths of text lines and draw text background */
-   x = context->p_window_data->width/2.0;
+   x = context->window_data.width/2.0;
    y = 10.0;
    i = 0;
    i1 = 0;

@@ -54,7 +54,7 @@ void InitializeVariables ( void )
 
 
    /* Create pointers to structures */
-   gse_context.p_window_data = &window_data;
+   gse_context.window_data = window_data;
    gse_context.p_plot_box_data = &plot_box_data;
    gse_context.p_plot_param = &plot_param;
    gse_context.p_data_min_max = &data_min_max;
@@ -174,10 +174,10 @@ void InitializeVariables ( void )
 
 
    /* Specify default plot parameters */
-   gse_context.p_window_data->x      = 0;
-   gse_context.p_window_data->y      = 0;
-   gse_context.p_window_data->width  = 768;
-   gse_context.p_window_data->height = 576;
+   gse_context.window_data.x      = 0;
+   gse_context.window_data.y      = 0;
+   gse_context.window_data.width  = 768;
+   gse_context.window_data.height = 576;
    
    strcpy(gse_context.p_plot_param->axis_scale,       "auto");
    strcpy(gse_context.p_plot_param->grid,             "off");

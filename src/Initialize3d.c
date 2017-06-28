@@ -40,7 +40,7 @@ void Initialize3d (struct gse_ctx *context)
           Ry[9], Rz[9], Ryz[9], Ry1[9], Rz1[9], Ryz1[9],
           axis1[3], axis2[3], axis3[3],
           plot_width, plot_height;
-   double axis_length = 0.4375*context->p_window_data->height;
+   double axis_length = 0.4375*context->window_data.height;
    context->p_plot_param_3d->axis_length = axis_length;
 
 
@@ -165,8 +165,8 @@ void Initialize3d (struct gse_ctx *context)
    plot_width  = axis2[1] - axis1[1];
    plot_height = axis3[2] - axis1[2] - axis2[2];
    origin[0] = 0.0;
-   origin[1] = (context->p_window_data->width - plot_width)/2.0 - axis1[1];
-   origin[2] = (context->p_window_data->height - 30 - plot_height)/2.0 + axis3[2];
+   origin[1] = (context->window_data.width - plot_width)/2.0 - axis1[1];
+   origin[2] = (context->window_data.height - 30 - plot_height)/2.0 + axis3[2];
 
 
    /* Save quadrant */
