@@ -92,7 +92,7 @@ struct gse_ctx
   /* Declare structure pointers */
   window_data_type   window_data;
   plot_param_type    plot_param;
-  plot_box_data_type *p_plot_box_data;
+  plot_box_data_type plot_box_data;
   ticklabels_type    *p_ticklabels;
   data_min_max_type  *p_data_min_max;
   plot_param_3d_type *p_plot_param_3d;

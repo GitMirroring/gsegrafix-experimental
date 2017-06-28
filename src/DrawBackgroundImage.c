@@ -55,10 +55,10 @@ DrawBackgroundImage (struct gse_ctx *context)
         strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
         strcmp(context->plot_param.axis_type, "loglog")   == 0 )
       {
-      x1_box = context->p_plot_box_data->xmin;
-      x2_box = context->p_plot_box_data->xmax;
-      y1_box = context->p_plot_box_data->ymin;
-      y2_box = context->p_plot_box_data->ymax;
+      x1_box = context->plot_box_data.xmin;
+      x2_box = context->plot_box_data.xmax;
+      y1_box = context->plot_box_data.ymin;
+      y2_box = context->plot_box_data.ymax;
       xcenter = (x1_box + x2_box)/2.0;
       ycenter = (y1_box + y2_box)/2.0;
       width_plot = roundint(x2_box - x1_box);

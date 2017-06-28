@@ -193,10 +193,10 @@ void Initialize3d (struct gse_ctx *context)
 
 
    /* Save plot box parameters */
-   context->p_plot_box_data->xmin = origin[1] + axis1[1];
-   context->p_plot_box_data->xmax = origin[1] + axis2[1];
-   context->p_plot_box_data->ymin = origin[2] - axis3[2];
-   context->p_plot_box_data->ymax = origin[2] - axis1[2] - axis2[2];
+   context->plot_box_data.xmin = origin[1] + axis1[1];
+   context->plot_box_data.xmax = origin[1] + axis2[1];
+   context->plot_box_data.ymin = origin[2] - axis3[2];
+   context->plot_box_data.ymax = origin[2] - axis1[2] - axis2[2];
 
    return;
    }

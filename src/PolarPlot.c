@@ -75,10 +75,10 @@ void PolarPlot (struct gse_ctx *context)
 
 
    /* Save plot-box data */
-   context->p_plot_box_data->xmin = xorigin - radius;
-   context->p_plot_box_data->xmax = xorigin + radius;
-   context->p_plot_box_data->ymin = yorigin - radius;
-   context->p_plot_box_data->ymax = yorigin + radius;
+   context->plot_box_data.xmin = xorigin - radius;
+   context->plot_box_data.xmax = xorigin + radius;
+   context->plot_box_data.ymin = yorigin - radius;
+   context->plot_box_data.ymax = yorigin + radius;
 
 
    /* Specify axis minimum and maximum values */

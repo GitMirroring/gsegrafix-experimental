@@ -156,10 +156,10 @@ void PlotSymbols (struct gse_ctx *context)
         strcmp(context->plot_param.axis_type, "semilogy")  == 0 ||
         strcmp(context->plot_param.axis_type, "loglog")    == 0 )
       {
-      x1_box = context->p_plot_box_data->xmin;
-      x2_box = context->p_plot_box_data->xmax;
-      y1_box = context->p_plot_box_data->ymin;
-      y2_box = context->p_plot_box_data->ymax;
+      x1_box = context->plot_box_data.xmin;
+      x2_box = context->plot_box_data.xmax;
+      y1_box = context->plot_box_data.ymin;
+      y2_box = context->plot_box_data.ymax;
       xscale = (x2_box - x1_box)/(xmax - xmin);
       yscale = (y2_box - y1_box)/(ymax - ymin);
       xscalesq = xscale*xscale;

@@ -177,18 +177,18 @@ PlotBox (struct gse_ctx *context)
    /* Plot types: points, contour, and histogram */
    if ( flag == 0 )
       {
-      context->p_plot_box_data->xmin = 0.15625*context->window_data.width;
-      context->p_plot_box_data->xmax = 0.90625*context->window_data.width;
-      context->p_plot_box_data->ymin = 0.09375*context->window_data.height;
-      context->p_plot_box_data->ymax = 0.84375*context->window_data.height;
+      context->plot_box_data.xmin = 0.15625*context->window_data.width;
+      context->plot_box_data.xmax = 0.90625*context->window_data.width;
+      context->plot_box_data.ymin = 0.09375*context->window_data.height;
+      context->plot_box_data.ymax = 0.84375*context->window_data.height;
       }
 
    /* Plot types: points, contour, histogram, and color */
    else if ( flag == 1 )
       {
-      context->p_plot_box_data->xmin = 0.18750*context->window_data.width;
-      context->p_plot_box_data->xmax = 0.75000*context->window_data.width;
-      context->p_plot_box_data->ymin = 0.09375*context->window_data.height;
-      context->p_plot_box_data->ymax = 0.84375*context->window_data.height;
+      context->plot_box_data.xmin = 0.18750*context->window_data.width;
+      context->plot_box_data.xmax = 0.75000*context->window_data.width;
+      context->plot_box_data.ymin = 0.09375*context->window_data.height;
+      context->plot_box_data.ymax = 0.84375*context->window_data.height;
       }
    }

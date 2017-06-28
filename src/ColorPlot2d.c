@@ -50,10 +50,10 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
 
 
    /* Get plot box minimum and maximum values */
-   x1_box = context->p_plot_box_data->xmin;
-   x2_box = context->p_plot_box_data->xmax;
-   y1_box = context->p_plot_box_data->ymin;
-   y2_box = context->p_plot_box_data->ymax;
+   x1_box = context->plot_box_data.xmin;
+   x2_box = context->plot_box_data.xmax;
+   y1_box = context->plot_box_data.ymin;
+   y2_box = context->plot_box_data.ymax;
 
 
    /* Get minimum and maximum axis values */

@@ -48,10 +48,10 @@ void DrawTickLabels2d (struct gse_ctx *context)
 
 
    /* Get plot box minimum and maximum values */
-   x1_box = context->p_plot_box_data->xmin;
-   x2_box = context->p_plot_box_data->xmax;
-   y1_box = context->p_plot_box_data->ymin;
-   y2_box = context->p_plot_box_data->ymax;
+   x1_box = context->plot_box_data.xmin;
+   x2_box = context->plot_box_data.xmax;
+   y1_box = context->plot_box_data.ymin;
+   y2_box = context->plot_box_data.ymax;
 
 
    /* Draw x-axis tick-mark labels */
