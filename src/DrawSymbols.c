@@ -955,7 +955,7 @@ void DrawColorPlot (struct gse_ctx *context, double x1, double y1, double x2, do
          {
          zinterp = zi[i-1][j-1];
          fraction = (zinterp - zmin)*zscale;
-         color = interp_color_1(fraction);
+         color = interp_color_1(&gse_context, fraction);
          put_pixel(pixbuf, i-1, 13-j, color);
          }
 

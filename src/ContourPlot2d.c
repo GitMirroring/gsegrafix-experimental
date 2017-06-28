@@ -99,7 +99,7 @@ void ContourPlot2d ( int iplot, int icontour, int xindex, int yindex, int zindex
       for ( i=1; i<=nc; i++ )
          {
          fraction = (double)(i - 1)/(double)(nc - 1);
-         color0[i-1] = interp_color_1(fraction);   /* alpha = 0xFF */
+         color0[i-1] = interp_color_1(&gse_context, fraction);   /* alpha = 0xFF */
          }
 
 

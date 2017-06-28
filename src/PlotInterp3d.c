@@ -268,9 +268,9 @@ void  PlotInterp3d ( int iplot, int imesh,
          {
          fraction = (zavg_polygon - zmin)/(zmax - zmin);
          if ( cross_prod >= 0.0 )
-            color_polygon = interp_color_1(fraction);
+	   color_polygon = interp_color_1(&gse_context, fraction);
          else
-            color_polygon = interp_color_2(fraction);
+	   color_polygon = interp_color_2(&gse_context, fraction);
          color_polygon = color_polygon - 0xFF + gse_context.alphacolor[iplot-1];
 
          polygon = gnome_canvas_item_new(gse_context.group,

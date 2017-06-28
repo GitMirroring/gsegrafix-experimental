@@ -98,7 +98,7 @@ void ColorPlot2d ( int iplot, int icolor, int xindex, int yindex, int zindex, in
          for ( j=height; j>=1; j-- )
             {
             fraction = (j - 1.0)/(height - 1.0);
-            color = interp_color_1(fraction);
+            color = interp_color_1(&gse_context, fraction);
             for ( i=1; i<=width; i++ )
                put_pixel(pixbuf_colorbar, i-1, height-j, color);
             }
@@ -319,7 +319,7 @@ void ColorPlot2d ( int iplot, int icolor, int xindex, int yindex, int zindex, in
          else if ( z > gse_context.zwhite[iplot-1] )
             color = 0xFFFFFFFF;
          else
-            color = interp_color_1(fraction);
+	   color = interp_color_1(&gse_context, fraction);
          put_pixel(pixbuf_color, i-1, height-j, color);
          }
 
