@@ -70,7 +70,7 @@ DrawCartesian (struct gse_ctx *context)
   DrawTickLabelsLog();
   DrawAxisLabels();
   DrawLegend(context);
-  DrawText();
+  DrawText(context);
   DrawImage();
   DrawDateTime();
 }
@@ -82,7 +82,7 @@ DrawPolar (struct gse_ctx *context)
   DrawBackgroundImage(context);
   PolarPlot(context);
   DrawLegend(context);
-  DrawText();
+  DrawText(context);
   DrawImage();
   DrawDateTime();
 }
@@ -98,7 +98,7 @@ DrawCartesian3d (struct gse_ctx *context)
       PlotLines();
       PlotSymbols(context);
       DrawLegend(context);
-      DrawText();
+      DrawText(context);
       DrawImage();
       DrawDateTime();
 }
