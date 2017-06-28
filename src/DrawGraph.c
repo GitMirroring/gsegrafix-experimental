@@ -94,7 +94,7 @@ DrawCartesian3d (struct gse_ctx *context)
       DrawGrid3d(context);
       DrawTickMarks3d(context);
       DrawLabels3d();
-      PlotData3d();
+      PlotData3d(context);
       PlotLines(context);
       PlotSymbols(context);
       DrawLegend(context);

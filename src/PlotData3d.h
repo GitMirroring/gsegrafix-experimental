@@ -1,1 +1,2 @@
-void     PlotData3d ( void );
+struct gse_ctx;
+void     PlotData3d (struct gse_ctx *);

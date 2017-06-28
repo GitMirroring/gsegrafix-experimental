@@ -33,7 +33,7 @@
 #include "gsegraf.h"
 
 
-void PlotData3d ( void )
+void PlotData3d (struct gse_ctx *context)
    {
    /* Declare variables */
    int iplot, nplots, ipoints, imesh, icontour, icolor, index_plot_types,
@@ -43,7 +43,7 @@ void PlotData3d ( void )
 
 
    /* Plot data */
-   nplots = gse_context.p_plot_param->nplots;
+   nplots = context->p_plot_param->nplots;
    index_plot_types = 0;
    ipoints = 0;
    imesh = 0;
@@ -61,28 +61,28 @@ void PlotData3d ( void )
    zindex_color = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strcmp(&gse_context.plot_types[index_plot_types], "points") == 0 )
+      if ( strcmp(&context->plot_types[index_plot_types], "points") == 0 )
          {
          /* Increment plot counter */
          ipoints++;
 
          /* Plot 3d line data */
-         npts = gse_context.ndata[ipoints-1];
+         npts = context->ndata[ipoints-1];
          PlotPoints3d(iplot, index, npts);
 
          /* Increment index */
-         index = index + gse_context.ndata[ipoints-1];
+         index = index + context->ndata[ipoints-1];
          }
 
-      else if ( strcmp(&gse_context.plot_types[index_plot_types], "mesh") == 0 )
+      else if ( strcmp(&context->plot_types[index_plot_types], "mesh") == 0 )
          {
          /* Increment plot counter */
          imesh++;
 
          /* Plot 3d mesh data */
-         nx = gse_context.nxmesh[imesh-1];
-         ny = gse_context.nymesh[imesh-1];
-         MeshPlot3d(iplot, imesh, xindex_mesh, yindex_mesh, zindex_mesh, nx, ny);
+         nx = context->nxmesh[imesh-1];
+         ny = context->nymesh[imesh-1];
+         MeshPlot3d(context, iplot, imesh, xindex_mesh, yindex_mesh, zindex_mesh, nx, ny);
 
          /* Increment indices */
          xindex_mesh = xindex_mesh + nx;
@@ -90,14 +90,14 @@ void PlotData3d ( void )
          zindex_mesh = zindex_mesh + nx*ny;
          }
 
-      else if ( strcmp(&gse_context.plot_types[index_plot_types], "contour") == 0 )
+      else if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 )
          {
          /* Increment plot counter */
          icontour++;
 
          /* Plot 3d contour data */
-         nx = gse_context.nxcontour[icontour-1];
-         ny = gse_context.nycontour[icontour-1];
+         nx = context->nxcontour[icontour-1];
+         ny = context->nycontour[icontour-1];
          ContourPlot3d(iplot, icontour, xindex_contour, yindex_contour, zindex_contour, nx, ny);
 
          /* Increment indices */
@@ -107,14 +107,14 @@ void PlotData3d ( void )
          }
 
 
-      else if ( strcmp(&gse_context.plot_types[index_plot_types], "color") == 0 )
+      else if ( strcmp(&context->plot_types[index_plot_types], "color") == 0 )
          {
          /* Increment plot counter */
          icolor++;
 
          /* Plot 3d color data */
-         nx = gse_context.nxcolor[icolor-1];
-         ny = gse_context.nycolor[icolor-1];
+         nx = context->nxcolor[icolor-1];
+         ny = context->nycolor[icolor-1];
          ColorPlot3d(iplot, xindex_color, yindex_color, zindex_color, nx, ny);
 
          /* Increment indices */
