@@ -30,7 +30,7 @@
 #include "gsegraf.h"
 
 
-void DrawAxisLabels ( void )
+void DrawAxisLabels (struct gse_ctx *context)
    {
    /* Declare variables */
    double x1_box, x2_box, y1_box, y2_box, x, y;

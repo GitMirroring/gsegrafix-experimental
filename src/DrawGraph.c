@@ -67,8 +67,8 @@ DrawCartesian (struct gse_ctx *context)
   PlotLines(context);
   PlotSymbols(context);
   DrawTickLabels2d(context);
-  DrawTickLabelsLog();
-  DrawAxisLabels();
+  DrawTickLabelsLog(context);
+  DrawAxisLabels(context);
   DrawLegend(context);
   DrawText(context);
   DrawImage();
