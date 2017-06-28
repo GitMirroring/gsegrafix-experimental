@@ -27,7 +27,7 @@
 #include "PlotRectangles.h"
 #include "Dialogs.h"
 
-#include "DrawLines.h"
+#include "DrawLines2d.h"
 
 #include <math.h>
 #include "gsegraf.h"
@@ -192,13 +192,13 @@ void PlotRectangles ( void )
 
          /* Draw rectangle */
          if ( line_char == 'l' )
-            DrawLines2d(5, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
+	   DrawLines2d(&gse_context, 5, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
                         line_color, line_width, "solid");
          else if ( line_char == 'd' )
-            DrawLines2d(5, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
+            DrawLines2d(&gse_context, 5, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
                         line_color, line_width, "dashed");
          else if ( line_char == '.' )
-            DrawLines2d(5, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
+            DrawLines2d(&gse_context, 5, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
                         line_color, line_width, "dotted");
          }
 

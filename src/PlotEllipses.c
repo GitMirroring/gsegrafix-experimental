@@ -27,7 +27,7 @@
 #include "PlotEllipses.h"
 
 #include "Dialogs.h"
-#include "DrawLines.h"
+#include "DrawLines2d.h"
 
 #include <math.h>
 #include "gsegraf.h"
@@ -189,13 +189,13 @@ void PlotEllipses ( void )
 
          /* Draw ellipse */
          if ( line_char == 'l' )
-            DrawLines2d(npts, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
+	   DrawLines2d(&gse_context, npts, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
                         line_color, line_width, "solid");
          else if ( line_char == 'd' )
-            DrawLines2d(npts, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
+	   DrawLines2d(&gse_context, npts, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
                         line_color, line_width, "dashed");
          else if ( line_char == '.' )
-            DrawLines2d(npts, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
+	   DrawLines2d(&gse_context, npts, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
                         line_color, line_width, "dotted");
          }
 

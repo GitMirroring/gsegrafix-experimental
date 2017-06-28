@@ -30,7 +30,7 @@
 #include "Histogram.h"
 #include "ContourPlot2d.h"
 #include "ColorPlot2d.h"
-#include "DrawLines.h"
+#include "DrawLines2d.h"
 
 #include <math.h>
 #include "gsegraf.h"
@@ -306,7 +306,7 @@ static void DrawLineSegments (struct gse_ctx *context, int iplot, int index, int
          {
          idraw++;
          npts_seg = context->nlinebreak[iseg-1] - iseg1;
-         DrawLines2d(npts_seg, &context->xdata[iseg1], &context->ydata[iseg1], xmin, xmax, ymin, ymax,
+         DrawLines2d(context, npts_seg, &context->xdata[iseg1], &context->ydata[iseg1], xmin, xmax, ymin, ymax,
                      xscale, yscale, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1],
                      linetype);
          iseg1 = context->nlinebreak[iseg-1];
@@ -318,14 +318,14 @@ static void DrawLineSegments (struct gse_ctx *context, int iplot, int index, int
    if ( idraw > 0 )
       {
       npts_seg = index + npts - iseg1;
-      DrawLines2d(npts_seg, &context->xdata[iseg1], &context->ydata[iseg1], xmin, xmax, ymin, ymax,
+      DrawLines2d(context, npts_seg, &context->xdata[iseg1], &context->ydata[iseg1], xmin, xmax, ymin, ymax,
                   xscale, yscale, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1],
                   linetype);
       }
 
    /* Draw continuous line */
    else
-      DrawLines2d(npts, &context->xdata[index], &context->ydata[index], xmin, xmax, ymin, ymax,
+     DrawLines2d(context, npts, &context->xdata[index], &context->ydata[index], xmin, xmax, ymin, ymax,
                   xscale, yscale, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1],
                   linetype);
 

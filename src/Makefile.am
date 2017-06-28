@@ -94,6 +94,7 @@ DrawLegend.c \
 DrawLegend.h \
 DrawLines.c \
 DrawLines.h \
+DrawLines2d.h \
 DrawSymbols.c \
 DrawSymbols.h \
 DrawText.c \
