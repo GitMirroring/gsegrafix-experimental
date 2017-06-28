@@ -32,7 +32,7 @@
 #include "gsegraf.h"
 
 
-void Initialize3d ( void )
+void Initialize3d (struct gse_ctx *context)
    {
    /* Declare variables */
    int i, quadrant;

@@ -149,7 +149,7 @@ void ZoomOut (struct gse_ctx *context)
       context->p_plot_param_3d->theta = context->p_plot_param_3d->theta_ref;
 
       /* Draw plot */
-      Initialize3d();
+      Initialize3d(context);
       DrawGrid3d();
       DrawTickMarks3d();
       DrawLabels3d();

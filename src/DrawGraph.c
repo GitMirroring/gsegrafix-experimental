@@ -104,7 +104,7 @@ DrawGraph (struct gse_ctx *context)
    else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
       {
       /* Draw Plot */
-      Initialize3d();
+      Initialize3d(context);
       DrawGrid3d();
       DrawTickMarks3d();
       DrawLabels3d();
