@@ -342,7 +342,7 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
          DrawBackgroundImage(context);
          DrawGrid2d(context);
          DrawGridLog(context);
-         PlotData2d();
+         PlotData2d(context);
          if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
             {
             PlotRectangles();

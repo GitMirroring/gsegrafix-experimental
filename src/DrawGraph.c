@@ -73,7 +73,7 @@ DrawGraph (struct gse_ctx *context)
       DrawBackgroundImage(context);
       DrawGrid2d(context);
       DrawGridLog(context);
-      PlotData2d();
+      PlotData2d(context);
       if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
          {
          PlotRectangles();
