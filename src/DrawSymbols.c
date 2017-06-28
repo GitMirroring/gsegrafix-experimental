@@ -260,7 +260,7 @@ void DrawDottedLine ( GnomeCanvasPoints *points, guint32 fill_color_rgba, unsign
       length_interp = length[0] + (i - 1)*inc_calc;
       interp1(npoints, 1, length, x, &length_interp, &xinterp);
       interp1(npoints, 1, length, y, &length_interp, &yinterp);
-      DrawCircle(xinterp, yinterp, fill_color_rgba, fill_color_rgba, size);
+      DrawCircle(&gse_context, xinterp, yinterp, fill_color_rgba, fill_color_rgba, size);
       }
 
    free(x);
@@ -269,7 +269,7 @@ void DrawDottedLine ( GnomeCanvasPoints *points, guint32 fill_color_rgba, unsign
    }
 
 
-void DrawCircle ( double x, double y, guint32 fill_color_rgba,
+void DrawCircle (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
                   guint32 outline_color_rgba, unsigned int size )
    {
    /* Declare variables */
@@ -284,7 +284,7 @@ void DrawCircle ( double x, double y, guint32 fill_color_rgba,
       {
       r = 0.5*size;
 
-      circle = gnome_canvas_item_new(gse_context.group,
+      circle = gnome_canvas_item_new(context->group,
                                      GNOME_TYPE_CANVAS_ELLIPSE,
                                      "x1", x - r,
                                      "x2", x + r,
@@ -298,7 +298,7 @@ void DrawCircle ( double x, double y, guint32 fill_color_rgba,
    }
 
 
-void DrawTriangle ( double x, double y, guint32 fill_color_rgba,
+void DrawTriangle (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
                     guint32 outline_color_rgba, unsigned int size )
    {
    /* Declare variables */
@@ -336,8 +336,7 @@ void DrawTriangle ( double x, double y, guint32 fill_color_rgba,
       }
    }
 
-
-void DrawSquare ( double x, double y, guint32 fill_color_rgba,
+void DrawSquare (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
                   guint32 outline_color_rgba, unsigned int size )
    {
    /* Declare variables */
@@ -367,7 +366,7 @@ void DrawSquare ( double x, double y, guint32 fill_color_rgba,
    }
 
 
-void DrawDiamond ( double x, double y, guint32 fill_color_rgba,
+void DrawDiamond (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
                    guint32 outline_color_rgba, unsigned int size )
    {
    /* Declare variables */
@@ -406,7 +405,7 @@ void DrawDiamond ( double x, double y, guint32 fill_color_rgba,
    }
 
 
-void DrawPentagon ( double x, double y, guint32 fill_color_rgba,
+void DrawPentagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
                     guint32 outline_color_rgba, unsigned int size )
    {
    /* Declare variables */

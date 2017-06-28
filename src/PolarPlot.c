@@ -492,7 +492,9 @@ void PolarPlot (struct gse_ctx *context)
                {
                x = xorigin + (r - rmin)*cos(theta)*rscale;
                y = yorigin - (r - rmin)*sin(theta)*rscale;
-               symbol_func1[ifunc](x, y, context->fill_colors_rgba[iplot-1], context->outline_colors_rgba[iplot-1],
+               symbol_func1[ifunc](context, x, y,
+				   context->fill_colors_rgba[iplot-1],
+				   context->outline_colors_rgba[iplot-1],
                                    context->stylesizes[iplot-1]);
                }
             }
@@ -706,7 +708,7 @@ void DrawDottedCircle (struct gse_ctx *context, double xorigin, double yorigin, 
       {
       length_interp = length[0] + (i - 1)*inc_calc;
       interp1(npoints, 1, length, theta, &length_interp, &theta_interp);
-      DrawCircle(xorigin+radius*cos(theta_interp), yorigin-radius*sin(theta_interp),
+      DrawCircle(context, xorigin+radius*cos(theta_interp), yorigin-radius*sin(theta_interp),
                  fill_color_rgba, fill_color_rgba, 1);
       }
    }

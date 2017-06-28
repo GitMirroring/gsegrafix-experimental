@@ -384,7 +384,7 @@ void DrawLegend ( void )
                {
                x = xanchor_symbol + 10.0 + (i-1)*20.0;
                y = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-               symbol_func1[ifunc](x, y, gse_context.fill_colors_rgba[iplot-1], gse_context.outline_colors_rgba[iplot-1],
+               symbol_func1[ifunc](&gse_context, x, y, gse_context.fill_colors_rgba[iplot-1], gse_context.outline_colors_rgba[iplot-1],
                                    gse_context.stylesizes[iplot-1]);
                }
             }

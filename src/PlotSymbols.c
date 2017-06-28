@@ -401,9 +401,9 @@ void PlotSymbols ( void )
             {
             ifunc = pchar - symbol_string1;
             if ( isupper(*pchar) == 0 )
-               symbol_func1[ifunc](x, y, gse_context.color_rgba[3], symbol_color, symbol_size);
+	      symbol_func1[ifunc](&gse_context, x, y, gse_context.color_rgba[3], symbol_color, symbol_size);
             else
-               symbol_func1[ifunc](x, y, symbol_color, symbol_color, symbol_size);
+	      symbol_func1[ifunc](&gse_context, x, y, symbol_color, symbol_color, symbol_size);
             }
 
          /* Draw symbols in symbol_string2 ("+xra") */

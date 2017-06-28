@@ -235,7 +235,7 @@ void PlotPoints3d ( int iplot, int index, int npts )
 
             x = origin[1] + r[1];
             y = origin[2] - r[2];
-            symbol_func1[ifunc](x, y, gse_context.fill_colors_rgba[iplot-1], gse_context.outline_colors_rgba[iplot-1],
+            symbol_func1[ifunc](&gse_context, x, y, gse_context.fill_colors_rgba[iplot-1], gse_context.outline_colors_rgba[iplot-1],
                                 gse_context.stylesizes[iplot-1]);
             }
       }

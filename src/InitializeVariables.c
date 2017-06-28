@@ -73,8 +73,10 @@ void InitializeVariables ( void )
    symbol_func1[7]  = DrawDiamond;
    symbol_func1[8]  = DrawPentagon;
    symbol_func1[9]  = DrawPentagon;
+#if 0
    symbol_func1[10] = DrawHexagon;
    symbol_func1[11] = DrawHexagon;
+#endif   
 
    symbol_func2[0] = DrawPlus;
    symbol_func2[1] = DrawX;
