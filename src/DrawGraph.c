@@ -67,7 +67,7 @@ DrawGraph (struct gse_ctx *context)
       /* Adjust axes */
       if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 &&
            strcmp(gse_context.p_plot_param->axis_scale, "equal") == 0 )
-         AxesEqual(1);
+	AxesEqual(context, 1);
 
       /* Draw Plot */
       DrawBackgroundImage(context);

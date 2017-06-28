@@ -155,7 +155,8 @@ void InitializePlot ( void )
    }
 
 
-void PlotBox (struct gse_ctx *context)
+void
+PlotBox (struct gse_ctx *context)
    {
    /* Declare variables */
    int iplot, nplots, flag;

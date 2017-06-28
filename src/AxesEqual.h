@@ -1,1 +1,2 @@
-void     AxesEqual ( int flag_ref );
+struct gse_ctx;
+void     AxesEqual (struct gse_ctx *context, int flag_ref );
