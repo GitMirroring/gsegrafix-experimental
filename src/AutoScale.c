@@ -36,7 +36,7 @@
 #include "gsegraf.h"
 
 
-void AutoScale ( int naxes, int nincmax )
+void AutoScale (struct gse_ctx *context, int naxes, int nincmax )
    {
    /* Declare variables */
    int iaxis, i, n, nf, n1, n2, f[] = { 1, 2, 5, 10, 20 }, nticks;

@@ -112,18 +112,18 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
          }
 
       if ( flag1 == 1 )
-         AutoScale(3, 7);
+	AutoScale(context, 3, 7);
       else if ( flag2 == 1 )
-         AutoScale(3, 10);
+	AutoScale(context, 3, 10);
       else
-         AutoScale(2, 10);
+	AutoScale(context, 2, 10);
       }
 
    else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
-      AutoScale(2, 5);
+     AutoScale(context, 2, 5);
 
    else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
-      AutoScale(3, 7);
+     AutoScale(context, 3, 7);
 
 
    /* Get old tick-mark label values */
