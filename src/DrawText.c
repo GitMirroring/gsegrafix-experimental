@@ -117,10 +117,10 @@ DrawText (struct gse_ctx *context)
                if ( strncmp(context->line, "text_coords_abs", 15) == 0 ||
                     strncmp(context->line, "text_coords_rel", 15) == 0 )
                   {
-                  if ( (strcmp(context->p_plot_param->axis_type, "3d") != 0 &&
+                  if ( (strcmp(context->plot_param.axis_type, "3d") != 0 &&
                         strncmp(context->line, "text_coords_abs", 15) == 0 &&
                         sscanf(&context->line[15], "%lf %lf", &xtext, &ytext) == 2) ||
-                       (strcmp(context->p_plot_param->axis_type, "3d") == 0 &&
+                       (strcmp(context->plot_param.axis_type, "3d") == 0 &&
                         strncmp(context->line, "text_coords_abs", 15) == 0 &&
                         sscanf(&context->line[15], "%lf %lf %lf", &xtext, &ytext, &ztext) == 3) ||
                        (strncmp(context->line, "text_coords_rel", 15) == 0 &&
@@ -213,7 +213,7 @@ DrawText (struct gse_ctx *context)
             {
             if ( strcmp(text_coords_flag, "abs") == 0 )
                {
-               if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+               if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
                   {
                   plot_coords[0] = xtext;
                   plot_coords[1] = ytext;

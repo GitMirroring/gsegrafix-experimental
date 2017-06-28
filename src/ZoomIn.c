@@ -82,15 +82,15 @@ void ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double
    zmin = zmin - context->p_ticklabels->zoffset1;
    zmax = zmax + context->p_ticklabels->zoffset2;
 
-   if ( strcmp(context->p_plot_param->axis_type, "semilogx") == 0 ||
-        strcmp(context->p_plot_param->axis_type, "loglog")   == 0 )
+   if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 ||
+        strcmp(context->plot_param.axis_type, "loglog")   == 0 )
       {
       xmin = floor(xmin);
       xmax = ceil(xmax);
       }
 
-   if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 ||
-        strcmp(context->p_plot_param->axis_type, "loglog")   == 0 )
+   if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
+        strcmp(context->plot_param.axis_type, "loglog")   == 0 )
       {
       ymin = floor(ymin);
       ymax = ceil(ymax);
@@ -145,19 +145,19 @@ void ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double
       context->axis_limits[i-1] = 0;
    for ( i=5; i<=6; i++ )
       context->axis_limits[i-1] = 1;
-   context->p_plot_param->axis_limits[4] = zmin;
-   context->p_plot_param->axis_limits[5] = zmax;
+   context->plot_param.axis_limits[4] = zmin;
+   context->plot_param.axis_limits[5] = zmax;
 
 
    /* Draw plot */
-   if ( strcmp(context->p_plot_param->axis_type, "linear")   == 0 ||
-        strcmp(context->p_plot_param->axis_type, "semilogx") == 0 ||
-        strcmp(context->p_plot_param->axis_type, "semilogy") == 0 ||
-        strcmp(context->p_plot_param->axis_type, "loglog")   == 0 )
+   if ( strcmp(context->plot_param.axis_type, "linear")   == 0 ||
+        strcmp(context->plot_param.axis_type, "semilogx") == 0 ||
+        strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
+        strcmp(context->plot_param.axis_type, "loglog")   == 0 )
       {
 	AxisLimits(context, 0);
-	if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 &&
-	     strcmp(context->p_plot_param->axis_scale, "equal") == 0 )
+	if ( strcmp(context->plot_param.axis_type, "linear") == 0 &&
+	     strcmp(context->plot_param.axis_scale, "equal") == 0 )
 	  AxesEqual(context, 0);
 	
 	DrawCartesian (context);

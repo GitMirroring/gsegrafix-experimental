@@ -53,7 +53,7 @@ void FileRead3d (struct gse_ctx *context)
 
 
    /* Get sizes of data files */
-   nplots = context->p_plot_param->nplots;
+   nplots = context->plot_param.nplots;
    npts_total = 0;
    npts_total_xmesh = 0;
    npts_total_ymesh = 0;

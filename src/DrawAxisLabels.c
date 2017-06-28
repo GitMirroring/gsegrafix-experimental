@@ -44,7 +44,7 @@ void DrawAxisLabels (struct gse_ctx *context)
 
 
    /* Draw plot box rectangle */
-   if ( strcmp(context->p_plot_param->plot_box, "on") == 0 )
+   if ( strcmp(context->plot_param.plot_box, "on") == 0 )
       gnome_canvas_item_new(context->group,
                             GNOME_TYPE_CANVAS_RECT,
                             "x1", x1_box,
@@ -61,9 +61,9 @@ void DrawAxisLabels (struct gse_ctx *context)
    if ( context->xlabel != NULL )
       {
       x = (x1_box + x2_box)/2.0;
-      if ( strcmp(context->p_plot_param->plot_box, "on") == 0 &&
-           strcmp(context->p_plot_param->x_tick_marks, "on") == 0 &&
-           strcmp(context->p_plot_param->x_tick_labels, "on") == 0 )
+      if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
+           strcmp(context->plot_param.x_tick_marks, "on") == 0 &&
+           strcmp(context->plot_param.x_tick_labels, "on") == 0 )
          y = y2_box + 8.0 + context->font_size_tick_labels + 8.0;
       else
          y = y2_box + 8.0;
@@ -82,9 +82,9 @@ void DrawAxisLabels (struct gse_ctx *context)
    /* Draw y-axis label */
    if ( context->ylabel != NULL && context->pixbuf_ylabel != NULL )
       {
-      if ( strcmp(context->p_plot_param->plot_box, "on") == 0 &&
-           strcmp(context->p_plot_param->y_tick_marks, "on") == 0 &&
-           strcmp(context->p_plot_param->y_tick_labels, "on") == 0 )
+      if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
+           strcmp(context->plot_param.y_tick_marks, "on") == 0 &&
+           strcmp(context->plot_param.y_tick_labels, "on") == 0 )
          x = x1_box - 8.0 - context->width_ytick_labels - 8.0;
       else
          x = x1_box - 8.0;

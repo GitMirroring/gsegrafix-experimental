@@ -74,17 +74,17 @@ void InitializePlot (struct gse_ctx *context)
    context->flag_3d = 0;
    context->flag_2d = 0;
    context->flag_2d_rect = 0;
-   if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
+   if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
       context->flag_linear = 1;
-   else if ( strcmp(context->p_plot_param->axis_type, "semilogx") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
       context->flag_logx = 1;
-   else if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
       context->flag_logy = 1;
-   else if ( strcmp(context->p_plot_param->axis_type, "loglog") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
       context->flag_loglog = 1;
-   else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
       context->flag_polar = 1;
-   else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
       context->flag_3d = 1;
 
    if ( context->flag_linear == 1 ||
@@ -164,9 +164,9 @@ PlotBox (struct gse_ctx *context)
 
 
    /* Specify plot box screen coordinates */
-   nplots = context->p_plot_param->nplots;
+   nplots = context->plot_param.nplots;
    flag = 0;
-   if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
+   if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
       for ( iplot=1; iplot<=nplots; iplot++ )
          if ( strcmp(&context->plot_types[(iplot-1)*10], "color") == 0 ||
               (strcmp(&context->plot_types[(iplot-1)*10], "contour") == 0 &&

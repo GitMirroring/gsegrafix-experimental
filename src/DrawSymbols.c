@@ -823,7 +823,7 @@ void DrawContour (struct gse_ctx *context, double x1, double y1, double x2, doub
 
 
    /* Draw filled rectangle */
-   if ( strcmp(context->p_plot_param->axis_type, "3d" ) == 0 )
+   if ( strcmp(context->plot_param.axis_type, "3d" ) == 0 )
       rectangle = gnome_canvas_item_new(context->group,
                                         GNOME_TYPE_CANVAS_RECT,
                                         "x1", x1,

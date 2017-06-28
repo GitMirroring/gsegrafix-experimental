@@ -58,7 +58,7 @@ void DataMinMax (struct gse_ctx *context)
 
 
    /* Find minimum and maximum values of data files */
-   nplots = context->p_plot_param->nplots;
+   nplots = context->plot_param.nplots;
    index_plot_types = 0;
    index = 0;
    ipoints = 0;
@@ -208,19 +208,19 @@ void DataMinMax (struct gse_ctx *context)
             }
 
          /* Modify line coordinates for logarithmic and polar axes */
-         if ( strcmp(context->p_plot_param->axis_type, "semilogx") == 0 )
+         if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
             for ( i=1; i<=3; i=i+2 )
                line_coords[i-1] = log10(fabs(line_coords[i-1]));
 
-         else if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 )
+         else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
             for ( i=2; i<=4; i=i+2 )
                line_coords[i-1] = log10(fabs(line_coords[i-1]));
 
-         else if ( strcmp(context->p_plot_param->axis_type, "loglog") == 0 )
+         else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
             for ( i=1; i<=4; i++ )
                line_coords[i-1] = log10(fabs(line_coords[i-1]));
 
-         else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
+         else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
             for ( i=1; i<=3; i=i+2 )
                line_coords[i-1] = line_coords[i-1]*deg2rad;
 
@@ -274,19 +274,19 @@ void DataMinMax (struct gse_ctx *context)
             }
 
          /* Modify symbol coordinates for logarithmic and polar axes */
-         if ( strcmp(context->p_plot_param->axis_type, "semilogx") == 0 )
+         if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
             symbol_coords[0] = log10(fabs(symbol_coords[0]));
 
-         else if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 )
+         else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
             symbol_coords[1] = log10(fabs(symbol_coords[1]));
 
-         else if ( strcmp(context->p_plot_param->axis_type, "loglog") == 0 )
+         else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
             {
             symbol_coords[0] = log10(fabs(symbol_coords[0]));
             symbol_coords[1] = log10(fabs(symbol_coords[1]));
             }
 
-         else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
+         else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
             symbol_coords[0] = symbol_coords[0]*deg2rad;
 
          /* Modify axis minimum and maximum values */

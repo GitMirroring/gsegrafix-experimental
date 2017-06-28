@@ -54,7 +54,7 @@ void DataMinMax3d (struct gse_ctx *context)
    zmax = -DBL_MAX;
 
    /* Find minimum and maximum values of data files */
-   nplots = context->p_plot_param->nplots;
+   nplots = context->plot_param.nplots;
    index_plot_types = 0;
    index = 0;
    xindex_mesh = 0;

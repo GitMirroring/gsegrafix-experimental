@@ -141,10 +141,10 @@ void DrawLegend (struct gse_ctx *context)
          if ( strncmp(context->line, "legend_coords_abs", 17) == 0 ||
               strncmp(context->line, "legend_coords_rel", 17) == 0 )
             {
-            if ( (strcmp(context->p_plot_param->axis_type, "3d") != 0 &&
+            if ( (strcmp(context->plot_param.axis_type, "3d") != 0 &&
                   strncmp(context->line, "legend_coords_abs", 17) == 0 &&
                   sscanf(&context->line[17], "%lf %lf", &xlegend, &ylegend) == 2) ||
-                 (strcmp(context->p_plot_param->axis_type, "3d") == 0 &&
+                 (strcmp(context->plot_param.axis_type, "3d") == 0 &&
                   strncmp(context->line, "legend_coords_abs", 17) == 0 &&
                   sscanf(&context->line[17], "%lf %lf %lf", &xlegend, &ylegend, &zlegend) == 3) ||
                  (strncmp(context->line, "legend_coords_rel", 17) == 0 &&
@@ -274,7 +274,7 @@ void DrawLegend (struct gse_ctx *context)
 
    if ( strcmp(legend_coords_flag, "abs") == 0 )
       {
-      if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+      if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
          {
          plot_coords[0] = xlegend;
          plot_coords[1] = ylegend;
@@ -329,7 +329,7 @@ void DrawLegend (struct gse_ctx *context)
 
 
    /* Draw symbols */
-   nplots = context->p_plot_param->nplots;
+   nplots = context->plot_param.nplots;
    index_plot_types = 0;
    imesh = 0;
    icontour = 0;

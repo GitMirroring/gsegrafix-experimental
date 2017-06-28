@@ -69,7 +69,7 @@ void PlotSymbols (struct gse_ctx *context)
 
 
    /* Get minimum and maximum axis values */
-   if ( strcmp(context->p_plot_param->axis_type, "linear")    == 0 )
+   if ( strcmp(context->plot_param.axis_type, "linear")    == 0 )
       {
       nx = context->p_ticklabels->nxvalues;
       xmin = context->p_ticklabels->xvalues[0];
@@ -83,7 +83,7 @@ void PlotSymbols (struct gse_ctx *context)
       ymax = ymax + context->p_ticklabels->yoffset2;
       }
 
-   else if ( strcmp(context->p_plot_param->axis_type, "semilogx") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
       {
       nx = context->p_ticklabels->nxvalues;
       xmin = floor(context->p_ticklabels->xvalues[0]);
@@ -96,7 +96,7 @@ void PlotSymbols (struct gse_ctx *context)
       ymax = ymax + context->p_ticklabels->yoffset2;
       }
 
-   else if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
       {
       nx = context->p_ticklabels->nxvalues;
       xmin = context->p_ticklabels->xvalues[0];
@@ -109,7 +109,7 @@ void PlotSymbols (struct gse_ctx *context)
       ny = roundint(ymax - ymin + 1.0);
       }
 
-   else if ( strcmp(context->p_plot_param->axis_type, "loglog") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
       {
       nx = context->p_ticklabels->nxvalues;
       xmin = floor(context->p_ticklabels->xvalues[0]);
@@ -121,7 +121,7 @@ void PlotSymbols (struct gse_ctx *context)
       ny = roundint(ymax - ymin + 1.0);
       }
 
-   else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
       {
       ny = context->p_ticklabels->nyvalues;
       rmin = context->p_ticklabels->yvalues[0];
@@ -130,7 +130,7 @@ void PlotSymbols (struct gse_ctx *context)
       rmax = rmax + context->p_ticklabels->yoffset2;
       }
 
-   else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
       {
       nx = context->p_ticklabels->nxvalues;
       ny = context->p_ticklabels->nyvalues;
@@ -151,10 +151,10 @@ void PlotSymbols (struct gse_ctx *context)
 
 
    /* Calculate axis scale factors */
-   if ( strcmp(context->p_plot_param->axis_type, "linear")    == 0 ||
-        strcmp(context->p_plot_param->axis_type, "semilogx")  == 0 ||
-        strcmp(context->p_plot_param->axis_type, "semilogy")  == 0 ||
-        strcmp(context->p_plot_param->axis_type, "loglog")    == 0 )
+   if ( strcmp(context->plot_param.axis_type, "linear")    == 0 ||
+        strcmp(context->plot_param.axis_type, "semilogx")  == 0 ||
+        strcmp(context->plot_param.axis_type, "semilogy")  == 0 ||
+        strcmp(context->plot_param.axis_type, "loglog")    == 0 )
       {
       x1_box = context->p_plot_box_data->xmin;
       x2_box = context->p_plot_box_data->xmax;
@@ -166,7 +166,7 @@ void PlotSymbols (struct gse_ctx *context)
       yscalesq = yscale*yscale;
       }
 
-   else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
       {
       window_width  = context->window_data.width;
       window_height = context->window_data.height;
@@ -179,7 +179,7 @@ void PlotSymbols (struct gse_ctx *context)
       rscale = radius/(rmax - rmin);
       }
 
-   else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
       {
       /* Get view angles */
       phi = context->p_plot_param_3d->phi;
@@ -256,14 +256,14 @@ void PlotSymbols (struct gse_ctx *context)
 
 
    /* Specify number of symbol coordinates */
-   if ( strcmp(context->p_plot_param->axis_type, "linear")    == 0 ||
-        strcmp(context->p_plot_param->axis_type, "semilogx")  == 0 ||
-        strcmp(context->p_plot_param->axis_type, "semilogy")  == 0 ||
-        strcmp(context->p_plot_param->axis_type, "loglog")    == 0 ||
-        strcmp(context->p_plot_param->axis_type, "polar")     == 0 )
+   if ( strcmp(context->plot_param.axis_type, "linear")    == 0 ||
+        strcmp(context->plot_param.axis_type, "semilogx")  == 0 ||
+        strcmp(context->plot_param.axis_type, "semilogy")  == 0 ||
+        strcmp(context->plot_param.axis_type, "loglog")    == 0 ||
+        strcmp(context->plot_param.axis_type, "polar")     == 0 )
       ncoords = 2;
 
-   else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
       ncoords = 3;
 
 
@@ -294,19 +294,19 @@ void PlotSymbols (struct gse_ctx *context)
             }
 
          /* Modify symbol coordinates for logarithmic and polar axes */
-         if ( strcmp(context->p_plot_param->axis_type, "semilogx") == 0 )
+         if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
             symbol_coords[0] = log10(fabs(symbol_coords[0]));
 
-         else if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 )
+         else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
             symbol_coords[1] = log10(fabs(symbol_coords[1]));
 
-         else if ( strcmp(context->p_plot_param->axis_type, "loglog") == 0 )
+         else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
             {
             symbol_coords[0] = log10(fabs(symbol_coords[0]));
             symbol_coords[1] = log10(fabs(symbol_coords[1]));
             }
 
-         else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
+         else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
             symbol_coords[0] = symbol_coords[0]*deg2rad;
 
          /* Get symbol type and color */
@@ -349,10 +349,10 @@ void PlotSymbols (struct gse_ctx *context)
                }
 
          /* Draw symbol */
-         if ( strcmp(context->p_plot_param->axis_type, "linear")    == 0 ||
-              strcmp(context->p_plot_param->axis_type, "semilogx")  == 0 ||
-              strcmp(context->p_plot_param->axis_type, "semilogy")  == 0 ||
-              strcmp(context->p_plot_param->axis_type, "loglog")    == 0 )
+         if ( strcmp(context->plot_param.axis_type, "linear")    == 0 ||
+              strcmp(context->plot_param.axis_type, "semilogx")  == 0 ||
+              strcmp(context->plot_param.axis_type, "semilogy")  == 0 ||
+              strcmp(context->plot_param.axis_type, "loglog")    == 0 )
             {
             if ( xmin <= symbol_coords[0] && symbol_coords[0] <= xmax &&
                  ymin <= symbol_coords[1] && symbol_coords[1] <= ymax )
@@ -364,7 +364,7 @@ void PlotSymbols (struct gse_ctx *context)
                continue;
             }
 
-         else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
+         else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
             {
             if ( rmin <= symbol_coords[1] && symbol_coords[1] <= rmax )
                {
@@ -375,7 +375,7 @@ void PlotSymbols (struct gse_ctx *context)
                continue;
             }
 
-         else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+         else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
             {
             if ( xmin <= symbol_coords[0] && symbol_coords[0] <= xmax &&
                  ymin <= symbol_coords[1] && symbol_coords[1] <= ymax &&

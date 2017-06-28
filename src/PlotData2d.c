@@ -64,7 +64,7 @@ void PlotData2d (struct gse_ctx *context)
 
 
    /* Get minimum and maximum axis values */
-   if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
+   if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
       {
       nx = context->p_ticklabels->nxvalues;
       xmin = context->p_ticklabels->xvalues[0];
@@ -78,7 +78,7 @@ void PlotData2d (struct gse_ctx *context)
       ymax = ymax + context->p_ticklabels->yoffset2;
       }
 
-   else if ( strcmp(context->p_plot_param->axis_type, "semilogx") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
       {
       nx = context->p_ticklabels->nxvalues;
       xmin = floor(context->p_ticklabels->xvalues[0]);
@@ -91,7 +91,7 @@ void PlotData2d (struct gse_ctx *context)
       ymax = ymax + context->p_ticklabels->yoffset2;
       }
 
-   else if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
       {
       nx = context->p_ticklabels->nxvalues;
       xmin = context->p_ticklabels->xvalues[0];
@@ -104,7 +104,7 @@ void PlotData2d (struct gse_ctx *context)
       xmax = xmax + context->p_ticklabels->xoffset2;
       }
 
-   else if ( strcmp(context->p_plot_param->axis_type, "loglog") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
       {
       nx = context->p_ticklabels->nxvalues;
       xmin = floor(context->p_ticklabels->xvalues[0]);
@@ -123,7 +123,7 @@ void PlotData2d (struct gse_ctx *context)
 
 
    /* Plot data */
-   nplots = context->p_plot_param->nplots;
+   nplots = context->plot_param.nplots;
    index_plot_types = 0;
    index = 0;
    ipoints = 0;

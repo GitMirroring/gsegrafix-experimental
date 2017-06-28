@@ -59,7 +59,7 @@ DrawCartesian (struct gse_ctx *context)
   DrawGrid2d(context);
   DrawGridLog(context);
   PlotData2d(context);
-  if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
+  if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
     {
       PlotRectangles(context);
       PlotEllipses(context);
@@ -107,27 +107,27 @@ void
 DrawGraph (struct gse_ctx *context)
    {
    /* Draw graph */
-   if ( strcmp(context->p_plot_param->axis_type, "linear")   == 0 ||
-        strcmp(context->p_plot_param->axis_type, "semilogx") == 0 ||
-        strcmp(context->p_plot_param->axis_type, "semilogy") == 0 ||
-        strcmp(context->p_plot_param->axis_type, "loglog")   == 0 )
+   if ( strcmp(context->plot_param.axis_type, "linear")   == 0 ||
+        strcmp(context->plot_param.axis_type, "semilogx") == 0 ||
+        strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
+        strcmp(context->plot_param.axis_type, "loglog")   == 0 )
       {
       /* Specify plot-box coordinates */
       PlotBox(context);
 
       /* Adjust axes */
-      if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 &&
-           strcmp(context->p_plot_param->axis_scale, "equal") == 0 )
+      if ( strcmp(context->plot_param.axis_type, "linear") == 0 &&
+           strcmp(context->plot_param.axis_scale, "equal") == 0 )
 	AxesEqual(context, 1);
 
       /* Draw Plot */
       DrawCartesian (context);
       }
-   else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
       {
 	DrawPolar (context);
       }
-   else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
       {
 	/* Draw Plot */
 	DrawCartesian3d (context);

@@ -84,7 +84,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
          else if ( state == 0 && keyval == 65362 )
             {
             /* Up arrow */
-            if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
+            if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
                {
                if ( context->contour_labels_flag == 1 )
 		 ViewLabelCallback(context, 1);
@@ -96,7 +96,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
          else if ( state == 0 && keyval == 65364 )
             {
             /* Down arrow */
-            if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
+            if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
                {
                if ( context->contour_labels_flag == 1 )
 		 ViewLabelCallback(context, -1);

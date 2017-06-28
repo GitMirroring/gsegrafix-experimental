@@ -64,7 +64,7 @@ void PlotRectangles (struct gse_ctx *context)
       return;
 
    /* Get plot box minimum and maximum values */
-   if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
+   if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
       {
       x1_box = context->p_plot_box_data->xmin;
       x2_box = context->p_plot_box_data->xmax;
@@ -74,7 +74,7 @@ void PlotRectangles (struct gse_ctx *context)
 
 
    /* Get minimum and maximum axis values */
-   if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
+   if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
       {
       nx = context->p_ticklabels->nxvalues;
       xmin = context->p_ticklabels->xvalues[0];
@@ -90,7 +90,7 @@ void PlotRectangles (struct gse_ctx *context)
 
 
    /* Calculate axis scale factors */
-   if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
+   if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
       {
       xscale = (x2_box - x1_box)/(xmax - xmin);
       yscale = (y2_box - y1_box)/(ymax - ymin);

@@ -164,7 +164,7 @@ void ReadParamFile (struct gse_ctx *context)
          break;
       }
    nplots = iplot;
-   context->p_plot_param->nplots = nplots;
+   context->plot_param.nplots = nplots;
    if ( nplots > 0 )
       context->nfilenames = xmalloc(nplots*sizeof(int));
 
@@ -433,19 +433,19 @@ void ReadParamFile (struct gse_ctx *context)
          {
          size = strlen(&context->line[9]);
          if ( (string = get_string (context, &context->line[9], &i1_str, &i2_str, &size, 0)) != NULL )
-            strncpy(&context->p_plot_param->axis_type[0], string, 8);
+            strncpy(&context->plot_param.axis_type[0], string, 8);
          }
 
       else if ( strncmp(context->line, "#####", 5) == 0 )
          break;
       }
 
-   if ( strcmp(context->p_plot_param->axis_type, "linear")   != 0 &&
-        strcmp(context->p_plot_param->axis_type, "semilogx") != 0 &&
-        strcmp(context->p_plot_param->axis_type, "semilogy") != 0 &&
-        strcmp(context->p_plot_param->axis_type, "loglog")   != 0 &&
-        strcmp(context->p_plot_param->axis_type, "polar")    != 0 &&
-        strcmp(context->p_plot_param->axis_type, "3d")       != 0 )
+   if ( strcmp(context->plot_param.axis_type, "linear")   != 0 &&
+        strcmp(context->plot_param.axis_type, "semilogx") != 0 &&
+        strcmp(context->plot_param.axis_type, "semilogy") != 0 &&
+        strcmp(context->plot_param.axis_type, "loglog")   != 0 &&
+        strcmp(context->plot_param.axis_type, "polar")    != 0 &&
+        strcmp(context->plot_param.axis_type, "3d")       != 0 )
       {
       ErrorDialog(error_str[2]);
       exit(1);
@@ -560,7 +560,7 @@ void ReadParamFile (struct gse_ctx *context)
                }
 
             else if ( strcmp(&context->plot_types[index_plot_types], "color") == 0 &&
-                      strcmp(context->p_plot_param->axis_type, "linear") == 0 )
+                      strcmp(context->plot_param.axis_type, "linear") == 0 )
                {
                size = strlen(&context->line[10]);
                if ( (string = get_string (context, &context->line[10], &i1_str, &i2_str, &size, 0)) != NULL )
@@ -585,7 +585,7 @@ void ReadParamFile (struct gse_ctx *context)
                }
 
             else if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 &&
-                      strcmp(context->p_plot_param->axis_type, "linear") == 0 )
+                      strcmp(context->plot_param.axis_type, "linear") == 0 )
                {
                size = strlen(&context->line[10]);
                if ( (string = get_string (context, &context->line[10], &i1_str, &i2_str, &size, 0)) != NULL )
@@ -638,7 +638,7 @@ void ReadParamFile (struct gse_ctx *context)
             else if ( (strcmp(&context->plot_types[index_plot_types], "contour") == 0 ||
                        strcmp(&context->plot_types[index_plot_types], "color")   == 0 ||
                        strcmp(&context->plot_types[index_plot_types], "mesh")    == 0) &&
-                      strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+                      strcmp(context->plot_param.axis_type, "3d") == 0 )
                {
                size = strlen(&context->line[10]);
                if ( (strcmp(&context->plot_types[index_plot_types], "color") == 0 ||
@@ -741,7 +741,7 @@ void ReadParamFile (struct gse_ctx *context)
          {
          size = strlen(&context->line[10]);
          if ( (string = get_string (context, &context->line[10], &i1_str, &i2_str, &size, 0)) != NULL )
-            strncpy(&context->p_plot_param->axis_scale[0], string, 5);
+            strncpy(&context->plot_param.axis_scale[0], string, 5);
          }
 
       else if ( strncmp(context->line, "axis_limits", 11) == 0 )
@@ -753,7 +753,7 @@ void ReadParamFile (struct gse_ctx *context)
             while ( context->line[i] == ' ' || context->line[i] == '\t' )
                i++;
 
-            if ( sscanf(&context->line[i], "%lf", &context->p_plot_param->axis_limits[j-1]) == 1 )
+            if ( sscanf(&context->line[i], "%lf", &context->plot_param.axis_limits[j-1]) == 1 )
                context->axis_limits[j-1] = 1;
             else if ( sscanf(&context->line[i], " %c", &character ) == 1 )
                {
@@ -787,7 +787,7 @@ void ReadParamFile (struct gse_ctx *context)
          size = strlen(&context->line[11]);
          if ( (string = get_string (context, &context->line[11], &i1_str, &i2_str, &size, 0)) != NULL )
             {
-            strncpy(&context->p_plot_param->minor_ticks[0], string, 3);
+            strncpy(&context->plot_param.minor_ticks[0], string, 3);
             if ( strcmp(string, "on") == 0 )
                context->minor_ticks_flag = 1;
             }
@@ -799,19 +799,19 @@ void ReadParamFile (struct gse_ctx *context)
          if ( (string = get_string (context, &context->line[4], &i1_str, &i2_str, &size, 0)) != NULL &&
               strcmp(string, "off") == 0 )
             {
-            strncpy(&context->p_plot_param->grid[0], string, 3);
+            strncpy(&context->plot_param.grid[0], string, 3);
             }
          else if ( sscanf(&context->line[4], " %c 0x%x", &context->gridchar1, &context->gridcolor) == 2 ||
                    sscanf(&context->line[4], " %c 0X%x", &context->gridchar1, &context->gridcolor) == 2 )
             {
-            strcpy(&context->p_plot_param->grid[0], "on2");
+            strcpy(&context->plot_param.grid[0], "on2");
             }
          else if ( sscanf(&context->line[4], " %c %c", &context->gridchar1, &context->gridchar2) == 2 &&
                    (pchar = strchr(color_string, context->gridchar2)) != NULL )
             {
             index = pchar - &color_string[0];   /* get index to color character */
             context->gridcolor = context->color_rgba[index];      /* set specified color */
-            strcpy(&context->p_plot_param->grid[0], "on1");
+            strcpy(&context->plot_param.grid[0], "on1");
             }
          else
             {
@@ -973,8 +973,8 @@ void ReadParamFile (struct gse_ctx *context)
             if ( sscanf(&context->line[5], "%lf", &context->stemvalues[istemflag-1]) == 1 )
                {
                strcpy(&context->stemflags[index_stemflags], "num");
-               if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 ||
-                    strcmp(context->p_plot_param->axis_type, "loglog")   == 0 )
+               if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
+                    strcmp(context->plot_param.axis_type, "loglog")   == 0 )
                   {
                   if ( context->stemvalues[istemflag-1] != 0.0 )
                      context->stemvalues[istemflag-1] = log10(fabs(context->stemvalues[istemflag-1]));
@@ -999,7 +999,7 @@ void ReadParamFile (struct gse_ctx *context)
          {
          size = strlen(&context->line[9]);
          if ( (string = get_string (context, &context->line[9], &i1_str, &i2_str, &size, 0)) != NULL )
-            strncpy(&context->p_plot_param->date_time_anchor[0], string, 9);
+            strncpy(&context->plot_param.date_time_anchor[0], string, 9);
          }
 
       else if ( strncmp(context->line, "save_close", 10) == 0 )
@@ -1036,49 +1036,49 @@ void ReadParamFile (struct gse_ctx *context)
          {
          size = strlen(&context->line[8]);
          if ( (string = get_string (context, &context->line[8], &i1_str, &i2_str, &size, 0)) != NULL )
-            strncpy(&context->p_plot_param->plot_box[0], string, 3);
+            strncpy(&context->plot_param.plot_box[0], string, 3);
          }
 
       else if ( strncmp(context->line, "x_tick_marks", 12) == 0 )
          {
          size = strlen(&context->line[12]);
          if ( (string = get_string (context, &context->line[12], &i1_str, &i2_str, &size, 0)) != NULL )
-            strncpy(&context->p_plot_param->x_tick_marks[0], string, 3);
+            strncpy(&context->plot_param.x_tick_marks[0], string, 3);
          }
 
       else if ( strncmp(context->line, "y_tick_marks", 12) == 0 )
          {
          size = strlen(&context->line[12]);
          if ( (string = get_string (context, &context->line[12], &i1_str, &i2_str, &size, 0)) != NULL )
-            strncpy(&context->p_plot_param->y_tick_marks[0], string, 3);
+            strncpy(&context->plot_param.y_tick_marks[0], string, 3);
          }
 
       else if ( strncmp(context->line, "z_tick_marks", 12) == 0 )
          {
          size = strlen(&context->line[12]);
          if ( (string = get_string (context, &context->line[12], &i1_str, &i2_str, &size, 0)) != NULL )
-            strncpy(&context->p_plot_param->z_tick_marks[0], string, 3);
+            strncpy(&context->plot_param.z_tick_marks[0], string, 3);
          }
 
       else if ( strncmp(context->line, "x_tick_labels", 13) == 0 )
          {
          size = strlen(&context->line[13]);
          if ( (string = get_string (context, &context->line[13], &i1_str, &i2_str, &size, 0)) != NULL )
-            strncpy(&context->p_plot_param->x_tick_labels[0], string, 3);
+            strncpy(&context->plot_param.x_tick_labels[0], string, 3);
          }
 
       else if ( strncmp(context->line, "y_tick_labels", 13) == 0 )
          {
          size = strlen(&context->line[13]);
          if ( (string = get_string (context, &context->line[13], &i1_str, &i2_str, &size, 0)) != NULL )
-            strncpy(&context->p_plot_param->y_tick_labels[0], string, 3);
+            strncpy(&context->plot_param.y_tick_labels[0], string, 3);
          }
 
       else if ( strncmp(context->line, "z_tick_labels", 13) == 0 )
          {
          size = strlen(&context->line[13]);
          if ( (string = get_string (context, &context->line[13], &i1_str, &i2_str, &size, 0)) != NULL )
-            strncpy(&context->p_plot_param->z_tick_labels[0], string, 3);
+            strncpy(&context->plot_param.z_tick_labels[0], string, 3);
          }
 
       else if ( strncmp(context->line, "font_name", 9) == 0 )
@@ -1154,45 +1154,45 @@ void ReadParamFile (struct gse_ctx *context)
 
 
    /* Modify data for logarithmic axes */
-   if ( strcmp(context->p_plot_param->axis_type, "semilogx") == 0 )
+   if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
       {
       for ( i=1; i<=2; i++ )
          if ( context->axis_limits[i-1] == 1 )
             {
-            if ( context->p_plot_param->axis_limits[i-1] <= 0.0 )
+            if ( context->plot_param.axis_limits[i-1] <= 0.0 )
                {
                ErrorDialog(error_str[19]);
                exit(1);
                }
-            context->p_plot_param->axis_limits[i-1] = log10(fabs(context->p_plot_param->axis_limits[i-1]));
+            context->plot_param.axis_limits[i-1] = log10(fabs(context->plot_param.axis_limits[i-1]));
             }
       }
 
-   else if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
       {
       for ( i=3; i<=4; i++ )
          if ( context->axis_limits[i-1] == 1 )
             {
-            if ( context->p_plot_param->axis_limits[i-1] <= 0.0 )
+            if ( context->plot_param.axis_limits[i-1] <= 0.0 )
                {
                ErrorDialog(error_str[20]);
                exit(1);
                }
-            context->p_plot_param->axis_limits[i-1] = log10(fabs(context->p_plot_param->axis_limits[i-1]));
+            context->plot_param.axis_limits[i-1] = log10(fabs(context->plot_param.axis_limits[i-1]));
             }
       }
 
-   else if ( strcmp(context->p_plot_param->axis_type, "loglog") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
       {
       for ( i=1; i<=4; i++ )
          if ( context->axis_limits[i-1] == 1 )
             {
-            if ( context->p_plot_param->axis_limits[i-1] <= 0.0 )
+            if ( context->plot_param.axis_limits[i-1] <= 0.0 )
                {
                ErrorDialog(error_str[21]);
                exit(1);
                }
-            context->p_plot_param->axis_limits[i-1] = log10(fabs(context->p_plot_param->axis_limits[i-1]));
+            context->plot_param.axis_limits[i-1] = log10(fabs(context->plot_param.axis_limits[i-1]));
             }
       }
 

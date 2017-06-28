@@ -56,10 +56,10 @@ void ZoomOut (struct gse_ctx *context)
 
 
    /* Draw original plot */
-   if ( strcmp(context->p_plot_param->axis_type, "linear")   == 0 ||
-        strcmp(context->p_plot_param->axis_type, "semilogx") == 0 ||
-        strcmp(context->p_plot_param->axis_type, "semilogy") == 0 ||
-        strcmp(context->p_plot_param->axis_type, "loglog")   == 0 )
+   if ( strcmp(context->plot_param.axis_type, "linear")   == 0 ||
+        strcmp(context->plot_param.axis_type, "semilogx") == 0 ||
+        strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
+        strcmp(context->plot_param.axis_type, "loglog")   == 0 )
       {
       /* Get tick-mark reference values */
       nx = context->p_ticklabels->nxvalues_ref;
@@ -85,7 +85,7 @@ void ZoomOut (struct gse_ctx *context)
       DrawCartesian (context);
       }
 
-   else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
       {
       /* Get tick-mark reference values */
       ny = context->p_ticklabels->nyvalues_ref;
@@ -98,7 +98,7 @@ void ZoomOut (struct gse_ctx *context)
       DrawPolar (context);
       }
 
-   else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
       {
       /* Get tick-mark reference values */
       nx = context->p_ticklabels->nxvalues_ref;

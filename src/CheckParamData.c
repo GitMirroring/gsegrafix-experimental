@@ -81,7 +81,7 @@ void CheckParamData (struct gse_ctx *context)
 
 
    /* Get number of plots */
-   nplots = context->p_plot_param->nplots;
+   nplots = context->plot_param.nplots;
 
 
    /* Check data filenames */
@@ -106,12 +106,12 @@ void CheckParamData (struct gse_ctx *context)
 
 
    /* Check axis_type parameter */
-   if ( strcmp(context->p_plot_param->axis_type, "linear")   != 0 &&
-        strcmp(context->p_plot_param->axis_type, "semilogx") != 0 &&
-        strcmp(context->p_plot_param->axis_type, "semilogy") != 0 &&
-        strcmp(context->p_plot_param->axis_type, "loglog")   != 0 &&
-        strcmp(context->p_plot_param->axis_type, "polar")    != 0 &&
-        strcmp(context->p_plot_param->axis_type, "3d")       != 0 )
+   if ( strcmp(context->plot_param.axis_type, "linear")   != 0 &&
+        strcmp(context->plot_param.axis_type, "semilogx") != 0 &&
+        strcmp(context->plot_param.axis_type, "semilogy") != 0 &&
+        strcmp(context->plot_param.axis_type, "loglog")   != 0 &&
+        strcmp(context->plot_param.axis_type, "polar")    != 0 &&
+        strcmp(context->plot_param.axis_type, "3d")       != 0 )
       {
       ErrorDialog(error_str[1]);
       exit(1);
@@ -141,7 +141,7 @@ void CheckParamData (struct gse_ctx *context)
    index_plot_types = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 &&
+      if ( strcmp(context->plot_param.axis_type, "linear") == 0 &&
            strcmp(&context->plot_types[index_plot_types], "points")    != 0 &&
            strcmp(&context->plot_types[index_plot_types], "histogram") != 0 &&
            strcmp(&context->plot_types[index_plot_types], "contour")   != 0 &&
@@ -151,35 +151,35 @@ void CheckParamData (struct gse_ctx *context)
          exit(1);
          }
 
-      else if ( strcmp(context->p_plot_param->axis_type, "semilogx") == 0 &&
+      else if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 &&
                 strcmp(&context->plot_types[index_plot_types], "points") != 0 )
          {
          ErrorDialog(error_str[4]);
          exit(1);
          }
 
-      else if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 &&
+      else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 &&
                 strcmp(&context->plot_types[index_plot_types], "points") != 0 )
          {
          ErrorDialog(error_str[5]);
          exit(1);
          }
 
-      else if ( strcmp(context->p_plot_param->axis_type, "loglog") == 0 &&
+      else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 &&
                 strcmp(&context->plot_types[index_plot_types], "points") != 0 )
          {
          ErrorDialog(error_str[6]);
          exit(1);
          }
 
-      else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 &&
+      else if ( strcmp(context->plot_param.axis_type, "polar") == 0 &&
                 strcmp(&context->plot_types[index_plot_types], "points") != 0 )
          {
          ErrorDialog(error_str[7]);
          exit(1);
          }
 
-      else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 &&
+      else if ( strcmp(context->plot_param.axis_type, "3d") == 0 &&
                 strcmp(&context->plot_types[index_plot_types], "points")  != 0 &&
                 strcmp(&context->plot_types[index_plot_types], "mesh")    != 0 &&
                 strcmp(&context->plot_types[index_plot_types], "contour") != 0 &&
@@ -219,7 +219,7 @@ void CheckParamData (struct gse_ctx *context)
          }
 
       else if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 &&
-                strcmp(context->p_plot_param->axis_type, "linear") == 0 )
+                strcmp(context->plot_param.axis_type, "linear") == 0 )
          {
          if ( context->styleflags[iplot-1] != 1 &&
               context->styleflags[iplot-1] != 3 &&
@@ -231,7 +231,7 @@ void CheckParamData (struct gse_ctx *context)
          }
 
       else if ( strcmp(&context->plot_types[index_plot_types], "color") == 0 &&
-                strcmp(context->p_plot_param->axis_type, "linear") == 0 )
+                strcmp(context->plot_param.axis_type, "linear") == 0 )
          {
          if ( context->styleflags[iplot-1] != 8 &&
               context->styleflags[iplot-1] != 9 )
@@ -255,7 +255,7 @@ void CheckParamData (struct gse_ctx *context)
          }
 
       else if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 &&
-                strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+                strcmp(context->plot_param.axis_type, "3d") == 0 )
          {
          if ( context->styleflags[iplot-1] != 2 &&
               context->styleflags[iplot-1] != 4 &&
@@ -268,7 +268,7 @@ void CheckParamData (struct gse_ctx *context)
          }
 
       else if ( strcmp(&context->plot_types[index_plot_types], "color") == 0 &&
-                strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+                strcmp(context->plot_param.axis_type, "3d") == 0 )
          {
          if ( context->styleflags[iplot-1] != 7 )
             {
@@ -330,7 +330,7 @@ void CheckParamData (struct gse_ctx *context)
             }
          }
 
-      else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 &&
+      else if ( strcmp(context->plot_param.axis_type, "3d") == 0 &&
                 strcmp(&context->plot_types[index_plot_types], "contour") == 0 )
          {
          if ( context->styleflags[iplot-1] ==  2 ||
@@ -383,8 +383,8 @@ void CheckParamData (struct gse_ctx *context)
 
 
    /* Check axis_scale parameter */
-   if ( strcmp(context->p_plot_param->axis_scale, "auto")  != 0 &&
-        strcmp(context->p_plot_param->axis_scale, "equal") != 0 )
+   if ( strcmp(context->plot_param.axis_scale, "auto")  != 0 &&
+        strcmp(context->plot_param.axis_scale, "equal") != 0 )
       {
       ErrorDialog(error_str[10]);
       exit(1);
@@ -392,15 +392,15 @@ void CheckParamData (struct gse_ctx *context)
 
 
    /* Check grid parameters */
-   if ( strcmp(context->p_plot_param->grid, "on1") != 0 &&
-        strcmp(context->p_plot_param->grid, "on2") != 0 &&
-        strcmp(context->p_plot_param->grid, "off") != 0 )
+   if ( strcmp(context->plot_param.grid, "on1") != 0 &&
+        strcmp(context->plot_param.grid, "on2") != 0 &&
+        strcmp(context->plot_param.grid, "off") != 0 )
       {
       ErrorDialog(error_str[11]);
       exit(1);
       }
 
-   if ( strcmp(context->p_plot_param->grid, "on1") == 0 )
+   if ( strcmp(context->plot_param.grid, "on1") == 0 )
       {
       if ( (context->gridchar1 != 'l' && context->gridchar1 != 'd' && context->gridchar1 != '.') ||
            (pchar = strchr(color_string, context->gridchar2)) == NULL )
@@ -409,7 +409,7 @@ void CheckParamData (struct gse_ctx *context)
          exit(1);
          }
       }
-   else if ( strcmp(context->p_plot_param->grid, "on2") == 0 )
+   else if ( strcmp(context->plot_param.grid, "on2") == 0 )
       {
       if ( context->gridchar1 != 'l' && context->gridchar1 != 'd' )
          {
@@ -452,7 +452,7 @@ void CheckParamData (struct gse_ctx *context)
 
 
    /* Check view-direction angles for 3d plots */
-   if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+   if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
       if ( context->p_plot_param_3d->theta <  0.0 ||
            context->p_plot_param_3d->theta > 90.0 )
          {
@@ -462,13 +462,13 @@ void CheckParamData (struct gse_ctx *context)
 
 
    /* Check date_time parameter */
-   if ( strcmp(context->p_plot_param->date_time_anchor, "off")       != 0 &&
-        strcmp(context->p_plot_param->date_time_anchor, "north")     != 0 &&
-        strcmp(context->p_plot_param->date_time_anchor, "northeast") != 0 &&
-        strcmp(context->p_plot_param->date_time_anchor, "southeast") != 0 &&
-        strcmp(context->p_plot_param->date_time_anchor, "south")     != 0 &&
-        strcmp(context->p_plot_param->date_time_anchor, "southwest") != 0 &&
-        strcmp(context->p_plot_param->date_time_anchor, "northwest") != 0 )
+   if ( strcmp(context->plot_param.date_time_anchor, "off")       != 0 &&
+        strcmp(context->plot_param.date_time_anchor, "north")     != 0 &&
+        strcmp(context->plot_param.date_time_anchor, "northeast") != 0 &&
+        strcmp(context->plot_param.date_time_anchor, "southeast") != 0 &&
+        strcmp(context->plot_param.date_time_anchor, "south")     != 0 &&
+        strcmp(context->plot_param.date_time_anchor, "southwest") != 0 &&
+        strcmp(context->plot_param.date_time_anchor, "northwest") != 0 )
       {
       ErrorDialog(error_str[15]);
       exit(1);
@@ -476,8 +476,8 @@ void CheckParamData (struct gse_ctx *context)
 
 
    /* Check plot_box parameter */
-   if ( strcmp(context->p_plot_param->plot_box, "on")  != 0 &&
-        strcmp(context->p_plot_param->plot_box, "off") != 0 )
+   if ( strcmp(context->plot_param.plot_box, "on")  != 0 &&
+        strcmp(context->plot_param.plot_box, "off") != 0 )
       {
       ErrorDialog(error_str[16]);
       exit(1);
@@ -485,8 +485,8 @@ void CheckParamData (struct gse_ctx *context)
 
 
    /* Check x_tick_marks parameter */
-   if ( strcmp(context->p_plot_param->x_tick_marks, "on")  != 0 &&
-        strcmp(context->p_plot_param->x_tick_marks, "off") != 0 )
+   if ( strcmp(context->plot_param.x_tick_marks, "on")  != 0 &&
+        strcmp(context->plot_param.x_tick_marks, "off") != 0 )
       {
       ErrorDialog(error_str[17]);
       exit(1);
@@ -494,8 +494,8 @@ void CheckParamData (struct gse_ctx *context)
 
 
    /* Check y_tick_marks parameter */
-   if ( strcmp(context->p_plot_param->y_tick_marks, "on")  != 0 &&
-        strcmp(context->p_plot_param->y_tick_marks, "off") != 0 )
+   if ( strcmp(context->plot_param.y_tick_marks, "on")  != 0 &&
+        strcmp(context->plot_param.y_tick_marks, "off") != 0 )
       {
       ErrorDialog(error_str[18]);
       exit(1);
@@ -503,8 +503,8 @@ void CheckParamData (struct gse_ctx *context)
 
 
    /* Check z_tick_marks parameter */
-   if ( strcmp(context->p_plot_param->z_tick_marks, "on")  != 0 &&
-        strcmp(context->p_plot_param->z_tick_marks, "off") != 0 )
+   if ( strcmp(context->plot_param.z_tick_marks, "on")  != 0 &&
+        strcmp(context->plot_param.z_tick_marks, "off") != 0 )
       {
       ErrorDialog(error_str[19]);
       exit(1);
@@ -512,8 +512,8 @@ void CheckParamData (struct gse_ctx *context)
 
 
    /* Check x_tick_labels parameter */
-   if ( strcmp(context->p_plot_param->x_tick_labels, "on")  != 0 &&
-        strcmp(context->p_plot_param->x_tick_labels, "off") != 0 )
+   if ( strcmp(context->plot_param.x_tick_labels, "on")  != 0 &&
+        strcmp(context->plot_param.x_tick_labels, "off") != 0 )
       {
       ErrorDialog(error_str[20]);
       exit(1);
@@ -521,8 +521,8 @@ void CheckParamData (struct gse_ctx *context)
 
 
    /* Check y_tick_labels parameter */
-   if ( strcmp(context->p_plot_param->y_tick_labels, "on")  != 0 &&
-        strcmp(context->p_plot_param->y_tick_labels, "off") != 0 )
+   if ( strcmp(context->plot_param.y_tick_labels, "on")  != 0 &&
+        strcmp(context->plot_param.y_tick_labels, "off") != 0 )
       {
       ErrorDialog(error_str[21]);
       exit(1);
@@ -530,8 +530,8 @@ void CheckParamData (struct gse_ctx *context)
 
 
    /* Check z_tick_labels parameter */
-   if ( strcmp(context->p_plot_param->z_tick_labels, "on")  != 0 &&
-        strcmp(context->p_plot_param->z_tick_labels, "off") != 0 )
+   if ( strcmp(context->plot_param.z_tick_labels, "on")  != 0 &&
+        strcmp(context->plot_param.z_tick_labels, "off") != 0 )
       {
       ErrorDialog(error_str[22]);
       exit(1);
@@ -576,11 +576,11 @@ void CheckParamData (struct gse_ctx *context)
             }
          else if ( strcmp(&context->plot_types[index_plot_types], "points") == 0 )
             {
-            if ( strcmp(context->p_plot_param->axis_type, "linear")    == 0 ||
-                 strcmp(context->p_plot_param->axis_type, "semilogx")  == 0 ||
-                 strcmp(context->p_plot_param->axis_type, "semilogy")  == 0 ||
-                 strcmp(context->p_plot_param->axis_type, "loglog")    == 0 ||
-                 strcmp(context->p_plot_param->axis_type, "polar")     == 0 )
+            if ( strcmp(context->plot_param.axis_type, "linear")    == 0 ||
+                 strcmp(context->plot_param.axis_type, "semilogx")  == 0 ||
+                 strcmp(context->plot_param.axis_type, "semilogy")  == 0 ||
+                 strcmp(context->plot_param.axis_type, "loglog")    == 0 ||
+                 strcmp(context->plot_param.axis_type, "polar")     == 0 )
                {
                if ( icount != 2 )
                   {
@@ -588,7 +588,7 @@ void CheckParamData (struct gse_ctx *context)
                   exit(1);
                   }
                }
-            else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+            else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
                {
                if ( icount != 3 )
                   {

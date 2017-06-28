@@ -38,7 +38,7 @@ void DrawDateTime (struct gse_ctx *context)
       { "Invalid date_time location." };
    GnomeCanvasItem *text;
 
-   if ( strcmp(context->p_plot_param->date_time_anchor, "off") == 0 )
+   if ( strcmp(context->plot_param.date_time_anchor, "off") == 0 )
       return;
 
 
@@ -51,37 +51,37 @@ void DrawDateTime (struct gse_ctx *context)
 
 
    /* Define anchor and text position */
-   if ( strcmp(context->p_plot_param->date_time_anchor, "north") == 0 )
+   if ( strcmp(context->plot_param.date_time_anchor, "north") == 0 )
       {
       anchor = GTK_ANCHOR_NORTH;
       xposition = (x1 + x2)/2.0;
       yposition = y1 + 2.0;
       }
-   else if ( strcmp(context->p_plot_param->date_time_anchor, "northeast") == 0 )
+   else if ( strcmp(context->plot_param.date_time_anchor, "northeast") == 0 )
       {
       anchor = GTK_ANCHOR_NORTH_EAST;
       xposition = x2 - 2.0;
       yposition = y1 + 2.0;
       }
-   else if ( strcmp(context->p_plot_param->date_time_anchor, "southeast") == 0 )
+   else if ( strcmp(context->plot_param.date_time_anchor, "southeast") == 0 )
       {
       anchor = GTK_ANCHOR_SOUTH_EAST;
       xposition = x2 - 2.0;
       yposition = y2 - 2.0;
       }
-   else if ( strcmp(context->p_plot_param->date_time_anchor, "south") == 0 )
+   else if ( strcmp(context->plot_param.date_time_anchor, "south") == 0 )
       {
       anchor = GTK_ANCHOR_SOUTH;
       xposition = (x1 + x2)/2.0;
       yposition = y2 - 2.0;
       }
-   else if ( strcmp(context->p_plot_param->date_time_anchor, "southwest") == 0 )
+   else if ( strcmp(context->plot_param.date_time_anchor, "southwest") == 0 )
       {
       anchor = GTK_ANCHOR_SOUTH_WEST;
       xposition = x1 + 2.0;
       yposition = y2 - 2.0;
       }
-   else if ( strcmp(context->p_plot_param->date_time_anchor, "northwest") == 0 )
+   else if ( strcmp(context->plot_param.date_time_anchor, "northwest") == 0 )
       {
       anchor = GTK_ANCHOR_NORTH_WEST;
       xposition = x1 + 2.0;

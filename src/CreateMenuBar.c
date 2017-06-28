@@ -155,7 +155,7 @@ void CreateMenuBar (struct gse_ctx *context)
 
    /* Set label menu-item sensitivity */
    gtk_widget_set_sensitive(label_menu_item, FALSE);
-   nplots = context->p_plot_param->nplots;
+   nplots = context->plot_param.nplots;
    icount = 0;
    if ( context->flag_linear == 1 )
       {

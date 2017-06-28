@@ -88,7 +88,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
       x2_bar = x1_bar + width_bar;
       y1_bar = (y1_box + y2_box)/2.0 + height_bar/2.0;
       y2_bar = (y1_box + y2_box)/2.0 - height_bar/2.0;
-      if ( strcmp(context->p_plot_param->plot_box, "on") == 0 )
+      if ( strcmp(context->plot_param.plot_box, "on") == 0 )
          {
          width  = roundint(width_bar);
          height = roundint(height_bar);
@@ -115,7 +115,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
          }
 
       /* Draw and label color-bar tick marks */
-      if ( strcmp(context->p_plot_param->plot_box, "on") == 0 )
+      if ( strcmp(context->plot_param.plot_box, "on") == 0 )
          {
          /* Draw vertical line */
          points = gnome_canvas_points_new(4);
@@ -136,7 +136,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
          gnome_canvas_points_unref(points);
 
          /* Draw tick marks and tick-mark labels */
-         if ( strcmp(context->p_plot_param->z_tick_marks, "on") == 0 )
+         if ( strcmp(context->plot_param.z_tick_marks, "on") == 0 )
             {
 	      DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                           x2_bar + 8.0 + context->tick_major, y1_bar, x2_bar + 8.0 + context->tick_major, y2_bar,
@@ -144,7 +144,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
                           context->p_ticklabels->zoffset1, context->p_ticklabels->zoffset2,
                           180*deg2rad);
 
-            if ( strcmp(context->p_plot_param->z_tick_labels, "on") == 0 )
+            if ( strcmp(context->plot_param.z_tick_labels, "on") == 0 )
                {
                zscale = height_bar/(zmax - zmin);
                dz = (zmax - zmin)/(nzvalues - 1);
@@ -178,13 +178,13 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
 
 
    /* Label color-bar */
-   if ( strcmp(context->p_plot_param->plot_box, "on") == 0 &&
+   if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
         icolor == 1 && context->zlabel != NULL && context->pixbuf_zlabel != NULL )
       {
       /* Draw z-axis label */
       y = (y1_box + y2_box)/2.0;
-      if ( strcmp(context->p_plot_param->z_tick_marks, "on") == 0 &&
-           strcmp(context->p_plot_param->z_tick_labels, "on") == 0 )
+      if ( strcmp(context->plot_param.z_tick_marks, "on") == 0 &&
+           strcmp(context->plot_param.z_tick_labels, "on") == 0 )
          x = x2_bar + 8.0 + context->tick_major + 8.0 + width_ztick_labels + 8.0;
       else
          x = x2_bar + 8.0 + context->tick_major + 8.0;

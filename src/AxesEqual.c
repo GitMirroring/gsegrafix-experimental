@@ -43,7 +43,7 @@ void AxesEqual (struct gse_ctx *context, int flag_ref )
 
 
    /* Return if equal axes not requested */
-   if ( strcmp(context->p_plot_param->axis_scale, "equal") != 0 )
+   if ( strcmp(context->plot_param.axis_scale, "equal") != 0 )
       return;
 
 
@@ -83,8 +83,8 @@ void AxesEqual (struct gse_ctx *context, int flag_ref )
       x2 = xmid + 0.5*(ydata_max - ydata_min)/ratio;
       context->axis_limits[0] = 1;
       context->axis_limits[1] = 1;
-      context->p_plot_param->axis_limits[0] = x1;
-      context->p_plot_param->axis_limits[1] = x2;
+      context->plot_param.axis_limits[0] = x1;
+      context->plot_param.axis_limits[1] = x2;
       AxisLimits(context, 0);
       nx = context->p_ticklabels->nxvalues;
       xmin = context->p_ticklabels->xvalues[0];
@@ -100,8 +100,8 @@ void AxesEqual (struct gse_ctx *context, int flag_ref )
    y2 = ymid + ratio*(xmax - xmin)/2.0;
    context->axis_limits[2] = 1;
    context->axis_limits[3] = 1;
-   context->p_plot_param->axis_limits[2] = y1;
-   context->p_plot_param->axis_limits[3] = y2;
+   context->plot_param.axis_limits[2] = y1;
+   context->plot_param.axis_limits[3] = y2;
 
 
    /* Calculate new tick-mark label values */

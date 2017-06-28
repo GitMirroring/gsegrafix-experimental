@@ -59,7 +59,7 @@ void FileRead (struct gse_ctx *context)
 
 
    /* Get sizes of data files */
-   nplots = context->p_plot_param->nplots;
+   nplots = context->plot_param.nplots;
    npts_total = 0;
    npts_total_xcontour = 0;
    npts_total_ycontour = 0;
@@ -90,11 +90,11 @@ void FileRead (struct gse_ctx *context)
 
       /* Get size of data file */
       i = 0;
-      if ( strcmp(context->p_plot_param->axis_type, "linear")   == 0 ||
-           strcmp(context->p_plot_param->axis_type, "semilogx") == 0 ||
-           strcmp(context->p_plot_param->axis_type, "semilogy") == 0 ||
-           strcmp(context->p_plot_param->axis_type, "loglog")   == 0 ||
-           strcmp(context->p_plot_param->axis_type, "polar")    == 0 )
+      if ( strcmp(context->plot_param.axis_type, "linear")   == 0 ||
+           strcmp(context->plot_param.axis_type, "semilogx") == 0 ||
+           strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
+           strcmp(context->plot_param.axis_type, "loglog")   == 0 ||
+           strcmp(context->plot_param.axis_type, "polar")    == 0 )
          {
          if ( strcmp(&context->plot_types[index_plot_types], "points") == 0 )
             {
@@ -233,11 +233,11 @@ void FileRead (struct gse_ctx *context)
       fptr = fopen( &context->filenames[index_filenames], "r");
 
       /* Read data file */
-      if ( strcmp(context->p_plot_param->axis_type, "linear")   == 0 ||
-           strcmp(context->p_plot_param->axis_type, "semilogx") == 0 ||
-           strcmp(context->p_plot_param->axis_type, "semilogy") == 0 ||
-           strcmp(context->p_plot_param->axis_type, "loglog")   == 0 ||
-           strcmp(context->p_plot_param->axis_type, "polar")    == 0 )
+      if ( strcmp(context->plot_param.axis_type, "linear")   == 0 ||
+           strcmp(context->plot_param.axis_type, "semilogx") == 0 ||
+           strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
+           strcmp(context->plot_param.axis_type, "loglog")   == 0 ||
+           strcmp(context->plot_param.axis_type, "polar")    == 0 )
          {
          if ( strcmp(&context->plot_types[index_plot_types], "points") == 0 )
             {
@@ -256,8 +256,8 @@ void FileRead (struct gse_ctx *context)
                      }
 
             /* Modify data for logarithmic axes */
-            if ( strcmp(context->p_plot_param->axis_type, "semilogx") == 0 ||
-                 strcmp(context->p_plot_param->axis_type, "loglog")   == 0 )
+            if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 ||
+                 strcmp(context->plot_param.axis_type, "loglog")   == 0 )
                for ( i=1; i<=npts; i++ )
                   {
                   if ( context->xdata[index+i-1] != 0.0 )
@@ -266,8 +266,8 @@ void FileRead (struct gse_ctx *context)
                      context->xdata[index+i-1] = log10(DBL_MIN);
                   }
 
-            if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 ||
-                 strcmp(context->p_plot_param->axis_type, "loglog")   == 0 )
+            if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
+                 strcmp(context->plot_param.axis_type, "loglog")   == 0 )
                for ( i=1; i<=npts; i++ )
                   {
                   if ( context->ydata[index+i-1] != 0.0 )

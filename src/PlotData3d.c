@@ -43,7 +43,7 @@ void PlotData3d (struct gse_ctx *context)
 
 
    /* Plot data */
-   nplots = context->p_plot_param->nplots;
+   nplots = context->plot_param.nplots;
    index_plot_types = 0;
    ipoints = 0;
    imesh = 0;

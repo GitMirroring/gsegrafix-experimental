@@ -50,10 +50,10 @@ DrawBackgroundImage (struct gse_ctx *context)
 
 
    /* Get plot box minimum and maximum values */
-   if ( strcmp(context->p_plot_param->axis_type, "linear")   == 0 ||
-        strcmp(context->p_plot_param->axis_type, "semilogx") == 0 ||
-        strcmp(context->p_plot_param->axis_type, "semilogy") == 0 ||
-        strcmp(context->p_plot_param->axis_type, "loglog")   == 0 )
+   if ( strcmp(context->plot_param.axis_type, "linear")   == 0 ||
+        strcmp(context->plot_param.axis_type, "semilogx") == 0 ||
+        strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
+        strcmp(context->plot_param.axis_type, "loglog")   == 0 )
       {
       x1_box = context->p_plot_box_data->xmin;
       x2_box = context->p_plot_box_data->xmax;
@@ -66,7 +66,7 @@ DrawBackgroundImage (struct gse_ctx *context)
       ratio_plot = (y2_box - y1_box)/(x2_box - x1_box);
       }
 
-   else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
       {
       xcenter = 0.375*context->window_data.width;
       ycenter = 0.500*context->window_data.height;
@@ -223,7 +223,7 @@ DrawBackgroundImage (struct gse_ctx *context)
       }
 
 
-   if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
+   if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
       {
       /* Make image pixels outside plot circle transparent */
       i0 = (double) width/2.0;
@@ -247,7 +247,7 @@ DrawBackgroundImage (struct gse_ctx *context)
                                       "anchor", GTK_ANCHOR_CENTER,
                                       NULL);
 
-   if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
+   if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
       rectangle_item = gnome_canvas_item_new(context->group,
                                              GNOME_TYPE_CANVAS_RECT,
                                              "x1", xcenter - radius,

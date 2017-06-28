@@ -42,25 +42,25 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
 
    /* Get axis limits */
    if ( context->axis_limits[0] == 1 )
-      context->p_data_min_max->xmin = context->p_plot_param->axis_limits[0];
+      context->p_data_min_max->xmin = context->plot_param.axis_limits[0];
    if ( context->axis_limits[1] == 1 )
-      context->p_data_min_max->xmax = context->p_plot_param->axis_limits[1];
+      context->p_data_min_max->xmax = context->plot_param.axis_limits[1];
    if ( context->axis_limits[2] == 1 )
-      context->p_data_min_max->ymin = context->p_plot_param->axis_limits[2];
+      context->p_data_min_max->ymin = context->plot_param.axis_limits[2];
    if ( context->axis_limits[3] == 1 )
-      context->p_data_min_max->ymax = context->p_plot_param->axis_limits[3];
+      context->p_data_min_max->ymax = context->plot_param.axis_limits[3];
    if ( context->axis_limits[4] == 1 )
-      context->p_data_min_max->zmin = context->p_plot_param->axis_limits[4];
+      context->p_data_min_max->zmin = context->plot_param.axis_limits[4];
    if ( context->axis_limits[5] == 1 )
-      context->p_data_min_max->zmax = context->p_plot_param->axis_limits[5];
+      context->p_data_min_max->zmax = context->plot_param.axis_limits[5];
 
 
    /* Check axis limits */
-   if ( (strcmp(context->p_plot_param->axis_type, "linear")    == 0 ||
-         strcmp(context->p_plot_param->axis_type, "semilogx")  == 0 ||
-         strcmp(context->p_plot_param->axis_type, "semilogy")  == 0 ||
-         strcmp(context->p_plot_param->axis_type, "loglog")    == 0 ||
-         strcmp(context->p_plot_param->axis_type, "polar")     == 0) &&
+   if ( (strcmp(context->plot_param.axis_type, "linear")    == 0 ||
+         strcmp(context->plot_param.axis_type, "semilogx")  == 0 ||
+         strcmp(context->plot_param.axis_type, "semilogy")  == 0 ||
+         strcmp(context->plot_param.axis_type, "loglog")    == 0 ||
+         strcmp(context->plot_param.axis_type, "polar")     == 0) &&
         (context->p_data_min_max->xmin >= context->p_data_min_max->xmax ||
          context->p_data_min_max->ymin >= context->p_data_min_max->ymax) )
       {
@@ -68,8 +68,8 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
       exit(1);
       }
 
-   nplots = context->p_plot_param->nplots;
-   if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
+   nplots = context->plot_param.nplots;
+   if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
       {
       for ( iplot=1; iplot<=nplots; iplot++ )
          if ( (strcmp(&context->plot_types[(iplot-1)*10], "contour") == 0 ||
@@ -81,7 +81,7 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
             }
       }
 
-   if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 &&
+   if ( strcmp(context->plot_param.axis_type, "3d") == 0 &&
         (context->p_data_min_max->xmin >= context->p_data_min_max->xmax ||
          context->p_data_min_max->ymin >= context->p_data_min_max->ymax ||
          context->p_data_min_max->zmin >= context->p_data_min_max->zmax) )
@@ -94,10 +94,10 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
    /* Get autoscale data */
    flag1 = 0;
    flag2 = 0;
-   if ( strcmp(context->p_plot_param->axis_type, "linear")    == 0 ||
-        strcmp(context->p_plot_param->axis_type, "semilogx")  == 0 ||
-        strcmp(context->p_plot_param->axis_type, "semilogy")  == 0 ||
-        strcmp(context->p_plot_param->axis_type, "loglog")    == 0 )
+   if ( strcmp(context->plot_param.axis_type, "linear")    == 0 ||
+        strcmp(context->plot_param.axis_type, "semilogx")  == 0 ||
+        strcmp(context->plot_param.axis_type, "semilogy")  == 0 ||
+        strcmp(context->plot_param.axis_type, "loglog")    == 0 )
       {
       for ( iplot=1; iplot<=nplots; iplot++ )
          {
@@ -119,10 +119,10 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
 	AutoScale(context, 2, 10);
       }
 
-   else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
      AutoScale(context, 2, 5);
 
-   else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+   else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
      AutoScale(context, 3, 7);
 
 
@@ -146,56 +146,56 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
 
    /* Get new tick-mark label values*/
    if ( context->axis_limits[0] == 1 &&
-        strcmp(context->p_plot_param->axis_type, "semilogx") != 0 &&
-        strcmp(context->p_plot_param->axis_type, "loglog")   != 0 )
+        strcmp(context->plot_param.axis_type, "semilogx") != 0 &&
+        strcmp(context->plot_param.axis_type, "loglog")   != 0 )
       {
-      if ( context->p_plot_param->axis_limits[0] - x1 > epsx )
+      if ( context->plot_param.axis_limits[0] - x1 > epsx )
          {
          nx--;
          x1 = x1 + deltax;
-         context->p_ticklabels->xoffset1 = x1 - context->p_plot_param->axis_limits[0];
+         context->p_ticklabels->xoffset1 = x1 - context->plot_param.axis_limits[0];
          }
       else
          context->p_ticklabels->xoffset1 = 0.0;
       }
 
    if ( context->axis_limits[1] == 1 && 
-        strcmp(context->p_plot_param->axis_type, "semilogx") != 0 &&
-        strcmp(context->p_plot_param->axis_type, "loglog")   != 0 )
+        strcmp(context->plot_param.axis_type, "semilogx") != 0 &&
+        strcmp(context->plot_param.axis_type, "loglog")   != 0 )
       {
-      if ( x2 - context->p_plot_param->axis_limits[1] > epsx )
+      if ( x2 - context->plot_param.axis_limits[1] > epsx )
          {
          nx--;
          x2 = x2 - deltax;
-         context->p_ticklabels->xoffset2 = context->p_plot_param->axis_limits[1] - x2;
+         context->p_ticklabels->xoffset2 = context->plot_param.axis_limits[1] - x2;
          }
       else
          context->p_ticklabels->xoffset2 = 0.0;
       }
 
    if ( context->axis_limits[2] == 1 &&
-        strcmp(context->p_plot_param->axis_type, "semilogy") != 0 &&
-        strcmp(context->p_plot_param->axis_type, "loglog")   != 0 )
+        strcmp(context->plot_param.axis_type, "semilogy") != 0 &&
+        strcmp(context->plot_param.axis_type, "loglog")   != 0 )
       {
-      if ( context->p_plot_param->axis_limits[2] - y1 > epsy )
+      if ( context->plot_param.axis_limits[2] - y1 > epsy )
          {
          ny--;
          y1 = y1 + deltay;
-         context->p_ticklabels->yoffset1 = y1 - context->p_plot_param->axis_limits[2];
+         context->p_ticklabels->yoffset1 = y1 - context->plot_param.axis_limits[2];
          }
       else
          context->p_ticklabels->yoffset1 = 0.0;
       }
 
    if ( context->axis_limits[3] == 1 &&
-        strcmp(context->p_plot_param->axis_type, "semilogy") != 0 &&
-        strcmp(context->p_plot_param->axis_type, "loglog")   != 0 )
+        strcmp(context->plot_param.axis_type, "semilogy") != 0 &&
+        strcmp(context->plot_param.axis_type, "loglog")   != 0 )
       {
-      if ( y2 - context->p_plot_param->axis_limits[3] > epsy )
+      if ( y2 - context->plot_param.axis_limits[3] > epsy )
          {
          ny--;
          y2 = y2 - deltay;
-         context->p_ticklabels->yoffset2 = context->p_plot_param->axis_limits[3] - y2;
+         context->p_ticklabels->yoffset2 = context->plot_param.axis_limits[3] - y2;
          }
       else
          context->p_ticklabels->yoffset2 = 0.0;
@@ -203,11 +203,11 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
 
    if ( context->axis_limits[4] == 1 )
       {
-      if ( context->p_plot_param->axis_limits[4] - z1 > epsz )
+      if ( context->plot_param.axis_limits[4] - z1 > epsz )
          {
          nz--;
          z1 = z1 + deltaz;
-         context->p_ticklabels->zoffset1 = z1 - context->p_plot_param->axis_limits[4];
+         context->p_ticklabels->zoffset1 = z1 - context->plot_param.axis_limits[4];
          }
       else
          context->p_ticklabels->zoffset1 = 0.0;
@@ -215,11 +215,11 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
 
    if ( context->axis_limits[5] == 1 )
       {
-      if ( z2 - context->p_plot_param->axis_limits[5] > epsz )
+      if ( z2 - context->plot_param.axis_limits[5] > epsz )
          {
          nz--;
          z2 = z2 - deltaz;
-         context->p_ticklabels->zoffset2 = context->p_plot_param->axis_limits[5] - z2;
+         context->p_ticklabels->zoffset2 = context->plot_param.axis_limits[5] - z2;
          }
       else
          context->p_ticklabels->zoffset2 = 0.0;

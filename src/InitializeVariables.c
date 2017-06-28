@@ -56,7 +56,7 @@ void InitializeVariables ( void )
    /* Create pointers to structures */
    gse_context.window_data = window_data;
    gse_context.p_plot_box_data = &plot_box_data;
-   gse_context.p_plot_param = &plot_param;
+   gse_context.plot_param = plot_param;
    gse_context.p_data_min_max = &data_min_max;
    gse_context.p_ticklabels = &ticklabels;
    gse_context.p_plot_param_3d = &plot_param_3d;
@@ -97,17 +97,6 @@ void InitializeVariables ( void )
 
 
    /* Initialize plot-parameter character arrays to zero bits */
-   memset(gse_context.p_plot_param->axis_type,        0, sizeof(gse_context.p_plot_param->axis_type));
-   memset(gse_context.p_plot_param->axis_scale,       0, sizeof(gse_context.p_plot_param->axis_scale));
-   memset(gse_context.p_plot_param->grid,             0, sizeof(gse_context.p_plot_param->grid));
-   memset(gse_context.p_plot_param->date_time_anchor, 0, sizeof(gse_context.p_plot_param->date_time_anchor));
-   memset(gse_context.p_plot_param->plot_box,         0, sizeof(gse_context.p_plot_param->plot_box));
-   memset(gse_context.p_plot_param->x_tick_marks,     0, sizeof(gse_context.p_plot_param->x_tick_marks));
-   memset(gse_context.p_plot_param->y_tick_marks,     0, sizeof(gse_context.p_plot_param->y_tick_marks));
-   memset(gse_context.p_plot_param->z_tick_marks,     0, sizeof(gse_context.p_plot_param->z_tick_marks));
-   memset(gse_context.p_plot_param->x_tick_labels,    0, sizeof(gse_context.p_plot_param->x_tick_labels));
-   memset(gse_context.p_plot_param->y_tick_labels,    0, sizeof(gse_context.p_plot_param->y_tick_labels));
-   memset(gse_context.p_plot_param->z_tick_labels,    0, sizeof(gse_context.p_plot_param->z_tick_labels));
 
 
    /* Set pointers to NULL */
@@ -179,17 +168,17 @@ void InitializeVariables ( void )
    gse_context.window_data.width  = 768;
    gse_context.window_data.height = 576;
    
-   strcpy(gse_context.p_plot_param->axis_scale,       "auto");
-   strcpy(gse_context.p_plot_param->grid,             "off");
-   strcpy(gse_context.p_plot_param->minor_ticks,      "off");
-   strcpy(gse_context.p_plot_param->date_time_anchor, "off");
-   strcpy(gse_context.p_plot_param->plot_box,         "on");
-   strcpy(gse_context.p_plot_param->x_tick_marks,     "on");
-   strcpy(gse_context.p_plot_param->y_tick_marks,     "on");
-   strcpy(gse_context.p_plot_param->z_tick_marks,     "on");
-   strcpy(gse_context.p_plot_param->x_tick_labels,    "on");
-   strcpy(gse_context.p_plot_param->y_tick_labels,    "on");
-   strcpy(gse_context.p_plot_param->z_tick_labels,    "on");
+   strcpy(gse_context.plot_param.axis_scale,       "auto");
+   strcpy(gse_context.plot_param.grid,             "off");
+   strcpy(gse_context.plot_param.minor_ticks,      "off");
+   strcpy(gse_context.plot_param.date_time_anchor, "off");
+   strcpy(gse_context.plot_param.plot_box,         "on");
+   strcpy(gse_context.plot_param.x_tick_marks,     "on");
+   strcpy(gse_context.plot_param.y_tick_marks,     "on");
+   strcpy(gse_context.plot_param.z_tick_marks,     "on");
+   strcpy(gse_context.plot_param.x_tick_labels,    "on");
+   strcpy(gse_context.plot_param.y_tick_labels,    "on");
+   strcpy(gse_context.plot_param.z_tick_labels,    "on");
 
    gse_context.canvas_bg_color = 0xFFFFFFFF;   /* white */
    gse_context.canvas_fg_color = 0x000000FF;   /* black */

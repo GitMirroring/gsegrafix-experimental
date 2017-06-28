@@ -107,9 +107,9 @@ ViewAxesHandler (struct gse_ctx *context)
 
   /* Get axis-data string */
   memset(string, 0, sizeof(string));
-  if (strcmp(context->p_plot_param->axis_type, "linear") == 0 )
+  if (strcmp(context->plot_param.axis_type, "linear") == 0 )
     {
-      nplots = context->p_plot_param->nplots;
+      nplots = context->plot_param.nplots;
       index_plot_types = 0;
       flag = 0;
       for ( iplot=1; iplot<=nplots; iplot++ )
@@ -127,23 +127,23 @@ ViewAxesHandler (struct gse_ctx *context)
 	snprintf(string, sizeof(string), "%g %g %g %g", xmin, xmax, ymin, ymax);
     }
 
-  else if ( strcmp(context->p_plot_param->axis_type, "semilogx") == 0 )
+  else if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
     snprintf(string, sizeof(string), "%g %g %g %g",
 	     pow(10.0, floor(xmin)), pow(10.0, ceil(xmax)), ymin, ymax);
 
-  else if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 )
+  else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
     snprintf(string, sizeof(string), "%g %g %g %g",
 	     xmin, xmax, pow(10.0, floor(ymin)), pow(10.0, ceil(ymax)));
 
-  else if ( strcmp(context->p_plot_param->axis_type, "loglog") == 0 )
+  else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
     snprintf(string, sizeof(string), "%g %g %g %g",
 	     pow(10.0, floor(xmin)), pow(10.0, ceil(xmax)),
 	     pow(10.0, floor(ymin)), pow(10.0, ceil(ymax)));
 
-  else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
+  else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
     snprintf(string, sizeof(string), "%g %g", ymin, ymax);
 
-  else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+  else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
     snprintf(string, sizeof(string), "%g %g %g %g %g %g",
 	     xmin, xmax, ymin, ymax, zmin, zmax);
 
@@ -183,9 +183,9 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
    if ( string != NULL )
       {
       /* Get new axis limits */
-      if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
+      if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
          {
-         nplots = context->p_plot_param->nplots;
+         nplots = context->plot_param.nplots;
          index_plot_types = 0;
          flag = 0;
          for ( iplot=1; iplot<=nplots; iplot++ )
@@ -215,7 +215,7 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
             }
          }
 
-      else if ( strcmp(context->p_plot_param->axis_type, "semilogx") == 0 )
+      else if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
          {
          if ( sscanf(string, "%lf %lf %lf %lf", &xmin, &xmax, &ymin, &ymax) != 4 )
             {
@@ -233,7 +233,7 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
          xmax = log10(fabs(xmax));
          }
 
-      else if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 )
+      else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
          {
          if ( sscanf(string, "%lf %lf %lf %lf", &xmin, &xmax, &ymin, &ymax) != 4 )
             {
@@ -251,7 +251,7 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
          ymax = log10(fabs(ymax));
          }
 
-      else if ( strcmp(context->p_plot_param->axis_type, "loglog") == 0 )
+      else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
          {
          if ( sscanf(string, "%lf %lf %lf %lf", &xmin, &xmax, &ymin, &ymax) != 4 )
             {
@@ -272,7 +272,7 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
          ymax = log10(fabs(ymax));
          }
 
-      else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
+      else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
          {
          if ( sscanf(string, "%lf %lf", &ymin, &ymax) != 2 )
             {
@@ -281,7 +281,7 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
             }
          }
 
-      else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+      else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
          {
          if ( sscanf(string, "%lf %lf %lf %lf %lf %lf",
                      &xmin, &xmax, &ymin, &ymax, &zmin, &zmax) != 6 )
@@ -319,25 +319,25 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
 
 
       /* Redraw plot */
-      if ( strcmp(context->p_plot_param->axis_type, "linear")   == 0 ||
-           strcmp(context->p_plot_param->axis_type, "semilogx") == 0 ||
-           strcmp(context->p_plot_param->axis_type, "semilogy") == 0 ||
-           strcmp(context->p_plot_param->axis_type, "loglog")   == 0 )
+      if ( strcmp(context->plot_param.axis_type, "linear")   == 0 ||
+           strcmp(context->plot_param.axis_type, "semilogx") == 0 ||
+           strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
+           strcmp(context->plot_param.axis_type, "loglog")   == 0 )
          {
          /* Get new axis limits */
          for ( i=1; i<=6; i++ )
             context->axis_limits[i-1] = 1;
-         context->p_plot_param->axis_limits[0] = xmin;
-         context->p_plot_param->axis_limits[1] = xmax;
-         context->p_plot_param->axis_limits[2] = ymin;
-         context->p_plot_param->axis_limits[3] = ymax;
-         context->p_plot_param->axis_limits[4] = zmin;
-         context->p_plot_param->axis_limits[5] = zmax;
+         context->plot_param.axis_limits[0] = xmin;
+         context->plot_param.axis_limits[1] = xmax;
+         context->plot_param.axis_limits[2] = ymin;
+         context->plot_param.axis_limits[3] = ymax;
+         context->plot_param.axis_limits[4] = zmin;
+         context->plot_param.axis_limits[5] = zmax;
 
          /* Draw plot */
          AxisLimits(context, 0);
-         if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 &&
-              strcmp(context->p_plot_param->axis_scale, "equal") == 0 )
+         if ( strcmp(context->plot_param.axis_type, "linear") == 0 &&
+              strcmp(context->plot_param.axis_scale, "equal") == 0 )
 	   AxesEqual(context, 0);
 
 	 DrawCartesian (context);
@@ -347,30 +347,30 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
             ViewCoordsDisplayHandler(context);
          }
 
-      else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
+      else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
          {
          /* Get new axis limits */
          for ( i=3; i<=4; i++ )
             context->axis_limits[i-1] = 1;
-         context->p_plot_param->axis_limits[2] = ymin;
-         context->p_plot_param->axis_limits[3] = ymax;
+         context->plot_param.axis_limits[2] = ymin;
+         context->plot_param.axis_limits[3] = ymax;
 
          /* Draw plot */
          AxisLimits(context, 0);
 	 DrawPolar (context);
          }
 
-      else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+      else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
          {
          /* Get new axis limits */
          for ( i=1; i<=6; i++ )
             context->axis_limits[i-1] = 1;
-         context->p_plot_param->axis_limits[0] = xmin;
-         context->p_plot_param->axis_limits[1] = xmax;
-         context->p_plot_param->axis_limits[2] = ymin;
-         context->p_plot_param->axis_limits[3] = ymax;
-         context->p_plot_param->axis_limits[4] = zmin;
-         context->p_plot_param->axis_limits[5] = zmax;
+         context->plot_param.axis_limits[0] = xmin;
+         context->plot_param.axis_limits[1] = xmax;
+         context->plot_param.axis_limits[2] = ymin;
+         context->plot_param.axis_limits[3] = ymax;
+         context->plot_param.axis_limits[4] = zmin;
+         context->plot_param.axis_limits[5] = zmax;
 
          /* Draw plot */
          AxisLimits(context, 0);
@@ -398,7 +398,7 @@ ViewRotateHandler (struct gse_ctx *context)
 
   /* Create dialog box */
   memset(string, 0, sizeof(string));
-  if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+  if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
     {
       /* Get view-direction-data string */
       phi   = context->p_plot_param_3d->phi;
@@ -509,7 +509,7 @@ ViewLabelHandler (struct gse_ctx *context)
          }
 
       /* Get number of contour plots */
-      nplots = context->p_plot_param->nplots;
+      nplots = context->plot_param.nplots;
       icount = 0;
       for ( iplot=1; iplot<=nplots; iplot++ )
          if ( strcmp(&context->plot_types[(iplot-1)*10], "contour") == 0 )
@@ -679,7 +679,7 @@ ViewCoordsDisplayHandler (struct gse_ctx *context)
    if ( context->coords_display_flag == 0 )
       {
       /* Get number of color and contour plots */
-      nplots = context->p_plot_param->nplots;
+      nplots = context->plot_param.nplots;
       context->plot_type_data = xmalloc(nplots*sizeof(int));
       icount_color = 0;
       icount_contour = 0;
@@ -789,7 +789,7 @@ ViewCoordsDisplayCallback (struct gse_ctx *context, int inc )
 
 
    /* Check context->itotal_plots value */
-   nplots = context->p_plot_param->nplots;
+   nplots = context->plot_param.nplots;
    context->itotal_plots = context->itotal_plots + inc;
    if ( context->itotal_plots < 1 )
       context->itotal_plots = 1;
@@ -821,7 +821,7 @@ ViewCoordsDisplayCallback (struct gse_ctx *context, int inc )
    if ( context->flag_2d_rect == 1 )
       {
       /* Get axis minimum and maximum values for 2d rectangular coordinates */
-      if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
+      if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
          {
          nxvalues = context->p_ticklabels->nxvalues;
          xmin = context->p_ticklabels->xvalues[0];
@@ -835,7 +835,7 @@ ViewCoordsDisplayCallback (struct gse_ctx *context, int inc )
          ymax = ymax + context->p_ticklabels->yoffset2;
          }
 
-      else if ( strcmp(context->p_plot_param->axis_type, "semilogx") == 0 )
+      else if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
          {
          nxvalues = context->p_ticklabels->nxvalues;
          xmin = floor(context->p_ticklabels->xvalues[0]);
@@ -848,7 +848,7 @@ ViewCoordsDisplayCallback (struct gse_ctx *context, int inc )
          ymax = ymax + context->p_ticklabels->yoffset2;
          }
 
-      else if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 )
+      else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
          {
          nxvalues = context->p_ticklabels->nxvalues;
          xmin = context->p_ticklabels->xvalues[0];
@@ -861,7 +861,7 @@ ViewCoordsDisplayCallback (struct gse_ctx *context, int inc )
          xmax = xmax + context->p_ticklabels->xoffset2;
          }
 
-      else if ( strcmp(context->p_plot_param->axis_type, "loglog") == 0 )
+      else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
          {
          nxvalues = context->p_ticklabels->nxvalues;
          xmin = floor(context->p_ticklabels->xvalues[0]);
