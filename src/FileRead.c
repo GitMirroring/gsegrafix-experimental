@@ -34,8 +34,10 @@
 #include <math.h>
 #include "gsegraf.h"
 
+static int      sort_compare_double ( const void *p1, const void *p2 );
 
-void FileRead ( void )
+
+void FileRead (struct gse_ctx *context)
    {
    /* Declare variables */
    int i, j, iplot, ipoints, ihist, icontour, icolor, nplots, npts, npts_total,
@@ -57,7 +59,7 @@ void FileRead ( void )
 
 
    /* Get sizes of data files */
-   nplots = gse_context.p_plot_param->nplots;
+   nplots = context->p_plot_param->nplots;
    npts_total = 0;
    npts_total_xcontour = 0;
    npts_total_ycontour = 0;
@@ -72,15 +74,15 @@ void FileRead ( void )
    ihist = 0;
    icontour = 0;
    icolor = 0;
-   gse_context.nlinebreaks = 0;
+   context->nlinebreaks = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
       /* Open data file */
-      if ( (fptr = fopen( &gse_context.filenames[index_filenames], "r")) == NULL )
+      if ( (fptr = fopen( &context->filenames[index_filenames], "r")) == NULL )
          {
-         size = strlen("Cannot open data file:\n") + strlen(&gse_context.filenames[index_filenames]);
+         size = strlen("Cannot open data file:\n") + strlen(&context->filenames[index_filenames]);
          string = xmalloc(size + 1);
-         sprintf(string, "%s%s", "Cannot open data file:\n", &gse_context.filenames[index_filenames]);
+         sprintf(string, "%s%s", "Cannot open data file:\n", &context->filenames[index_filenames]);
          ErrorDialog(string);
          free(string);
          exit(1);
@@ -88,19 +90,19 @@ void FileRead ( void )
 
       /* Get size of data file */
       i = 0;
-      if ( strcmp(gse_context.p_plot_param->axis_type, "linear")   == 0 ||
-           strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0 ||
-           strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0 ||
-           strcmp(gse_context.p_plot_param->axis_type, "loglog")   == 0 ||
-           strcmp(gse_context.p_plot_param->axis_type, "polar")    == 0 )
+      if ( strcmp(context->p_plot_param->axis_type, "linear")   == 0 ||
+           strcmp(context->p_plot_param->axis_type, "semilogx") == 0 ||
+           strcmp(context->p_plot_param->axis_type, "semilogy") == 0 ||
+           strcmp(context->p_plot_param->axis_type, "loglog")   == 0 ||
+           strcmp(context->p_plot_param->axis_type, "polar")    == 0 )
          {
-         if ( strcmp(&gse_context.plot_types[index_plot_types], "points") == 0 )
+         if ( strcmp(&context->plot_types[index_plot_types], "points") == 0 )
             {
             ipoints++;
             ndouble = 0;
             nchar = 0;
-            while ( (ndouble = fscanf(fptr, &gse_context.formats[index_formats], &x, &y)) == 2 ||
-                    ((nchar = fscanf(fptr, &gse_context.formats_mod[index_formats], &ast1, &ast2)) == 2 &&
+            while ( (ndouble = fscanf(fptr, &context->formats[index_formats], &x, &y)) == 2 ||
+                    ((nchar = fscanf(fptr, &context->formats_mod[index_formats], &ast1, &ast2)) == 2 &&
                       ast1 == '*' && ast2 == '*') )
                {
                if ( ndouble == 2 )
@@ -110,28 +112,28 @@ void FileRead ( void )
                   }
                else if ( nchar == 2 )
                   {
-                  gse_context.nlinebreaks++;
+                  context->nlinebreaks++;
                   nchar = 0;
                   }
                }
-            index_formats = index_formats + gse_context.nformats[ipoints+ihist-1];
+            index_formats = index_formats + context->nformats[ipoints+ihist-1];
             npts = i;
-            gse_context.ndata[ipoints+ihist-1] = npts;
+            context->ndata[ipoints+ihist-1] = npts;
             npts_total = npts_total + npts;
             }
 
-         else if ( strcmp(&gse_context.plot_types[index_plot_types], "histogram") == 0 )
+         else if ( strcmp(&context->plot_types[index_plot_types], "histogram") == 0 )
             {
             ihist++;
-            while ( fscanf(fptr, &gse_context.formats[index_formats], &x) == 1 )
+            while ( fscanf(fptr, &context->formats[index_formats], &x) == 1 )
                i++;
-            index_formats = index_formats + gse_context.nformats[ipoints+ihist-1];
+            index_formats = index_formats + context->nformats[ipoints+ihist-1];
             npts = i;
-            gse_context.ndata[ipoints+ihist-1] = npts;
+            context->ndata[ipoints+ihist-1] = npts;
             npts_total = npts_total + npts;
             }
 
-         else if ( strcmp(&gse_context.plot_types[index_plot_types], "contour") == 0 )
+         else if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 )
             {
             icontour++;
             if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
@@ -144,7 +146,7 @@ void FileRead ( void )
             npts_total_zcontour = npts_total_zcontour + nx*ny;
             }
 
-         else if ( strcmp(&gse_context.plot_types[index_plot_types], "color")  == 0 )
+         else if ( strcmp(&context->plot_types[index_plot_types], "color")  == 0 )
             {
             icolor++;
             if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
@@ -160,14 +162,14 @@ void FileRead ( void )
 
       /* Increment indices */
       fclose(fptr);
-      index_filenames = index_filenames + gse_context.nfilenames[iplot-1];
+      index_filenames = index_filenames + context->nfilenames[iplot-1];
       index_plot_types = index_plot_types + 10;
       }
 
 
    /* Allocate memory for points- and histogram-data arrays */
-   if ( (gse_context.xdata = xmalloc(npts_total*sizeof(double))) == NULL ||
-        (gse_context.ydata = xmalloc(npts_total*sizeof(double))) == NULL )
+   if ( (context->xdata = xmalloc(npts_total*sizeof(double))) == NULL ||
+        (context->ydata = xmalloc(npts_total*sizeof(double))) == NULL )
       {
       ErrorDialog(error_str[2]);
       exit(1);
@@ -176,11 +178,11 @@ void FileRead ( void )
 
    /* Allocate memory for contour-plot data arrays */
    if ( icontour > 0 )
-      if ( (gse_context.nxcontour = xmalloc(icontour*sizeof(int))) == NULL ||
-           (gse_context.nycontour = xmalloc(icontour*sizeof(int))) == NULL ||
-           (gse_context.xcontour = xmalloc(npts_total_xcontour*sizeof(double))) == NULL ||
-           (gse_context.ycontour = xmalloc(npts_total_ycontour*sizeof(double))) == NULL ||
-           (gse_context.zcontour = xmalloc(npts_total_zcontour*sizeof(double))) == NULL )
+      if ( (context->nxcontour = xmalloc(icontour*sizeof(int))) == NULL ||
+           (context->nycontour = xmalloc(icontour*sizeof(int))) == NULL ||
+           (context->xcontour = xmalloc(npts_total_xcontour*sizeof(double))) == NULL ||
+           (context->ycontour = xmalloc(npts_total_ycontour*sizeof(double))) == NULL ||
+           (context->zcontour = xmalloc(npts_total_zcontour*sizeof(double))) == NULL )
          {
          ErrorDialog(error_str[3]);
          exit(1);
@@ -189,11 +191,11 @@ void FileRead ( void )
 
    /* Allocate memory for color-plot data arrays */
    if ( icolor > 0 )
-      if ( (gse_context.nxcolor = xmalloc(icolor*sizeof(int))) == NULL ||
-           (gse_context.nycolor = xmalloc(icolor*sizeof(int))) == NULL ||
-           (gse_context.xcolor = xmalloc(npts_total_xcolor*sizeof(double))) == NULL ||
-           (gse_context.ycolor = xmalloc(npts_total_ycolor*sizeof(double))) == NULL ||
-           (gse_context.zcolor = xmalloc(npts_total_zcolor*sizeof(double))) == NULL )
+      if ( (context->nxcolor = xmalloc(icolor*sizeof(int))) == NULL ||
+           (context->nycolor = xmalloc(icolor*sizeof(int))) == NULL ||
+           (context->xcolor = xmalloc(npts_total_xcolor*sizeof(double))) == NULL ||
+           (context->ycolor = xmalloc(npts_total_ycolor*sizeof(double))) == NULL ||
+           (context->zcolor = xmalloc(npts_total_zcolor*sizeof(double))) == NULL )
          {
          ErrorDialog(error_str[3]);
          exit(1);
@@ -201,8 +203,8 @@ void FileRead ( void )
 
 
    /* Allocate memory for line-break index array */
-   if ( gse_context.nlinebreaks > 0 )
-      if ( (gse_context.nlinebreak = xmalloc(gse_context.nlinebreaks*sizeof(int))) == NULL )
+   if ( context->nlinebreaks > 0 )
+      if ( (context->nlinebreak = xmalloc(context->nlinebreaks*sizeof(int))) == NULL )
          {
          ErrorDialog(error_str[3]);
          exit(1);
@@ -228,91 +230,91 @@ void FileRead ( void )
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
       /* Open data file */
-      fptr = fopen( &gse_context.filenames[index_filenames], "r");
+      fptr = fopen( &context->filenames[index_filenames], "r");
 
       /* Read data file */
-      if ( strcmp(gse_context.p_plot_param->axis_type, "linear")   == 0 ||
-           strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0 ||
-           strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0 ||
-           strcmp(gse_context.p_plot_param->axis_type, "loglog")   == 0 ||
-           strcmp(gse_context.p_plot_param->axis_type, "polar")    == 0 )
+      if ( strcmp(context->p_plot_param->axis_type, "linear")   == 0 ||
+           strcmp(context->p_plot_param->axis_type, "semilogx") == 0 ||
+           strcmp(context->p_plot_param->axis_type, "semilogy") == 0 ||
+           strcmp(context->p_plot_param->axis_type, "loglog")   == 0 ||
+           strcmp(context->p_plot_param->axis_type, "polar")    == 0 )
          {
-         if ( strcmp(&gse_context.plot_types[index_plot_types], "points") == 0 )
+         if ( strcmp(&context->plot_types[index_plot_types], "points") == 0 )
             {
             ipoints++;
-            npts = gse_context.ndata[ipoints+ihist-1];
+            npts = context->ndata[ipoints+ihist-1];
             nchar = 0;
             for ( i=1; i<=npts; i++ )
-               if ( (ndouble = fscanf(fptr, &gse_context.formats[index_formats], &gse_context.xdata[index+i-1], &gse_context.ydata[index+i-1])) == 2 ||
-                    (nchar = fscanf(fptr, &gse_context.formats_mod[index_formats], &ast1, &ast2)) == 2 )
+               if ( (ndouble = fscanf(fptr, &context->formats[index_formats], &context->xdata[index+i-1], &context->ydata[index+i-1])) == 2 ||
+                    (nchar = fscanf(fptr, &context->formats_mod[index_formats], &ast1, &ast2)) == 2 )
                   if ( ndouble != 2 && nchar == 2 )
                      {
                      ichar++;
-                     gse_context.nlinebreak[ichar-1] = index + i - 1;
+                     context->nlinebreak[ichar-1] = index + i - 1;
                      nchar = 0;
                      i--;
                      }
 
             /* Modify data for logarithmic axes */
-            if ( strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0 ||
-                 strcmp(gse_context.p_plot_param->axis_type, "loglog")   == 0 )
+            if ( strcmp(context->p_plot_param->axis_type, "semilogx") == 0 ||
+                 strcmp(context->p_plot_param->axis_type, "loglog")   == 0 )
                for ( i=1; i<=npts; i++ )
                   {
-                  if ( gse_context.xdata[index+i-1] != 0.0 )
-                     gse_context.xdata[index+i-1] = log10(fabs(gse_context.xdata[index+i-1]));
+                  if ( context->xdata[index+i-1] != 0.0 )
+                     context->xdata[index+i-1] = log10(fabs(context->xdata[index+i-1]));
                   else
-                     gse_context.xdata[index+i-1] = log10(DBL_MIN);
+                     context->xdata[index+i-1] = log10(DBL_MIN);
                   }
 
-            if ( strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0 ||
-                 strcmp(gse_context.p_plot_param->axis_type, "loglog")   == 0 )
+            if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 ||
+                 strcmp(context->p_plot_param->axis_type, "loglog")   == 0 )
                for ( i=1; i<=npts; i++ )
                   {
-                  if ( gse_context.ydata[index+i-1] != 0.0 )
-                     gse_context.ydata[index+i-1] = log10(fabs(gse_context.ydata[index+i-1]));
+                  if ( context->ydata[index+i-1] != 0.0 )
+                     context->ydata[index+i-1] = log10(fabs(context->ydata[index+i-1]));
                   else
-                     gse_context.ydata[index+i-1] = log10(DBL_MIN);
+                     context->ydata[index+i-1] = log10(DBL_MIN);
                   }
 
-            index_formats = index_formats + gse_context.nformats[ipoints+ihist-1];
-            index = index + gse_context.ndata[ipoints+ihist-1];
+            index_formats = index_formats + context->nformats[ipoints+ihist-1];
+            index = index + context->ndata[ipoints+ihist-1];
             }
 
-         else if ( strcmp(&gse_context.plot_types[index_plot_types], "histogram") == 0 )
+         else if ( strcmp(&context->plot_types[index_plot_types], "histogram") == 0 )
             {
             ihist++;
-            npts = gse_context.ndata[ipoints+ihist-1];
+            npts = context->ndata[ipoints+ihist-1];
             for ( i=1; i<=npts; i++ )
                {
-               fscanf(fptr, &gse_context.formats[index_formats], &gse_context.xdata[index+i-1]);
-               gse_context.ydata[index+i-1] = 0.0;
+               fscanf(fptr, &context->formats[index_formats], &context->xdata[index+i-1]);
+               context->ydata[index+i-1] = 0.0;
                }
 
-            qsort(&gse_context.xdata[index], npts, sizeof(double), sort_compare_double);
-            index_formats = index_formats + gse_context.nformats[ipoints+ihist-1];
-            index = index + gse_context.ndata[ipoints+ihist-1];
+            qsort(&context->xdata[index], npts, sizeof(double), sort_compare_double);
+            index_formats = index_formats + context->nformats[ipoints+ihist-1];
+            index = index + context->ndata[ipoints+ihist-1];
             }
 
-         else if ( strcmp(&gse_context.plot_types[index_plot_types], "contour") == 0 )
+         else if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 )
             {
             icontour++;
-            if ( fscanf(fptr, "%d %d", &gse_context.nxcontour[icontour-1], &gse_context.nycontour[icontour-1]) != 2 )
+            if ( fscanf(fptr, "%d %d", &context->nxcontour[icontour-1], &context->nycontour[icontour-1]) != 2 )
                {
                ErrorDialog(error_str[0]);
                exit(1);
                }
-            nx = gse_context.nxcontour[icontour-1];
-            ny = gse_context.nycontour[icontour-1];
+            nx = context->nxcontour[icontour-1];
+            ny = context->nycontour[icontour-1];
 
             for ( i=1; i<=nx; i++ )
-               if ( fscanf(fptr, "%lf", &gse_context.xcontour[xindex_contour+i-1]) != 1 )
+               if ( fscanf(fptr, "%lf", &context->xcontour[xindex_contour+i-1]) != 1 )
                   {
                   ErrorDialog(error_str[0]);
                   exit(1);
                   }
 
             for ( j=1; j<=ny; j++ )
-               if ( fscanf(fptr, "%lf", &gse_context.ycontour[yindex_contour+j-1]) != 1 )
+               if ( fscanf(fptr, "%lf", &context->ycontour[yindex_contour+j-1]) != 1 )
                   {
                   ErrorDialog(error_str[0]);
                   exit(1);
@@ -320,7 +322,7 @@ void FileRead ( void )
 
             for ( i=1; i<=nx; i++ )
                for ( j=1; j<=ny; j++ )
-                  if ( fscanf(fptr, "%lf", &gse_context.zcontour[zindex_contour+ny*(i-1)+j-1]) != 1 )
+                  if ( fscanf(fptr, "%lf", &context->zcontour[zindex_contour+ny*(i-1)+j-1]) != 1 )
                      {
                      ErrorDialog(error_str[0]);
                      exit(1);
@@ -331,26 +333,26 @@ void FileRead ( void )
             zindex_contour = zindex_contour + nx*ny;
             }
 
-         else if ( strcmp(&gse_context.plot_types[index_plot_types], "color")  == 0 )
+         else if ( strcmp(&context->plot_types[index_plot_types], "color")  == 0 )
             {
             icolor++;
-            if ( fscanf(fptr, "%d %d", &gse_context.nxcolor[icolor-1], &gse_context.nycolor[icolor-1]) != 2 )
+            if ( fscanf(fptr, "%d %d", &context->nxcolor[icolor-1], &context->nycolor[icolor-1]) != 2 )
                {
                ErrorDialog(error_str[1]);
                exit(1);
                }
-            nx = gse_context.nxcolor[icolor-1];
-            ny = gse_context.nycolor[icolor-1];
+            nx = context->nxcolor[icolor-1];
+            ny = context->nycolor[icolor-1];
 
             for ( i=1; i<=nx; i++ )
-               if ( fscanf(fptr, "%lf", &gse_context.xcolor[xindex_color+i-1]) != 1 )
+               if ( fscanf(fptr, "%lf", &context->xcolor[xindex_color+i-1]) != 1 )
                   {
                   ErrorDialog(error_str[1]);
                   exit(1);
                   }
 
             for ( j=1; j<=ny; j++ )
-               if ( fscanf(fptr, "%lf", &gse_context.ycolor[yindex_color+j-1]) != 1 )
+               if ( fscanf(fptr, "%lf", &context->ycolor[yindex_color+j-1]) != 1 )
                   {
                   ErrorDialog(error_str[1]);
                   exit(1);
@@ -358,7 +360,7 @@ void FileRead ( void )
 
             for ( i=1; i<=nx; i++ )
                for ( j=1; j<=ny; j++ )
-                  if ( fscanf(fptr, "%lf", &gse_context.zcolor[zindex_color+ny*(i-1)+j-1]) != 1 )
+                  if ( fscanf(fptr, "%lf", &context->zcolor[zindex_color+ny*(i-1)+j-1]) != 1 )
                      {
                      ErrorDialog(error_str[1]);
                      exit(1);
@@ -373,7 +375,7 @@ void FileRead ( void )
 
       /* Increment indices */
       fclose(fptr);
-      index_filenames = index_filenames + gse_context.nfilenames[iplot-1];
+      index_filenames = index_filenames + context->nfilenames[iplot-1];
       index_plot_types = index_plot_types + 10;
       }
 
@@ -381,7 +383,8 @@ void FileRead ( void )
    }
 
 
-int sort_compare_double ( const void *p1, const void *p2 )
+static int
+sort_compare_double ( const void *p1, const void *p2 )
    {
    double key = *(const double *) p1,
           x   = *(const double *) p2;

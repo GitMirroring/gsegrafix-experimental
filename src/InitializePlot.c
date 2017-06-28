@@ -119,7 +119,7 @@ void InitializePlot (struct gse_ctx *context)
    if ( context->flag_2d_rect == 1 )
       {
       /* Read plot data files */
-      FileRead();
+      FileRead(context);
 
       /* Find minimum and maximum values of plot data */
       DataMinMax(context);
@@ -131,7 +131,7 @@ void InitializePlot (struct gse_ctx *context)
    else if ( context->flag_polar == 1 )
       {
       /* Read plot data files */
-      FileRead();
+      FileRead(context);
 
       /* Find minimum and maximum values of plot data */
       DataMinMax(context);
