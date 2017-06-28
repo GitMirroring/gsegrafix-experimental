@@ -126,7 +126,7 @@ void DrawGrid3d (struct gse_ctx *context)
       y33 = y1 + axis2[2];
       x44 = x2 - axis2[1];
       y44 = y2 + axis2[2];
-      DrawGrid("linear",
+      DrawGrid(context, "linear",
                x11, y11, x22, y22, x33, y33,
                nticks, tickvalues, offset1, offset2);
 
@@ -138,7 +138,7 @@ void DrawGrid3d (struct gse_ctx *context)
       y33 = y1 + axis2[2] - axis3[2];
       x44 = x2 - axis2[1] - axis3[1];
       y44 = y2 + axis2[2] - axis3[2];
-      DrawGrid("linear",
+      DrawGrid(context, "linear",
                x11, y11, x22, y22, x33, y33,
                nticks, tickvalues, offset1, offset2);
       }
@@ -206,7 +206,7 @@ void DrawGrid3d (struct gse_ctx *context)
       y33 = y1 + axis1[2];
       x44 = x2 - axis1[1];
       y44 = y2 + axis1[2];
-      DrawGrid("linear",
+      DrawGrid(context, "linear",
                x11, y11, x22, y22, x33, y33,
                nticks, tickvalues, offset1, offset2);
 
@@ -218,7 +218,7 @@ void DrawGrid3d (struct gse_ctx *context)
       y33 = y1 + axis1[2] - axis3[2];
       x44 = x2 - axis1[1] + axis3[1];
       y44 = y2 + axis1[2] - axis3[2];
-      DrawGrid("linear",
+      DrawGrid(context, "linear",
                x11, y11, x22, y22, x33, y33,
                nticks, tickvalues, offset1, offset2);
       }
@@ -235,7 +235,7 @@ void DrawGrid3d (struct gse_ctx *context)
       y3 = origin[2] - axis1[2];
       x4 = origin[1] + axis1[1] + axis3[1];
       y4 = origin[2] - axis1[2] - axis3[2];
-      DrawGrid("linear",
+      DrawGrid(context, "linear",
                x1, y1, x2, y2, x3, y3,
                context->p_ticklabels->nzvalues, &context->p_ticklabels->zvalues[0],
                context->p_ticklabels->zoffset1, context->p_ticklabels->zoffset2);
@@ -248,7 +248,7 @@ void DrawGrid3d (struct gse_ctx *context)
       y3 = origin[2] - axis2[2];
       x4 = origin[1] + axis2[1] + axis3[1];
       y4 = origin[2] - axis2[2] - axis3[2];
-      DrawGrid("linear",
+      DrawGrid(context, "linear",
                x1, y1, x2, y2, x3, y3,
                context->p_ticklabels->nzvalues, &context->p_ticklabels->zvalues[0],
                context->p_ticklabels->zoffset1, context->p_ticklabels->zoffset2);

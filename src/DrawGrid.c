@@ -32,7 +32,7 @@
 #include "gsegraf.h"
 
 
-void DrawGrid ( char *axis_type,
+void DrawGrid (struct gse_ctx *context, char *axis_type,
                 double x11_screen, double y11_screen, double x12_screen, double y12_screen,
                 double x21_screen, double y21_screen, int nticks, double *tick_values,
                 double offset1, double offset2 )
@@ -58,12 +58,12 @@ void DrawGrid ( char *axis_type,
          points->coords[1] = y11_screen + (tick_values[i-1] - axis_min)*yscale;
          points->coords[2] = x21_screen + (tick_values[i-1] - axis_min)*xscale;
          points->coords[3] = y21_screen + (tick_values[i-1] - axis_min)*yscale;
-         if ( gse_context.gridchar1 == 'l' )
-            DrawLine(points, gse_context.gridcolor, 1);
-         else if ( gse_context.gridchar1 == 'd' )
-            DrawDashedLine(points, gse_context.gridcolor, 1);
-         else if ( gse_context.gridchar1 == '.' )
-            DrawDottedLine(points, gse_context.gridcolor, 1);
+         if ( context->gridchar1 == 'l' )
+            DrawLine(points, context->gridcolor, 1);
+         else if ( context->gridchar1 == 'd' )
+            DrawDashedLine(points, context->gridcolor, 1);
+         else if ( context->gridchar1 == '.' )
+            DrawDottedLine(points, context->gridcolor, 1);
          }
       gnome_canvas_points_unref(points);
       }
@@ -85,12 +85,12 @@ void DrawGrid ( char *axis_type,
          points->coords[1] = y11_screen + (i - 1)*yscale;
          points->coords[2] = x21_screen + (i - 1)*xscale;
          points->coords[3] = y21_screen + (i - 1)*yscale;
-         if ( gse_context.gridchar1 == 'l' )
-            DrawLine(points, gse_context.gridcolor, 1);
-         else if ( gse_context.gridchar1 == 'd' )
-            DrawDashedLine(points, gse_context.gridcolor, 1);
-         else if ( gse_context.gridchar1 == '.' )
-            DrawDottedLine(points, gse_context.gridcolor, 1);
+         if ( context->gridchar1 == 'l' )
+            DrawLine(points, context->gridcolor, 1);
+         else if ( context->gridchar1 == 'd' )
+            DrawDashedLine(points, context->gridcolor, 1);
+         else if ( context->gridchar1 == '.' )
+            DrawDottedLine(points, context->gridcolor, 1);
          }
       gnome_canvas_points_unref(points);
       }

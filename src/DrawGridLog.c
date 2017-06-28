@@ -62,7 +62,7 @@ void DrawGridLog (struct gse_ctx *context)
            (strcmp(context->p_plot_param->axis_type, "semilogx") == 0 ||
             strcmp(context->p_plot_param->axis_type, "loglog")   == 0) )
          {
-         DrawGrid("log",
+	   DrawGrid(context, "log",
                   x1_box, y2_box, x2_box, y2_box, x1_box, y1_box,
                   context->p_ticklabels->nxvalues, &context->p_ticklabels->xvalues[0],
                   context->p_ticklabels->xoffset1, context->p_ticklabels->xoffset2);
@@ -73,7 +73,7 @@ void DrawGridLog (struct gse_ctx *context)
            (strcmp(context->p_plot_param->axis_type, "semilogy") == 0 ||
             strcmp(context->p_plot_param->axis_type, "loglog")   == 0) )
          {
-         DrawGrid("log",
+	   DrawGrid(context, "log",
                   x1_box, y2_box, x1_box, y1_box, x2_box, y2_box,
                   context->p_ticklabels->nyvalues, &context->p_ticklabels->yvalues[0],
                   context->p_ticklabels->yoffset1, context->p_ticklabels->yoffset2);
