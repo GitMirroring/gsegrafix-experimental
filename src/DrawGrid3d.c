@@ -30,7 +30,7 @@
 #include "gsegraf.h"
 
 
-void DrawGrid3d ( void )
+void DrawGrid3d (struct gse_ctx *context)
    {
    /* Declare variables */
    int quadrant, i, nticks;
@@ -41,27 +41,27 @@ void DrawGrid3d ( void )
 
 
    /* Check plot_box and grid parameters */
-   if ( strcmp(gse_context.p_plot_param->plot_box, "off") == 0 ||
-        strcmp(gse_context.p_plot_param->grid, "off") == 0 )
+   if ( strcmp(context->p_plot_param->plot_box, "off") == 0 ||
+        strcmp(context->p_plot_param->grid, "off") == 0 )
       return;
 
 
    /* Get quadrant */
-   quadrant = gse_context.p_plot_param_3d->quadrant;
+   quadrant = context->p_plot_param_3d->quadrant;
 
 
    /* Get axes */
    for ( i=1; i<=3; i++ )
       {
-      axis1[i-1] = gse_context.p_plot_param_3d->axis1[i-1];
-      axis2[i-1] = gse_context.p_plot_param_3d->axis2[i-1];
-      axis3[i-1] = gse_context.p_plot_param_3d->axis3[i-1];
+      axis1[i-1] = context->p_plot_param_3d->axis1[i-1];
+      axis2[i-1] = context->p_plot_param_3d->axis2[i-1];
+      axis3[i-1] = context->p_plot_param_3d->axis3[i-1];
       }
 
 
    /* Get origin */
    for ( i=1; i<=3; i++ )
-      origin[i-1] = gse_context.p_plot_param_3d->origin[i-1];
+      origin[i-1] = context->p_plot_param_3d->origin[i-1];
 
 
    /* Axis 1 tick-mark parameters */
@@ -71,10 +71,10 @@ void DrawGrid3d ( void )
       y1 = origin[2] - axis2[2];
       x2 = origin[1] + axis1[1] + axis2[1];
       y2 = origin[2] - axis1[2] - axis2[2];
-      nticks = gse_context.p_ticklabels->nxvalues;
-      tickvalues = &gse_context.p_ticklabels->xvalues[0];
-      offset1 = gse_context.p_ticklabels->xoffset1;
-      offset2 = gse_context.p_ticklabels->xoffset2;
+      nticks = context->p_ticklabels->nxvalues;
+      tickvalues = &context->p_ticklabels->xvalues[0];
+      offset1 = context->p_ticklabels->xoffset1;
+      offset2 = context->p_ticklabels->xoffset2;
       }
 
    else if ( quadrant == 2 )
@@ -83,10 +83,10 @@ void DrawGrid3d ( void )
       y1 = origin[2] - axis2[2];
       x2 = origin[1] + axis1[1] + axis2[1];
       y2 = origin[2] - axis1[2] - axis2[2];
-      nticks = gse_context.p_ticklabels->nyvalues;
-      tickvalues = &gse_context.p_ticklabels->yvalues[0];
-      offset1 = gse_context.p_ticklabels->yoffset1;
-      offset2 = gse_context.p_ticklabels->yoffset2;
+      nticks = context->p_ticklabels->nyvalues;
+      tickvalues = &context->p_ticklabels->yvalues[0];
+      offset1 = context->p_ticklabels->yoffset1;
+      offset2 = context->p_ticklabels->yoffset2;
       }
 
    else if ( quadrant == 3 )
@@ -95,10 +95,10 @@ void DrawGrid3d ( void )
       y1 = origin[2] - axis1[2] - axis2[2];
       x2 = origin[1] + axis2[1];
       y2 = origin[2] - axis2[2];
-      nticks = gse_context.p_ticklabels->nxvalues;
-      tickvalues = &gse_context.p_ticklabels->xvalues[0];
-      offset1 = gse_context.p_ticklabels->xoffset1;
-      offset2 = gse_context.p_ticklabels->xoffset2;
+      nticks = context->p_ticklabels->nxvalues;
+      tickvalues = &context->p_ticklabels->xvalues[0];
+      offset1 = context->p_ticklabels->xoffset1;
+      offset2 = context->p_ticklabels->xoffset2;
       }
 
    else if ( quadrant == 4 )
@@ -107,16 +107,16 @@ void DrawGrid3d ( void )
       y1 = origin[2] - axis1[2] - axis2[2];
       x2 = origin[1] + axis2[1];
       y2 = origin[2] - axis2[2];
-      nticks = gse_context.p_ticklabels->nyvalues;
-      tickvalues = &gse_context.p_ticklabels->yvalues[0];
-      offset1 = gse_context.p_ticklabels->yoffset1;
-      offset2 = gse_context.p_ticklabels->yoffset2;
+      nticks = context->p_ticklabels->nyvalues;
+      tickvalues = &context->p_ticklabels->yvalues[0];
+      offset1 = context->p_ticklabels->yoffset1;
+      offset2 = context->p_ticklabels->yoffset2;
       }
 
 
    /* Draw axis1 grid lines */
-   if ( ((quadrant == 1 || quadrant == 3) && strcmp(gse_context.p_plot_param->x_tick_marks, "on") == 0) ||
-        ((quadrant == 2 || quadrant == 4) && strcmp(gse_context.p_plot_param->y_tick_marks, "on") == 0) )
+   if ( ((quadrant == 1 || quadrant == 3) && strcmp(context->p_plot_param->x_tick_marks, "on") == 0) ||
+        ((quadrant == 2 || quadrant == 4) && strcmp(context->p_plot_param->y_tick_marks, "on") == 0) )
       {
       x11 = x1;
       y11 = y1;
@@ -151,10 +151,10 @@ void DrawGrid3d ( void )
       y1 = origin[2] - axis1[2];
       x2 = origin[1] + axis1[1] + axis2[1];
       y2 = origin[2] - axis1[2] - axis2[2];
-      nticks = gse_context.p_ticklabels->nyvalues;
-      tickvalues = &gse_context.p_ticklabels->yvalues[0];
-      offset1 = gse_context.p_ticklabels->yoffset1;
-      offset2 = gse_context.p_ticklabels->yoffset2;
+      nticks = context->p_ticklabels->nyvalues;
+      tickvalues = &context->p_ticklabels->yvalues[0];
+      offset1 = context->p_ticklabels->yoffset1;
+      offset2 = context->p_ticklabels->yoffset2;
       }
 
    else if ( quadrant == 2 )
@@ -163,10 +163,10 @@ void DrawGrid3d ( void )
       y1 = origin[2] - axis1[2] - axis2[2];
       x2 = origin[1] + axis1[1];
       y2 = origin[2] - axis1[2];
-      nticks = gse_context.p_ticklabels->nxvalues;
-      tickvalues = &gse_context.p_ticklabels->xvalues[0];
-      offset1 = gse_context.p_ticklabels->xoffset1;
-      offset2 = gse_context.p_ticklabels->xoffset2;
+      nticks = context->p_ticklabels->nxvalues;
+      tickvalues = &context->p_ticklabels->xvalues[0];
+      offset1 = context->p_ticklabels->xoffset1;
+      offset2 = context->p_ticklabels->xoffset2;
       }
 
    else if ( quadrant == 3 )
@@ -175,10 +175,10 @@ void DrawGrid3d ( void )
       y1 = origin[2] - axis1[2] - axis2[2];
       x2 = origin[1] + axis1[1];
       y2 = origin[2] - axis1[2];
-      nticks = gse_context.p_ticklabels->nyvalues;
-      tickvalues = &gse_context.p_ticklabels->yvalues[0];
-      offset1 = gse_context.p_ticklabels->yoffset1;
-      offset2 = gse_context.p_ticklabels->yoffset2;
+      nticks = context->p_ticklabels->nyvalues;
+      tickvalues = &context->p_ticklabels->yvalues[0];
+      offset1 = context->p_ticklabels->yoffset1;
+      offset2 = context->p_ticklabels->yoffset2;
       }
 
    else if ( quadrant == 4 )
@@ -187,16 +187,16 @@ void DrawGrid3d ( void )
       y1 = origin[2] - axis1[2];
       x2 = origin[1] + axis1[1] + axis2[1];
       y2 = origin[2] - axis1[2] - axis2[2];
-      nticks = gse_context.p_ticklabels->nxvalues;
-      tickvalues = &gse_context.p_ticklabels->xvalues[0];
-      offset1 = gse_context.p_ticklabels->xoffset1;
-      offset2 = gse_context.p_ticklabels->xoffset2;
+      nticks = context->p_ticklabels->nxvalues;
+      tickvalues = &context->p_ticklabels->xvalues[0];
+      offset1 = context->p_ticklabels->xoffset1;
+      offset2 = context->p_ticklabels->xoffset2;
       }
 
 
    /* Draw axis2 grid lines */
-   if ( ((quadrant == 1 || quadrant == 3) && strcmp(gse_context.p_plot_param->y_tick_marks, "on") == 0) ||
-        ((quadrant == 2 || quadrant == 4) && strcmp(gse_context.p_plot_param->x_tick_marks, "on") == 0) )
+   if ( ((quadrant == 1 || quadrant == 3) && strcmp(context->p_plot_param->y_tick_marks, "on") == 0) ||
+        ((quadrant == 2 || quadrant == 4) && strcmp(context->p_plot_param->x_tick_marks, "on") == 0) )
       {
       x11 = x1;
       y11 = y1;
@@ -225,7 +225,7 @@ void DrawGrid3d ( void )
 
 
    /* Draw axis3 grid lines */
-   if ( strcmp(gse_context.p_plot_param->z_tick_marks, "on") == 0 )
+   if ( strcmp(context->p_plot_param->z_tick_marks, "on") == 0 )
       {
       x1 = origin[1];
       y1 = origin[2];
@@ -237,8 +237,8 @@ void DrawGrid3d ( void )
       y4 = origin[2] - axis1[2] - axis3[2];
       DrawGrid("linear",
                x1, y1, x2, y2, x3, y3,
-               gse_context.p_ticklabels->nzvalues, &gse_context.p_ticklabels->zvalues[0],
-               gse_context.p_ticklabels->zoffset1, gse_context.p_ticklabels->zoffset2);
+               context->p_ticklabels->nzvalues, &context->p_ticklabels->zvalues[0],
+               context->p_ticklabels->zoffset1, context->p_ticklabels->zoffset2);
 
       x1 = origin[1];
       y1 = origin[2];
@@ -250,8 +250,8 @@ void DrawGrid3d ( void )
       y4 = origin[2] - axis2[2] - axis3[2];
       DrawGrid("linear",
                x1, y1, x2, y2, x3, y3,
-               gse_context.p_ticklabels->nzvalues, &gse_context.p_ticklabels->zvalues[0],
-               gse_context.p_ticklabels->zoffset1, gse_context.p_ticklabels->zoffset2);
+               context->p_ticklabels->nzvalues, &context->p_ticklabels->zvalues[0],
+               context->p_ticklabels->zoffset1, context->p_ticklabels->zoffset2);
       }
 
    return;

@@ -396,7 +396,7 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
          /* Draw plot */
          AxisLimits(context, 0);
          Initialize3d(context);
-         DrawGrid3d();
+         DrawGrid3d(context);
          DrawTickMarks3d();
          DrawLabels3d();
          PlotData3d();
@@ -484,7 +484,7 @@ ViewRotateCallback (GtkEntry *entry_box, gpointer ud)
          context->p_plot_param_3d->phi = phi;
          context->p_plot_param_3d->theta = theta;
          Initialize3d(context);
-         DrawGrid3d();
+         DrawGrid3d(context);
          DrawTickMarks3d();
          DrawLabels3d();
          PlotData3d();

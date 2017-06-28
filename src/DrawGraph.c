@@ -105,7 +105,7 @@ DrawGraph (struct gse_ctx *context)
       {
       /* Draw Plot */
       Initialize3d(context);
-      DrawGrid3d();
+      DrawGrid3d(context);
       DrawTickMarks3d();
       DrawLabels3d();
       PlotData3d();

@@ -1,2 +1,3 @@
-void     DrawGrid3d ( void );
+struct gse_ctx;
+void     DrawGrid3d (struct gse_ctx *);
 
