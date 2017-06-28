@@ -170,7 +170,7 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
 
                   /* Not all z coordinates within range */
                   else
-                     PlotInterp3d(iplot, imesh, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+		    PlotInterp3d(context, iplot, imesh, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
                                   &origin[0], &context->p_plot_param_3d->Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
                   }
@@ -219,7 +219,7 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
 
                   /* Not all z coordinates within range */
                   else
-                     PlotInterp3d(iplot, imesh, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+		    PlotInterp3d(context, iplot, imesh, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
                                   &origin[0], &context->p_plot_param_3d->Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
                   }
@@ -268,7 +268,7 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
 
                   /* Not all z coordinates within range */
                   else
-                     PlotInterp3d(iplot, imesh, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+		    PlotInterp3d(context, iplot, imesh, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
                                   &origin[0], &context->p_plot_param_3d->Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
                   }
@@ -317,7 +317,7 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
 
                   /* Not all z coordinates within range */
                   else
-                     PlotInterp3d(iplot, imesh, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+		    PlotInterp3d(context, iplot, imesh, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
                                   &origin[0], &context->p_plot_param_3d->Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
                   }
