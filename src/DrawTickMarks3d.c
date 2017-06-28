@@ -34,7 +34,7 @@
 #include "gsegraf.h"
 
 
-void DrawTickMarks3d ( void )
+void DrawTickMarks3d (struct gse_ctx *context)
    {
    /* Declare variables */
    int quadrant, i, nxticks, nyticks, nzticks, nticks;
@@ -46,44 +46,44 @@ void DrawTickMarks3d ( void )
 
 
    /* Check plot box on */
-   if ( strcmp(gse_context.p_plot_param->plot_box, "off") == 0 )
+   if ( strcmp(context->p_plot_param->plot_box, "off") == 0 )
       return;
 
 
    /* Get quadrant */
-   quadrant = gse_context.p_plot_param_3d->quadrant;
+   quadrant = context->p_plot_param_3d->quadrant;
 
 
    /* Get axes */
    for ( i=1; i<=3; i++ )
       {
-      axis1[i-1] = gse_context.p_plot_param_3d->axis1[i-1];
-      axis2[i-1] = gse_context.p_plot_param_3d->axis2[i-1];
-      axis3[i-1] = gse_context.p_plot_param_3d->axis3[i-1];
+      axis1[i-1] = context->p_plot_param_3d->axis1[i-1];
+      axis2[i-1] = context->p_plot_param_3d->axis2[i-1];
+      axis3[i-1] = context->p_plot_param_3d->axis3[i-1];
       }
 
 
    /* Get origin */
    for ( i=1; i<=3; i++ )
-      origin[i-1] = gse_context.p_plot_param_3d->origin[i-1];
+      origin[i-1] = context->p_plot_param_3d->origin[i-1];
 
 
    /* Get minimum and maximum axis values */
-   nxticks = gse_context.p_ticklabels->nxvalues;
-   nyticks = gse_context.p_ticklabels->nyvalues;
-   nzticks = gse_context.p_ticklabels->nzvalues;
-   xmin = gse_context.p_ticklabels->xvalues[0];
-   xmax = gse_context.p_ticklabels->xvalues[nxticks-1];
-   ymin = gse_context.p_ticklabels->yvalues[0];
-   ymax = gse_context.p_ticklabels->yvalues[nyticks-1];
-   zmin = gse_context.p_ticklabels->zvalues[0];
-   zmax = gse_context.p_ticklabels->zvalues[nzticks-1];
-   xmin = xmin - gse_context.p_ticklabels->xoffset1;
-   xmax = xmax + gse_context.p_ticklabels->xoffset2;
-   ymin = ymin - gse_context.p_ticklabels->yoffset1;
-   ymax = ymax + gse_context.p_ticklabels->yoffset2;
-   zmin = zmin - gse_context.p_ticklabels->zoffset1;
-   zmax = zmax + gse_context.p_ticklabels->zoffset2;
+   nxticks = context->p_ticklabels->nxvalues;
+   nyticks = context->p_ticklabels->nyvalues;
+   nzticks = context->p_ticklabels->nzvalues;
+   xmin = context->p_ticklabels->xvalues[0];
+   xmax = context->p_ticklabels->xvalues[nxticks-1];
+   ymin = context->p_ticklabels->yvalues[0];
+   ymax = context->p_ticklabels->yvalues[nyticks-1];
+   zmin = context->p_ticklabels->zvalues[0];
+   zmax = context->p_ticklabels->zvalues[nzticks-1];
+   xmin = xmin - context->p_ticklabels->xoffset1;
+   xmax = xmax + context->p_ticklabels->xoffset2;
+   ymin = ymin - context->p_ticklabels->yoffset1;
+   ymax = ymax + context->p_ticklabels->yoffset2;
+   zmin = zmin - context->p_ticklabels->zoffset1;
+   zmax = zmax + context->p_ticklabels->zoffset2;
 
 
    /* Axis 1 tick-mark parameters */
@@ -98,9 +98,9 @@ void DrawTickMarks3d ( void )
       axismin = xmin;
       delta = (xmax - xmin)/(nxticks - 1.0);
       nticks = nxticks;
-      tickvalues = &gse_context.p_ticklabels->xvalues[0];
-      offset1 = gse_context.p_ticklabels->xoffset1;
-      offset2 = gse_context.p_ticklabels->xoffset2;
+      tickvalues = &context->p_ticklabels->xvalues[0];
+      offset1 = context->p_ticklabels->xoffset1;
+      offset2 = context->p_ticklabels->xoffset2;
       }
 
    else if ( quadrant == 2 )
@@ -114,9 +114,9 @@ void DrawTickMarks3d ( void )
       axismin = ymin;
       delta = (ymax - ymin)/(nyticks - 1.0);
       nticks = nyticks;
-      tickvalues = &gse_context.p_ticklabels->yvalues[0];
-      offset1 = gse_context.p_ticklabels->yoffset1;
-      offset2 = gse_context.p_ticklabels->yoffset2;
+      tickvalues = &context->p_ticklabels->yvalues[0];
+      offset1 = context->p_ticklabels->yoffset1;
+      offset2 = context->p_ticklabels->yoffset2;
       }
 
    else if ( quadrant == 3 )
@@ -130,9 +130,9 @@ void DrawTickMarks3d ( void )
       axismin = xmin;
       delta = (xmax - xmin)/(nxticks - 1.0);
       nticks = nxticks;
-      tickvalues = &gse_context.p_ticklabels->xvalues[0];
-      offset1 = gse_context.p_ticklabels->xoffset1;
-      offset2 = gse_context.p_ticklabels->xoffset2;
+      tickvalues = &context->p_ticklabels->xvalues[0];
+      offset1 = context->p_ticklabels->xoffset1;
+      offset2 = context->p_ticklabels->xoffset2;
       }
 
    else if ( quadrant == 4 )
@@ -146,29 +146,29 @@ void DrawTickMarks3d ( void )
       axismin = ymin;
       delta = (ymax - ymin)/(nyticks - 1.0);
       nticks = nyticks;
-      tickvalues = &gse_context.p_ticklabels->yvalues[0];
-      offset1 = gse_context.p_ticklabels->yoffset1;
-      offset2 = gse_context.p_ticklabels->yoffset2;
+      tickvalues = &context->p_ticklabels->yvalues[0];
+      offset1 = context->p_ticklabels->yoffset1;
+      offset2 = context->p_ticklabels->yoffset2;
       }
 
 
    /* Draw axis1 tick marks and labels */
-   if ( ((quadrant == 1 || quadrant == 3) && strcmp(gse_context.p_plot_param->x_tick_marks, "on") == 0) ||
-        ((quadrant == 2 || quadrant == 4) && strcmp(gse_context.p_plot_param->y_tick_marks, "on") == 0) )
+   if ( ((quadrant == 1 || quadrant == 3) && strcmp(context->p_plot_param->x_tick_marks, "on") == 0) ||
+        ((quadrant == 2 || quadrant == 4) && strcmp(context->p_plot_param->y_tick_marks, "on") == 0) )
       {
       angle = atan2(axis2[2], axis2[1]) - M_PI;
-      DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
+      DrawTickMarks("linear", context->minor_ticks_flag, 0,
                     x1, y1, x2, y2,
                     nticks, tickvalues, offset1, offset2,
                     angle);
 
-      if ( ((quadrant == 1 || quadrant == 3) && strcmp(gse_context.p_plot_param->x_tick_labels, "on") == 0) ||
-           ((quadrant == 2 || quadrant == 4) && strcmp(gse_context.p_plot_param->y_tick_labels, "on") == 0) )
+      if ( ((quadrant == 1 || quadrant == 3) && strcmp(context->p_plot_param->x_tick_labels, "on") == 0) ||
+           ((quadrant == 2 || quadrant == 4) && strcmp(context->p_plot_param->y_tick_labels, "on") == 0) )
          {
-	   gse_context.width_axis1_tick_labels = DrawTickLabels(&gse_context, "linear",
+	   context->width_axis1_tick_labels = DrawTickLabels(&gse_context, "linear",
                                    x1, y1, x2, y2,
                                    nticks, tickvalues, offset1, offset2,
-                                   -gse_context.tick_major*cos(angle), gse_context.tick_major*sin(angle),
+                                   -context->tick_major*cos(angle), context->tick_major*sin(angle),
                                    GTK_ANCHOR_NORTH_WEST);
 
          }
@@ -178,7 +178,7 @@ void DrawTickMarks3d ( void )
       x22 = x2 - axis2[1];
       y22 = y2 + axis2[2];
       angle = atan2(axis2[2], axis2[1]);
-      DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
+      DrawTickMarks("linear", context->minor_ticks_flag, 0,
                     x11, y11, x22, y22,
                     nticks, tickvalues, offset1, offset2,
                     angle);
@@ -188,7 +188,7 @@ void DrawTickMarks3d ( void )
       x22 = x2 - axis2[1];
       y22 = y2 + axis2[2];
       angle = atan2(axis3[2], axis3[1]);
-      DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
+      DrawTickMarks("linear", context->minor_ticks_flag, 0,
                     x11, y11, x22, y22,
                     nticks, tickvalues, offset1, offset2,
                     angle);
@@ -198,7 +198,7 @@ void DrawTickMarks3d ( void )
       x22 = x2 - axis2[1] + axis3[1];
       y22 = y2 + axis2[2] - axis3[2];
       angle = atan2(axis3[2], axis3[1]) - M_PI;
-      DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
+      DrawTickMarks("linear", context->minor_ticks_flag, 0,
                     x11, y11, x22, y22,
                     nticks, tickvalues, offset1, offset2,
                     angle);
@@ -217,9 +217,9 @@ void DrawTickMarks3d ( void )
       axismin = ymin;
       delta = (ymax - ymin)/(nyticks - 1.0);
       nticks = nyticks;
-      tickvalues = &gse_context.p_ticklabels->yvalues[0];
-      offset1 = gse_context.p_ticklabels->yoffset1;
-      offset2 = gse_context.p_ticklabels->yoffset2;
+      tickvalues = &context->p_ticklabels->yvalues[0];
+      offset1 = context->p_ticklabels->yoffset1;
+      offset2 = context->p_ticklabels->yoffset2;
       }
 
    else if ( quadrant == 2 )
@@ -233,9 +233,9 @@ void DrawTickMarks3d ( void )
       axismin = xmin;
       delta = (xmax - xmin)/(nxticks - 1.0);
       nticks = nxticks;
-      tickvalues = &gse_context.p_ticklabels->xvalues[0];
-      offset1 = gse_context.p_ticklabels->xoffset1;
-      offset2 = gse_context.p_ticklabels->xoffset2;
+      tickvalues = &context->p_ticklabels->xvalues[0];
+      offset1 = context->p_ticklabels->xoffset1;
+      offset2 = context->p_ticklabels->xoffset2;
       }
 
    else if ( quadrant == 3 )
@@ -249,9 +249,9 @@ void DrawTickMarks3d ( void )
       axismin = ymin;
       delta = (ymax - ymin)/(nyticks - 1.0);
       nticks = nyticks;
-      tickvalues = &gse_context.p_ticklabels->yvalues[0];
-      offset1 = gse_context.p_ticklabels->yoffset1;
-      offset2 = gse_context.p_ticklabels->yoffset2;
+      tickvalues = &context->p_ticklabels->yvalues[0];
+      offset1 = context->p_ticklabels->yoffset1;
+      offset2 = context->p_ticklabels->yoffset2;
       }
 
    else if ( quadrant == 4 )
@@ -265,29 +265,29 @@ void DrawTickMarks3d ( void )
       axismin = xmin;
       delta = (xmax - xmin)/(nxticks - 1.0);
       nticks = nxticks;
-      tickvalues = &gse_context.p_ticklabels->xvalues[0];
-      offset1 = gse_context.p_ticklabels->xoffset1;
-      offset2 = gse_context.p_ticklabels->xoffset2;
+      tickvalues = &context->p_ticklabels->xvalues[0];
+      offset1 = context->p_ticklabels->xoffset1;
+      offset2 = context->p_ticklabels->xoffset2;
       }
 
 
    /* Draw axis2 tick marks and labels */
-   if ( ((quadrant == 2 || quadrant == 4) && strcmp(gse_context.p_plot_param->x_tick_marks, "on") == 0) ||
-        ((quadrant == 1 || quadrant == 3) && strcmp(gse_context.p_plot_param->y_tick_marks, "on") == 0) )
+   if ( ((quadrant == 2 || quadrant == 4) && strcmp(context->p_plot_param->x_tick_marks, "on") == 0) ||
+        ((quadrant == 1 || quadrant == 3) && strcmp(context->p_plot_param->y_tick_marks, "on") == 0) )
       {
       angle = atan2(axis1[2], axis1[1]) - M_PI;
-      DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
+      DrawTickMarks("linear", context->minor_ticks_flag, 0,
                     x1, y1, x2, y2,
                     nticks, tickvalues, offset1, offset2,
                     angle);
 
-      if ( ((quadrant == 2 || quadrant == 4) && strcmp(gse_context.p_plot_param->x_tick_labels, "on") == 0) ||
-           ((quadrant == 1 || quadrant == 3) && strcmp(gse_context.p_plot_param->y_tick_labels, "on") == 0) )
+      if ( ((quadrant == 2 || quadrant == 4) && strcmp(context->p_plot_param->x_tick_labels, "on") == 0) ||
+           ((quadrant == 1 || quadrant == 3) && strcmp(context->p_plot_param->y_tick_labels, "on") == 0) )
          {
-	   gse_context.width_axis2_tick_labels = DrawTickLabels(&gse_context, "linear",
+	   context->width_axis2_tick_labels = DrawTickLabels(&gse_context, "linear",
                                    x1, y1, x2, y2,
                                    nticks, tickvalues, offset1, offset2,
-                                   -gse_context.tick_major*cos(angle), gse_context.tick_major*sin(angle),
+                                   -context->tick_major*cos(angle), context->tick_major*sin(angle),
                                    GTK_ANCHOR_NORTH_EAST);
 
          }
@@ -297,7 +297,7 @@ void DrawTickMarks3d ( void )
       x22 = x2 - axis1[1];
       y22 = y2 + axis1[2];
       angle = atan2(axis1[2], axis1[1]);
-      DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
+      DrawTickMarks("linear", context->minor_ticks_flag, 0,
                     x11, y11, x22, y22,
                     nticks, tickvalues, offset1, offset2,
                     angle);
@@ -307,7 +307,7 @@ void DrawTickMarks3d ( void )
       x22 = x2 - axis1[1];
       y22 = y2 + axis1[2];
       angle = atan2(axis3[2], axis3[1]);
-      DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
+      DrawTickMarks("linear", context->minor_ticks_flag, 0,
                     x11, y11, x22, y22,
                     nticks, tickvalues, offset1, offset2,
                     angle);
@@ -317,7 +317,7 @@ void DrawTickMarks3d ( void )
       x22 = x2 - axis1[1] + axis3[1];
       y22 = y2 + axis1[2] - axis3[2];
       angle = atan2(axis3[2], axis3[1]) - M_PI;
-      DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
+      DrawTickMarks("linear", context->minor_ticks_flag, 0,
                     x11, y11, x22, y22,
                     nticks, tickvalues, offset1, offset2,
                     angle);
@@ -325,26 +325,26 @@ void DrawTickMarks3d ( void )
 
 
    /* Draw axis3 tick marks and labels */
-   if ( strcmp(gse_context.p_plot_param->z_tick_marks, "on") == 0 )
+   if ( strcmp(context->p_plot_param->z_tick_marks, "on") == 0 )
       {
       x1 = origin[1] + axis1[1];
       y1 = origin[2] - axis1[2];
       x2 = origin[1] + axis1[1] + axis3[1];
       y2 = origin[2] - axis1[2] - axis3[2];
       angle = atan2(axis1[2], axis1[1]) - M_PI;
-      DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
+      DrawTickMarks("linear", context->minor_ticks_flag, 0,
                     x1, y1, x2, y2,
-                    gse_context.p_ticklabels->nzvalues, &gse_context.p_ticklabels->zvalues[0],
-                    gse_context.p_ticklabels->zoffset1, gse_context.p_ticklabels->zoffset2,
+                    context->p_ticklabels->nzvalues, &context->p_ticklabels->zvalues[0],
+                    context->p_ticklabels->zoffset1, context->p_ticklabels->zoffset2,
                     angle);
 
-      if ( strcmp(gse_context.p_plot_param->z_tick_labels, "on") == 0 )
+      if ( strcmp(context->p_plot_param->z_tick_labels, "on") == 0 )
          {
-	   gse_context.width_axis3_tick_labels = DrawTickLabels(&gse_context, "linear",
+	   context->width_axis3_tick_labels = DrawTickLabels(&gse_context, "linear",
                                    x1, y1, x2, y2,
-                                   gse_context.p_ticklabels->nzvalues, &gse_context.p_ticklabels->zvalues[0],
-                                   gse_context.p_ticklabels->zoffset1, gse_context.p_ticklabels->zoffset2,
-                                   -gse_context.tick_major, 0.0, GTK_ANCHOR_EAST);
+                                   context->p_ticklabels->nzvalues, &context->p_ticklabels->zvalues[0],
+                                   context->p_ticklabels->zoffset1, context->p_ticklabels->zoffset2,
+                                   -context->tick_major, 0.0, GTK_ANCHOR_EAST);
 
          }
 
@@ -353,10 +353,10 @@ void DrawTickMarks3d ( void )
       x2 = origin[1] + axis3[1];
       y2 = origin[2] - axis3[2];
       angle = atan2(axis1[2], axis1[1]);
-      DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
+      DrawTickMarks("linear", context->minor_ticks_flag, 0,
                     x1, y1, x2, y2,
-                    gse_context.p_ticklabels->nzvalues, &gse_context.p_ticklabels->zvalues[0],
-                    gse_context.p_ticklabels->zoffset1, gse_context.p_ticklabels->zoffset2,
+                    context->p_ticklabels->nzvalues, &context->p_ticklabels->zvalues[0],
+                    context->p_ticklabels->zoffset1, context->p_ticklabels->zoffset2,
                     angle);
 
       x1 = origin[1];
@@ -364,10 +364,10 @@ void DrawTickMarks3d ( void )
       x2 = origin[1] + axis3[1];
       y2 = origin[2] - axis3[2];
       angle = atan2(axis2[2], axis2[1]);
-      DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
+      DrawTickMarks("linear", context->minor_ticks_flag, 0,
                     x1, y1, x2, y2,
-                    gse_context.p_ticklabels->nzvalues, &gse_context.p_ticklabels->zvalues[0],
-                    gse_context.p_ticklabels->zoffset1, gse_context.p_ticklabels->zoffset2,
+                    context->p_ticklabels->nzvalues, &context->p_ticklabels->zvalues[0],
+                    context->p_ticklabels->zoffset1, context->p_ticklabels->zoffset2,
                     angle);
 
       x1 = origin[1] + axis2[1];
@@ -375,10 +375,10 @@ void DrawTickMarks3d ( void )
       x2 = origin[1] + axis2[1] + axis3[1];
       y2 = origin[2] - axis2[2] - axis3[2];
       angle = atan2(axis2[2], axis2[1]) - M_PI;
-      DrawTickMarks("linear", gse_context.minor_ticks_flag, 0,
+      DrawTickMarks("linear", context->minor_ticks_flag, 0,
                     x1, y1, x2, y2,
-                    gse_context.p_ticklabels->nzvalues, &gse_context.p_ticklabels->zvalues[0],
-                    gse_context.p_ticklabels->zoffset1, gse_context.p_ticklabels->zoffset2,
+                    context->p_ticklabels->nzvalues, &context->p_ticklabels->zvalues[0],
+                    context->p_ticklabels->zoffset1, context->p_ticklabels->zoffset2,
                     angle);
       }
 

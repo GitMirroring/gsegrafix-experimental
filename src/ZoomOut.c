@@ -151,7 +151,7 @@ void ZoomOut (struct gse_ctx *context)
       /* Draw plot */
       Initialize3d(context);
       DrawGrid3d(context);
-      DrawTickMarks3d();
+      DrawTickMarks3d(context);
       DrawLabels3d();
       PlotData3d();
       PlotLines();
