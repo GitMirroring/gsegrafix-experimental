@@ -33,7 +33,7 @@
 #include "gsegraf.h"
 
 
-void PlotPoints3d ( int iplot, int index, int npts )
+void PlotPoints3d (struct gse_ctx *context, int iplot, int index, int npts )
    {
    /* Declare variables */
    int i, j, ifunc, nxvalues, nyvalues, nzvalues, index_stemflags;
