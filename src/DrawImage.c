@@ -32,7 +32,7 @@
 #include "gsegraf.h"
 
 
-void DrawImage ( void )
+void DrawImage (struct gse_ctx *context)
    {
    /* Declare variables */
    int i, image_anchor;
@@ -47,21 +47,21 @@ void DrawImage ( void )
  
 
    /* Get plot box minimum and maximum values */
-   x1_box = gse_context.p_plot_box_data->xmin;
-   x2_box = gse_context.p_plot_box_data->xmax;
-   y1_box = gse_context.p_plot_box_data->ymin;
-   y2_box = gse_context.p_plot_box_data->ymax;
+   x1_box = context->p_plot_box_data->xmin;
+   x2_box = context->p_plot_box_data->xmax;
+   y1_box = context->p_plot_box_data->ymin;
+   y2_box = context->p_plot_box_data->ymax;
 
 
    /* Get image data */
-   fptr = fopen(gse_context.p_param_file, "r");
-   while ( fgets(gse_context.line, gse_context.maxline, fptr) != NULL )
+   fptr = fopen(context->p_param_file, "r");
+   while ( fgets(context->line, context->maxline, fptr) != NULL )
       {
       /* Get image filename */
-      if ( strncmp(gse_context.line, "image_filename", 14) == 0 )
+      if ( strncmp(context->line, "image_filename", 14) == 0 )
          {
-         size = strlen(&gse_context.line[14]);
-         if ( (string = get_string(&gse_context, &gse_context.line[14], &i1_str, &i2_str, &size, 0)) != NULL )
+         size = strlen(&context->line[14]);
+         if ( (string = get_string(&gse_context, &context->line[14], &i1_str, &i2_str, &size, 0)) != NULL )
             {
             image_file = NULL;
             image_file = xmalloc(size + 1);
@@ -83,20 +83,20 @@ void DrawImage ( void )
          /* Get image coordinates and anchor */
          memset(image_coords_flag, 0, sizeof(image_coords_flag));
          for ( i=1; i<=2; i++ )
-            if ( fgets(gse_context.line, gse_context.maxline, fptr) != NULL )
+            if ( fgets(context->line, context->maxline, fptr) != NULL )
                {
-               if ( strncmp(gse_context.line, "image_coords_abs", 16) == 0 ||
-                    strncmp(gse_context.line, "image_coords_rel", 16) == 0 )
+               if ( strncmp(context->line, "image_coords_abs", 16) == 0 ||
+                    strncmp(context->line, "image_coords_rel", 16) == 0 )
                   {
-                  if ( (strcmp(gse_context.p_plot_param->axis_type, "3d") != 0 &&
-                        strncmp(gse_context.line, "image_coords_abs", 16) == 0 &&
-                        sscanf(&gse_context.line[16], "%lf %lf", &ximage, &yimage) == 2) ||
-                       (strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 &&
-                        strncmp(gse_context.line, "image_coords_abs", 16) == 0 &&
-                        sscanf(&gse_context.line[16], "%lf %lf %lf", &ximage, &yimage, &zimage) == 3) ||
-                       (strncmp(gse_context.line, "image_coords_rel", 16) == 0 &&
-                        sscanf(&gse_context.line[16], "%lf %lf", &ximage, &yimage) == 2) )
-                     strncpy(image_coords_flag, &gse_context.line[13], 3);
+                  if ( (strcmp(context->p_plot_param->axis_type, "3d") != 0 &&
+                        strncmp(context->line, "image_coords_abs", 16) == 0 &&
+                        sscanf(&context->line[16], "%lf %lf", &ximage, &yimage) == 2) ||
+                       (strcmp(context->p_plot_param->axis_type, "3d") == 0 &&
+                        strncmp(context->line, "image_coords_abs", 16) == 0 &&
+                        sscanf(&context->line[16], "%lf %lf %lf", &ximage, &yimage, &zimage) == 3) ||
+                       (strncmp(context->line, "image_coords_rel", 16) == 0 &&
+                        sscanf(&context->line[16], "%lf %lf", &ximage, &yimage) == 2) )
+                     strncpy(image_coords_flag, &context->line[13], 3);
 
                   else
                      {
@@ -113,11 +113,11 @@ void DrawImage ( void )
                      }
                   }
 
-               else if ( strncmp(gse_context.line, "image_anchor", 12) == 0 )
+               else if ( strncmp(context->line, "image_anchor", 12) == 0 )
                   {
                   memset(anchor, 0, sizeof(anchor));
-                  size = strlen(&gse_context.line[12]);
-                  if ( (string = get_string(&gse_context, &gse_context.line[12], &i1_str, &i2_str, &size, 0)) != NULL )
+                  size = strlen(&context->line[12]);
+                  if ( (string = get_string(&gse_context, &context->line[12], &i1_str, &i2_str, &size, 0)) != NULL )
                      strncpy(&anchor[0], string, 9);
                   else
                      {
@@ -184,7 +184,7 @@ void DrawImage ( void )
             {
             if ( strcmp(image_coords_flag, "abs") == 0 )
                {
-               if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
+               if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
                   {
                   plot_coords[0] = ximage;
                   plot_coords[1] = yimage;
@@ -211,7 +211,7 @@ void DrawImage ( void )
                continue;
 
             image = gdk_pixbuf_new_from_file(image_file, NULL);
-            image_item = gnome_canvas_item_new(gse_context.group,
+            image_item = gnome_canvas_item_new(context->group,
                                                GNOME_TYPE_CANVAS_PIXBUF,
                                                "pixbuf", image,
                                                "x", xanchor,
@@ -224,7 +224,7 @@ void DrawImage ( void )
          free(image_file);
          }
 
-      else if ( strncmp(gse_context.line, "#####", 5) == 0 )
+      else if ( strncmp(context->line, "#####", 5) == 0 )
          break;
       }
 
