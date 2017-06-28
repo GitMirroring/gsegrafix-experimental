@@ -106,6 +106,9 @@ DrawCartesian3d (struct gse_ctx *context)
 void
 DrawGraph (struct gse_ctx *context)
    {
+     if (setjmp (context->finish))
+       return;
+     
    /* Draw graph */
    if ( strcmp(context->plot_param.axis_type, "linear")   == 0 ||
         strcmp(context->plot_param.axis_type, "semilogx") == 0 ||

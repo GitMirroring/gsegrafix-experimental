@@ -73,7 +73,7 @@ void *xmalloc ( size_t size )
    if ( ptr == NULL )
       {
       fprintf(stderr, "\ngsegraf out of memory.\n\n");
-      exit(1);
+      exit (1);
       }
 
    return ptr;
@@ -600,14 +600,14 @@ char * get_string (struct gse_ctx *context, char *string, unsigned int *i1_str, 
             else
                {
                ErrorDialog(error_str[0]);
-               exit(1);
+               longjmp (context->finish, 1);
                }
 
             /* Check Unicode value */
             if ( strvalue > 255 )
                {
                ErrorDialog(error_str[1]);
-               exit(1);
+               longjmp (context->finish, 1);
                }
 
             /* Modify string */
@@ -629,99 +629,6 @@ char * get_string (struct gse_ctx *context, char *string, unsigned int *i1_str, 
    }
 
 
-char * get_string_old ( char *string, unsigned int *size )
-   {
-   /* Declare variables */
-   int i, i1, i2, j;
-   unsigned int strvalue;
-   char *pchar = NULL;
-   const char *error_str[] =
-      { "Invalid Unicode specification;\n"
-        "hexadecimal format is \\xhh;\n"
-        "octal format is \\ooo.",
-        "Invalid Unicode specification;\n"
-        "maximum value is:\n"
-        "   FF hexadecimal or\n"
-        "   377 octal." };
-
-
-   /* Get string limits */
-   i = 0;
-   while ( (string[i] == ' ' || string[i] == '\t') && i < (int) *size )
-      i++;
-
-   if ( string[i] == '#' || string[i] != '\"' )
-      return NULL;
-
-   i1 = i + 1;
-   if ( (pchar = strchr(&string[i1], '\"')) == NULL )
-      return NULL;
-   *pchar = '\0';
-   i2 = i1 + pchar - &string[i1] - 1;
-
-
-   /* Find escape sequences */
-   for ( i=i1; i<=i2; i++ )
-      {
-      /* Find escaped instances of \ */
-      if ( string[i] == '\\' && string[i+1] == '\\' )
-         {
-         for ( j=i; j<=i2; j++ )
-            string[j] = string[j+1];
-         i2--;
-         }
-
-       /* Find newline escape sequences \n */
-      else if ( string[i] == '\\' && string[i+1] == 'n' )
-         {
-         string[i] = '\n';
-         for ( j=i+1; j<=i2; j++ )
-            string[j] = string[j+1];
-         i2--;
-         }
-
-      /* Find Unicode hexadecimal or octal escape sequences */
-      else if ( string[i] == '\\' && string[i+1] != 'n' )
-         {
-         /* Check for hexadecimal or octal format */
-         if ( string[i+1] == 'x' &&
-              strchr("0123456789abcdefABCDEF", string[i+2]) != NULL &&
-              strchr("0123456789abcdefABCDEF", string[i+3]) != NULL )
-            sscanf(&string[i+2], "%2x", &strvalue);
-
-         else if ( strchr("01234567", string[i+1]) != NULL &&
-                   strchr("01234567", string[i+2]) != NULL &&
-                   strchr("01234567", string[i+3]) != NULL )
-            sscanf(&string[i+1], "%3o", &strvalue);
-
-         else
-            {
-            ErrorDialog(error_str[0]);
-            exit(1);
-            }
-
-         /* Check Unicode value */
-         if ( strvalue > 255 )
-            {
-            ErrorDialog(error_str[1]);
-            exit(1);
-            }
-
-         /* Modify string */
-         string[i] = strvalue;
-         for ( j=i+1; j<=i2-3; j++ )
-            string[j] = string[j+3];
-         i2 = i2 - 3;
-         }
-      }
-   string[i2+1] = '\0';
-
-
-   /* Calculate string length */
-   *size = (unsigned int) i2 - (unsigned int) i1 + 1;
-
-   return &string[i1];
-   }
 
 
 void put_pixel ( GdkPixbuf *pixbuf, int i, int j, guint32 color )

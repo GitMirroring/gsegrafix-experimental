@@ -16,6 +16,9 @@ file_format             "%lf %lf"
 plot_type               "points"
 plot_style              cr
 
+# rect_coords             0 0 -1 0.2 
+# rect_style              lkx
+
 axis_type               "linear"
 
 minor_ticks             "on"

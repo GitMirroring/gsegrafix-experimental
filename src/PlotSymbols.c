@@ -279,7 +279,7 @@ void PlotSymbols (struct gse_ctx *context)
                         &symbol_coords[0], &symbol_coords[1]) != 2 )
                {
                ErrorDialog(error_str[0]);
-               exit(1);
+               longjmp (context->finish, 1);
                }
             }
 
@@ -289,7 +289,7 @@ void PlotSymbols (struct gse_ctx *context)
                         &symbol_coords[0], &symbol_coords[1], &symbol_coords[2]) != 3 )
                {
                ErrorDialog(error_str[0]);
-               exit(1);
+               longjmp (context->finish, 1);
                }
             }
 
@@ -323,7 +323,7 @@ void PlotSymbols (struct gse_ctx *context)
                   if ( (pchar = strchr(color_string, color_char)) == NULL )
                      {
                      ErrorDialog(error_str[1]);
-                     exit(1);
+                     longjmp (context->finish, 1);
                      }
 
                   else
@@ -337,14 +337,14 @@ void PlotSymbols (struct gse_ctx *context)
                 else
                   {
                   ErrorDialog(error_str[2]);
-                  exit(1);
+                  longjmp (context->finish, 1);
                   }
 
                /* Check symbol type */
                if ( (pchar = strchr("cCtTsSiIpPhH+xra", symbol_char)) == NULL )
                   {
                   ErrorDialog(error_str[3]);
-                  exit(1);
+                  longjmp (context->finish, 1);
                   }
                }
 

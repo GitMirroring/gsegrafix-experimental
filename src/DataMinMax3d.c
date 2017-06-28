@@ -213,7 +213,7 @@ void DataMinMax3d (struct gse_ctx *context)
                      &line_coords[2], &line_coords[5]) != 6 )
             {
             ErrorDialog(error_str[0]);
-            exit(1);
+            longjmp (context->finish, 1);
             }
 
          /* Modify axis minimum and maximum values */
@@ -274,7 +274,7 @@ void DataMinMax3d (struct gse_ctx *context)
                      &symbol_coords[0], &symbol_coords[1], &symbol_coords[2]) != 3 )
             {
             ErrorDialog(error_str[1]);
-            exit(1);
+            longjmp (context->finish, 1);
             }
 
          /* Modify axis minimum and maximum values */

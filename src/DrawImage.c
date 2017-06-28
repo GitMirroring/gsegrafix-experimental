@@ -76,7 +76,7 @@ void DrawImage (struct gse_ctx *context)
                ErrorDialog(string);
                free(string);
                free(image_file);
-               exit(1);
+               longjmp (context->finish, 1);
                }
             }
 
@@ -109,7 +109,7 @@ void DrawImage (struct gse_ctx *context)
                      ErrorDialog(string);
                      free(string);
                      free(image_file);
-                     exit(1);
+                     longjmp (context->finish, 1);
                      }
                   }
 
@@ -129,7 +129,7 @@ void DrawImage (struct gse_ctx *context)
                      ErrorDialog(string);
                      free(string);
                      free(image_file);
-                     exit(1);
+                     longjmp (context->finish, 1);
                      }
                   }
 
@@ -143,7 +143,7 @@ void DrawImage (struct gse_ctx *context)
                   ErrorDialog(string);
                   free(string);
                   free(image_file);
-                  exit(1);
+                  longjmp (context->finish, 1);
                   }
                }
 
@@ -176,7 +176,7 @@ void DrawImage (struct gse_ctx *context)
             ErrorDialog(string);
             free(string);
             free(image_file);
-            exit(1);
+            longjmp (context->finish, 1);
             }
 
          /* Draw image */

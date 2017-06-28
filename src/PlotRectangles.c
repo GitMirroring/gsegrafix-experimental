@@ -108,7 +108,7 @@ void PlotRectangles (struct gse_ctx *context)
                      &x0, &y0, &width, &height, &angle) != 5 )
             {
             ErrorDialog(error_str[0]);
-            exit(1);
+            longjmp (context->finish, 1);
             }
 
          line_width = 1;
@@ -124,7 +124,7 @@ void PlotRectangles (struct gse_ctx *context)
                   if ( (pchar = strchr(color_string, color_char)) == NULL )
                      {
                      ErrorDialog(error_str[1]);
-                     exit(1);
+                     longjmp (context->finish, 1);
                      }
 
                   else
@@ -138,14 +138,14 @@ void PlotRectangles (struct gse_ctx *context)
                else
                   {
                   ErrorDialog(error_str[2]);
-                  exit(1);
+                  longjmp (context->finish, 1);
                   }
 
                /* Check line character */
                if ( line_char != 'l' && line_char != 'd' && line_char != '.' )
                   {
                   ErrorDialog(error_str[3]);
-                  exit(1);
+                  longjmp (context->finish, 1);
                   }
                }
 

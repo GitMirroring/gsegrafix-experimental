@@ -327,7 +327,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour, double *xpoints, dou
          if ( flag == 0 )
             {
             printf("\n No solution\n\n");
-            exit(1);
+            longjmp (context->finish, 1);
             }
 
 

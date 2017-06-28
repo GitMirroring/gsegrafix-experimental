@@ -281,7 +281,7 @@ void PlotLines (struct gse_ctx *context)
                         &line_coords[1], &line_coords[3]) != 4 )
                {
                ErrorDialog(error_str[0]);
-               exit(1);
+               longjmp (context->finish, 1);
                }
             }
 
@@ -293,7 +293,7 @@ void PlotLines (struct gse_ctx *context)
                         &line_coords[2], &line_coords[5]) != 6 )
                {
                ErrorDialog(error_str[0]);
-               exit(1);
+               longjmp (context->finish, 1);
                }
             }
 
@@ -328,7 +328,7 @@ void PlotLines (struct gse_ctx *context)
                   if ( (pchar = strchr(color_string, color_char)) == NULL )
                      {
                      ErrorDialog(error_str[1]);
-                     exit(1);
+                     longjmp (context->finish, 1);
                      }
 
                   else
@@ -341,14 +341,14 @@ void PlotLines (struct gse_ctx *context)
                else
                   {
                   ErrorDialog(error_str[2]);
-                  exit(1);
+                  longjmp (context->finish, 1);
                   }
 
                /* Check line type */
                if ( line_char != 'l' && line_char != 'd' && line_char != '.' )
                   {
                   ErrorDialog(error_str[3]);
-                  exit(1);
+                  longjmp (context->finish, 1);
                   }
                }
 

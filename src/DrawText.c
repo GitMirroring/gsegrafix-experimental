@@ -138,7 +138,7 @@ DrawText (struct gse_ctx *context)
                      ErrorDialog(string);
                      free(string);
                      free(text_str);
-                     exit(1);
+                     longjmp (context->finish, 1);
                      }
                   }
 
@@ -158,7 +158,7 @@ DrawText (struct gse_ctx *context)
                      ErrorDialog(string);
                      free(string);
                      free(text_str);
-                     exit(1);
+                     longjmp (context->finish, 1);
                      }
                   }
 
@@ -172,7 +172,7 @@ DrawText (struct gse_ctx *context)
                   ErrorDialog(string);
                   free(string);
                   free(text_str);
-                  exit(1);
+                  longjmp (context->finish, 1);
                   }
                }
 
@@ -205,7 +205,7 @@ DrawText (struct gse_ctx *context)
             ErrorDialog(string);
             free(string);
             free(text_str);
-            exit(1);
+            longjmp (context->finish, 1);
             }
 
          /* Draw text */

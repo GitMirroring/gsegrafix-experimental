@@ -90,7 +90,7 @@ void DrawDateTime (struct gse_ctx *context)
    else
       {
       ErrorDialog(error_str[0]);
-      exit(1);
+      longjmp (context->finish, 1);
       }
 
 

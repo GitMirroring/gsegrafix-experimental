@@ -65,7 +65,7 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
          context->data_min_max.ymin >= context->data_min_max.ymax) )
       {
       ErrorDialog(error_str[0]);
-      exit(1);
+      longjmp (context->finish, 1);;
       }
 
    nplots = context->plot_param.nplots;
@@ -77,7 +77,7 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
               context->data_min_max.zmin >= context->data_min_max.zmax )
             {
             ErrorDialog(error_str[0]);
-            exit(1);
+            longjmp (context->finish, 1);;
             }
       }
 
@@ -87,7 +87,7 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
          context->data_min_max.zmin >= context->data_min_max.zmax) )
       {
       ErrorDialog(error_str[0]);
-      exit(1);
+      longjmp (context->finish, 1);;
       }
 
 

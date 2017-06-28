@@ -29,6 +29,8 @@
 #define GSEGRAF_H
 
 #include <gnome.h>
+#include <glib.h>
+#include <setjmp.h>
 
 /* Define structures */
 typedef struct
@@ -89,6 +91,10 @@ typedef struct
 
 struct gse_ctx
 {
+  GError *err;
+  GQuark domain;
+  jmp_buf finish;
+  
   /* Declare structure pointers */
   window_data_type   window_data;
   plot_param_type    plot_param;

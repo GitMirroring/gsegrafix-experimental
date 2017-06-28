@@ -156,7 +156,7 @@ void DrawLegend (struct gse_ctx *context)
                ErrorDialog(error_str[0]);
                free(legend_str);
                fclose(fptr);
-               exit(1);
+               longjmp (context->finish, 1);
                }
             }
 
@@ -171,7 +171,7 @@ void DrawLegend (struct gse_ctx *context)
                ErrorDialog(error_str[1]);
                free(legend_str);
                fclose(fptr);
-               exit(1);
+               longjmp (context->finish, 1);
                }
             }
 
@@ -180,7 +180,7 @@ void DrawLegend (struct gse_ctx *context)
             ErrorDialog(error_str[2]);
             free(legend_str);
             fclose(fptr);
-            exit(1);
+            longjmp (context->finish, 1);
             }
          }
       }
@@ -269,7 +269,7 @@ void DrawLegend (struct gse_ctx *context)
       ErrorDialog(error_str[3]);
       free(legend_str);
       fclose(fptr);
-      exit(1);
+      longjmp (context->finish, 1);
       }
 
    if ( strcmp(legend_coords_flag, "abs") == 0 )

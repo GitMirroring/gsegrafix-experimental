@@ -204,7 +204,7 @@ void DataMinMax (struct gse_ctx *context)
                      &line_coords[1], &line_coords[3]) != 4 )
             {
             ErrorDialog(error_str[0]);
-            exit(1);
+            longjmp (context->finish, 1);
             }
 
          /* Modify line coordinates for logarithmic and polar axes */
@@ -270,7 +270,7 @@ void DataMinMax (struct gse_ctx *context)
                      &symbol_coords[0], &symbol_coords[1]) != 2 )
             {
             ErrorDialog(error_str[1]);
-            exit(1);
+            longjmp (context->finish, 1);
             }
 
          /* Modify symbol coordinates for logarithmic and polar axes */
