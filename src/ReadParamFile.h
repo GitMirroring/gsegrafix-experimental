@@ -1,1 +1,2 @@
-void     ReadParamFile ( void );
+struct gse_ctx;
+void     ReadParamFile (struct gse_ctx *);

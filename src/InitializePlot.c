@@ -57,7 +57,7 @@ void InitializePlot (struct gse_ctx *context)
 
 
    /* Read plot-parameter file */
-   ReadParamFile();
+   ReadParamFile(context);
 
 
    /* Check plot-parameter values */
