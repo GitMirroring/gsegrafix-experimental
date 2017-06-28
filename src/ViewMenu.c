@@ -41,7 +41,6 @@
 #include "DrawLegend.h"
 #include "PlotData3d.h"
 #include "PlotRectangles.h"
-#include "Initialize3d.h"
 #include "DrawTickLabels.h"
 #include "PlotEllipses.h"
 #include "DrawText.h"
@@ -58,9 +57,10 @@
 #include "PlotLines.h"
 #include "DrawTickLabels2d.h"
 #include "DrawAxisLabels.h"
-#include "PolarPlot.h"
 #include "DrawGrid3d.h"
 #include "DrawTickMarks3d.h"
+
+#include "DrawGraph.h"
 #include <math.h>
 #include "gsegraf.h"
 #include "gse-ui.h"
@@ -339,25 +339,9 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
          if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 &&
               strcmp(context->p_plot_param->axis_scale, "equal") == 0 )
 	   AxesEqual(context, 0);
-         DrawBackgroundImage(context);
-         DrawGrid2d(context);
-         DrawGridLog(context);
-         PlotData2d(context);
-         if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
-            {
-            PlotRectangles(context);
-            PlotEllipses(context);
-            }
-         PlotLines();
-         PlotSymbols(context);
-         DrawTickLabels2d(context);
-         DrawTickLabelsLog();
-         DrawAxisLabels();
-         DrawLegend();
-         DrawText();
-         DrawImage();
-         DrawDateTime();
 
+	 DrawCartesian (context);
+	 
          /* Restart coordinates display */
          if ( flag == 1 )
             ViewCoordsDisplayHandler(context);
@@ -373,12 +357,7 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
 
          /* Draw plot */
          AxisLimits(context, 0);
-         DrawBackgroundImage(context);
-         PolarPlot(context);
-         DrawLegend();
-         DrawText();
-         DrawImage();
-         DrawDateTime();
+	 DrawPolar (context);
          }
 
       else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
@@ -395,17 +374,7 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
 
          /* Draw plot */
          AxisLimits(context, 0);
-         Initialize3d(context);
-         DrawGrid3d(context);
-         DrawTickMarks3d(context);
-         DrawLabels3d();
-         PlotData3d();
-         PlotLines();
-         PlotSymbols(context);
-         DrawLegend();
-         DrawText();
-         DrawImage();
-         DrawDateTime();
+	 DrawCartesian3d (context);
          }
 
       free(string);
@@ -483,17 +452,8 @@ ViewRotateCallback (GtkEntry *entry_box, gpointer ud)
          /* Draw plot */
          context->p_plot_param_3d->phi = phi;
          context->p_plot_param_3d->theta = theta;
-         Initialize3d(context);
-         DrawGrid3d(context);
-         DrawTickMarks3d(context);
-         DrawLabels3d();
-         PlotData3d();
-         PlotLines();
-         PlotSymbols(context);
-         DrawLegend();
-         DrawText();
-         DrawImage();
-         DrawDateTime();
+
+	 DrawCartesian3d (context);
          }
 
       else

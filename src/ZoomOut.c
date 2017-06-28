@@ -42,10 +42,9 @@
 #include "DrawTickLabels2d.h"
 #include "DrawTickLabelsLog.h"
 #include "DrawAxisLabels.h"
-#include "PolarPlot.h"
-#include "Initialize3d.h"
 #include "DrawGrid3d.h"
 #include "DrawTickMarks3d.h"
+#include "DrawGraph.h"
 
 #include "gsegraf.h"
 
@@ -83,24 +82,7 @@ void ZoomOut (struct gse_ctx *context)
       context->p_ticklabels->zoffset2 = context->p_ticklabels->zoffset2_ref;
 
       /* Draw plot */
-      DrawBackgroundImage(context);
-      DrawGrid2d(context);
-      DrawGridLog(context);
-      PlotData2d(context);
-      if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
-         {
-         PlotRectangles(context);
-         PlotEllipses(context);
-         }
-      PlotLines();
-      PlotSymbols(context);
-      DrawTickLabels2d(context);
-      DrawTickLabelsLog();
-      DrawAxisLabels();
-      DrawLegend();
-      DrawText();
-      DrawImage();
-      DrawDateTime();
+      DrawCartesian (context);
       }
 
    else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
@@ -113,13 +95,7 @@ void ZoomOut (struct gse_ctx *context)
       context->p_ticklabels->yoffset1 = context->p_ticklabels->yoffset1_ref;
       context->p_ticklabels->yoffset2 = context->p_ticklabels->yoffset2_ref;
 
-      /* Draw plot */
-      DrawBackgroundImage(context);
-      PolarPlot(context);
-      DrawLegend();
-      DrawText();
-      DrawImage();
-      DrawDateTime();
+      DrawPolar (context);
       }
 
    else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
@@ -149,17 +125,7 @@ void ZoomOut (struct gse_ctx *context)
       context->p_plot_param_3d->theta = context->p_plot_param_3d->theta_ref;
 
       /* Draw plot */
-      Initialize3d(context);
-      DrawGrid3d(context);
-      DrawTickMarks3d(context);
-      DrawLabels3d();
-      PlotData3d();
-      PlotLines();
-      PlotSymbols(context);
-      DrawLegend();
-      DrawText();
-      DrawImage();
-      DrawDateTime();
+      DrawCartesian3d (context);
       }
 
    return;

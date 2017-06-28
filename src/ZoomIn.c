@@ -42,7 +42,7 @@
 #include "DrawTickLabels2d.h"
 #include "DrawTickLabelsLog.h"
 #include "DrawAxisLabels.h"
-
+#include "DrawGraph.h"
 
 #include <math.h>
 #include "gsegraf.h"
@@ -156,28 +156,10 @@ void ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double
         strcmp(context->p_plot_param->axis_type, "loglog")   == 0 )
       {
 	AxisLimits(context, 0);
-      if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 &&
-           strcmp(context->p_plot_param->axis_scale, "equal") == 0 )
-	AxesEqual(context, 0);
-      DrawBackgroundImage(context);
-      DrawGrid2d(context);
-      DrawGridLog(context);
-      PlotData2d(context);
-      if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
-         {
-         PlotRectangles(context);
-         PlotEllipses(context);
-         }
-      PlotLines();
-      PlotSymbols(context);
-      DrawTickLabels2d(context);
-      DrawTickLabelsLog();
-      DrawAxisLabels();
-      DrawLegend();
-      DrawText();
-      DrawImage();
-      DrawDateTime();
+	if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 &&
+	     strcmp(context->p_plot_param->axis_scale, "equal") == 0 )
+	  AxesEqual(context, 0);
+	
+	DrawCartesian (context);
       }
-
-   return;
    }

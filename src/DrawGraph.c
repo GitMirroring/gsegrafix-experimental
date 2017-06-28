@@ -53,6 +53,57 @@
 #include "gsegraf.h"
 
 void
+DrawCartesian (struct gse_ctx *context)
+{
+  DrawBackgroundImage(context);
+  DrawGrid2d(context);
+  DrawGridLog(context);
+  PlotData2d(context);
+  if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
+    {
+      PlotRectangles(context);
+      PlotEllipses(context);
+    }
+  PlotLines();
+  PlotSymbols(context);
+  DrawTickLabels2d(context);
+  DrawTickLabelsLog();
+  DrawAxisLabels();
+  DrawLegend();
+  DrawText();
+  DrawImage();
+  DrawDateTime();
+}
+
+void
+DrawPolar (struct gse_ctx *context)
+{
+  /* Draw Plot */
+  DrawBackgroundImage(context);
+  PolarPlot(context);
+  DrawLegend();
+  DrawText();
+  DrawImage();
+  DrawDateTime();
+}
+
+void
+DrawCartesian3d (struct gse_ctx *context)
+{
+      Initialize3d(context);
+      DrawGrid3d(context);
+      DrawTickMarks3d(context);
+      DrawLabels3d();
+      PlotData3d();
+      PlotLines();
+      PlotSymbols(context);
+      DrawLegend();
+      DrawText();
+      DrawImage();
+      DrawDateTime();
+}
+
+void
 DrawGraph (struct gse_ctx *context)
    {
    /* Draw graph */
@@ -70,51 +121,16 @@ DrawGraph (struct gse_ctx *context)
 	AxesEqual(context, 1);
 
       /* Draw Plot */
-      DrawBackgroundImage(context);
-      DrawGrid2d(context);
-      DrawGridLog(context);
-      PlotData2d(context);
-      if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
-         {
-         PlotRectangles(context);
-         PlotEllipses(context);
-         }
-      PlotLines();
-      PlotSymbols(context);
-      DrawTickLabels2d(context);
-      DrawTickLabelsLog();
-      DrawAxisLabels();
-      DrawLegend();
-      DrawText();
-      DrawImage();
-      DrawDateTime();
+      DrawCartesian (context);
       }
-
    else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
       {
-      /* Draw Plot */
-      DrawBackgroundImage(context);
-      PolarPlot(context);
-      DrawLegend();
-      DrawText();
-      DrawImage();
-      DrawDateTime();
+	DrawPolar (context);
       }
-
    else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
       {
-      /* Draw Plot */
-      Initialize3d(context);
-      DrawGrid3d(context);
-      DrawTickMarks3d(context);
-      DrawLabels3d();
-      PlotData3d();
-      PlotLines();
-      PlotSymbols(context);
-      DrawLegend();
-      DrawText();
-      DrawImage();
-      DrawDateTime();
+	/* Draw Plot */
+	DrawCartesian3d (context);
       }
 
    return;
