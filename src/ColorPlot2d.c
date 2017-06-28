@@ -33,7 +33,7 @@
 #include "gsegraf.h"
 
 
-void ColorPlot2d ( int iplot, int icolor, int xindex, int yindex, int zindex, int nx, int ny )
+void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, int yindex, int zindex, int nx, int ny )
    {
    /* Declare variables */
    int i, j, i1, j1, in, jn, nxvalues, nyvalues, nzvalues, width, height;
@@ -50,28 +50,28 @@ void ColorPlot2d ( int iplot, int icolor, int xindex, int yindex, int zindex, in
 
 
    /* Get plot box minimum and maximum values */
-   x1_box = gse_context.p_plot_box_data->xmin;
-   x2_box = gse_context.p_plot_box_data->xmax;
-   y1_box = gse_context.p_plot_box_data->ymin;
-   y2_box = gse_context.p_plot_box_data->ymax;
+   x1_box = context->p_plot_box_data->xmin;
+   x2_box = context->p_plot_box_data->xmax;
+   y1_box = context->p_plot_box_data->ymin;
+   y2_box = context->p_plot_box_data->ymax;
 
 
    /* Get minimum and maximum axis values */
-   nxvalues = gse_context.p_ticklabels->nxvalues;
-   nyvalues = gse_context.p_ticklabels->nyvalues;
-   nzvalues = gse_context.p_ticklabels->nzvalues;
-   xmin = gse_context.p_ticklabels->xvalues[0];
-   xmax = gse_context.p_ticklabels->xvalues[nxvalues-1];
-   ymin = gse_context.p_ticklabels->yvalues[0];
-   ymax = gse_context.p_ticklabels->yvalues[nyvalues-1];
-   zmin = gse_context.p_ticklabels->zvalues[0];
-   zmax = gse_context.p_ticklabels->zvalues[nzvalues-1];
-   xmin = xmin - gse_context.p_ticklabels->xoffset1;
-   xmax = xmax + gse_context.p_ticklabels->xoffset2;
-   ymin = ymin - gse_context.p_ticklabels->yoffset1;
-   ymax = ymax + gse_context.p_ticklabels->yoffset2;
-   zmin = zmin - gse_context.p_ticklabels->zoffset1;
-   zmax = zmax + gse_context.p_ticklabels->zoffset2;
+   nxvalues = context->p_ticklabels->nxvalues;
+   nyvalues = context->p_ticklabels->nyvalues;
+   nzvalues = context->p_ticklabels->nzvalues;
+   xmin = context->p_ticklabels->xvalues[0];
+   xmax = context->p_ticklabels->xvalues[nxvalues-1];
+   ymin = context->p_ticklabels->yvalues[0];
+   ymax = context->p_ticklabels->yvalues[nyvalues-1];
+   zmin = context->p_ticklabels->zvalues[0];
+   zmax = context->p_ticklabels->zvalues[nzvalues-1];
+   xmin = xmin - context->p_ticklabels->xoffset1;
+   xmax = xmax + context->p_ticklabels->xoffset2;
+   ymin = ymin - context->p_ticklabels->yoffset1;
+   ymax = ymax + context->p_ticklabels->yoffset2;
+   zmin = zmin - context->p_ticklabels->zoffset1;
+   zmax = zmax + context->p_ticklabels->zoffset2;
 
 
    /* Calculate axis scale factors */
@@ -88,7 +88,7 @@ void ColorPlot2d ( int iplot, int icolor, int xindex, int yindex, int zindex, in
       x2_bar = x1_bar + width_bar;
       y1_bar = (y1_box + y2_box)/2.0 + height_bar/2.0;
       y2_bar = (y1_box + y2_box)/2.0 - height_bar/2.0;
-      if ( strcmp(gse_context.p_plot_param->plot_box, "on") == 0 )
+      if ( strcmp(context->p_plot_param->plot_box, "on") == 0 )
          {
          width  = roundint(width_bar);
          height = roundint(height_bar);
@@ -103,7 +103,7 @@ void ColorPlot2d ( int iplot, int icolor, int xindex, int yindex, int zindex, in
                put_pixel(pixbuf_colorbar, i-1, height-j, color);
             }
 
-         gnome_canvas_item_new(gse_context.group,
+         gnome_canvas_item_new(context->group,
                                GNOME_TYPE_CANVAS_PIXBUF,
                                "pixbuf", pixbuf_colorbar,
                                "x", x1_bar,
@@ -115,36 +115,36 @@ void ColorPlot2d ( int iplot, int icolor, int xindex, int yindex, int zindex, in
          }
 
       /* Draw and label color-bar tick marks */
-      if ( strcmp(gse_context.p_plot_param->plot_box, "on") == 0 )
+      if ( strcmp(context->p_plot_param->plot_box, "on") == 0 )
          {
          /* Draw vertical line */
          points = gnome_canvas_points_new(4);
          points->coords[0] = x2_bar + 8.0;
          points->coords[1] = y1_bar;
-         points->coords[2] = x2_bar + 8.0 + gse_context.tick_major;
+         points->coords[2] = x2_bar + 8.0 + context->tick_major;
          points->coords[3] = y1_bar;
-         points->coords[4] = x2_bar + 8.0 + gse_context.tick_major;
+         points->coords[4] = x2_bar + 8.0 + context->tick_major;
          points->coords[5] = y2_bar;
          points->coords[6] = x2_bar + 8.0;
          points->coords[7] = y2_bar;
-         gnome_canvas_item_new(gse_context.group,
+         gnome_canvas_item_new(context->group,
                                GNOME_TYPE_CANVAS_LINE,
                                "points", points,
-                               "fill_color_rgba", gse_context.canvas_fg_color,
+                               "fill_color_rgba", context->canvas_fg_color,
                                "width_pixels", 2,
                                NULL);
          gnome_canvas_points_unref(points);
 
          /* Draw tick marks and tick-mark labels */
-         if ( strcmp(gse_context.p_plot_param->z_tick_marks, "on") == 0 )
+         if ( strcmp(context->p_plot_param->z_tick_marks, "on") == 0 )
             {
-	      DrawTickMarks(&gse_context, "linear", gse_context.minor_ticks_flag, 0,
-                          x2_bar + 8.0 + gse_context.tick_major, y1_bar, x2_bar + 8.0 + gse_context.tick_major, y2_bar,
-                          gse_context.p_ticklabels->nzvalues, &gse_context.p_ticklabels->zvalues[0],
-                          gse_context.p_ticklabels->zoffset1, gse_context.p_ticklabels->zoffset2,
+	      DrawTickMarks(&gse_context, "linear", context->minor_ticks_flag, 0,
+                          x2_bar + 8.0 + context->tick_major, y1_bar, x2_bar + 8.0 + context->tick_major, y2_bar,
+                          context->p_ticklabels->nzvalues, &context->p_ticklabels->zvalues[0],
+                          context->p_ticklabels->zoffset1, context->p_ticklabels->zoffset2,
                           180*deg2rad);
 
-            if ( strcmp(gse_context.p_plot_param->z_tick_labels, "on") == 0 )
+            if ( strcmp(context->p_plot_param->z_tick_labels, "on") == 0 )
                {
                zscale = height_bar/(zmax - zmin);
                dz = (zmax - zmin)/(nzvalues - 1);
@@ -152,19 +152,19 @@ void ColorPlot2d ( int iplot, int icolor, int xindex, int yindex, int zindex, in
                for ( i=1; i<=nzvalues; i++ )
                   {
                   memset(string, 0, sizeof(string));
-                  if ( fabs(gse_context.p_ticklabels->zvalues[i-1]) < 0.01*dz )
+                  if ( fabs(context->p_ticklabels->zvalues[i-1]) < 0.01*dz )
                      snprintf(string, sizeof(string), "%1.0f", 0.0);
                   else
-                     snprintf(string, sizeof(string), "%g", gse_context.p_ticklabels->zvalues[i-1]);
+                     snprintf(string, sizeof(string), "%g", context->p_ticklabels->zvalues[i-1]);
 
-                  text = gnome_canvas_item_new(gse_context.group,
+                  text = gnome_canvas_item_new(context->group,
                                                GNOME_TYPE_CANVAS_TEXT,
                                                "text", string,
-                                               "x", x2_bar + 8.0 + gse_context.tick_major + 8.0,
-                                               "y", y1_bar - (gse_context.p_ticklabels->zvalues[i-1] - zmin)*zscale,
+                                               "x", x2_bar + 8.0 + context->tick_major + 8.0,
+                                               "y", y1_bar - (context->p_ticklabels->zvalues[i-1] - zmin)*zscale,
                                                "anchor", GTK_ANCHOR_WEST,
-                                               "font-desc", gse_context.font_tick_labels,
-                                               "fill_color_rgba", gse_context.canvas_fg_color,
+                                               "font-desc", context->font_tick_labels,
+                                               "fill_color_rgba", context->canvas_fg_color,
                                                NULL);
 
                   gnome_canvas_item_get_bounds(text, &x1, &y1, &x2, &y2);
@@ -178,19 +178,19 @@ void ColorPlot2d ( int iplot, int icolor, int xindex, int yindex, int zindex, in
 
 
    /* Label color-bar */
-   if ( strcmp(gse_context.p_plot_param->plot_box, "on") == 0 &&
-        icolor == 1 && gse_context.zlabel != NULL && gse_context.pixbuf_zlabel != NULL )
+   if ( strcmp(context->p_plot_param->plot_box, "on") == 0 &&
+        icolor == 1 && context->zlabel != NULL && context->pixbuf_zlabel != NULL )
       {
       /* Draw z-axis label */
       y = (y1_box + y2_box)/2.0;
-      if ( strcmp(gse_context.p_plot_param->z_tick_marks, "on") == 0 &&
-           strcmp(gse_context.p_plot_param->z_tick_labels, "on") == 0 )
-         x = x2_bar + 8.0 + gse_context.tick_major + 8.0 + width_ztick_labels + 8.0;
+      if ( strcmp(context->p_plot_param->z_tick_marks, "on") == 0 &&
+           strcmp(context->p_plot_param->z_tick_labels, "on") == 0 )
+         x = x2_bar + 8.0 + context->tick_major + 8.0 + width_ztick_labels + 8.0;
       else
-         x = x2_bar + 8.0 + gse_context.tick_major + 8.0;
-      gnome_canvas_item_new(gse_context.group,
+         x = x2_bar + 8.0 + context->tick_major + 8.0;
+      gnome_canvas_item_new(context->group,
                             GNOME_TYPE_CANVAS_PIXBUF,
-                            "pixbuf", gse_context.pixbuf_zlabel,
+                            "pixbuf", context->pixbuf_zlabel,
                             "x", x,
                             "y", y,
                             "anchor", GTK_ANCHOR_WEST,
@@ -204,36 +204,36 @@ void ColorPlot2d ( int iplot, int icolor, int xindex, int yindex, int zindex, in
    dy1 = 0.0;
    dy2 = 0.0;
 
-   if ( xmin >= gse_context.xcolor[xindex] )
+   if ( xmin >= context->xcolor[xindex] )
       x1 = xmin;
    else
       {
-      x1 = gse_context.xcolor[xindex];
-      dx1 = gse_context.xcolor[xindex] - xmin;
+      x1 = context->xcolor[xindex];
+      dx1 = context->xcolor[xindex] - xmin;
       }
 
-   if ( xmax <= gse_context.xcolor[xindex+nx-1] )
+   if ( xmax <= context->xcolor[xindex+nx-1] )
       x2 = xmax;
    else
       {
-      x2 = gse_context.xcolor[xindex+nx-1];
-      dx2 = xmax - gse_context.xcolor[xindex+nx-1];
+      x2 = context->xcolor[xindex+nx-1];
+      dx2 = xmax - context->xcolor[xindex+nx-1];
       }
 
-   if ( ymin >= gse_context.ycolor[yindex] )
+   if ( ymin >= context->ycolor[yindex] )
       y1 = ymin;
    else
       {
-      y1 = gse_context.ycolor[yindex];
-      dy1 = gse_context.ycolor[yindex] - ymin;
+      y1 = context->ycolor[yindex];
+      dy1 = context->ycolor[yindex] - ymin;
       }
 
-   if ( ymax <= gse_context.ycolor[yindex+ny-1] )
+   if ( ymax <= context->ycolor[yindex+ny-1] )
       y2 = ymax;
    else
       {
-      y2 = gse_context.ycolor[yindex+ny-1];
-      dy2 = ymax - gse_context.ycolor[yindex+ny-1];
+      y2 = context->ycolor[yindex+ny-1];
+      dy2 = ymax - context->ycolor[yindex+ny-1];
       }
 
    width  = roundint(x2_box - x1_box - (dx1 + dx2)*xscale);
@@ -256,44 +256,44 @@ void ColorPlot2d ( int iplot, int icolor, int xindex, int yindex, int zindex, in
 
 
    /* Get interpolated values of z (bilinear interpolation) */
-   if ( gse_context.styleflags[iplot-1] == 8 )
+   if ( context->styleflags[iplot-1] == 8 )
       for ( i=1; i<=width; i++ )
          for ( j=1; j<=height; j++ )
-            interp2(nx, ny, 1, &gse_context.xcolor[xindex], &gse_context.ycolor[yindex], &gse_context.zcolor[zindex],
+            interp2(nx, ny, 1, &context->xcolor[xindex], &context->ycolor[yindex], &context->zcolor[zindex],
                     &xi[i-1], &yi[j-1], &zi[height*(i-1)+(j-1)]);
 
 
    /* Get interpolated values of z (nearest-neighbor interpolation) */
-   else if ( gse_context.styleflags[iplot-1] == 9 )
+   else if ( context->styleflags[iplot-1] == 9 )
       for ( i=1; i<=width; i++ )
          {
-         if ( xi[i-1] <= gse_context.xcolor[xindex] )
+         if ( xi[i-1] <= context->xcolor[xindex] )
             i1 = 0;
-         else if ( xi[i-1] >= gse_context.xcolor[xindex+nx-1] )
+         else if ( xi[i-1] >= context->xcolor[xindex+nx-1] )
             i1 = nx - 2;
          else
-            i1 = find_indices(0, nx-1, &gse_context.xcolor[xindex], xi[i-1]);
+            i1 = find_indices(0, nx-1, &context->xcolor[xindex], xi[i-1]);
 
          for ( j=1; j<=height; j++ )
             {
-            if ( yi[j-1] <= gse_context.ycolor[yindex] )
+            if ( yi[j-1] <= context->ycolor[yindex] )
                j1 = 0;
-            else if ( yi[j-1] >= gse_context.ycolor[yindex+ny-1] )
+            else if ( yi[j-1] >= context->ycolor[yindex+ny-1] )
                j1 = ny - 2;
             else
-               j1 = find_indices(0, ny-1, &gse_context.ycolor[yindex], yi[j-1]);
+               j1 = find_indices(0, ny-1, &context->ycolor[yindex], yi[j-1]);
 
-            if ( fabs(xi[i-1] - gse_context.xcolor[xindex+i1]) < fabs(xi[i-1] - gse_context.xcolor[xindex+i1+1]) )
+            if ( fabs(xi[i-1] - context->xcolor[xindex+i1]) < fabs(xi[i-1] - context->xcolor[xindex+i1+1]) )
                in = i1;
             else
                in = i1 + 1;
 
-            if ( fabs(yi[j-1] - gse_context.ycolor[yindex+j1]) < fabs(yi[j-1] - gse_context.ycolor[yindex+j1+1]) )
+            if ( fabs(yi[j-1] - context->ycolor[yindex+j1]) < fabs(yi[j-1] - context->ycolor[yindex+j1+1]) )
                jn = j1;
             else
                jn = j1 + 1;
 
-            zi[height*(i-1)+(j-1)] = gse_context.zcolor[zindex+ny*in+jn];
+            zi[height*(i-1)+(j-1)] = context->zcolor[zindex+ny*in+jn];
             }
          }
 
@@ -314,9 +314,9 @@ void ColorPlot2d ( int iplot, int icolor, int xindex, int yindex, int zindex, in
             fraction = 0.0;
          else if ( fraction > 1.0 )
             fraction = 1.0;
-         if ( z < gse_context.zblack[iplot-1] )
+         if ( z < context->zblack[iplot-1] )
             color = 0x000000FF;
-         else if ( z > gse_context.zwhite[iplot-1] )
+         else if ( z > context->zwhite[iplot-1] )
             color = 0xFFFFFFFF;
          else
 	   color = interp_color_1(&gse_context, fraction);
@@ -325,7 +325,7 @@ void ColorPlot2d ( int iplot, int icolor, int xindex, int yindex, int zindex, in
 
 
    /* Draw pixbuf on canvas */
-   gnome_canvas_item_new(gse_context.group,
+   gnome_canvas_item_new(context->group,
                          GNOME_TYPE_CANVAS_PIXBUF,
                          "pixbuf", pixbuf_color,
                          "x", (x1_box + x2_box + (dx1 - dx2)*xscale)/2.0,

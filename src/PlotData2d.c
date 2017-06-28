@@ -262,7 +262,7 @@ void PlotData2d (struct gse_ctx *context)
          icolor++;
          nxcolorplot = context->nxcolor[icolor-1];
          nycolorplot = context->nycolor[icolor-1];
-         ColorPlot2d(iplot, icolor, xindex_color, yindex_color, zindex_color, nxcolorplot, nycolorplot);
+         ColorPlot2d(context, iplot, icolor, xindex_color, yindex_color, zindex_color, nxcolorplot, nycolorplot);
          xindex_color = xindex_color + nxcolorplot;
          yindex_color = yindex_color + nycolorplot;
          zindex_color = zindex_color + nxcolorplot*nycolorplot;
