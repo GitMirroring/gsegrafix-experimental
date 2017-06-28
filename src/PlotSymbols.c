@@ -410,7 +410,7 @@ void PlotSymbols ( void )
          else if ( (pchar = strchr(symbol_string2, symbol_char)) != NULL )
             {
             ifunc = pchar - symbol_string2;
-            symbol_func2[ifunc](x, y, symbol_color, symbol_size);
+            symbol_func2[ifunc](&gse_context, x, y, symbol_color, symbol_size);
             }
          }
 

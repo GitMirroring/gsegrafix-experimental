@@ -111,9 +111,9 @@ void PolarPlot (struct gse_ctx *context)
             if ( context->gridchar1 == 'l' )
 	      DrawLine(context, points, context->gridcolor, 1);
             else if ( context->gridchar1 == 'd' )
-               DrawDashedLine(points, context->gridcolor, 1);
+	      DrawDashedLine(&gse_context, points, context->gridcolor, 1);
             else if ( context->gridchar1 == '.' )
-               DrawDottedLine(points, context->gridcolor, 1);
+	      DrawDottedLine(&gse_context, points, context->gridcolor, 1);
             }
          gnome_canvas_points_unref(points);
          }
@@ -513,7 +513,7 @@ void PolarPlot (struct gse_ctx *context)
                {
                x = xorigin + (r - rmin)*cos(theta)*rscale;
                y = yorigin - (r - rmin)*sin(theta)*rscale;
-               symbol_func2[ifunc](x, y, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
+               symbol_func2[ifunc](context, x, y, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
                }
             }
          }

@@ -216,8 +216,8 @@ void Histogram ( int iplot, int ihist )
          x1 = x1_box + (x1_bar - xmin)*xscale;
          x2 = x1_box + (x2_bar - xmin)*xscale;
 
-         DrawBar(x1+1.0, y1, x2-1.0, y2, gse_context.fill_colors_rgba[iplot-1], gse_context.outline_colors_rgba[iplot-1]);
-         DrawBar(x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, gse_context.canvas_bg_color);
+         DrawBar(&gse_context, x1+1.0, y1, x2-1.0, y2, gse_context.fill_colors_rgba[iplot-1], gse_context.outline_colors_rgba[iplot-1]);
+         DrawBar(&gse_context, x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, gse_context.canvas_bg_color);
          }
       else if ( gse_context.stylechar1[iplot-1] == 'l' )
          {

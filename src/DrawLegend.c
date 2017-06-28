@@ -358,7 +358,7 @@ void DrawLegend ( void )
             points->coords[1] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
             points->coords[2] = xanchor_symbol + 60.0;
             points->coords[3] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-            DrawDashedLine(points, gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1]);
+            DrawDashedLine(&gse_context, points, gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1]);
             gnome_canvas_points_unref(points);
             }
 
@@ -371,7 +371,7 @@ void DrawLegend ( void )
             points->coords[1] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
             points->coords[2] = xanchor_symbol + 60.0;
             points->coords[3] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-            DrawDottedLine(points, gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1]);
+            DrawDottedLine(&gse_context, points, gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1]);
             gnome_canvas_points_unref(points);
             }
 
@@ -398,7 +398,7 @@ void DrawLegend ( void )
                {
                x = xanchor_symbol + 10.0 + (i-1)*20.0;
                y = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-               symbol_func2[ifunc](x, y, gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1]);
+               symbol_func2[ifunc](&gse_context, x, y, gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1]);
                }
             }
 
@@ -416,8 +416,8 @@ void DrawLegend ( void )
                y1 = y + 6.0;
                y2 = y - dy_bar[i-1];
 
-               DrawBar(x1+1.0, y1, x2-1.0, y2, gse_context.fill_colors_rgba[iplot-1], gse_context.outline_colors_rgba[iplot-1]);
-               DrawBar(x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, gse_context.canvas_bg_color);
+               DrawBar(&gse_context, x1+1.0, y1, x2-1.0, y2, gse_context.fill_colors_rgba[iplot-1], gse_context.outline_colors_rgba[iplot-1]);
+               DrawBar(&gse_context, x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, gse_context.canvas_bg_color);
                }
             }
          }
@@ -436,15 +436,15 @@ void DrawLegend ( void )
             if ( (pchar = strchr(color_string, gse_context.stylechar1[iplot-1])) != NULL )
                {
                index = pchar - &color_string[0];
-               DrawMesh(x1, y1, x2, y2, gse_context.color_rgba[index], gse_context.meshcolors[imesh-1], gse_context.styleflags[iplot-1]);
+               DrawMesh(&gse_context, x1, y1, x2, y2, gse_context.color_rgba[index], gse_context.meshcolors[imesh-1], gse_context.styleflags[iplot-1]);
                }
             }
 
          else if ( gse_context.styleflags[iplot-1] == 5 || gse_context.styleflags[iplot-1] == 6 )
-            DrawMesh(x1, y1, x2, y2, gse_context.stylecolor1[iplot-1], gse_context.meshcolors[imesh-1], gse_context.styleflags[iplot-1]);
+	   DrawMesh(&gse_context, x1, y1, x2, y2, gse_context.stylecolor1[iplot-1], gse_context.meshcolors[imesh-1], gse_context.styleflags[iplot-1]);
 
          else if ( gse_context.styleflags[iplot-1] == 7 )
-            DrawMesh(x1, y1, x2, y2, gse_context.alphacolor[iplot-1], gse_context.meshcolors[imesh-1], gse_context.styleflags[iplot-1]);
+	   DrawMesh(&gse_context, x1, y1, x2, y2, gse_context.alphacolor[iplot-1], gse_context.meshcolors[imesh-1], gse_context.styleflags[iplot-1]);
          }
 
 
@@ -462,20 +462,20 @@ void DrawLegend ( void )
             if ( (pchar = strchr(color_string, gse_context.stylechar1[iplot-1])) != NULL )
                {
                index = pchar - &color_string[0];
-               DrawContour(x1, y1, x2, y2, gse_context.color_rgba[index], 0xFFFFFF00, gse_context.styleflags[iplot-1]);
+               DrawContour(&gse_context, x1, y1, x2, y2, gse_context.color_rgba[index], 0xFFFFFF00, gse_context.styleflags[iplot-1]);
                }
             }
 
          else if ( gse_context.styleflags[iplot-1] == 3 )
             {
             /* 2d contour plot */
-            DrawContour(x1, y1, x2, y2, gse_context.stylecolor1[iplot-1], 0xFFFFFF00, gse_context.styleflags[iplot-1]);
+	      DrawContour(&gse_context, x1, y1, x2, y2, gse_context.stylecolor1[iplot-1], 0xFFFFFF00, gse_context.styleflags[iplot-1]);
             }
 
          else if ( gse_context.styleflags[iplot-1] == 7 )
             {
             /* 2d contour plot */
-            DrawContour(x1, y1, x2, y2, gse_context.color_rgba[3], 0xFFFFFF00, gse_context.styleflags[iplot-1]);
+	      DrawContour(&gse_context, x1, y1, x2, y2, gse_context.color_rgba[3], 0xFFFFFF00, gse_context.styleflags[iplot-1]);
             }
 
          else if ( gse_context.styleflags[iplot-1] == 2 || gse_context.styleflags[iplot-1] == 4 )
@@ -484,14 +484,14 @@ void DrawLegend ( void )
             if ( (pchar = strchr(color_string, gse_context.stylechar1[iplot-1])) != NULL )
                {
                index = pchar - &color_string[0];
-               DrawContour(x1, y1, x2, y2, gse_context.color_rgba[index], gse_context.contourcolors[icontour-1], gse_context.styleflags[iplot-1]);
+               DrawContour(&gse_context, x1, y1, x2, y2, gse_context.color_rgba[index], gse_context.contourcolors[icontour-1], gse_context.styleflags[iplot-1]);
                }
             }
 
          else if ( gse_context.styleflags[iplot-1] == 5 || gse_context.styleflags[iplot-1] == 6 )
             {
             /* 3d contour plot */
-            DrawContour(x1, y1, x2, y2, gse_context.stylecolor1[iplot-1], gse_context.contourcolors[icontour-1], gse_context.styleflags[iplot-1]);
+	      DrawContour(&gse_context, x1, y1, x2, y2, gse_context.stylecolor1[iplot-1], gse_context.contourcolors[icontour-1], gse_context.styleflags[iplot-1]);
             }
          }
 
@@ -502,7 +502,7 @@ void DrawLegend ( void )
          y1 = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
          x2 = xanchor_symbol + 60.0;
          y2 = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-         DrawColorPlot(x1, y1, x2, y2);                                            /* 2d color plot */
+         DrawColorPlot(&gse_context, x1, y1, x2, y2);                                            /* 2d color plot */
          }
 
 

@@ -72,7 +72,7 @@ void DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32 fill_
    }
 
 
-void DrawDashedLine ( GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int line_width )
+void DrawDashedLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int line_width )
    {
    /* Declare variables */
    int i, j, j1, j2, k, k1, k2, ipts, npoints, nlines;
@@ -114,9 +114,9 @@ void DrawDashedLine ( GnomeCanvasPoints *points, guint32 fill_color_rgba, unsign
       free(length);
       return;
       }
-   else if (length_total <= gse_context.dash)
+   else if (length_total <= context->dash)
       {
-      line = gnome_canvas_item_new(gse_context.group,
+      line = gnome_canvas_item_new(context->group,
                                    GNOME_TYPE_CANVAS_LINE,
                                    "points", points,
                                    "fill_color_rgba", fill_color_rgba,
@@ -130,13 +130,13 @@ void DrawDashedLine ( GnomeCanvasPoints *points, guint32 fill_color_rgba, unsign
 
 
    /* Recalculate dash and space lengths */
-   inc = gse_context.dash + gse_context.space_dash;
-   fspace = gse_context.space_dash/inc;
+   inc = context->dash + context->space_dash;
+   fspace = context->space_dash/inc;
    if ( sqrt((x[npoints-1] - x[0])*(x[npoints-1] - x[0]) +
-             (y[npoints-1] - y[0])*(y[npoints-1] - y[0])) >= gse_context.space_dash )
+             (y[npoints-1] - y[0])*(y[npoints-1] - y[0])) >= context->space_dash )
       {
       /* Line ends with dash */
-      nlines = roundint((length_total + gse_context.space_dash)/inc);
+      nlines = roundint((length_total + context->space_dash)/inc);
       inc = length_total/(nlines - fspace);
       factor = length_total + fspace*inc;
       }
@@ -192,7 +192,7 @@ void DrawDashedLine ( GnomeCanvasPoints *points, guint32 fill_color_rgba, unsign
       pts->coords[2*ipts+1] = yinterp[1];
 
       /* Draw dash */
-      line = gnome_canvas_item_new(gse_context.group,
+      line = gnome_canvas_item_new(context->group,
                                    GNOME_TYPE_CANVAS_LINE,
                                    "points", pts,
                                    "fill_color_rgba", fill_color_rgba,
@@ -207,7 +207,7 @@ void DrawDashedLine ( GnomeCanvasPoints *points, guint32 fill_color_rgba, unsign
    }
 
 
-void DrawDottedLine ( GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int size )
+void DrawDottedLine (struct gse_ctx *context,  GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int size )
    {
    /* Declare variables */
    int i, npoints, ndots;
@@ -239,7 +239,7 @@ void DrawDottedLine ( GnomeCanvasPoints *points, guint32 fill_color_rgba, unsign
 
 
    /* Check line length */
-   inc = gse_context.space_dot + size;
+   inc = context->space_dot + size;
    if ( length_total < inc )
       {
       free(x);
@@ -260,7 +260,7 @@ void DrawDottedLine ( GnomeCanvasPoints *points, guint32 fill_color_rgba, unsign
       length_interp = length[0] + (i - 1)*inc_calc;
       interp1(npoints, 1, length, x, &length_interp, &xinterp);
       interp1(npoints, 1, length, y, &length_interp, &yinterp);
-      DrawCircle(&gse_context, xinterp, yinterp, fill_color_rgba, fill_color_rgba, size);
+      DrawCircle(context, xinterp, yinterp, fill_color_rgba, fill_color_rgba, size);
       }
 
    free(x);
@@ -324,7 +324,7 @@ void DrawTriangle (struct gse_ctx *context, double x, double y, guint32 fill_col
       points->coords[4] = x + dx;
       points->coords[5] = y + dy;
 
-      triangle = gnome_canvas_item_new(gse_context.group,
+      triangle = gnome_canvas_item_new(context->group,
                                        GNOME_TYPE_CANVAS_POLYGON,
                                        "points", points,
                                        "fill_color_rgba", fill_color_rgba,
@@ -352,7 +352,7 @@ void DrawSquare (struct gse_ctx *context, double x, double y, guint32 fill_color
       dx = 0.5*size;
       dy = 0.5*size;
 
-      square = gnome_canvas_item_new(gse_context.group,
+      square = gnome_canvas_item_new(context->group,
                                      GNOME_TYPE_CANVAS_RECT,
                                      "x1", x - dx,
                                      "x2", x + dx,
@@ -392,7 +392,7 @@ void DrawDiamond (struct gse_ctx *context, double x, double y, guint32 fill_colo
       points->coords[6] = x + r;
       points->coords[7] = y;
 
-      diamond = gnome_canvas_item_new(gse_context.group,
+      diamond = gnome_canvas_item_new(context->group,
                                       GNOME_TYPE_CANVAS_POLYGON,
                                       "points", points,
                                       "fill_color_rgba", fill_color_rgba,
@@ -437,7 +437,7 @@ void DrawPentagon (struct gse_ctx *context, double x, double y, guint32 fill_col
       points->coords[8] = x + dx1;
       points->coords[9] = y - dy1;
 
-      pentagon = gnome_canvas_item_new(gse_context.group,
+      pentagon = gnome_canvas_item_new(context->group,
                                        GNOME_TYPE_CANVAS_POLYGON,
                                        "points", points,
                                        "fill_color_rgba", fill_color_rgba,
@@ -450,7 +450,7 @@ void DrawPentagon (struct gse_ctx *context, double x, double y, guint32 fill_col
    }
 
 
-void DrawHexagon ( double x, double y, guint32 fill_color_rgba,
+void DrawHexagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
                    guint32 outline_color_rgba, unsigned int size )
    {
    /* Declare variables */
@@ -482,7 +482,7 @@ void DrawHexagon ( double x, double y, guint32 fill_color_rgba,
       points->coords[10] = x + dx;
       points->coords[11] = y - dy;
 
-      hexagon = gnome_canvas_item_new(gse_context.group,
+      hexagon = gnome_canvas_item_new(context->group,
                                       GNOME_TYPE_CANVAS_POLYGON,
                                       "points", points,
                                       "fill_color_rgba", fill_color_rgba,
@@ -495,7 +495,7 @@ void DrawHexagon ( double x, double y, guint32 fill_color_rgba,
    }
 
 
-void DrawPlus ( double x, double y, guint32 fill_color_rgba, unsigned int size )
+void DrawPlus (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, unsigned int size )
    {
    /* Declare variables */
    double r;
@@ -516,7 +516,7 @@ void DrawPlus ( double x, double y, guint32 fill_color_rgba, unsigned int size )
       points->coords[2] = x;
       points->coords[3] = y + r;
 
-      line = gnome_canvas_item_new(gse_context.group,
+      line = gnome_canvas_item_new(context->group,
                                    GNOME_TYPE_CANVAS_LINE,
                                    "points", points,
                                    "fill_color_rgba", fill_color_rgba,
@@ -528,7 +528,7 @@ void DrawPlus ( double x, double y, guint32 fill_color_rgba, unsigned int size )
       points->coords[2] = x + r;
       points->coords[3] = y;
 
-      line = gnome_canvas_item_new(gse_context.group,
+      line = gnome_canvas_item_new(context->group,
                                    GNOME_TYPE_CANVAS_LINE,
                                    "points", points,
                                    "fill_color_rgba", fill_color_rgba,
@@ -540,7 +540,7 @@ void DrawPlus ( double x, double y, guint32 fill_color_rgba, unsigned int size )
    }
 
 
-void DrawX ( double x, double y, guint32 fill_color_rgba, unsigned int size )
+void DrawX (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, unsigned int size )
    {
    /* Declare variables */
    double dx, dy;
@@ -562,7 +562,7 @@ void DrawX ( double x, double y, guint32 fill_color_rgba, unsigned int size )
       points->coords[2] = x + dx;
       points->coords[3] = y + dy;
 
-      line = gnome_canvas_item_new(gse_context.group,
+      line = gnome_canvas_item_new(context->group,
                                    GNOME_TYPE_CANVAS_LINE,
                                    "points", points,
                                    "fill_color_rgba", fill_color_rgba,
@@ -574,7 +574,7 @@ void DrawX ( double x, double y, guint32 fill_color_rgba, unsigned int size )
       points->coords[2] = x - dx;
       points->coords[3] = y + dy;
 
-      line = gnome_canvas_item_new(gse_context.group,
+      line = gnome_canvas_item_new(context->group,
                                    GNOME_TYPE_CANVAS_LINE,
                                    "points", points,
                                    "fill_color_rgba", fill_color_rgba,
@@ -586,7 +586,7 @@ void DrawX ( double x, double y, guint32 fill_color_rgba, unsigned int size )
    }
 
 
-void DrawStar ( double x, double y, guint32 fill_color_rgba, unsigned int size )
+void DrawStar (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, unsigned int size )
    {
    /* Declare variables */
    double r, dx1, dx2, dy1, dy2;
@@ -613,7 +613,7 @@ void DrawStar ( double x, double y, guint32 fill_color_rgba, unsigned int size )
       points->coords[4] = x - dx2;
       points->coords[5] = y + dy2;
 
-      line = gnome_canvas_item_new(gse_context.group,
+      line = gnome_canvas_item_new(context->group,
                                    GNOME_TYPE_CANVAS_LINE,
                                    "points", points,
                                    "fill_color_rgba", fill_color_rgba,
@@ -627,7 +627,7 @@ void DrawStar ( double x, double y, guint32 fill_color_rgba, unsigned int size )
       points->coords[4] = x + dx2;
       points->coords[5] = y + dy2;
 
-      line = gnome_canvas_item_new(gse_context.group,
+      line = gnome_canvas_item_new(context->group,
                                    GNOME_TYPE_CANVAS_LINE,
                                    "points", points,
                                    "fill_color_rgba", fill_color_rgba,
@@ -641,7 +641,7 @@ void DrawStar ( double x, double y, guint32 fill_color_rgba, unsigned int size )
       points->coords[4] = x + dx1;
       points->coords[5] = y - dy1;
 
-      line = gnome_canvas_item_new(gse_context.group,
+      line = gnome_canvas_item_new(context->group,
                                    GNOME_TYPE_CANVAS_LINE,
                                    "points", points,
                                    "fill_color_rgba", fill_color_rgba,
@@ -653,7 +653,7 @@ void DrawStar ( double x, double y, guint32 fill_color_rgba, unsigned int size )
    }
 
 
-void DrawAsterisk ( double x, double y, guint32 fill_color_rgba, unsigned int size )
+void DrawAsterisk (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, unsigned int size )
    {
    /* Declare variables */
    double r, dx, dy;
@@ -676,7 +676,7 @@ void DrawAsterisk ( double x, double y, guint32 fill_color_rgba, unsigned int si
       points->coords[2] = x;
       points->coords[3] = y + r;
 
-      line = gnome_canvas_item_new(gse_context.group,
+      line = gnome_canvas_item_new(context->group,
                                    GNOME_TYPE_CANVAS_LINE,
                                    "points", points,
                                    "fill_color_rgba", fill_color_rgba,
@@ -688,7 +688,7 @@ void DrawAsterisk ( double x, double y, guint32 fill_color_rgba, unsigned int si
       points->coords[2] = x - dx;
       points->coords[3] = y - dy;
 
-      line = gnome_canvas_item_new(gse_context.group,
+      line = gnome_canvas_item_new(context->group,
                                    GNOME_TYPE_CANVAS_LINE,
                                    "points", points,
                                    "fill_color_rgba", fill_color_rgba,
@@ -700,7 +700,7 @@ void DrawAsterisk ( double x, double y, guint32 fill_color_rgba, unsigned int si
       points->coords[2] = x + dx;
       points->coords[3] = y - dy;
 
-      line = gnome_canvas_item_new(gse_context.group,
+      line = gnome_canvas_item_new(context->group,
                                    GNOME_TYPE_CANVAS_LINE,
                                    "points", points,
                                    "fill_color_rgba", fill_color_rgba,
@@ -712,7 +712,7 @@ void DrawAsterisk ( double x, double y, guint32 fill_color_rgba, unsigned int si
    }
 
 
-void DrawBar ( double x1, double y1, double x2, double y2,
+void DrawBar (struct gse_ctx *context, double x1, double y1, double x2, double y2,
                guint32 fill_color_rgba, guint32 outline_color_rgba )
    {
    /* Declare variables */
@@ -720,7 +720,7 @@ void DrawBar ( double x1, double y1, double x2, double y2,
 
 
    /* Draw bar */
-   bar = gnome_canvas_item_new(gse_context.group,
+   bar = gnome_canvas_item_new(context->group,
                                GNOME_TYPE_CANVAS_RECT,
                                "x1", x1,
                                "x2", x2,
@@ -733,7 +733,7 @@ void DrawBar ( double x1, double y1, double x2, double y2,
    }
 
 
-void DrawMesh ( double x1, double y1, double x2, double y2,
+void DrawMesh (struct gse_ctx *context, double x1, double y1, double x2, double y2,
                 guint32 fill_color_rgba, guint32 outline_color_rgba, int flag )
    {
    /* Declare variables */
@@ -747,7 +747,7 @@ void DrawMesh ( double x1, double y1, double x2, double y2,
    /* Draw rectangle */
    if ( flag != 7 )
       {
-      rectangle = gnome_canvas_item_new(gse_context.group,
+      rectangle = gnome_canvas_item_new(context->group,
                                         GNOME_TYPE_CANVAS_RECT,
                                         "x1", x1,
                                         "x2", x2,
@@ -765,7 +765,7 @@ void DrawMesh ( double x1, double y1, double x2, double y2,
       for ( i=1; i<=5; i++ )
          {
          fill_color[i-1] = fill_color[i-1] + alpha_mesh;
-         rectangle = gnome_canvas_item_new(gse_context.group,
+         rectangle = gnome_canvas_item_new(context->group,
                                            GNOME_TYPE_CANVAS_RECT,
                                            "x1", x1 + dx[2*(i-1)],
                                            "x2", x1 + dx[2*i],
@@ -787,7 +787,7 @@ void DrawMesh ( double x1, double y1, double x2, double y2,
    points->coords[2] = x2;
    points->coords[3] = y2;
 
-   line = gnome_canvas_item_new(gse_context.group,
+   line = gnome_canvas_item_new(context->group,
                                 GNOME_TYPE_CANVAS_LINE,
                                 "points", points,
                                 "fill_color_rgba", outline_color_rgba,
@@ -803,7 +803,7 @@ void DrawMesh ( double x1, double y1, double x2, double y2,
       points->coords[2] = x1 + dx[i-1];
       points->coords[3] = y2 + 6.0;
 
-      line = gnome_canvas_item_new(gse_context.group,
+      line = gnome_canvas_item_new(context->group,
                                    GNOME_TYPE_CANVAS_LINE,
                                    "points", points,
                                    "fill_color_rgba", outline_color_rgba,
@@ -815,7 +815,7 @@ void DrawMesh ( double x1, double y1, double x2, double y2,
    }
 
 
-void DrawContour ( double x1, double y1, double x2, double y2,
+void DrawContour (struct gse_ctx *context, double x1, double y1, double x2, double y2,
                    guint32 fill_color_rgba, guint32 outline_color_rgba, int flag )
    {
    /* Declare variables */
@@ -823,8 +823,8 @@ void DrawContour ( double x1, double y1, double x2, double y2,
 
 
    /* Draw filled rectangle */
-   if ( strcmp(gse_context.p_plot_param->axis_type, "3d" ) == 0 )
-      rectangle = gnome_canvas_item_new(gse_context.group,
+   if ( strcmp(context->p_plot_param->axis_type, "3d" ) == 0 )
+      rectangle = gnome_canvas_item_new(context->group,
                                         GNOME_TYPE_CANVAS_RECT,
                                         "x1", x1,
                                         "x2", x2,
@@ -837,7 +837,7 @@ void DrawContour ( double x1, double y1, double x2, double y2,
 
 
    /* Initialize ellipses */
-   ellipse1 = gnome_canvas_item_new(gse_context.group,
+   ellipse1 = gnome_canvas_item_new(context->group,
                                     GNOME_TYPE_CANVAS_ELLIPSE,
                                     "x1", x1,
                                     "x2", x2,
@@ -846,7 +846,7 @@ void DrawContour ( double x1, double y1, double x2, double y2,
                                     "width_pixels", 1,
                                     NULL);
 
-   ellipse2 = gnome_canvas_item_new(gse_context.group,
+   ellipse2 = gnome_canvas_item_new(context->group,
                                     GNOME_TYPE_CANVAS_ELLIPSE,
                                     "x1", 0.75*x1 + 0.25*x2,
                                     "x2", 0.25*x1 + 0.75*x2,
@@ -900,7 +900,7 @@ void DrawContour ( double x1, double y1, double x2, double y2,
    }
 
 
-void DrawColorPlot ( double x1, double y1, double x2, double y2 )
+void DrawColorPlot (struct gse_ctx *context, double x1, double y1, double x2, double y2 )
    {
    int i, j, nx = 11, ny = 3;
    guint32 color;
@@ -961,7 +961,7 @@ void DrawColorPlot ( double x1, double y1, double x2, double y2 )
 
 
    /* Draw pixbuf on canvas */
-   pixbuf_item = gnome_canvas_item_new(gse_context.group,
+   pixbuf_item = gnome_canvas_item_new (context->group,
                                        GNOME_TYPE_CANVAS_PIXBUF,
                                        "pixbuf", pixbuf,
                                        "x", (x1 + x2)/2.0,
