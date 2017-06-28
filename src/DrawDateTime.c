@@ -25,7 +25,6 @@
 *******************************************************************************/
 
 #include "DrawDateTime.h"
-#include "Dialogs.h"
 #include "gsegraf.h"
 
 
@@ -89,7 +88,7 @@ void DrawDateTime (struct gse_ctx *context)
       }
    else
       {
-      ErrorDialog(error_str[0]);
+      g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
       longjmp (context->finish, 1);
       }
 

@@ -26,7 +26,6 @@
 
 #include "DataMinMax.h"
 #include "Histogram.h"
-#include "Dialogs.h"
 #include <float.h>
 #include <math.h>
 #include "gsegraf.h"
@@ -203,7 +202,7 @@ void DataMinMax (struct gse_ctx *context)
                      &line_coords[0], &line_coords[2],
                      &line_coords[1], &line_coords[3]) != 4 )
             {
-            ErrorDialog(error_str[0]);
+            g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
             longjmp (context->finish, 1);
             }
 
@@ -269,7 +268,7 @@ void DataMinMax (struct gse_ctx *context)
          if ( sscanf(context->line, "%*s %lf %lf",
                      &symbol_coords[0], &symbol_coords[1]) != 2 )
             {
-            ErrorDialog(error_str[1]);
+            g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
             longjmp (context->finish, 1);
             }
 

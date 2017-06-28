@@ -83,7 +83,7 @@ void FileRead (struct gse_ctx *context)
          size = strlen("Cannot open data file:\n") + strlen(&context->filenames[index_filenames]);
          string = xmalloc(size + 1);
          sprintf(string, "%s%s", "Cannot open data file:\n", &context->filenames[index_filenames]);
-         ErrorDialog(string);
+         g_set_error_literal (&context->err, context->domain, 0, string);
          free(string);
          longjmp (context->finish, 1);
          }
@@ -138,7 +138,7 @@ void FileRead (struct gse_ctx *context)
             icontour++;
             if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
                {
-               ErrorDialog(error_str[0]);
+               g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                longjmp (context->finish, 1);
                }
             npts_total_xcontour = npts_total_xcontour + nx;
@@ -151,7 +151,7 @@ void FileRead (struct gse_ctx *context)
             icolor++;
             if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
                {
-               ErrorDialog(error_str[1]);
+               g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
                longjmp (context->finish, 1);
                }
             npts_total_xcolor = npts_total_xcolor + nx;
@@ -171,7 +171,7 @@ void FileRead (struct gse_ctx *context)
    if ( (context->xdata = xmalloc(npts_total*sizeof(double))) == NULL ||
         (context->ydata = xmalloc(npts_total*sizeof(double))) == NULL )
       {
-      ErrorDialog(error_str[2]);
+      g_set_error_literal (&context->err, context->domain, 0, error_str[2]);
       longjmp (context->finish, 1);
       }
 
@@ -184,7 +184,7 @@ void FileRead (struct gse_ctx *context)
            (context->ycontour = xmalloc(npts_total_ycontour*sizeof(double))) == NULL ||
            (context->zcontour = xmalloc(npts_total_zcontour*sizeof(double))) == NULL )
          {
-         ErrorDialog(error_str[3]);
+         g_set_error_literal (&context->err, context->domain, 0, error_str[3]);
          longjmp (context->finish, 1);
          }
 
@@ -197,7 +197,7 @@ void FileRead (struct gse_ctx *context)
            (context->ycolor = xmalloc(npts_total_ycolor*sizeof(double))) == NULL ||
            (context->zcolor = xmalloc(npts_total_zcolor*sizeof(double))) == NULL )
          {
-         ErrorDialog(error_str[3]);
+         g_set_error_literal (&context->err, context->domain, 0, error_str[3]);
          longjmp (context->finish, 1);
          }
 
@@ -206,7 +206,7 @@ void FileRead (struct gse_ctx *context)
    if ( context->nlinebreaks > 0 )
       if ( (context->nlinebreak = xmalloc(context->nlinebreaks*sizeof(int))) == NULL )
          {
-         ErrorDialog(error_str[3]);
+         g_set_error_literal (&context->err, context->domain, 0, error_str[3]);
          longjmp (context->finish, 1);
          }
 
@@ -300,7 +300,7 @@ void FileRead (struct gse_ctx *context)
             icontour++;
             if ( fscanf(fptr, "%d %d", &context->nxcontour[icontour-1], &context->nycontour[icontour-1]) != 2 )
                {
-               ErrorDialog(error_str[0]);
+               g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                longjmp (context->finish, 1);
                }
             nx = context->nxcontour[icontour-1];
@@ -309,14 +309,14 @@ void FileRead (struct gse_ctx *context)
             for ( i=1; i<=nx; i++ )
                if ( fscanf(fptr, "%lf", &context->xcontour[xindex_contour+i-1]) != 1 )
                   {
-                  ErrorDialog(error_str[0]);
+                  g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                   longjmp (context->finish, 1);
                   }
 
             for ( j=1; j<=ny; j++ )
                if ( fscanf(fptr, "%lf", &context->ycontour[yindex_contour+j-1]) != 1 )
                   {
-                  ErrorDialog(error_str[0]);
+                  g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                   longjmp (context->finish, 1);
                   }
 
@@ -324,7 +324,7 @@ void FileRead (struct gse_ctx *context)
                for ( j=1; j<=ny; j++ )
                   if ( fscanf(fptr, "%lf", &context->zcontour[zindex_contour+ny*(i-1)+j-1]) != 1 )
                      {
-                     ErrorDialog(error_str[0]);
+                     g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                      longjmp (context->finish, 1);
                      }
 
@@ -338,7 +338,7 @@ void FileRead (struct gse_ctx *context)
             icolor++;
             if ( fscanf(fptr, "%d %d", &context->nxcolor[icolor-1], &context->nycolor[icolor-1]) != 2 )
                {
-               ErrorDialog(error_str[1]);
+               g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
                longjmp (context->finish, 1);
                }
             nx = context->nxcolor[icolor-1];
@@ -347,14 +347,14 @@ void FileRead (struct gse_ctx *context)
             for ( i=1; i<=nx; i++ )
                if ( fscanf(fptr, "%lf", &context->xcolor[xindex_color+i-1]) != 1 )
                   {
-                  ErrorDialog(error_str[1]);
+                  g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
                   longjmp (context->finish, 1);
                   }
 
             for ( j=1; j<=ny; j++ )
                if ( fscanf(fptr, "%lf", &context->ycolor[yindex_color+j-1]) != 1 )
                   {
-                  ErrorDialog(error_str[1]);
+                  g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
                   longjmp (context->finish, 1);
                   }
 
@@ -362,7 +362,7 @@ void FileRead (struct gse_ctx *context)
                for ( j=1; j<=ny; j++ )
                   if ( fscanf(fptr, "%lf", &context->zcolor[zindex_color+ny*(i-1)+j-1]) != 1 )
                      {
-                     ErrorDialog(error_str[1]);
+                     g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
                      longjmp (context->finish, 1);
                      }
 

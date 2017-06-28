@@ -26,7 +26,6 @@
 
 #include "ReadParamFile.h"
 #include "Misc.h"
-#include "Dialogs.h"
 
 #include <ctype.h>
 #include <locale.h>
@@ -76,7 +75,7 @@ void ReadParamFile (struct gse_ctx *context)
       size = strlen("Cannot open plot-parameter file:\n") + strlen(context->p_param_file);
       string = xmalloc(size + 1);
       sprintf(string, "%s%s", "Cannot open plot-parameter file:\n", context->p_param_file);
-      ErrorDialog(string);
+      g_set_error_literal (&context->err, context->domain, 0, string);
       free(string);
       longjmp (context->finish, 1);
       }
@@ -118,7 +117,7 @@ void ReadParamFile (struct gse_ctx *context)
          {
          if ( sscanf(&context->line[6], "%d", &context->ilocale) != 1 )
             {
-            ErrorDialog("Unable to read locale integer.");
+            g_set_error_literal (&context->err, context->domain, 0, "Unable to read locale integer.");
             longjmp (context->finish, 1);
             }
          }
@@ -128,28 +127,28 @@ void ReadParamFile (struct gse_ctx *context)
    if ( context->ilocale == 1 )
       {
       if ( setlocale(LC_NUMERIC, "C" ) == NULL )
-         ErrorDialog("Error setting \"C\" locale.");
+         g_set_error_literal (&context->err, context->domain, 0, "Error setting \"C\" locale.");
       }
 
    /* native locale */
    else if ( context->ilocale == 2 )
       {
       if ( setlocale(LC_NUMERIC, "" ) == NULL )
-         ErrorDialog("Error setting \"\" locale.");
+         g_set_error_literal (&context->err, context->domain, 0, "Error setting \"\" locale.");
       }
 
    /* french locale */
    else if ( context->ilocale == 3 )
       {
       if ( setlocale(LC_NUMERIC, "french" ) == NULL )
-         ErrorDialog("Error setting \"french\" locale.");
+         g_set_error_literal (&context->err, context->domain, 0, "Error setting \"french\" locale.");
       }
 
    /* german locale */
    else if ( context->ilocale == 4 )
       {
       if ( setlocale(LC_NUMERIC, "german" ) == NULL )
-         ErrorDialog("Error setting \"german\" locale.");
+         g_set_error_literal (&context->err, context->domain, 0, "Error setting \"german\" locale.");
       }
 
 
@@ -204,7 +203,7 @@ void ReadParamFile (struct gse_ctx *context)
                context->nfilenames[iplot-1] = size + 1;
             else
                {
-               ErrorDialog(error_str[0]);
+               g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                longjmp (context->finish, 1);
                }
 
@@ -233,7 +232,7 @@ void ReadParamFile (struct gse_ctx *context)
                context->nformats[iformat-1] = size + 1;
             else
                {
-               ErrorDialog(error_str[1]);
+               g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
                longjmp (context->finish, 1);
                }
 
@@ -447,7 +446,7 @@ void ReadParamFile (struct gse_ctx *context)
         strcmp(context->plot_param.axis_type, "polar")    != 0 &&
         strcmp(context->plot_param.axis_type, "3d")       != 0 )
       {
-      ErrorDialog(error_str[2]);
+      g_set_error_literal (&context->err, context->domain, 0, error_str[2]);
       longjmp (context->finish, 1);
       }
 
@@ -485,7 +484,7 @@ void ReadParamFile (struct gse_ctx *context)
            strcmp(&context->plot_types[index_plot_types], "contour")   != 0 &&
            strcmp(&context->plot_types[index_plot_types], "mesh")      != 0 )
          {
-         ErrorDialog(error_str[3]);
+         g_set_error_literal (&context->err, context->domain, 0, error_str[3]);
          longjmp (context->finish, 1);
          }
 
@@ -761,7 +760,7 @@ void ReadParamFile (struct gse_ctx *context)
                   break;
                else if ( character != '*' )
                   {
-                  ErrorDialog(error_str[4]);
+                  g_set_error_literal (&context->err, context->domain, 0, error_str[4]);
                   longjmp (context->finish, 1);
                   }
                }
@@ -777,7 +776,7 @@ void ReadParamFile (struct gse_ctx *context)
          {
          if ( sscanf(&context->line[6], "%lf %lf", &context->plot_param_3d.phi, &context->plot_param_3d.theta) != 2 )
             {
-            ErrorDialog(error_str[5]);
+            g_set_error_literal (&context->err, context->domain, 0, error_str[5]);
             longjmp (context->finish, 1);
             }
          }
@@ -815,7 +814,7 @@ void ReadParamFile (struct gse_ctx *context)
             }
          else
             {
-            ErrorDialog(error_str[6]);
+            g_set_error_literal (&context->err, context->domain, 0, error_str[6]);
             longjmp (context->finish, 1);
             }
          }
@@ -866,7 +865,7 @@ void ReadParamFile (struct gse_ctx *context)
          if ( ibinwidth <= nplots )
             if ( sscanf(&context->line[9], "%lf", &context->bin_widths[ibinwidth-1]) != 1 )
                {
-               ErrorDialog(error_str[7]);
+               g_set_error_literal (&context->err, context->domain, 0, error_str[7]);
                longjmp (context->finish, 1);
                }
          }
@@ -905,7 +904,7 @@ void ReadParamFile (struct gse_ctx *context)
          if ( ininterp <= nplots )
             if ( sscanf(&context->line[7], "%d", &context->ninterp[ininterp-1]) != 1 )
                {
-               ErrorDialog(error_str[8]);
+               g_set_error_literal (&context->err, context->domain, 0, error_str[8]);
                longjmp (context->finish, 1);
                }
          }
@@ -914,7 +913,7 @@ void ReadParamFile (struct gse_ctx *context)
          {
          if ( sscanf(&context->line[8], "%d", &context->ncontours) != 1 )
             {
-            ErrorDialog(error_str[9]);
+            g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
             }
          }
@@ -935,7 +934,7 @@ void ReadParamFile (struct gse_ctx *context)
                   }
                else
                   {
-                  ErrorDialog(error_str[10]);
+                  g_set_error_literal (&context->err, context->domain, 0, error_str[10]);
                   longjmp (context->finish, 1);
                   }
                }
@@ -958,7 +957,7 @@ void ReadParamFile (struct gse_ctx *context)
                   }
                else
                   {
-                  ErrorDialog(error_str[11]);
+                  g_set_error_literal (&context->err, context->domain, 0, error_str[11]);
                   longjmp (context->finish, 1);
                   }
                }
@@ -1027,7 +1026,7 @@ void ReadParamFile (struct gse_ctx *context)
          {
          if ( sscanf(&context->line[11], "%d %d", &context->window_data.width, &context->window_data.height ) != 2 )
             {
-            ErrorDialog(error_str[12]);
+            g_set_error_literal (&context->err, context->domain, 0, error_str[12]);
             longjmp (context->finish, 1);
             }
          }
@@ -1096,7 +1095,7 @@ void ReadParamFile (struct gse_ctx *context)
          {
          if ( sscanf(&context->line[19], "%lf", &context->font_size_date_time) != 1 )
             {
-            ErrorDialog(error_str[13]);
+            g_set_error_literal (&context->err, context->domain, 0, error_str[13]);
             longjmp (context->finish, 1);
             }
          }
@@ -1105,7 +1104,7 @@ void ReadParamFile (struct gse_ctx *context)
          {
          if ( sscanf(&context->line[16], "%lf", &context->font_size_legend) != 1 )
             {
-            ErrorDialog(error_str[14]);
+            g_set_error_literal (&context->err, context->domain, 0, error_str[14]);
             longjmp (context->finish, 1);
             }
          }
@@ -1114,7 +1113,7 @@ void ReadParamFile (struct gse_ctx *context)
          {
          if ( sscanf(&context->line[14], "%lf", &context->font_size_text) != 1 )
             {
-            ErrorDialog(error_str[15]);
+            g_set_error_literal (&context->err, context->domain, 0, error_str[15]);
             longjmp (context->finish, 1);
             }
          }
@@ -1123,7 +1122,7 @@ void ReadParamFile (struct gse_ctx *context)
          {
          if ( sscanf(&context->line[21], "%lf", &context->font_size_tick_labels) != 1 )
             {
-            ErrorDialog(error_str[16]);
+            g_set_error_literal (&context->err, context->domain, 0, error_str[16]);
             longjmp (context->finish, 1);
             }
          }
@@ -1132,7 +1131,7 @@ void ReadParamFile (struct gse_ctx *context)
          {
          if ( sscanf(&context->line[21], "%lf", &context->font_size_axis_labels) != 1 )
             {
-            ErrorDialog(error_str[17]);
+            g_set_error_literal (&context->err, context->domain, 0, error_str[17]);
             longjmp (context->finish, 1);
             }
          }
@@ -1141,7 +1140,7 @@ void ReadParamFile (struct gse_ctx *context)
          {
          if ( sscanf(&context->line[15], "%lf", &context->font_size_title) != 1 )
             {
-            ErrorDialog(error_str[18]);
+            g_set_error_literal (&context->err, context->domain, 0, error_str[18]);
             longjmp (context->finish, 1);
             }
          }
@@ -1161,7 +1160,7 @@ void ReadParamFile (struct gse_ctx *context)
             {
             if ( context->plot_param.axis_limits[i-1] <= 0.0 )
                {
-               ErrorDialog(error_str[19]);
+               g_set_error_literal (&context->err, context->domain, 0, error_str[19]);
                longjmp (context->finish, 1);
                }
             context->plot_param.axis_limits[i-1] = log10(fabs(context->plot_param.axis_limits[i-1]));
@@ -1175,7 +1174,7 @@ void ReadParamFile (struct gse_ctx *context)
             {
             if ( context->plot_param.axis_limits[i-1] <= 0.0 )
                {
-               ErrorDialog(error_str[20]);
+               g_set_error_literal (&context->err, context->domain, 0, error_str[20]);
                longjmp (context->finish, 1);
                }
             context->plot_param.axis_limits[i-1] = log10(fabs(context->plot_param.axis_limits[i-1]));
@@ -1189,7 +1188,7 @@ void ReadParamFile (struct gse_ctx *context)
             {
             if ( context->plot_param.axis_limits[i-1] <= 0.0 )
                {
-               ErrorDialog(error_str[21]);
+               g_set_error_literal (&context->err, context->domain, 0, error_str[21]);
                longjmp (context->finish, 1);
                }
             context->plot_param.axis_limits[i-1] = log10(fabs(context->plot_param.axis_limits[i-1]));

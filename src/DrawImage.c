@@ -26,7 +26,6 @@
 
 #include "DrawImage.h"
 #include "Misc.h"
-#include "Dialogs.h"
 #include "GetWindowCoords.h"
 
 #include "gsegraf.h"
@@ -73,7 +72,7 @@ void DrawImage (struct gse_ctx *context)
                size = strlen("Cannot open image file:\n") + strlen(image_file);
                string = xmalloc(size + 1);
                sprintf(string, "%s%s", "Cannot open image file:\n", image_file);
-               ErrorDialog(string);
+               g_set_error_literal (&context->err, context->domain, 0, string);
                free(string);
                free(image_file);
                longjmp (context->finish, 1);
@@ -106,7 +105,7 @@ void DrawImage (struct gse_ctx *context)
                      sprintf(string, "%s%s",
                              "Invalid or incomplete image coordinates for image file:\n",
                              image_file);
-                     ErrorDialog(string);
+                     g_set_error_literal (&context->err, context->domain, 0, string);
                      free(string);
                      free(image_file);
                      longjmp (context->finish, 1);
@@ -126,7 +125,7 @@ void DrawImage (struct gse_ctx *context)
                      string = xmalloc(size + 1);
                      sprintf(string, "%s%s",
                              "Image anchor not found for image file:\n", image_file);
-                     ErrorDialog(string);
+                     g_set_error_literal (&context->err, context->domain, 0, string);
                      free(string);
                      free(image_file);
                      longjmp (context->finish, 1);
@@ -140,7 +139,7 @@ void DrawImage (struct gse_ctx *context)
                   string = xmalloc(size + 1);
                   sprintf(string, "%s%s",
                           "Image coordinates or image anchor not found for image file:\n", image_file);
-                  ErrorDialog(string);
+                  g_set_error_literal (&context->err, context->domain, 0, string);
                   free(string);
                   free(image_file);
                   longjmp (context->finish, 1);
@@ -173,7 +172,7 @@ void DrawImage (struct gse_ctx *context)
             string = xmalloc(size + 1);
             sprintf(string, "%s%s",
                     "Invalid image anchor for image file:\n", image_file);
-            ErrorDialog(string);
+            g_set_error_literal (&context->err, context->domain, 0, string);
             free(string);
             free(image_file);
             longjmp (context->finish, 1);

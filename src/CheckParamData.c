@@ -25,7 +25,6 @@
 *******************************************************************************/
 
 #include "CheckParamData.h"
-#include "Dialogs.h"
 #include "Misc.h"
 
 #include <ctype.h>
@@ -75,7 +74,7 @@ void CheckParamData (struct gse_ctx *context)
    if ( context->window_data.width  > context->width_screen ||
         context->window_data.height > context->height_screen )
       {
-      ErrorDialog(error_str[0]);
+      g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
       longjmp (context->finish, 1);
       }
 
@@ -93,7 +92,7 @@ void CheckParamData (struct gse_ctx *context)
          size = strlen("Cannot open data file:\n") + strlen(&context->filenames[index_filenames]);
          string = xmalloc(size + 1);
          sprintf(string, "%s%s", "Cannot open data file:\n", &context->filenames[index_filenames]);
-         ErrorDialog(string);
+         g_set_error_literal (&context->err, context->domain, 0, string);
          free(string);
          longjmp (context->finish, 1);
          }
@@ -113,7 +112,7 @@ void CheckParamData (struct gse_ctx *context)
         strcmp(context->plot_param.axis_type, "polar")    != 0 &&
         strcmp(context->plot_param.axis_type, "3d")       != 0 )
       {
-      ErrorDialog(error_str[1]);
+      g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
       longjmp (context->finish, 1);
       }
 
@@ -128,7 +127,7 @@ void CheckParamData (struct gse_ctx *context)
            strcmp(&context->plot_types[index_plot_types], "contour")   != 0 &&
            strcmp(&context->plot_types[index_plot_types], "color")     != 0 )
          {
-         ErrorDialog(error_str[2]);
+         g_set_error_literal (&context->err, context->domain, 0, error_str[2]);
          longjmp (context->finish, 1);
          }
 
@@ -147,35 +146,35 @@ void CheckParamData (struct gse_ctx *context)
            strcmp(&context->plot_types[index_plot_types], "contour")   != 0 &&
            strcmp(&context->plot_types[index_plot_types], "color")     != 0 )
          {
-         ErrorDialog(error_str[3]);
+         g_set_error_literal (&context->err, context->domain, 0, error_str[3]);
          longjmp (context->finish, 1);
          }
 
       else if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 &&
                 strcmp(&context->plot_types[index_plot_types], "points") != 0 )
          {
-         ErrorDialog(error_str[4]);
+         g_set_error_literal (&context->err, context->domain, 0, error_str[4]);
          longjmp (context->finish, 1);
          }
 
       else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 &&
                 strcmp(&context->plot_types[index_plot_types], "points") != 0 )
          {
-         ErrorDialog(error_str[5]);
+         g_set_error_literal (&context->err, context->domain, 0, error_str[5]);
          longjmp (context->finish, 1);
          }
 
       else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 &&
                 strcmp(&context->plot_types[index_plot_types], "points") != 0 )
          {
-         ErrorDialog(error_str[6]);
+         g_set_error_literal (&context->err, context->domain, 0, error_str[6]);
          longjmp (context->finish, 1);
          }
 
       else if ( strcmp(context->plot_param.axis_type, "polar") == 0 &&
                 strcmp(&context->plot_types[index_plot_types], "points") != 0 )
          {
-         ErrorDialog(error_str[7]);
+         g_set_error_literal (&context->err, context->domain, 0, error_str[7]);
          longjmp (context->finish, 1);
          }
 
@@ -185,7 +184,7 @@ void CheckParamData (struct gse_ctx *context)
                 strcmp(&context->plot_types[index_plot_types], "contour") != 0 &&
                 strcmp(&context->plot_types[index_plot_types], "color")   != 0 )
          {
-         ErrorDialog(error_str[8]);
+         g_set_error_literal (&context->err, context->domain, 0, error_str[8]);
          longjmp (context->finish, 1);
          }
 
@@ -203,7 +202,7 @@ void CheckParamData (struct gse_ctx *context)
          if ( context->styleflags[iplot-1] != 2 &&
               context->styleflags[iplot-1] != 4 )
             {
-            ErrorDialog(error_str[9]);
+            g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
             }
          }
@@ -213,7 +212,7 @@ void CheckParamData (struct gse_ctx *context)
          if ( context->styleflags[iplot-1] != 2 &&
               context->styleflags[iplot-1] != 4 )
             {
-            ErrorDialog(error_str[9]);
+            g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
             }
          }
@@ -225,7 +224,7 @@ void CheckParamData (struct gse_ctx *context)
               context->styleflags[iplot-1] != 3 &&
               context->styleflags[iplot-1] != 7 )
             {
-            ErrorDialog(error_str[9]);
+            g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
             }
          }
@@ -236,7 +235,7 @@ void CheckParamData (struct gse_ctx *context)
          if ( context->styleflags[iplot-1] != 8 &&
               context->styleflags[iplot-1] != 9 )
             {
-            ErrorDialog(error_str[9]);
+            g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
             }
          }
@@ -249,7 +248,7 @@ void CheckParamData (struct gse_ctx *context)
               context->styleflags[iplot-1] != 6 &&
               context->styleflags[iplot-1] != 7 )
             {
-            ErrorDialog(error_str[9]);
+            g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
             }
          }
@@ -262,7 +261,7 @@ void CheckParamData (struct gse_ctx *context)
               context->styleflags[iplot-1] != 5 &&
               context->styleflags[iplot-1] != 6 )
             {
-            ErrorDialog(error_str[9]);
+            g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
             }
          }
@@ -272,7 +271,7 @@ void CheckParamData (struct gse_ctx *context)
          {
          if ( context->styleflags[iplot-1] != 7 )
             {
-            ErrorDialog(error_str[9]);
+            g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
             }
          }
@@ -294,7 +293,7 @@ void CheckParamData (struct gse_ctx *context)
             size = strlen("Invalid or missing plot symbol for file:\n") + strlen(&context->filenames[index_filenames]);
             string = xmalloc(size + 1);
             sprintf(string, "%s%s", "Invalid or missing plot symbol for file:\n", &context->filenames[index_filenames]);
-            ErrorDialog(string);
+            g_set_error_literal (&context->err, context->domain, 0, string);
             free(string);
             longjmp (context->finish, 1);
             }
@@ -307,7 +306,7 @@ void CheckParamData (struct gse_ctx *context)
             size = strlen("Invalid or missing plot symbol for file:\n") + strlen(&context->filenames[index_filenames]);
             string = xmalloc(size + 1);
             sprintf(string, "%s%s", "Invalid or missing plot symbol for file:\n", &context->filenames[index_filenames]);
-            ErrorDialog(string);
+            g_set_error_literal (&context->err, context->domain, 0, string);
             free(string);
             longjmp (context->finish, 1);
             }
@@ -323,7 +322,7 @@ void CheckParamData (struct gse_ctx *context)
                size = strlen("Invalid or missing plot color for file:\n") + strlen(&context->filenames[index_filenames]);
                string = xmalloc(size + 1);
                sprintf(string, "%s%s", "Invalid or missing plot color for file:\n", &context->filenames[index_filenames]);
-               ErrorDialog(string);
+               g_set_error_literal (&context->err, context->domain, 0, string);
                free(string);
                longjmp (context->finish, 1);
                }
@@ -341,7 +340,7 @@ void CheckParamData (struct gse_ctx *context)
                size = strlen("Invalid or missing plot color for file:\n") + strlen(&context->filenames[index_filenames]);
                string = xmalloc(size + 1);
                sprintf(string, "%s%s", "Invalid or missing plot color for file:\n", &context->filenames[index_filenames]);
-               ErrorDialog(string);
+               g_set_error_literal (&context->err, context->domain, 0, string);
                free(string);
                longjmp (context->finish, 1);
                }
@@ -371,7 +370,7 @@ void CheckParamData (struct gse_ctx *context)
                size = strlen("Invalid or missing plot color for file:\n") + strlen(&context->filenames[index_filenames]);
                string = xmalloc(size + 1);
                sprintf(string, "%s%s", "Invalid or missing plot color for file:\n", &context->filenames[index_filenames]);
-               ErrorDialog(string);
+               g_set_error_literal (&context->err, context->domain, 0, string);
                free(string);
                longjmp (context->finish, 1);
                }
@@ -386,7 +385,7 @@ void CheckParamData (struct gse_ctx *context)
    if ( strcmp(context->plot_param.axis_scale, "auto")  != 0 &&
         strcmp(context->plot_param.axis_scale, "equal") != 0 )
       {
-      ErrorDialog(error_str[10]);
+      g_set_error_literal (&context->err, context->domain, 0, error_str[10]);
       longjmp (context->finish, 1);
       }
 
@@ -396,7 +395,7 @@ void CheckParamData (struct gse_ctx *context)
         strcmp(context->plot_param.grid, "on2") != 0 &&
         strcmp(context->plot_param.grid, "off") != 0 )
       {
-      ErrorDialog(error_str[11]);
+      g_set_error_literal (&context->err, context->domain, 0, error_str[11]);
       longjmp (context->finish, 1);
       }
 
@@ -405,7 +404,7 @@ void CheckParamData (struct gse_ctx *context)
       if ( (context->gridchar1 != 'l' && context->gridchar1 != 'd' && context->gridchar1 != '.') ||
            (pchar = strchr(color_string, context->gridchar2)) == NULL )
          {
-         ErrorDialog(error_str[11]);
+         g_set_error_literal (&context->err, context->domain, 0, error_str[11]);
          longjmp (context->finish, 1);
          }
       }
@@ -413,7 +412,7 @@ void CheckParamData (struct gse_ctx *context)
       {
       if ( context->gridchar1 != 'l' && context->gridchar1 != 'd' )
          {
-         ErrorDialog(error_str[11]);
+         g_set_error_literal (&context->err, context->domain, 0, error_str[11]);
          longjmp (context->finish, 1);
          }
       }
@@ -427,7 +426,7 @@ void CheckParamData (struct gse_ctx *context)
            strcmp(&context->bin_values[index_bin_values], "fraction") != 0 &&
            strcmp(&context->bin_values[index_bin_values], "percent")  != 0 )
          {
-         ErrorDialog(error_str[12]);
+         g_set_error_literal (&context->err, context->domain, 0, error_str[12]);
          longjmp (context->finish, 1);
          }
 
@@ -443,7 +442,7 @@ void CheckParamData (struct gse_ctx *context)
            strcmp(&context->bin_refs[index_bin_refs], "zero")     != 0 &&
            strcmp(&context->bin_refs[index_bin_refs], "integers") != 0 )
          {
-         ErrorDialog(error_str[13]);
+         g_set_error_literal (&context->err, context->domain, 0, error_str[13]);
          longjmp (context->finish, 1);
          }
 
@@ -456,7 +455,7 @@ void CheckParamData (struct gse_ctx *context)
       if ( context->plot_param_3d.theta <  0.0 ||
            context->plot_param_3d.theta > 90.0 )
          {
-         ErrorDialog(error_str[14]);
+         g_set_error_literal (&context->err, context->domain, 0, error_str[14]);
          longjmp (context->finish, 1);
          }
 
@@ -470,7 +469,7 @@ void CheckParamData (struct gse_ctx *context)
         strcmp(context->plot_param.date_time_anchor, "southwest") != 0 &&
         strcmp(context->plot_param.date_time_anchor, "northwest") != 0 )
       {
-      ErrorDialog(error_str[15]);
+      g_set_error_literal (&context->err, context->domain, 0, error_str[15]);
       longjmp (context->finish, 1);
       }
 
@@ -479,7 +478,7 @@ void CheckParamData (struct gse_ctx *context)
    if ( strcmp(context->plot_param.plot_box, "on")  != 0 &&
         strcmp(context->plot_param.plot_box, "off") != 0 )
       {
-      ErrorDialog(error_str[16]);
+      g_set_error_literal (&context->err, context->domain, 0, error_str[16]);
       longjmp (context->finish, 1);
       }
 
@@ -488,7 +487,7 @@ void CheckParamData (struct gse_ctx *context)
    if ( strcmp(context->plot_param.x_tick_marks, "on")  != 0 &&
         strcmp(context->plot_param.x_tick_marks, "off") != 0 )
       {
-      ErrorDialog(error_str[17]);
+      g_set_error_literal (&context->err, context->domain, 0, error_str[17]);
       longjmp (context->finish, 1);
       }
 
@@ -497,7 +496,7 @@ void CheckParamData (struct gse_ctx *context)
    if ( strcmp(context->plot_param.y_tick_marks, "on")  != 0 &&
         strcmp(context->plot_param.y_tick_marks, "off") != 0 )
       {
-      ErrorDialog(error_str[18]);
+      g_set_error_literal (&context->err, context->domain, 0, error_str[18]);
       longjmp (context->finish, 1);
       }
 
@@ -506,7 +505,7 @@ void CheckParamData (struct gse_ctx *context)
    if ( strcmp(context->plot_param.z_tick_marks, "on")  != 0 &&
         strcmp(context->plot_param.z_tick_marks, "off") != 0 )
       {
-      ErrorDialog(error_str[19]);
+      g_set_error_literal (&context->err, context->domain, 0, error_str[19]);
       longjmp (context->finish, 1);
       }
 
@@ -515,7 +514,7 @@ void CheckParamData (struct gse_ctx *context)
    if ( strcmp(context->plot_param.x_tick_labels, "on")  != 0 &&
         strcmp(context->plot_param.x_tick_labels, "off") != 0 )
       {
-      ErrorDialog(error_str[20]);
+      g_set_error_literal (&context->err, context->domain, 0, error_str[20]);
       longjmp (context->finish, 1);
       }
 
@@ -524,7 +523,7 @@ void CheckParamData (struct gse_ctx *context)
    if ( strcmp(context->plot_param.y_tick_labels, "on")  != 0 &&
         strcmp(context->plot_param.y_tick_labels, "off") != 0 )
       {
-      ErrorDialog(error_str[21]);
+      g_set_error_literal (&context->err, context->domain, 0, error_str[21]);
       longjmp (context->finish, 1);
       }
 
@@ -533,7 +532,7 @@ void CheckParamData (struct gse_ctx *context)
    if ( strcmp(context->plot_param.z_tick_labels, "on")  != 0 &&
         strcmp(context->plot_param.z_tick_labels, "off") != 0 )
       {
-      ErrorDialog(error_str[22]);
+      g_set_error_literal (&context->err, context->domain, 0, error_str[22]);
       longjmp (context->finish, 1);
       }
 
@@ -570,7 +569,7 @@ void CheckParamData (struct gse_ctx *context)
             {
             if ( icount != 1 )
                {
-               ErrorDialog(error_str[23]);
+               g_set_error_literal (&context->err, context->domain, 0, error_str[23]);
                longjmp (context->finish, 1);
                }
             }
@@ -584,7 +583,7 @@ void CheckParamData (struct gse_ctx *context)
                {
                if ( icount != 2 )
                   {
-                  ErrorDialog(error_str[24]);
+                  g_set_error_literal (&context->err, context->domain, 0, error_str[24]);
                   longjmp (context->finish, 1);
                   }
                }
@@ -592,7 +591,7 @@ void CheckParamData (struct gse_ctx *context)
                {
                if ( icount != 3 )
                   {
-                  ErrorDialog(error_str[25]);
+                  g_set_error_literal (&context->err, context->domain, 0, error_str[25]);
                   longjmp (context->finish, 1);
                   }
                }

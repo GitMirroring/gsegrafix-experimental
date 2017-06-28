@@ -30,7 +30,6 @@
 
 #include "DrawLegend.h"
 #include "Misc.h"
-#include "Dialogs.h"
 #include "GetWindowCoords.h"
 #include "DrawSymbols.h"
 
@@ -153,7 +152,7 @@ void DrawLegend (struct gse_ctx *context)
 
             else
                {
-               ErrorDialog(error_str[0]);
+               g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                free(legend_str);
                fclose(fptr);
                longjmp (context->finish, 1);
@@ -168,7 +167,7 @@ void DrawLegend (struct gse_ctx *context)
                strncpy(&anchor[0], string, 9);
             else
                {
-               ErrorDialog(error_str[1]);
+               g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
                free(legend_str);
                fclose(fptr);
                longjmp (context->finish, 1);
@@ -177,7 +176,7 @@ void DrawLegend (struct gse_ctx *context)
 
          else
             {
-            ErrorDialog(error_str[2]);
+            g_set_error_literal (&context->err, context->domain, 0, error_str[2]);
             free(legend_str);
             fclose(fptr);
             longjmp (context->finish, 1);
@@ -266,7 +265,7 @@ void DrawLegend (struct gse_ctx *context)
       }
    else
       {
-      ErrorDialog(error_str[3]);
+      g_set_error_literal (&context->err, context->domain, 0, error_str[3]);
       free(legend_str);
       fclose(fptr);
       longjmp (context->finish, 1);

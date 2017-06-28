@@ -30,7 +30,6 @@
 
 #include "DrawText.h"
 #include "Misc.h"
-#include "Dialogs.h"
 #include "GetWindowCoords.h"
 
 #include "gsegraf.h"
@@ -135,7 +134,7 @@ DrawText (struct gse_ctx *context)
                      sprintf(string, "%s%s",
                              "Invalid or incomplete text coordinates for text:\n",
                              text_str);
-                     ErrorDialog(string);
+                     g_set_error_literal (&context->err, context->domain, 0, string);
                      free(string);
                      free(text_str);
                      longjmp (context->finish, 1);
@@ -155,7 +154,7 @@ DrawText (struct gse_ctx *context)
                      string = xmalloc(size + 1);
                      sprintf(string, "%s%s",
                              "Text anchor not found for text:\n", text_str);
-                     ErrorDialog(string);
+                     g_set_error_literal (&context->err, context->domain, 0, string);
                      free(string);
                      free(text_str);
                      longjmp (context->finish, 1);
@@ -169,7 +168,7 @@ DrawText (struct gse_ctx *context)
                   string = xmalloc(size + 1);
                   sprintf(string, "%s%s",
                           "Text coordinates or text anchor not found for text:\n", text_str);
-                  ErrorDialog(string);
+                  g_set_error_literal (&context->err, context->domain, 0, string);
                   free(string);
                   free(text_str);
                   longjmp (context->finish, 1);
@@ -202,7 +201,7 @@ DrawText (struct gse_ctx *context)
             string = xmalloc(size + 1);
             sprintf(string, "%s%s",
                     "Invalid text anchor for text:\n", text_str);
-            ErrorDialog(string);
+            g_set_error_literal (&context->err, context->domain, 0, string);
             free(string);
             free(text_str);
             longjmp (context->finish, 1);

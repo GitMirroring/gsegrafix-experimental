@@ -59,7 +59,6 @@
 *******************************************************************************/
 
 #include "Misc.h"
-#include "Dialogs.h"
 #include <ctype.h>
 #include <math.h>
 #include "gsegraf.h"
@@ -599,14 +598,14 @@ char * get_string (struct gse_ctx *context, char *string, unsigned int *i1_str, 
 
             else
                {
-               ErrorDialog(error_str[0]);
+               g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                longjmp (context->finish, 1);
                }
 
             /* Check Unicode value */
             if ( strvalue > 255 )
                {
-               ErrorDialog(error_str[1]);
+               g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
                longjmp (context->finish, 1);
                }
 

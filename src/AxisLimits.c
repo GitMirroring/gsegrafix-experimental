@@ -26,7 +26,6 @@
 
 #include "AxisLimits.h"
 #include "AutoScale.h"
-#include "Dialogs.h"
 #include <math.h>
 #include "gsegraf.h"
 
@@ -64,7 +63,7 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
         (context->data_min_max.xmin >= context->data_min_max.xmax ||
          context->data_min_max.ymin >= context->data_min_max.ymax) )
       {
-      ErrorDialog(error_str[0]);
+      g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
       longjmp (context->finish, 1);;
       }
 
@@ -76,7 +75,7 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
                strcmp(&context->plot_types[(iplot-1)*10], "color")   == 0) &&
               context->data_min_max.zmin >= context->data_min_max.zmax )
             {
-            ErrorDialog(error_str[0]);
+            g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
             longjmp (context->finish, 1);;
             }
       }
@@ -86,7 +85,7 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
          context->data_min_max.ymin >= context->data_min_max.ymax ||
          context->data_min_max.zmin >= context->data_min_max.zmax) )
       {
-      ErrorDialog(error_str[0]);
+      g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
       longjmp (context->finish, 1);;
       }
 

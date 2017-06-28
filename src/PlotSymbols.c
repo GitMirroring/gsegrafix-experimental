@@ -26,7 +26,6 @@
 
 #include "PlotSymbols.h"
 #include "Misc.h"
-#include "Dialogs.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -278,7 +277,7 @@ void PlotSymbols (struct gse_ctx *context)
             if ( sscanf(&context->line[13], " %lf %lf",
                         &symbol_coords[0], &symbol_coords[1]) != 2 )
                {
-               ErrorDialog(error_str[0]);
+               g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                longjmp (context->finish, 1);
                }
             }
@@ -288,7 +287,7 @@ void PlotSymbols (struct gse_ctx *context)
             if ( sscanf(&context->line[13], " %lf %lf %lf",
                         &symbol_coords[0], &symbol_coords[1], &symbol_coords[2]) != 3 )
                {
-               ErrorDialog(error_str[0]);
+               g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                longjmp (context->finish, 1);
                }
             }
@@ -322,7 +321,7 @@ void PlotSymbols (struct gse_ctx *context)
                   {
                   if ( (pchar = strchr(color_string, color_char)) == NULL )
                      {
-                     ErrorDialog(error_str[1]);
+                     g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
                      longjmp (context->finish, 1);
                      }
 
@@ -336,14 +335,14 @@ void PlotSymbols (struct gse_ctx *context)
 
                 else
                   {
-                  ErrorDialog(error_str[2]);
+                  g_set_error_literal (&context->err, context->domain, 0, error_str[2]);
                   longjmp (context->finish, 1);
                   }
 
                /* Check symbol type */
                if ( (pchar = strchr("cCtTsSiIpPhH+xra", symbol_char)) == NULL )
                   {
-                  ErrorDialog(error_str[3]);
+                  g_set_error_literal (&context->err, context->domain, 0, error_str[3]);
                   longjmp (context->finish, 1);
                   }
                }
