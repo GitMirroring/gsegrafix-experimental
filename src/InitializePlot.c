@@ -145,7 +145,7 @@ void InitializePlot (struct gse_ctx *context)
       FileRead3d();
 
       /* Find minimum and maximum values of plot data */
-      DataMinMax3d();
+      DataMinMax3d(context);
 
       /* Adjust axes */
       AxisLimits(context, 1);

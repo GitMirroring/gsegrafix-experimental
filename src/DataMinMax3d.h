@@ -1,2 +1,3 @@
-void     DataMinMax3d ( void );
+struct gse_ctx;
+void     DataMinMax3d (struct gse_ctx *);
 
