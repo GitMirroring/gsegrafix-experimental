@@ -63,23 +63,23 @@ void InitializeVariables ( void )
 
 
    /* Define function arrays */
-   symbol_func1[0]  = DrawCircle;
-   symbol_func1[1]  = DrawCircle;
-   symbol_func1[2]  = DrawTriangle;
-   symbol_func1[3]  = DrawTriangle;
-   symbol_func1[4]  = DrawSquare;
-   symbol_func1[5]  = DrawSquare;
-   symbol_func1[6]  = DrawDiamond;
-   symbol_func1[7]  = DrawDiamond;
-   symbol_func1[8]  = DrawPentagon;
-   symbol_func1[9]  = DrawPentagon;
-   symbol_func1[10] = DrawHexagon;
-   symbol_func1[11] = DrawHexagon;
+   gse_context.symbol_func1[0]  = DrawCircle;
+   gse_context.symbol_func1[1]  = DrawCircle;
+   gse_context.symbol_func1[2]  = DrawTriangle;
+   gse_context.symbol_func1[3]  = DrawTriangle;
+   gse_context.symbol_func1[4]  = DrawSquare;
+   gse_context.symbol_func1[5]  = DrawSquare;
+   gse_context.symbol_func1[6]  = DrawDiamond;
+   gse_context.symbol_func1[7]  = DrawDiamond;
+   gse_context.symbol_func1[8]  = DrawPentagon;
+   gse_context.symbol_func1[9]  = DrawPentagon;
+   gse_context.symbol_func1[10] = DrawHexagon;
+   gse_context.symbol_func1[11] = DrawHexagon;
 
-   symbol_func2[0] = DrawPlus;
-   symbol_func2[1] = DrawX;
-   symbol_func2[2] = DrawStar;
-   symbol_func2[3] = DrawAsterisk;
+   gse_context.symbol_func2[0] = DrawPlus;
+   gse_context.symbol_func2[1] = DrawX;
+   gse_context.symbol_func2[2] = DrawStar;
+   gse_context.symbol_func2[3] = DrawAsterisk;
 
 
    /* Get screen size */

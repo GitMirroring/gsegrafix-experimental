@@ -385,7 +385,7 @@ void DrawLegend (struct gse_ctx *context)
                {
                x = xanchor_symbol + 10.0 + (i-1)*20.0;
                y = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-               symbol_func1[ifunc](&gse_context, x, y, context->fill_colors_rgba[iplot-1], context->outline_colors_rgba[iplot-1],
+               gse_context.symbol_func1[ifunc](&gse_context, x, y, context->fill_colors_rgba[iplot-1], context->outline_colors_rgba[iplot-1],
                                    context->stylesizes[iplot-1]);
                }
             }
@@ -399,7 +399,7 @@ void DrawLegend (struct gse_ctx *context)
                {
                x = xanchor_symbol + 10.0 + (i-1)*20.0;
                y = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-               symbol_func2[ifunc](&gse_context, x, y, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
+               gse_context.symbol_func2[ifunc](&gse_context, x, y, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
                }
             }
 

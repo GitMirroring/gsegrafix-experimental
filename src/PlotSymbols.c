@@ -401,16 +401,16 @@ void PlotSymbols (struct gse_ctx *context)
             {
             ifunc = pchar - symbol_string1;
             if ( isupper(*pchar) == 0 )
-	      symbol_func1[ifunc](context, x, y, context->color_rgba[3], symbol_color, symbol_size);
+	      context->symbol_func1[ifunc](context, x, y, context->color_rgba[3], symbol_color, symbol_size);
             else
-	      symbol_func1[ifunc](context, x, y, symbol_color, symbol_color, symbol_size);
+	      context->symbol_func1[ifunc](context, x, y, symbol_color, symbol_color, symbol_size);
             }
 
          /* Draw symbols in symbol_string2 ("+xra") */
          else if ( (pchar = strchr(symbol_string2, symbol_char)) != NULL )
             {
             ifunc = pchar - symbol_string2;
-            symbol_func2[ifunc](context, x, y, symbol_color, symbol_size);
+            context->symbol_func2[ifunc](context, x, y, symbol_color, symbol_size);
             }
          }
 

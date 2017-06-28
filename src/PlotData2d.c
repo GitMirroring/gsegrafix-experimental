@@ -213,7 +213,7 @@ void PlotData2d (struct gse_ctx *context)
                   {
                   x = x1_box + (context->xdata[index+i-1] - xmin)*xscale;
                   y = y2_box - (context->ydata[index+i-1] - ymin)*yscale;
-                  symbol_func1[ifunc](context, x, y, context->fill_colors_rgba[iplot-1], context->outline_colors_rgba[iplot-1],
+                  context->symbol_func1[ifunc](context, x, y, context->fill_colors_rgba[iplot-1], context->outline_colors_rgba[iplot-1],
                                       context->stylesizes[iplot-1]);
                   }
             }
@@ -229,7 +229,7 @@ void PlotData2d (struct gse_ctx *context)
                   {
                   x = x1_box + (context->xdata[index+i-1] - xmin)*xscale;
                   y = y2_box - (context->ydata[index+i-1] - ymin)*yscale;
-                  symbol_func2[ifunc](context, x, y, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
+                  context->symbol_func2[ifunc](context, x, y, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
                   }
             }
 

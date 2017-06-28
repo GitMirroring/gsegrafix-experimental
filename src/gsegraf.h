@@ -194,13 +194,15 @@ double font_size_date_time,
     *pixbuf_ylabel,
     *pixbuf_zlabel,
     *pixbuf_title;
+
+
+  void     ( *symbol_func1[12] ) (struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba,
+                                 unsigned int size );
+  
+  void     ( *symbol_func2[4] ) (struct gse_ctx *, double x, double y, guint32 fill_color_rgba, unsigned int size );
 };
 
 
-void     ( *symbol_func1[12] ) (struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba,
-                                 unsigned int size );
-
-void     ( *symbol_func2[4] ) (struct gse_ctx *, double x, double y, guint32 fill_color_rgba, unsigned int size );
 
 extern struct gse_ctx gse_context;
 
