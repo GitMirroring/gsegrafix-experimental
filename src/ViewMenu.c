@@ -374,7 +374,7 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
          /* Draw plot */
          AxisLimits(context, 0);
          DrawBackgroundImage(context);
-         PolarPlot();
+         PolarPlot(context);
          DrawLegend();
          DrawText();
          DrawImage();

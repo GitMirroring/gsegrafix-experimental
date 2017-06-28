@@ -94,7 +94,7 @@ DrawGraph (struct gse_ctx *context)
       {
       /* Draw Plot */
       DrawBackgroundImage(context);
-      PolarPlot();
+      PolarPlot(context);
       DrawLegend();
       DrawText();
       DrawImage();

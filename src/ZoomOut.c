@@ -115,7 +115,7 @@ void ZoomOut (struct gse_ctx *context)
 
       /* Draw plot */
       DrawBackgroundImage(context);
-      PolarPlot();
+      PolarPlot(context);
       DrawLegend();
       DrawText();
       DrawImage();
