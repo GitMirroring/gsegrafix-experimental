@@ -222,7 +222,7 @@ void DrawText ( void )
                   plot_coords[0] = xtext;
                   plot_coords[1] = ytext;
                   }
-               GetWindowCoords(plot_coords, window_coords);
+               GetWindowCoords(&gse_context, plot_coords, window_coords);
                xanchor = window_coords[0];
                yanchor = window_coords[1];
                }
