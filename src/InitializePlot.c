@@ -46,7 +46,7 @@
 #include "gsegraf.h"
 
 
-void InitializePlot ( void )
+void InitializePlot (struct gse_ctx *context)
    {
    /* Declare variables */
    double window_width, window_height, max_dimension;
@@ -65,81 +65,81 @@ void InitializePlot ( void )
 
 
    /* Set axis_type flags */
-   gse_context.flag_linear = 0;
-   gse_context.flag_logx = 0;
-   gse_context.flag_logy = 0;
-   gse_context.flag_loglog = 0;
-   gse_context.flag_polar = 0;
-   gse_context.flag_3d = 0;
-   gse_context.flag_2d = 0;
-   gse_context.flag_2d_rect = 0;
-   if ( strcmp(gse_context.p_plot_param->axis_type, "linear") == 0 )
-      gse_context.flag_linear = 1;
-   else if ( strcmp(gse_context.p_plot_param->axis_type, "semilogx") == 0 )
-      gse_context.flag_logx = 1;
-   else if ( strcmp(gse_context.p_plot_param->axis_type, "semilogy") == 0 )
-      gse_context.flag_logy = 1;
-   else if ( strcmp(gse_context.p_plot_param->axis_type, "loglog") == 0 )
-      gse_context.flag_loglog = 1;
-   else if ( strcmp(gse_context.p_plot_param->axis_type, "polar") == 0 )
-      gse_context.flag_polar = 1;
-   else if ( strcmp(gse_context.p_plot_param->axis_type, "3d") == 0 )
-      gse_context.flag_3d = 1;
+   context->flag_linear = 0;
+   context->flag_logx = 0;
+   context->flag_logy = 0;
+   context->flag_loglog = 0;
+   context->flag_polar = 0;
+   context->flag_3d = 0;
+   context->flag_2d = 0;
+   context->flag_2d_rect = 0;
+   if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 )
+      context->flag_linear = 1;
+   else if ( strcmp(context->p_plot_param->axis_type, "semilogx") == 0 )
+      context->flag_logx = 1;
+   else if ( strcmp(context->p_plot_param->axis_type, "semilogy") == 0 )
+      context->flag_logy = 1;
+   else if ( strcmp(context->p_plot_param->axis_type, "loglog") == 0 )
+      context->flag_loglog = 1;
+   else if ( strcmp(context->p_plot_param->axis_type, "polar") == 0 )
+      context->flag_polar = 1;
+   else if ( strcmp(context->p_plot_param->axis_type, "3d") == 0 )
+      context->flag_3d = 1;
 
-   if ( gse_context.flag_linear == 1 ||
-        gse_context.flag_logx   == 1 ||
-        gse_context.flag_logy   == 1 ||
-        gse_context.flag_loglog == 1 ||
-        gse_context.flag_polar  == 1 )
-      gse_context.flag_2d = 1;
+   if ( context->flag_linear == 1 ||
+        context->flag_logx   == 1 ||
+        context->flag_logy   == 1 ||
+        context->flag_loglog == 1 ||
+        context->flag_polar  == 1 )
+      context->flag_2d = 1;
 
-   if ( gse_context.flag_linear == 1 ||
-        gse_context.flag_logx   == 1 ||
-        gse_context.flag_logy   == 1 ||
-        gse_context.flag_loglog == 1 )
-      gse_context.flag_2d_rect = 1;
+   if ( context->flag_linear == 1 ||
+        context->flag_logx   == 1 ||
+        context->flag_logy   == 1 ||
+        context->flag_loglog == 1 )
+      context->flag_2d_rect = 1;
 
 
    /* Calculate tick-mark and dashed-line variables */
-   window_width  = gse_context.p_window_data->width;
-   window_height = gse_context.p_window_data->height;
+   window_width  = context->p_window_data->width;
+   window_height = context->p_window_data->height;
    if ( window_width >= window_height )
       max_dimension = window_width;
    else
       max_dimension = window_height;
-   gse_context.tick_major = (8.0/768.0)*max_dimension;
-   gse_context.tick_minor = 0.5*gse_context.tick_major;
-   gse_context.dash = gse_context.tick_major;
-   gse_context.space_dash = 0.5*gse_context.dash;
-   gse_context.space_dot = gse_context.space_dash - 1.0;
+   context->tick_major = (8.0/768.0)*max_dimension;
+   context->tick_minor = 0.5*context->tick_major;
+   context->dash = context->tick_major;
+   context->space_dash = 0.5*context->dash;
+   context->space_dot = context->space_dash - 1.0;
 
 
    /* Analyze plot data */
-   if ( gse_context.flag_2d_rect == 1 )
+   if ( context->flag_2d_rect == 1 )
       {
       /* Read plot data files */
       FileRead();
 
       /* Find minimum and maximum values of plot data */
-      DataMinMax(&gse_context);
+      DataMinMax(context);
 
       /* Calculate axes */
-      AxisLimits(&gse_context, 1);
+      AxisLimits(context, 1);
       }
 
-   else if ( gse_context.flag_polar == 1 )
+   else if ( context->flag_polar == 1 )
       {
       /* Read plot data files */
       FileRead();
 
       /* Find minimum and maximum values of plot data */
-      DataMinMax(&gse_context);
+      DataMinMax(context);
 
       /* Adjust axes */
-      AxisLimits(&gse_context, 1);
+      AxisLimits(context, 1);
       }
 
-   else if ( gse_context.flag_3d == 1 )
+   else if ( context->flag_3d == 1 )
       {
       /* Read plot data file */
       FileRead3d();
@@ -148,7 +148,7 @@ void InitializePlot ( void )
       DataMinMax3d();
 
       /* Adjust axes */
-      AxisLimits(&gse_context, 1);
+      AxisLimits(context, 1);
       }
 
    return;

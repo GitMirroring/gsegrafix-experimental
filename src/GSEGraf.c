@@ -119,7 +119,7 @@ int main ( int argc, char *argv[] )
 
 
    /* Initialize plot */
-   InitializePlot();
+   InitializePlot(&gse_context);
    gse_user_interface.flag = 1;   /* flag used by EventHandler and GetAxisLabelPixbufs */
 
 

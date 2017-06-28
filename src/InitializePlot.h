@@ -1,4 +1,4 @@
-/* InitializePlot.c */
-void     InitializePlot ( void );
+struct gse_ctx;
+void     InitializePlot (struct gse_ctx *);
 
 
