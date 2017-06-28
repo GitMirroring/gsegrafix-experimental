@@ -229,7 +229,7 @@ void Histogram ( int iplot, int ihist )
             points->coords[1] = y1;
             points->coords[2] = points->coords[0];
             points->coords[3] = y2;
-            DrawLine(points, gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1]);
+            DrawLine(&gse_context, points, gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1]);
             }
          }
       }

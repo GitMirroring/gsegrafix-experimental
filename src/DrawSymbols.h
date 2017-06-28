@@ -1,8 +1,9 @@
 #include <glib.h>
 #include <gnome.h>
 
+struct gse_ctx;
 /* DrawSymbols.c */
-void     DrawLine ( GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int line_width );
+void     DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int line_width );
 void     DrawDashedLine ( GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int line_width );
 void     DrawDottedLine ( GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int size );
 void     DrawCircle ( double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, unsigned int size );

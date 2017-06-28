@@ -59,7 +59,7 @@ void DrawGrid (struct gse_ctx *context, char *axis_type,
          points->coords[2] = x21_screen + (tick_values[i-1] - axis_min)*xscale;
          points->coords[3] = y21_screen + (tick_values[i-1] - axis_min)*yscale;
          if ( context->gridchar1 == 'l' )
-            DrawLine(points, context->gridcolor, 1);
+	   DrawLine(context, points, context->gridcolor, 1);
          else if ( context->gridchar1 == 'd' )
             DrawDashedLine(points, context->gridcolor, 1);
          else if ( context->gridchar1 == '.' )
@@ -86,7 +86,7 @@ void DrawGrid (struct gse_ctx *context, char *axis_type,
          points->coords[2] = x21_screen + (i - 1)*xscale;
          points->coords[3] = y21_screen + (i - 1)*yscale;
          if ( context->gridchar1 == 'l' )
-            DrawLine(points, context->gridcolor, 1);
+	   DrawLine(context, points, context->gridcolor, 1);
          else if ( context->gridchar1 == 'd' )
             DrawDashedLine(points, context->gridcolor, 1);
          else if ( context->gridchar1 == '.' )

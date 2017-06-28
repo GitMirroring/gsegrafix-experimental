@@ -345,7 +345,7 @@ void DrawLegend ( void )
             points->coords[1] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
             points->coords[2] = xanchor_symbol + 60.0;
             points->coords[3] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-            DrawLine(points, gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1]);
+            DrawLine(&gse_context, points, gse_context.fill_colors_rgba[iplot-1], gse_context.stylesizes[iplot-1]);
             gnome_canvas_points_unref(points);
             }
 

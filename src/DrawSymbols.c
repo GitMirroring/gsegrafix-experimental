@@ -51,7 +51,7 @@
 #include "gsegraf.h"
 
 
-void DrawLine ( GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int line_width )
+void DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int line_width )
    {
    /* Declare variables */
    GnomeCanvasItem *line;
@@ -63,7 +63,7 @@ void DrawLine ( GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int
 
 
    /* Draw line */
-   line = gnome_canvas_item_new(gse_context.group,
+   line = gnome_canvas_item_new(context->group,
                                 GNOME_TYPE_CANVAS_LINE,
                                 "points", points,
                                 "fill_color_rgba", fill_color_rgba,
