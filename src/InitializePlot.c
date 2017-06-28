@@ -124,7 +124,7 @@ void InitializePlot ( void )
       DataMinMax();
 
       /* Calculate axes */
-      AxisLimits(1);
+      AxisLimits(&gse_context, 1);
       }
 
    else if ( gse_context.flag_polar == 1 )
@@ -136,7 +136,7 @@ void InitializePlot ( void )
       DataMinMax();
 
       /* Adjust axes */
-      AxisLimits(1);
+      AxisLimits(&gse_context, 1);
       }
 
    else if ( gse_context.flag_3d == 1 )
@@ -148,7 +148,7 @@ void InitializePlot ( void )
       DataMinMax3d();
 
       /* Adjust axes */
-      AxisLimits(1);
+      AxisLimits(&gse_context, 1);
       }
 
    return;

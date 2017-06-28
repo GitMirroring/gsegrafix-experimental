@@ -335,7 +335,7 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
          context->p_plot_param->axis_limits[5] = zmax;
 
          /* Draw plot */
-         AxisLimits(0);
+         AxisLimits(context, 0);
          if ( strcmp(context->p_plot_param->axis_type, "linear") == 0 &&
               strcmp(context->p_plot_param->axis_scale, "equal") == 0 )
 	   AxesEqual(context, 0);
@@ -372,7 +372,7 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
          context->p_plot_param->axis_limits[3] = ymax;
 
          /* Draw plot */
-         AxisLimits(0);
+         AxisLimits(context, 0);
          DrawBackgroundImage(context);
          PolarPlot();
          DrawLegend();
@@ -394,7 +394,7 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
          context->p_plot_param->axis_limits[5] = zmax;
 
          /* Draw plot */
-         AxisLimits(0);
+         AxisLimits(context, 0);
          Initialize3d();
          DrawGrid3d();
          DrawTickMarks3d();

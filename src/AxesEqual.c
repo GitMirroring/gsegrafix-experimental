@@ -86,7 +86,7 @@ void AxesEqual (struct gse_ctx *context, int flag_ref )
       context->axis_limits[1] = 1;
       context->p_plot_param->axis_limits[0] = x1;
       context->p_plot_param->axis_limits[1] = x2;
-      AxisLimits(0);
+      AxisLimits(context, 0);
       nx = context->p_ticklabels->nxvalues;
       xmin = context->p_ticklabels->xvalues[0];
       xmax = context->p_ticklabels->xvalues[nx-1];
@@ -106,7 +106,7 @@ void AxesEqual (struct gse_ctx *context, int flag_ref )
 
 
    /* Calculate new tick-mark label values */
-   AxisLimits(flag_ref);
+   AxisLimits(context,flag_ref);
 
    return;
    }

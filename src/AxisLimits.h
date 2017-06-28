@@ -1,1 +1,2 @@
-void     AxisLimits ( int flag_ref );
+struct gse_ctx;
+void AxisLimits (struct gse_ctx *context, int flag_ref );
