@@ -478,7 +478,7 @@ extern GtkWidget *save_as_menu_item,
                  *help_menu_item,
                  *about_menu_item;
 
-static int ncolor_plots, ncontour_plots;
+static int ncontour_plots;
 
 
 void
