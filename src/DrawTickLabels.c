@@ -68,6 +68,7 @@ double DrawTickLabels (struct gse_ctx *context, char *axis_type,
          else
             snprintf(string, sizeof(string), "%g", tick_values[i-1]);
 
+#if GNOME_BACKEND	 
          text = gnome_canvas_item_new(context->group,
                                       GNOME_TYPE_CANVAS_TEXT,
                                       "text", string,
@@ -77,9 +78,9 @@ double DrawTickLabels (struct gse_ctx *context, char *axis_type,
                                       "font-desc", context->font_tick_labels,
                                       "fill_color_rgba", context->canvas_fg_color,
                                       NULL);
-
          gnome_canvas_item_get_bounds(text, &x1, &y1, &x2, &y2);
-	 
+#endif
+	 if (1)
 	 {
 	   PangoLayout *layout;
 	   /* Create a PangoLayout, set the font and text */
@@ -91,10 +92,16 @@ double DrawTickLabels (struct gse_ctx *context, char *axis_type,
 	   pango_layout_set_font_description (layout, context->font_tick_labels);
 	   cairo_move_to (context->cr, xtick + xoffset, ytick + yoffset);
 	   pango_cairo_show_layout (context->cr, layout);
+
+	   PangoRectangle rect;
+	   pango_layout_get_extents (layout, NULL, &rect);
+	   x1 = rect.x;
+	   y1 = rect.y;
+	   x2 = rect.x + rect.width;
+	   y2 = rect.y + rect.height;
+	   
 	   g_object_unref (layout);
 	 }
-
-	 
 
          if ( x2 - x1 > width_tick_labels )
             width_tick_labels = x2 - x1;
