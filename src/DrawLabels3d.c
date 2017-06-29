@@ -29,6 +29,7 @@
 #include <string.h>
 #include "gsegraf.h"
 
+#include "gse-cairo.h"
 
 void DrawLabels3d (struct gse_ctx *context)
    {
@@ -97,12 +98,7 @@ void DrawLabels3d (struct gse_ctx *context)
             points->coords[3] = origin[2] - axis3[2];
             }
 
-         gnome_canvas_item_new(context->group,
-                               GNOME_TYPE_CANVAS_LINE,
-                               "points", points,
-                               "fill_color_rgba", context->canvas_fg_color,
-                               "width_pixels", 2,
-                               NULL);
+	 gse_cairo_render_line (context->cr, points, 2, 2, context->canvas_fg_color);
          }
 
       gnome_canvas_points_unref(points);
@@ -159,15 +155,10 @@ void DrawLabels3d (struct gse_ctx *context)
       y = y0 + (8.0 + context->width_axis1_tick_labels + 8.0)*fabs(sin(angle2))*sin(phi)*sin(theta)
              + (8.0 + context->font_size_tick_labels + 8.0)*sin(phi)*cos(theta);
                       
-      gnome_canvas_item_new(context->group,
-                            GNOME_TYPE_CANVAS_TEXT,
-                            "text", label,
-                            "x", x,
-                            "y", y,
-                            "anchor", GTK_ANCHOR_NORTH_WEST,
-                            "font-desc", context->font_axis_labels,
-                            "fill_color_rgba", context->canvas_fg_color,
-                            NULL);
+      gse_cairo_render_text (context->cr, label, x, y,
+			     GTK_ANCHOR_NORTH_WEST,
+			     context->canvas_fg_color,
+			     context->font_axis_labels);
       }
 
 
@@ -192,15 +183,10 @@ void DrawLabels3d (struct gse_ctx *context)
       y = y0 + (8.0 + context->width_axis2_tick_labels + 8.0)*fabs(sin(angle1))*cos(phi)*sin(theta)
              + (8.0 + context->font_size_tick_labels + 8.0)*cos(phi)*cos(theta);
 
-      gnome_canvas_item_new(context->group,
-                            GNOME_TYPE_CANVAS_TEXT,
-                            "text", label,
-                            "x", x,
-                            "y", y,
-                            "anchor", GTK_ANCHOR_NORTH_EAST,
-                            "font-desc", context->font_axis_labels,
-                            "fill_color_rgba", context->canvas_fg_color,
-                            NULL);
+      gse_cairo_render_text (context->cr, label, x, y,
+			     GTK_ANCHOR_NORTH_EAST,
+			     context->canvas_fg_color,
+			     context->font_axis_labels);
       }
 
 
@@ -229,15 +215,12 @@ void DrawLabels3d (struct gse_ctx *context)
       {
       x = origin[1] + (axis1[1] + axis2[1])/2.0;
       y = origin[2] - axis3[2] - 8.0;
-      gnome_canvas_item_new(context->group,
-                            GNOME_TYPE_CANVAS_TEXT,
-                            "text", context->title,
-                            "x", x,
-                            "y", y,
-                            "anchor", GTK_ANCHOR_SOUTH,
-                            "font-desc", context->font_title,
-                            "fill_color_rgba", context->canvas_fg_color,
-                            NULL);
+
+
+      gse_cairo_render_text (context->cr, context->title, x, y,
+			     GTK_ANCHOR_SOUTH,
+			     context->canvas_fg_color,
+			     context->font_title);
       }
 
    return;
