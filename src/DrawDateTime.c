@@ -95,19 +95,6 @@ void DrawDateTime (struct gse_ctx *context)
       longjmp (context->finish, 1);
       }
 
-#if GNOME_BACKEND
-   /* Draw text */
-   text = gnome_canvas_item_new(context->group,
-                                GNOME_TYPE_CANVAS_TEXT,
-                                "text", context->date_time,
-                                "x", xposition,
-                                "y", yposition,
-                                "anchor", anchor,
-                                "font-desc", context->font_date_time,
-                                "fill_color_rgba", context->canvas_fg_color,
-                                NULL);
-#endif
-
    gse_cairo_render_text (context->cr, context->date_time,
 			  xposition, yposition,
 			  anchor,

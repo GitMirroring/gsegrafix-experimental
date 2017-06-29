@@ -68,18 +68,6 @@ double DrawTickLabels (struct gse_ctx *context, char *axis_type,
          else
             snprintf(string, sizeof(string), "%g", tick_values[i-1]);
 
-#if GNOME_BACKEND
-         text = gnome_canvas_item_new(context->group,
-                                      GNOME_TYPE_CANVAS_TEXT,
-                                      "text", string,
-                                      "x", xtick + xoffset,
-                                      "y", ytick + yoffset,
-                                      "anchor", anchor,
-                                      "font-desc", context->font_tick_labels,
-                                      "fill_color_rgba", context->canvas_fg_color,
-                                      NULL);
-         gnome_canvas_item_get_bounds(text, &x1, &y1, &x2, &y2);
-#endif
 	 gse_cairo_render_text_with_extents (context->cr,
 					     string,
 					     xtick + xoffset,

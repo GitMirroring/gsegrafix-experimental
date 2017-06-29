@@ -62,20 +62,8 @@ void DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, int n_points,
    if ( line_width == 0 )
       return;
 
-#if GNOME_BACKEND     
-   /* Declare variables */
-   GnomeCanvasItem *line;
-
-
-   /* Draw line */
-   line = gnome_canvas_item_new(context->group,
-                                GNOME_TYPE_CANVAS_LINE,
-                                "points", points,
-                                "fill_color_rgba", fill_color_rgba,
-                                "width_pixels", line_width,
-                                NULL);
-#endif
-   gse_cairo_render_line (context->cr, points, n_points, line_width, fill_color_rgba);
+   gse_cairo_render_line (context->cr, points, n_points, line_width,
+			  fill_color_rgba);
    }
 
 
