@@ -115,7 +115,7 @@ void DrawLegend (struct gse_ctx *context)
    /* Read legend lines */
    fseek(fptr, file_position_1, SEEK_SET);
    legend_str = xmalloc(nchar);
-   memset(legend_str, 0, sizeof(legend_str));
+   memset(legend_str, 0, nchar);
    index = 0;
    for ( i=1; i<= nlines; i++ )
       {

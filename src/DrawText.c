@@ -93,7 +93,7 @@ DrawText (struct gse_ctx *context)
          fseek(fptr, file_position_1, SEEK_SET);
          text_str = NULL;
          text_str = xmalloc(nchar);
-         memset(text_str, 0, sizeof(text_str));
+         memset(text_str, 0, nchar);
          index = 0;
          for ( i=1; i<= nlines; i++ )
             {
