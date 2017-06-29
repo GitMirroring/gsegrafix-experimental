@@ -96,12 +96,35 @@ void DrawTickMarks (struct gse_ctx *context, char *axis_type, int minor_ticks_fl
             points->coords[3] = points->coords[3] - 0.5*context->tick_major*sin(tick_angle);
             }
 
+#if GNOME_BACKEND	 
          line = gnome_canvas_item_new(context->group,
                                       GNOME_TYPE_CANVAS_LINE,
                                       "points", points,
                                       "fill_color_rgba", context->canvas_fg_color,
                                       "width_pixels", 1,
                                       NULL);
+#endif
+	 if (1)
+	   {
+	     cairo_new_path (context->cr);
+	     cairo_set_line_width (context->cr, 1);
+	  
+	     cairo_set_source_rgba (context->cr,
+				    ((context->canvas_fg_color >> 24) &0xFF) / (double) 0xFF,
+				    ((context->canvas_fg_color >> 16) &0xFF) / (double) 0xFF,
+				    ((context->canvas_fg_color >> 8) & 0xFF) / (double) 0xFF,
+				    ((context->canvas_fg_color >> 0) & 0xFF) / (double) 0xFF);
+
+	     int x;
+	     for (x = 0; x < 2; ++x)
+	       {
+		 cairo_line_to (context->cr,
+				points->coords[x * 2],
+				points->coords[x * 2 + 1]);
+      
+	       }
+	     cairo_stroke (context->cr);
+	   }
          }
 
       /* Draw minor tick marks */
@@ -127,12 +150,36 @@ void DrawTickMarks (struct gse_ctx *context, char *axis_type, int minor_ticks_fl
                   points->coords[3] = points->coords[3] - 0.5*context->tick_minor*sin(tick_angle);
                   }
 
+#if GNOME_BACKEND	       
                line = gnome_canvas_item_new(context->group,
                                             GNOME_TYPE_CANVAS_LINE,
                                             "points", points,
                                             "fill_color_rgba", context->canvas_fg_color,
                                             "width_pixels", 1,
                                             NULL);
+#endif
+	 if (1)
+	   {
+	     cairo_new_path (context->cr);
+	     cairo_set_line_width (context->cr, 1);
+	  
+	     cairo_set_source_rgba (context->cr,
+				    ((context->canvas_fg_color >> 24) &0xFF) / (double) 0xFF,
+				    ((context->canvas_fg_color >> 16) &0xFF) / (double) 0xFF,
+				    ((context->canvas_fg_color >> 8) & 0xFF) / (double) 0xFF,
+				    ((context->canvas_fg_color >> 0) & 0xFF) / (double) 0xFF);
+
+	     int x;
+	     for (x = 0; x < 2; ++x)
+	       {
+		 cairo_line_to (context->cr,
+				points->coords[x * 2],
+				points->coords[x * 2 + 1]);
+      
+	       }
+	     cairo_stroke (context->cr);
+	   }
+	       
                }
             }
          }

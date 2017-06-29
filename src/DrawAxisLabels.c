@@ -45,6 +45,8 @@ void DrawAxisLabels (struct gse_ctx *context)
 
    /* Draw plot box rectangle */
    if ( strcmp(context->plot_param.plot_box, "on") == 0 )
+     {
+#if GNOME_BACKEND       
       gnome_canvas_item_new(context->group,
                             GNOME_TYPE_CANVAS_RECT,
                             "x1", x1_box,
@@ -55,6 +57,32 @@ void DrawAxisLabels (struct gse_ctx *context)
                             "outline_color_rgba", context->canvas_fg_color,
                             "width_pixels", 2,
                             NULL);
+#endif
+      if (1)
+	{
+	  cairo_set_line_width (context->cr, 2);
+
+	  cairo_rectangle (context->cr,
+			   x1_box, y1_box,
+			   x2_box - x1_box, y2_box - y1_box);
+      
+	  cairo_set_source_rgba (context->cr,
+				 ((0xFFFFFF00 >> 24) &0xFF) / (double) 0xFF,
+				 ((0xFFFFFF00 >> 16) &0xFF) / (double) 0xFF,
+				 ((0xFFFFFF00 >> 8) & 0xFF) / (double) 0xFF,
+				 ((0xFFFFFF00 >> 0) & 0xFF) / (double) 0xFF);
+
+	  cairo_fill_preserve (context->cr);
+
+	  cairo_set_source_rgba (context->cr,
+				 ((context->canvas_fg_color >> 24) &0xFF) / (double) 0xFF,
+				 ((context->canvas_fg_color >> 16) &0xFF) / (double) 0xFF,
+				 ((context->canvas_fg_color >> 8) & 0xFF) / (double) 0xFF,
+				 ((context->canvas_fg_color >> 0) & 0xFF) / (double) 0xFF);
+  
+	  cairo_stroke (context->cr);
+	}	       
+     }
 
 
    /* Draw x-axis label */

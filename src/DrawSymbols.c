@@ -53,8 +53,10 @@
 #include <stdlib.h> // for free
 #include <string.h> // for strcmp
 
-void DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, int n_points, guint32 fill_color_rgba, unsigned int line_width )
+void DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, int n_points,
+	       guint32 fill_color_rgba, unsigned int line_width )
    {
+#if GNOME_BACKEND     
    /* Declare variables */
    GnomeCanvasItem *line;
 
@@ -71,6 +73,31 @@ void DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, int n_points,
                                 "fill_color_rgba", fill_color_rgba,
                                 "width_pixels", line_width,
                                 NULL);
+#endif
+
+   if (1)
+     {
+       int i;
+       cairo_new_path (context->cr);
+       cairo_set_line_width (context->cr, line_width);
+  
+       cairo_set_source_rgba (context->cr,
+			      ((fill_color_rgba >> 24) &0xFF) / (double) 0xFF,
+			      ((fill_color_rgba >> 16) &0xFF) / (double) 0xFF,
+			      ((fill_color_rgba >> 8) & 0xFF) / (double) 0xFF,
+			      ((fill_color_rgba >> 0) & 0xFF) / (double) 0xFF);
+
+
+       for (i = 0; i < n_points; ++i)
+	 {
+	   cairo_line_to (context->cr,
+			  points->coords[i * 2],
+			  points->coords[i * 2 + 1]);
+      
+	 }
+       cairo_stroke (context->cr);
+     }
+
    }
 
 
@@ -274,17 +301,17 @@ void DrawDottedLine (struct gse_ctx *context,  GnomeCanvasPoints *points, guint3
 void DrawCircle (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
                   guint32 outline_color_rgba, unsigned int size )
    {
-   /* Declare variables */
-   double r;
-   GnomeCanvasItem *circle;
-
-
    /* Draw circle */
    if ( size == 0 )
       return;
-   else
+
+   double r = 0.5*size;
+
+#if GNOME_BACKEND
+   
       {
-      r = 0.5*size;
+   GnomeCanvasItem *circle;
+   /* Declare variables */
 
       circle = gnome_canvas_item_new(context->group,
                                      GNOME_TYPE_CANVAS_ELLIPSE,
@@ -297,6 +324,29 @@ void DrawCircle (struct gse_ctx *context, double x, double y, guint32 fill_color
                                      "width_pixels", 1,
                                      NULL);
       }
+#endif
+
+      if (1)
+	{
+	  cairo_set_line_width (context->cr, 1.0);
+  	  cairo_arc (context->cr,  x, y, r, 0, 2 * M_PI);
+
+	  cairo_set_source_rgba (context->cr,
+				 ((fill_color_rgba >> 24) &0xFF) / (double) 0xFF,
+				 ((fill_color_rgba >> 16) &0xFF) / (double) 0xFF,
+				 ((fill_color_rgba >> 8) & 0xFF) / (double) 0xFF,
+				 ((fill_color_rgba >> 0) & 0xFF) / (double) 0xFF);
+
+	  cairo_fill_preserve (context->cr);
+
+	  cairo_set_source_rgba (context->cr,
+				 ((outline_color_rgba >> 24) &0xFF) / (double) 0xFF,
+				 ((outline_color_rgba >> 16) &0xFF) / (double) 0xFF,
+				 ((outline_color_rgba >> 8) & 0xFF) / (double) 0xFF,
+				 ((outline_color_rgba >> 0) & 0xFF) / (double) 0xFF);
+  
+	  cairo_stroke (context->cr);
+	}
    }
 
 
