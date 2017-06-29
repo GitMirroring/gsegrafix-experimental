@@ -108,3 +108,27 @@ gse_cairo_render_text (cairo_t *cr, const char *text, int x, int y,
 				      font_desc,
 				      0, 0, 0, 0);
 }
+
+
+#include <gnome.h>
+
+void
+gse_cairo_render_line (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
+		       gint linewidth,
+		       guint32 color)
+{
+  cairo_new_path (cr);
+  cairo_set_line_width (cr, linewidth);
+	  
+  gse_cairo_set_source_rgba (cr, color);
+	     
+  int x;
+  for (x = 0; x < n_points; ++x)
+    {
+      cairo_line_to (cr,
+		     points->coords[x * 2],
+		     points->coords[x * 2 + 1]);
+      
+    }
+  cairo_stroke (cr);
+}

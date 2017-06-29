@@ -107,23 +107,7 @@ void DrawTickMarks (struct gse_ctx *context, char *axis_type, int minor_ticks_fl
                                       "width_pixels", 1,
                                       NULL);
 #endif
-	 if (1)
-	   {
-	     cairo_new_path (context->cr);
-	     cairo_set_line_width (context->cr, 1);
-	  
-	     gse_cairo_set_source_rgba (context->cr, context->canvas_fg_color);
-	     
-	     int x;
-	     for (x = 0; x < 2; ++x)
-	       {
-		 cairo_line_to (context->cr,
-				points->coords[x * 2],
-				points->coords[x * 2 + 1]);
-      
-	       }
-	     cairo_stroke (context->cr);
-	   }
+	 gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
          }
 
       /* Draw minor tick marks */
@@ -157,24 +141,7 @@ void DrawTickMarks (struct gse_ctx *context, char *axis_type, int minor_ticks_fl
                                             "width_pixels", 1,
                                             NULL);
 #endif
-	 if (1)
-	   {
-	     cairo_new_path (context->cr);
-	     cairo_set_line_width (context->cr, 1);
-	  
-	     gse_cairo_set_source_rgba (context->cr, context->canvas_fg_color);
-
-	     int x;
-	     for (x = 0; x < 2; ++x)
-	       {
-		 cairo_line_to (context->cr,
-				points->coords[x * 2],
-				points->coords[x * 2 + 1]);
-      
-	       }
-	     cairo_stroke (context->cr);
-	   }
-	       
+	 gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
                }
             }
          }
@@ -208,25 +175,7 @@ void DrawTickMarks (struct gse_ctx *context, char *axis_type, int minor_ticks_fl
                                             "width_pixels", 1,
                                             NULL);
 #endif
-   if (1)
-     {
-       int i;
-       cairo_new_path (context->cr);
-       cairo_set_line_width (context->cr, 1);
-  
-       gse_cairo_set_source_rgba (context->cr, context->canvas_fg_color);
-
-       for (i = 0; i < 2; ++i)
-	 {
-	   cairo_line_to (context->cr,
-			  points->coords[i * 2],
-			  points->coords[i * 2 + 1]);
-      
-	 }
-       cairo_stroke (context->cr);
-     }
-
-	       
+	       gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
                }
             }
 
@@ -256,24 +205,7 @@ void DrawTickMarks (struct gse_ctx *context, char *axis_type, int minor_ticks_fl
                                             "width_pixels", 1,
                                             NULL);
 #endif
-	 if (1)
-	   {
-	     cairo_new_path (context->cr);
-	     cairo_set_line_width (context->cr, 1);
-	  
-	     gse_cairo_set_source_rgba (context->cr, context->canvas_fg_color);
-	     
-	     int x;
-	     for (x = 0; x < 2; ++x)
-	       {
-		 cairo_line_to (context->cr,
-				points->coords[x * 2],
-				points->coords[x * 2 + 1]);
-      
-	       }
-	     cairo_stroke (context->cr);
-	   }
-
+	 gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
                }
             }
          }

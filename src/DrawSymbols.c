@@ -58,14 +58,13 @@
 void DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, int n_points,
 	       guint32 fill_color_rgba, unsigned int line_width )
    {
-#if GNOME_BACKEND     
-   /* Declare variables */
-   GnomeCanvasItem *line;
-
-
    /* Check linewidth */
    if ( line_width == 0 )
       return;
+
+#if GNOME_BACKEND     
+   /* Declare variables */
+   GnomeCanvasItem *line;
 
 
    /* Draw line */
@@ -76,24 +75,7 @@ void DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, int n_points,
                                 "width_pixels", line_width,
                                 NULL);
 #endif
-
-   if (1)
-     {
-       int i;
-       cairo_new_path (context->cr);
-       cairo_set_line_width (context->cr, line_width);
-  
-       gse_cairo_set_source_rgba (context->cr, fill_color_rgba);
-
-       for (i = 0; i < n_points; ++i)
-	 {
-	   cairo_line_to (context->cr,
-			  points->coords[i * 2],
-			  points->coords[i * 2 + 1]);
-      
-	 }
-       cairo_stroke (context->cr);
-     }
+   gse_cairo_render_line (context->cr, points, n_points, line_width, fill_color_rgba);
    }
 
 
