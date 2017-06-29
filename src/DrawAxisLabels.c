@@ -66,19 +66,11 @@ void DrawAxisLabels (struct gse_ctx *context)
 			   x1_box, y1_box,
 			   x2_box - x1_box, y2_box - y1_box);
       
-	  cairo_set_source_rgba (context->cr,
-				 ((0xFFFFFF00 >> 24) &0xFF) / (double) 0xFF,
-				 ((0xFFFFFF00 >> 16) &0xFF) / (double) 0xFF,
-				 ((0xFFFFFF00 >> 8) & 0xFF) / (double) 0xFF,
-				 ((0xFFFFFF00 >> 0) & 0xFF) / (double) 0xFF);
+	  gse_cairo_set_source_rgba (context->cr, 0xFFFFFF00);
 
 	  cairo_fill_preserve (context->cr);
 
-	  cairo_set_source_rgba (context->cr,
-				 ((context->canvas_fg_color >> 24) &0xFF) / (double) 0xFF,
-				 ((context->canvas_fg_color >> 16) &0xFF) / (double) 0xFF,
-				 ((context->canvas_fg_color >> 8) & 0xFF) / (double) 0xFF,
-				 ((context->canvas_fg_color >> 0) & 0xFF) / (double) 0xFF);
+	  gse_cairo_set_source_rgba (context->cr, context->canvas_fg_color);
   
 	  cairo_stroke (context->cr);
 	}	       

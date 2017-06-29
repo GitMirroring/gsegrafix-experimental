@@ -29,6 +29,7 @@
 
 #include <math.h>
 #include "gsegraf.h"
+#include "gse-cairo.h"
 
 #include <string.h> 
 
@@ -84,12 +85,7 @@ double DrawTickLabels (struct gse_ctx *context, char *axis_type,
 	   /* Create a PangoLayout, set the font and text */
 	   layout = pango_cairo_create_layout (context->cr);
 
-	   cairo_set_source_rgba (context->cr,
-				 ((context->canvas_fg_color >> 24) &0xFF) / (double) 0xFF,
-				 ((context->canvas_fg_color >> 16) &0xFF) / (double) 0xFF,
-				 ((context->canvas_fg_color >> 8) & 0xFF) / (double) 0xFF,
-				 ((context->canvas_fg_color >> 0) & 0xFF) / (double) 0xFF);
-
+	   gse_cairo_set_source_rgba (context->cr, context->canvas_fg_color);
 	   
 	   pango_layout_set_text (layout, string, -1);
 	   pango_layout_set_font_description (layout, context->font_tick_labels);

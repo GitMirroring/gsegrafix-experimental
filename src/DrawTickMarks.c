@@ -109,12 +109,8 @@ void DrawTickMarks (struct gse_ctx *context, char *axis_type, int minor_ticks_fl
 	     cairo_new_path (context->cr);
 	     cairo_set_line_width (context->cr, 1);
 	  
-	     cairo_set_source_rgba (context->cr,
-				    ((context->canvas_fg_color >> 24) &0xFF) / (double) 0xFF,
-				    ((context->canvas_fg_color >> 16) &0xFF) / (double) 0xFF,
-				    ((context->canvas_fg_color >> 8) & 0xFF) / (double) 0xFF,
-				    ((context->canvas_fg_color >> 0) & 0xFF) / (double) 0xFF);
-
+	     gse_cairo_set_source_rgba (context->cr, context->canvas_fg_color);
+	     
 	     int x;
 	     for (x = 0; x < 2; ++x)
 	       {
@@ -163,11 +159,7 @@ void DrawTickMarks (struct gse_ctx *context, char *axis_type, int minor_ticks_fl
 	     cairo_new_path (context->cr);
 	     cairo_set_line_width (context->cr, 1);
 	  
-	     cairo_set_source_rgba (context->cr,
-				    ((context->canvas_fg_color >> 24) &0xFF) / (double) 0xFF,
-				    ((context->canvas_fg_color >> 16) &0xFF) / (double) 0xFF,
-				    ((context->canvas_fg_color >> 8) & 0xFF) / (double) 0xFF,
-				    ((context->canvas_fg_color >> 0) & 0xFF) / (double) 0xFF);
+	     gse_cairo_set_source_rgba (context->cr, context->canvas_fg_color);
 
 	     int x;
 	     for (x = 0; x < 2; ++x)

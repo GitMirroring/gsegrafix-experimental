@@ -142,6 +142,8 @@ ZoomIn.c \
 ZoomIn.h \
 ZoomOut.c \
 ZoomOut.h \
+gse-cairo.c \
+gse-cairo.h \
 gse-context.c \
 gse-context.h \
 gsegraf.h

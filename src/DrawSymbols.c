@@ -53,6 +53,8 @@
 #include <stdlib.h> // for free
 #include <string.h> // for strcmp
 
+#include "gse-cairo.h"
+
 void DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, int n_points,
 	       guint32 fill_color_rgba, unsigned int line_width )
    {
@@ -81,12 +83,7 @@ void DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, int n_points,
        cairo_new_path (context->cr);
        cairo_set_line_width (context->cr, line_width);
   
-       cairo_set_source_rgba (context->cr,
-			      ((fill_color_rgba >> 24) &0xFF) / (double) 0xFF,
-			      ((fill_color_rgba >> 16) &0xFF) / (double) 0xFF,
-			      ((fill_color_rgba >> 8) & 0xFF) / (double) 0xFF,
-			      ((fill_color_rgba >> 0) & 0xFF) / (double) 0xFF);
-
+       gse_cairo_set_source_rgba (context->cr, fill_color_rgba);
 
        for (i = 0; i < n_points; ++i)
 	 {
@@ -97,7 +94,6 @@ void DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, int n_points,
 	 }
        cairo_stroke (context->cr);
      }
-
    }
 
 
@@ -330,21 +326,9 @@ void DrawCircle (struct gse_ctx *context, double x, double y, guint32 fill_color
 	{
 	  cairo_set_line_width (context->cr, 1.0);
   	  cairo_arc (context->cr,  x, y, r, 0, 2 * M_PI);
-
-	  cairo_set_source_rgba (context->cr,
-				 ((fill_color_rgba >> 24) &0xFF) / (double) 0xFF,
-				 ((fill_color_rgba >> 16) &0xFF) / (double) 0xFF,
-				 ((fill_color_rgba >> 8) & 0xFF) / (double) 0xFF,
-				 ((fill_color_rgba >> 0) & 0xFF) / (double) 0xFF);
-
+	  gse_cairo_set_source_rgba (context->cr, fill_color_rgba);
 	  cairo_fill_preserve (context->cr);
-
-	  cairo_set_source_rgba (context->cr,
-				 ((outline_color_rgba >> 24) &0xFF) / (double) 0xFF,
-				 ((outline_color_rgba >> 16) &0xFF) / (double) 0xFF,
-				 ((outline_color_rgba >> 8) & 0xFF) / (double) 0xFF,
-				 ((outline_color_rgba >> 0) & 0xFF) / (double) 0xFF);
-  
+	  gse_cairo_set_source_rgba (context->cr, outline_color_rgba);
 	  cairo_stroke (context->cr);
 	}
    }
