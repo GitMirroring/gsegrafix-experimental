@@ -29,6 +29,7 @@
 #include <math.h>
 #include "gsegraf.h"
 
+#include <string.h>
 
 void
 DrawBackgroundImage (struct gse_ctx *context)

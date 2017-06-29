@@ -31,6 +31,7 @@
 #include <math.h>
 #include "gsegraf.h"
 
+#include <string.h>
 
 void PlotSymbols (struct gse_ctx *context)
    {

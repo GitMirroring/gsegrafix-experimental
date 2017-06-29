@@ -30,6 +30,8 @@
 #include <math.h>
 #include "gsegraf.h"
 
+#include <string.h> 
+
 
 void DrawTickLabelsLog (struct gse_ctx *context)
    {

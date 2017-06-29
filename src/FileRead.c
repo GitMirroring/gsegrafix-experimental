@@ -30,9 +30,11 @@
 
 #include "FileRead.h"
 #include "Misc.h"
-#include "Dialogs.h"
 #include <math.h>
 #include "gsegraf.h"
+
+#include <string.h> // for strlen
+#include <stdlib.h>
 
 static int      sort_compare_double ( const void *p1, const void *p2 );
 

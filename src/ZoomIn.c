@@ -47,6 +47,7 @@
 #include <math.h>
 #include "gsegraf.h"
 
+#include <string.h>
 
 void ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double x2_window, double y2_window )
    {

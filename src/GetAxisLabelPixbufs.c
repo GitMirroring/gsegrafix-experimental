@@ -30,6 +30,9 @@
 
 #include "gsegraf.h"
 
+#include <string.h>
+
+#include <stdlib.h> // system + free
 
 void
 GetAxisLabelPixbufs (struct gse_ctx *context)

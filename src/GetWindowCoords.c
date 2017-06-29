@@ -30,6 +30,7 @@
 #include <math.h>
 #include "gsegraf.h"
 
+#include <string.h>
 
 void
 GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_coords )

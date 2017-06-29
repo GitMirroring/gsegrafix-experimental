@@ -31,6 +31,8 @@
 #include <math.h>
 #include "gsegraf.h"
 
+#include <string.h> // for strcmp
+#include <stdlib.h> // for free
 
 void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex, int yindex, int zindex, int nx, int ny )
    {

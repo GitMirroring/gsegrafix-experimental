@@ -29,6 +29,8 @@
 #include <math.h>
 #include "gsegraf.h"
 
+#include <stdlib.h>  // for free
+
 
 void ColorPlot3d (struct gse_ctx *context, int iplot, int xindex, int yindex, int zindex, int nx, int ny )
    {

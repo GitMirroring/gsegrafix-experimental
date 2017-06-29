@@ -37,6 +37,7 @@
 #include <math.h>
 #include "gsegraf.h"
 
+#include <string.h>
 
 void DrawLines2d (struct gse_ctx *context, int npts, double *x, double *y, double xmin, double xmax,
                    double ymin, double ymax, double xscale, double yscale,

@@ -30,6 +30,8 @@
 #include <ctype.h>
 #include "gsegraf.h"
 
+#include <string.h>
+#include <stdlib.h> // for free
 
 void CheckParamData (struct gse_ctx *context)
    {

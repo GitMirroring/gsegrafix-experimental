@@ -48,6 +48,7 @@
 
 #include "gsegraf.h"
 
+#include <string.h>
 
 void ZoomOut (struct gse_ctx *context)
    {

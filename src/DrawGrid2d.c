@@ -30,6 +30,9 @@
 
 #include "gsegraf.h"
 
+#include <string.h> // for strcmp
+
+#include <math.h>
 
 void DrawGrid2d (struct gse_ctx *context)
    {

@@ -35,6 +35,9 @@
 
 #include "gsegraf.h"
 
+#include <string.h>
+#include <stdlib.h>
+
 static void
 background_legend (struct gse_ctx *context, char *legend_str, double height_lines, double x1, double y1 );
 

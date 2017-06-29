@@ -46,6 +46,7 @@
 #include <math.h>
 #include "gsegraf.h"
 
+#include <string.h>
 
 void InitializePlot (struct gse_ctx *context)
    {

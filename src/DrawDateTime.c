@@ -27,6 +27,7 @@
 #include "DrawDateTime.h"
 #include "gsegraf.h"
 
+#include <string.h> // for strcmp
 
 void DrawDateTime (struct gse_ctx *context)
    {

@@ -30,6 +30,7 @@
 #include <math.h>
 #include "gsegraf.h"
 
+#include <string.h> // for strcmp
 
 void DrawGridLog (struct gse_ctx *context)
    {

@@ -31,6 +31,7 @@
 #include <math.h>
 #include "gsegraf.h"
 
+#include <string.h> // for strcmp
 
 void AxesEqual (struct gse_ctx *context, int flag_ref )
    {

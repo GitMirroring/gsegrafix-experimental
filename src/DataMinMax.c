@@ -30,6 +30,7 @@
 #include <math.h>
 #include "gsegraf.h"
 
+#include <string.h> // for strncmp
 
 void DataMinMax (struct gse_ctx *context)
    {

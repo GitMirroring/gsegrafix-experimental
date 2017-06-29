@@ -29,6 +29,7 @@
 
 #include "gsegraf.h"
 
+#include <string.h>
 
 void  PlotInterp3d (struct gse_ctx *context, int iplot, int imesh,
                      double xmin, double ymin, double zmin, double zmax,

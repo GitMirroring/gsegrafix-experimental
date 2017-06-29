@@ -29,6 +29,8 @@
 #include "DrawContours3d.h"
 #include "PlotInterp3d.h"
 
+#include <string.h> //for strchr
+
 #include "gsegraf.h"
 
 

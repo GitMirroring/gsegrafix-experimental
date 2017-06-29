@@ -32,6 +32,7 @@
 
 #include "gsegraf.h"
 
+#include <string.h>
 
 void PlotData3d (struct gse_ctx *context)
    {

@@ -28,6 +28,7 @@
 #include "DrawGrid.h"
 
 #include "gsegraf.h"
+#include <string.h> // for strcmp
 
 
 void DrawGrid3d (struct gse_ctx *context)

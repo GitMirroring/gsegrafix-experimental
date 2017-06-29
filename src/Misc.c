@@ -63,6 +63,8 @@
 #include <math.h>
 #include "gsegraf.h"
 
+#include <stdlib.h> // for malloc
+#include <string.h>
 
 void *xmalloc ( size_t size )
    {

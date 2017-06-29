@@ -34,6 +34,9 @@
 
 #include "gsegraf.h"
 
+#include <string.h>
+#include <stdlib.h>
+
 static void background_text (struct gse_ctx *context, char *text_str, double height_lines, double x1, double y1 );
 
 void

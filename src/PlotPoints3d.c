@@ -32,6 +32,8 @@
 #include <math.h>
 #include "gsegraf.h"
 
+#include <string.h>
+
 static void DrawLineSegments3d (struct gse_ctx *context,
 				int iplot, int index, int npts, double *origin, double *Ryz,
                           double xmin, double xmax, double ymin, double ymax, double zmin, double zmax,

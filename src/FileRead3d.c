@@ -26,8 +26,10 @@
 
 #include "FileRead3d.h"
 #include "Misc.h"
-#include "Dialogs.h"
 #include "gsegraf.h"
+
+#include <string.h>
+#include <stdlib.h>
 
 void FileRead3d (struct gse_ctx *context)
    {

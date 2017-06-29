@@ -49,6 +49,7 @@
 #include "DrawImage.h"
 #include "DrawDateTime.h"
 
+#include <string.h> // for strcmp
 
 #include "gsegraf.h"
 

@@ -28,6 +28,7 @@
 
 #include "gsegraf.h"
 
+#include <string.h> // for strncmp
 
 void DataMinMax3d (struct gse_ctx *context)
    {

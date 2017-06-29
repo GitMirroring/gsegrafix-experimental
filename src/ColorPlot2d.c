@@ -32,6 +32,8 @@
 #include <math.h>
 #include "gsegraf.h"
 
+#include <string.h>
+#include <stdlib.h>  // for free
 
 void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, int yindex, int zindex, int nx, int ny )
    {

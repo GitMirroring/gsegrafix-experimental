@@ -50,6 +50,8 @@
 #include <math.h>
 #include "gsegraf.h"
 
+#include <stdlib.h> // for free
+#include <string.h> // for strcmp
 
 void DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int line_width )
    {

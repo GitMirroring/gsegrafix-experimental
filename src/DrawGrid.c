@@ -31,6 +31,7 @@
 #include <math.h>
 #include "gsegraf.h"
 
+#include <string.h> // for strcmp
 
 void DrawGrid (struct gse_ctx *context, char *axis_type,
                 double x11_screen, double y11_screen, double x12_screen, double y12_screen,

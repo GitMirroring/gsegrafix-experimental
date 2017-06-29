@@ -31,6 +31,8 @@
 #include <math.h>
 #include "gsegraf.h"
 
+#include <string.h>
+#include <stdlib.h>
 
 void Histogram (struct gse_ctx *context, int iplot, int ihist )
    {

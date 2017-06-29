@@ -30,6 +30,8 @@
 
 #include "gsegraf.h"
 
+#include <string.h> // for strcmp
+#include <stdlib.h> // for free
 
 void DrawImage (struct gse_ctx *context)
    {
