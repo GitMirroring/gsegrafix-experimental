@@ -361,6 +361,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
    /* Draw pixbuf on canvas */
    x = x1_box + dx1*xscale;
    y = y2_box - dy1*yscale;
+#if GNOME_BACKEND   
    pixbuf_item = gnome_canvas_item_new(context->group,
                                        GNOME_TYPE_CANVAS_PIXBUF,
                                        "pixbuf", pixbuf_contour,
@@ -368,6 +369,12 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
                                        "y", y,
                                        "anchor", GTK_ANCHOR_SOUTH_WEST,
                                        NULL);
+#endif
+   gdk_cairo_set_source_pixbuf (context->cr,
+				pixbuf_contour,
+				x, y - height);
+   cairo_paint (context->cr);
+   
    g_object_unref(pixbuf_contour);
 
 
