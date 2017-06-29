@@ -28,7 +28,7 @@ bin_PROGRAMS = gsegraf gsegrafix nsa
 
 noinst_LIBRARIES = libgsegrafix.a
 
-libgsegrafix_a_CFLAGS = $(GNOME_CFLAGS)
+libgsegrafix_a_CFLAGS = $(GNOME_CFLAGS) $(PANGO_CAIRO_CFLAGS)
 
 
 libgsegrafix_a_SOURCES = \

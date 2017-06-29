@@ -1,5 +1,9 @@
 #include <cairo.h>
 #include "gse-cairo.h"
+#include <pango/pango.h>
+#include <pango/pangocairo.h>
+
+#include <gtk/gtk.h>
 
 void
 gse_cairo_set_source_rgba (cairo_t *cr, guint32 color)
@@ -9,4 +13,79 @@ gse_cairo_set_source_rgba (cairo_t *cr, guint32 color)
 			 ((color >> 16) &0xFF) / (double) 0xFF,
 			 ((color >> 8) & 0xFF) / (double) 0xFF,
 			 ((color >> 0) & 0xFF) / (double) 0xFF);
+}
+
+
+void
+gse_cairo_render_text_with_extents (cairo_t *cr, const char *text, int x, int y,
+				    GtkAnchorType anchor,
+				    guint32 color,
+				    const PangoFontDescription *font_desc,
+				    double *x1, double *y1, double *x2, double *y2)
+{
+  PangoLayout *layout = pango_cairo_create_layout (cr);
+
+  gse_cairo_set_source_rgba (cr, color);
+	   
+  pango_layout_set_text (layout, text, -1);
+  pango_layout_set_font_description (layout, font_desc);
+  cairo_move_to (cr, x, y);
+
+  PangoRectangle rect;
+  pango_layout_get_extents (layout, NULL, &rect);
+
+  switch (anchor)
+    {
+    case GTK_ANCHOR_NORTH:
+      cairo_rel_move_to (cr, -rect.width / 2 / PANGO_SCALE, 0);
+      break;
+    case GTK_ANCHOR_EAST:
+      cairo_rel_move_to (cr, -rect.width / PANGO_SCALE,
+			 -rect.height / 2 / PANGO_SCALE);
+      break;
+    case GTK_ANCHOR_SOUTH:
+      cairo_rel_move_to (cr, -rect.width / 2 / PANGO_SCALE,
+			 -rect.height / PANGO_SCALE);
+      break;
+    case GTK_ANCHOR_WEST:
+      cairo_rel_move_to (cr, 0,
+			 -rect.height / 2 / PANGO_SCALE);
+      break;
+    case GTK_ANCHOR_SOUTH_WEST:
+      cairo_rel_move_to (cr, -rect.width / PANGO_SCALE,
+			 -rect.height / 2 / PANGO_SCALE);
+      break;
+    default:
+      g_critical ("Unsupported anchor value %d\n", anchor);
+      break;
+    }
+	   
+  pango_cairo_show_layout (cr, layout);
+
+  if (x1)
+    *x1 = rect.x  / (double) PANGO_SCALE;
+  if (y1)
+    *y1 = rect.y  / (double) PANGO_SCALE;
+  if (x2)
+    *x2 = (rect.x + rect.width)  / (double) PANGO_SCALE;
+  if (y2)
+    *y2 = (rect.y + rect.height)  / (double) PANGO_SCALE;
+  
+  g_object_unref (layout);
+}
+
+
+
+
+void
+gse_cairo_render_text (cairo_t *cr, const char *text, int x, int y,
+		       GtkAnchorType anchor,
+		       guint32 color,
+		       const PangoFontDescription *font_desc)
+{
+
+  gse_cairo_render_text_with_extents (cr, text, x, y,
+				      anchor, color,
+				      font_desc,
+				      0, 0, 0, 0);
 }

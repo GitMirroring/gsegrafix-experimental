@@ -76,11 +76,12 @@ void DrawTickLabels2d (struct gse_ctx *context)
         (strcmp(context->plot_param.axis_type, "linear")   == 0 ||
          strcmp(context->plot_param.axis_type, "semilogx") == 0) )
       {
-	context->width_ytick_labels = DrawTickLabels(context, "linear",
+	context->width_ytick_labels = DrawTickLabels (context, "linear",
                                           x1_box, y2_box, x1_box, y1_box,
                                           context->ticklabels.nyvalues, &context->ticklabels.yvalues[0],
                                           context->ticklabels.yoffset1, context->ticklabels.yoffset2,
-                                          -8.0, 0.0, GTK_ANCHOR_EAST);
+                                          -8.0, 0.0,
+						     GTK_ANCHOR_EAST);
       }
 
    return;

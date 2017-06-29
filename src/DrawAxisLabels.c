@@ -29,6 +29,7 @@
 #include <string.h>
 #include "gsegraf.h"
 
+#include "gse-cairo.h"
 
 void DrawAxisLabels (struct gse_ctx *context)
    {
@@ -87,6 +88,7 @@ void DrawAxisLabels (struct gse_ctx *context)
          y = y2_box + 8.0 + context->font_size_tick_labels + 8.0;
       else
          y = y2_box + 8.0;
+#if GNOME_BACKEND      
       gnome_canvas_item_new(context->group,
                             GNOME_TYPE_CANVAS_TEXT,
                             "text", context->xlabel,
@@ -96,6 +98,13 @@ void DrawAxisLabels (struct gse_ctx *context)
                             "font-desc", context->font_axis_labels,
                             "fill_color_rgba", context->canvas_fg_color,
                             NULL);
+#endif
+
+      gse_cairo_render_text (context->cr, context->xlabel,
+			     x, y,
+			     GTK_ANCHOR_NORTH,
+			     context->canvas_fg_color,
+			     context->font_axis_labels);
       }
 
 
@@ -124,6 +133,7 @@ void DrawAxisLabels (struct gse_ctx *context)
       {
       x = (x1_box + x2_box)/2.0;
       y = y1_box - 8.0;
+#if GNOME_BACKEND      
       gnome_canvas_item_new(context->group,
                             GNOME_TYPE_CANVAS_TEXT,
                             "text", context->title,
@@ -133,6 +143,12 @@ void DrawAxisLabels (struct gse_ctx *context)
                             "font-desc", context->font_title,
                             "fill_color_rgba", context->canvas_fg_color,
                             NULL);
+#endif
+      gse_cairo_render_text (context->cr, context->title,
+			     x, y,
+			     GTK_ANCHOR_SOUTH,
+			     context->canvas_fg_color,
+			     context->font_title);
       }
 
    return;
