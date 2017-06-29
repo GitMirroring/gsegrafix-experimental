@@ -215,9 +215,9 @@ gsegrafix_SOURCES = \
 
 nsa_LDADD = libgsegrafix.a
 
-nsa_CFLAGS = $(GTK_CFLAGS)
+nsa_CFLAGS = $(GTK_CFLAGS) $(GNOME_CFLAGS)
 
-nsa_LDFLAGS = $(GTK_LIBS)
+nsa_LDFLAGS = $(GTK_LIBS) -lm $(GNOME_LIBS)
 
 
 nsa_SOURCES = nsa.c

@@ -1,5 +1,18 @@
 #include <gtk/gtk.h>
 #include <cairo.h>
+#include "gse-context.h"
+
+
+#include "gsegraf.h"
+
+#include "InitializePlot.h"
+#include "GetAxisLabelPixbufs.h"
+#include "DrawGraph.h"
+
+#include <gnome.h>
+#include "gse-ui.h"
+
+struct gse_ui gse_user_interface;
 
 
 void
@@ -15,7 +28,18 @@ on_expose (GtkWidget *w, GdkEvent *e, gpointer ud)
   g_print ("%s:%d %s\n", __FILE__, __LINE__, __FUNCTION__);
   cairo_t *cr = gdk_cairo_create (win);
 
-#if 1 
+  struct gse_ctx *context = gse_context_create ();
+
+  context->cr = cr;
+
+  context->p_param_file = "./help_files/sinc_param.txt";
+
+  InitializePlot(context);
+
+  GetAxisLabelPixbufs(context);
+  DrawGraph(context);
+
+#if 0
   cairo_select_font_face (cr, "serif",
 			  CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
 
@@ -26,6 +50,8 @@ on_expose (GtkWidget *w, GdkEvent *e, gpointer ud)
 #endif  
 
   cairo_destroy (cr);
+
+  gse_context_destroy (context);
   
   return FALSE;
 }

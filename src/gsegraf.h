@@ -35,6 +35,8 @@
 #include <pango/pango.h>
 #include <gdk-pixbuf/gdk-pixbuf.h>
 
+#include <cairo.h>
+
 /* Define structures */
 typedef struct
    {
@@ -97,6 +99,9 @@ struct gse_ctx
   GError *err;
   GQuark domain;
   jmp_buf finish;
+
+
+  cairo_t *cr;
   
   /* Declare structure pointers */
   window_data_type   window_data;
