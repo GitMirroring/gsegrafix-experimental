@@ -23,7 +23,7 @@
 ##
 ################################################################################
 
-bin_PROGRAMS = gsegraf gsegrafix
+bin_PROGRAMS = gsegraf gsegrafix nsa
 
 
 noinst_LIBRARIES = libgsegrafix.a
@@ -207,3 +207,17 @@ gsegrafix_SOURCES = \
   gsegrafix.h
 
 
+
+
+
+
+# New simple application
+
+nsa_LDADD = libgsegrafix.a
+
+nsa_CFLAGS = $(GTK_CFLAGS)
+
+nsa_LDFLAGS = $(GTK_LIBS)
+
+
+nsa_SOURCES = nsa.c
