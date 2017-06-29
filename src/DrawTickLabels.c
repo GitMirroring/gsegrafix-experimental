@@ -78,6 +78,28 @@ double DrawTickLabels (struct gse_ctx *context, char *axis_type,
                                       NULL);
 
          gnome_canvas_item_get_bounds(text, &x1, &y1, &x2, &y2);
+	 
+	 {
+	   PangoLayout *layout;
+	   /* Create a PangoLayout, set the font and text */
+	   layout = pango_cairo_create_layout (context->cr);
+
+	   cairo_set_source_rgba (context->cr,
+				 ((context->canvas_fg_color >> 24) &0xFF) / (double) 0xFF,
+				 ((context->canvas_fg_color >> 16) &0xFF) / (double) 0xFF,
+				 ((context->canvas_fg_color >> 8) & 0xFF) / (double) 0xFF,
+				 ((context->canvas_fg_color >> 0) & 0xFF) / (double) 0xFF);
+
+	   
+	   pango_layout_set_text (layout, string, -1);
+	   pango_layout_set_font_description (layout, context->font_tick_labels);
+	   cairo_move_to (context->cr, xtick + xoffset, ytick + yoffset);
+	   pango_cairo_show_layout (context->cr, layout);
+	   g_object_unref (layout);
+	 }
+
+	 
+
          if ( x2 - x1 > width_tick_labels )
             width_tick_labels = x2 - x1;
          }
