@@ -55,8 +55,6 @@ void PlotData2d (struct gse_ctx *context)
    char *pchar;
    extern char symbol_string1[];   /* symbol-specification characters "cCtTsSiIpPhH" */
    extern char symbol_string2[];   /* symbol-specification characters "+xra" */
-   GnomeCanvasPoints *points;
-
 
    /* Get plot box minimum and maximum values */
    x1_box = context->plot_box_data.xmin;
@@ -150,6 +148,7 @@ void PlotData2d (struct gse_ctx *context)
          if ( strcmp(&context->stemflags[index_stemflags],  "on") == 0 ||
               strcmp(&context->stemflags[index_stemflags], "num") == 0 )
             {
+	      GnomeCanvasPoints *points;
             points = gnome_canvas_points_new(2);
 
             /* Calculate y coordinate of stem point 1 */
@@ -180,7 +179,7 @@ void PlotData2d (struct gse_ctx *context)
                   points->coords[2] = x;
                   points->coords[3] = y;
 
-                  DrawLine(context, points, context->outline_colors_rgba[iplot-1], 1);
+                  DrawLine(context, points, 2, context->outline_colors_rgba[iplot-1], 1);
                   }
 
             gnome_canvas_points_unref(points);

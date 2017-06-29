@@ -53,7 +53,7 @@
 #include <stdlib.h> // for free
 #include <string.h> // for strcmp
 
-void DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int line_width )
+void DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, int n_points, guint32 fill_color_rgba, unsigned int line_width )
    {
    /* Declare variables */
    GnomeCanvasItem *line;

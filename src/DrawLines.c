@@ -98,10 +98,10 @@ void DrawLines2d (struct gse_ctx *context, int npts, double *x, double *y, doubl
             y2 = line_coords[3];
             }
 
-         if ( i2 == npts )
-            points = gnome_canvas_points_new(i2 - i1);
-         else
-            points = gnome_canvas_points_new(i2 - i1 + 1);
+	 int n_points = i2 - i1;
+         if ( i2 != npts )
+	   n_points++;
+	 points = gnome_canvas_points_new(n_points);
 
          ipoints = 0;
          points->coords[0] = x1_box + (x1 - xmin)*xscale;
@@ -120,7 +120,7 @@ void DrawLines2d (struct gse_ctx *context, int npts, double *x, double *y, doubl
             }
 
          if ( strcmp(line_type, "solid") == 0 )
-	   DrawLine(context, points, color, line_width);
+	   DrawLine(context, points, n_points, color, line_width);
          else if ( strcmp(line_type, "dashed") == 0 )
 	   DrawDashedLine(context, points, color, line_width);
          else if ( strcmp(line_type, "dotted") == 0 )
@@ -145,7 +145,7 @@ void DrawLines2d (struct gse_ctx *context, int npts, double *x, double *y, doubl
             points->coords[3] = y2_box - (line_coords[3] - ymin)*yscale;
 
             if ( strcmp(line_type, "solid") == 0 )
-	      DrawLine(context, points, color, line_width);
+	      DrawLine(context, points, 2, color, line_width);
             else if ( strcmp(line_type, "dashed") == 0 )
 	      DrawDashedLine(context, points, color, line_width);
             else if ( strcmp(line_type, "dotted") == 0 )
@@ -211,10 +211,10 @@ void DrawLinesPolar (struct gse_ctx *context, int npts, double *x, double *y, do
             r2     = line_coords[3];
             }
 
+	 int n_points = i2 - i1;
          if ( i2 == npts )
-            points = gnome_canvas_points_new(i2 - i1);
-         else
-            points = gnome_canvas_points_new(i2 - i1 + 1);
+	   n_points++;
+	 points = gnome_canvas_points_new (n_points);
 
          ipoints = 0;
          points->coords[0] = xorigin + (r1 - rmin)*cos(theta1)*rscale;
@@ -236,7 +236,7 @@ void DrawLinesPolar (struct gse_ctx *context, int npts, double *x, double *y, do
             }
 
          if ( strcmp(line_type, "solid") == 0 )
-	   DrawLine(context, points, color, line_width);
+	   DrawLine(context, points, n_points, color, line_width);
          else if ( strcmp(line_type, "dashed") == 0 )
 	   DrawDashedLine(context, points, color, line_width);
          else if ( strcmp(line_type, "dotted") == 0 )
@@ -263,7 +263,7 @@ void DrawLinesPolar (struct gse_ctx *context, int npts, double *x, double *y, do
             points->coords[2] = xorigin + (r2 - rmin)*cos(theta2)*rscale;
             points->coords[3] = yorigin - (r2 - rmin)*sin(theta2)*rscale;
             if ( strcmp(line_type, "solid") == 0 )
-	      DrawLine(context, points, color, line_width);
+	      DrawLine(context, points, 2, color, line_width);
             else if ( strcmp(line_type, "dashed") == 0 )
 	      DrawDashedLine(context, points, color, line_width);
             else if ( strcmp(line_type, "dotted") == 0 )
@@ -338,10 +338,11 @@ void DrawLines3d (struct gse_ctx *context, int npts, double *x, double *y, doubl
             z2 = line_coords[5];
             }
 
+	 int n_points = i2 - i1;
          if ( i2 == npts )
-            points = gnome_canvas_points_new(i2 - i1);
-         else
-            points = gnome_canvas_points_new(i2 - i1 + 1);
+	   n_points++;
+	 
+	 points = gnome_canvas_points_new (n_points);
 
          r[0] = (x1 - xmin)*xscale;
          r[1] = (y1 - ymin)*yscale;
@@ -378,7 +379,7 @@ void DrawLines3d (struct gse_ctx *context, int npts, double *x, double *y, doubl
             }
 
          if ( strcmp(line_type, "solid") == 0 )
-	   DrawLine(context, points, color, line_width);
+	   DrawLine(context, points, n_points, color, line_width);
          else if ( strcmp(line_type, "dashed") == 0 )
 	   DrawDashedLine(context, points, color, line_width);
          else if ( strcmp(line_type, "dotted") == 0 )
@@ -417,7 +418,7 @@ void DrawLines3d (struct gse_ctx *context, int npts, double *x, double *y, doubl
             points->coords[3] = origin[2] - r[2];
 
             if ( strcmp(line_type, "solid") == 0 )
-	      DrawLine(context, points, color, line_width);
+	      DrawLine(context, points, 2, color, line_width);
             else if ( strcmp(line_type, "dashed") == 0 )
 	      DrawDashedLine(context, points, color, line_width);
             else if ( strcmp(line_type, "dotted") == 0 )

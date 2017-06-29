@@ -231,7 +231,8 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
             points->coords[1] = y1;
             points->coords[2] = points->coords[0];
             points->coords[3] = y2;
-            DrawLine(context, points, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
+            DrawLine(context, points, 2,
+		     context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
             }
          }
       }
