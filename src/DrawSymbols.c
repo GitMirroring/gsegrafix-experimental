@@ -295,28 +295,21 @@ DrawTriangle (struct gse_ctx *context, double x, double y, guint32 fill_color_rg
 }
 
 void
-DrawSquare (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
-	    guint32 outline_color_rgba, unsigned int size)
+DrawSquare (struct gse_ctx *context, double x, double y, guint32 fill_color,
+	    guint32 outline_color, unsigned int size)
 {
   /* Draw square */
   if ( size == 0 )
     return;
-     
-  double dx = 0.5*size;
-  double dy = 0.5*size;
-      
-  if (1)
-    {
-      cairo_rectangle (context->cr,
-		       x - dx,
-		       y - dy,
-		       x + dx - (x - dx),
-		       y + dy - (y - dy));
-      gse_cairo_set_source_rgba (context->cr, fill_color_rgba);
-      cairo_fill_preserve (context->cr);
-      gse_cairo_set_source_rgba (context->cr, outline_color_rgba);
-      cairo_stroke (context->cr);
-    }
+
+  gse_cairo_render_rectangle (context->cr, 
+			      x - 0.5 * size,
+			      y - 0.5 * size,
+			      size,
+			      size,
+			      1,
+			      outline_color,
+			      fill_color);
 }
 
 
@@ -575,6 +568,9 @@ void DrawBar (struct gse_ctx *context, double x1, double y1, double x2, double y
                                "outline_color_rgba", outline_color_rgba,
                                "width_pixels", 1,
                                NULL);
+
+
+   
    }
 
 

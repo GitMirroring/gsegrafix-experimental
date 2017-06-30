@@ -51,6 +51,11 @@ void gse_cairo_render_ellipse (cairo_t *cr, double x, double y, double width, do
 			  gint linewidth, 
 			  guint32 outline_color, guint32 fill_color);
 
+void gse_cairo_render_rectangle (cairo_t *cr, double x, double y,
+				 double width, double height,
+				 gint linewidth, 
+				 guint32 outline_color, guint32 fill_color);
+
 
 #include <gnome.h>
 void gse_cairo_render_line (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
