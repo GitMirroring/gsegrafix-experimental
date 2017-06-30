@@ -304,43 +304,31 @@ void DrawCircle (struct gse_ctx *context, double x, double y, guint32 fill_color
    }
 
 
-void DrawTriangle (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
-                    guint32 outline_color_rgba, unsigned int size )
-   {
-   /* Declare variables */
-   double r, dx, dy;
-   GnomeCanvasItem *triangle;
-   GnomeCanvasPoints *points;
+void
+DrawTriangle (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+	      guint32 outline_color_rgba, unsigned int size)
+{
+  /* Draw triangle */
+  if ( size == 0 )
+    return;
 
+  double r = 0.666666667*size;
+  double dx = 0.577350269*size;
+  double dy = 0.333333333*size;
+  GnomeCanvasPoints *points = gnome_canvas_points_new(3);
+  points->coords[0] = x;
+  points->coords[1] = y - r;
+  points->coords[2] = x - dx;
+  points->coords[3] = y + dy;
+  points->coords[4] = x + dx;
+  points->coords[5] = y + dy;
 
-   /* Draw triangle */
-   if ( size == 0 )
-      return;
-   else
-      {
-      r = 0.666666667*size;
-      dx = 0.577350269*size;
-      dy = 0.333333333*size;
+  gse_cairo_render_polygon (context->cr, points, 3, 1,
+			    outline_color_rgba,
+			    fill_color_rgba);
 
-      points = gnome_canvas_points_new(3);
-      points->coords[0] = x;
-      points->coords[1] = y - r;
-      points->coords[2] = x - dx;
-      points->coords[3] = y + dy;
-      points->coords[4] = x + dx;
-      points->coords[5] = y + dy;
-
-      triangle = gnome_canvas_item_new(context->group,
-                                       GNOME_TYPE_CANVAS_POLYGON,
-                                       "points", points,
-                                       "fill_color_rgba", fill_color_rgba,
-                                       "outline_color_rgba", outline_color_rgba,
-                                       "width_pixels", 1,
-                                       NULL);
-
-      gnome_canvas_points_unref(points);
-      }
-   }
+  gnome_canvas_points_unref(points);
+}
 
 void DrawSquare (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
                   guint32 outline_color_rgba, unsigned int size )

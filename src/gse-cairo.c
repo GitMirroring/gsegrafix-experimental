@@ -132,3 +132,30 @@ gse_cairo_render_line (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
     }
   cairo_stroke (cr);
 }
+
+
+void
+gse_cairo_render_polygon (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
+			  gint linewidth,
+			  guint32 outline_color,
+			  guint32 fill_color)
+{
+  cairo_new_path (cr);
+  cairo_set_line_width (cr, linewidth);
+	  
+  int x;
+  for (x = 0; x < n_points; ++x)
+    {
+      cairo_line_to (cr,
+		     points->coords[x * 2],
+		     points->coords[x * 2 + 1]);
+      
+    }
+  cairo_close_path (cr);
+
+  gse_cairo_set_source_rgba (cr, fill_color);
+  cairo_fill_preserve (cr);
+
+  gse_cairo_set_source_rgba (cr, outline_color);
+  cairo_stroke (cr);
+}

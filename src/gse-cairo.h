@@ -39,10 +39,13 @@ void gse_cairo_render_text (cairo_t *cr, const char *text, int x, int y,
 			    const PangoFontDescription *font_desc);
 
 #include <gnome.h>
-void
-gse_cairo_render_line (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
-		       gint line_width,
-		       guint32 color);
+void gse_cairo_render_line (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
+			    gint line_width,
+			    guint32 color);
+
+void gse_cairo_render_polygon (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
+			       gint line_width,
+			       guint32 outline_color, guint32 fill_color);
 
 
 #endif
