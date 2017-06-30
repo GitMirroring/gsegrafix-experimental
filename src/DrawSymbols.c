@@ -330,136 +330,105 @@ void DrawSquare (struct gse_ctx *context, double x, double y, guint32 fill_color
                                      "width_pixels", 1,
                                      NULL);
       }
+
    }
 
 
-void DrawDiamond (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
-                   guint32 outline_color_rgba, unsigned int size )
-   {
-   /* Declare variables */
-   double r;
-   GnomeCanvasItem *diamond;
-   GnomeCanvasPoints *points;
+void
+DrawDiamond (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+	     guint32 outline_color_rgba, unsigned int size )
+{
+  /* Draw diamond */
+  if ( size == 0 )
+    return;
+
+  double   r = 0.707106781*size;
+  GnomeCanvasPoints *      points = gnome_canvas_points_new(4);
+  points->coords[0] = x;
+  points->coords[1] = y - r;
+  points->coords[2] = x - r;
+  points->coords[3] = y;
+  points->coords[4] = x;
+  points->coords[5] = y + r;
+  points->coords[6] = x + r;
+  points->coords[7] = y;
+
+  gse_cairo_render_polygon (context->cr, points, 4, 1,
+			    outline_color_rgba,
+			    fill_color_rgba);
+      
+  gnome_canvas_points_unref(points);
+}
 
 
-   /* Draw diamond */
-   if ( size == 0 )
-      return;
-   else
-      {
-      r = 0.707106781*size;
+void
+DrawPentagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+	      guint32 outline_color_rgba, unsigned int size )
+{
+  /* Draw pentagon */
+  if ( size == 0 )
+    return;
 
-      points = gnome_canvas_points_new(4);
-      points->coords[0] = x;
-      points->coords[1] = y - r;
-      points->coords[2] = x - r;
-      points->coords[3] = y;
-      points->coords[4] = x;
-      points->coords[5] = y + r;
-      points->coords[6] = x + r;
-      points->coords[7] = y;
+  double r = 0.618033988*size;
+  double dx1 = 0.587785252*size;
+  double dy1 = 0.190983005*size;
+  double dx2 = 0.363271264*size;
+  double dy2 = 0.5*size;
 
-      diamond = gnome_canvas_item_new(context->group,
-                                      GNOME_TYPE_CANVAS_POLYGON,
-                                      "points", points,
-                                      "fill_color_rgba", fill_color_rgba,
-                                      "outline_color_rgba", outline_color_rgba,
-                                      "width_pixels", 1,
-                                      NULL);
+  GnomeCanvasPoints *points;
 
-      gnome_canvas_points_unref(points);
-      }
-   }
+  points = gnome_canvas_points_new(5);
+  points->coords[0] = x;
+  points->coords[1] = y - r;
+  points->coords[2] = x - dx1;
+  points->coords[3] = y - dy1;
+  points->coords[4] = x - dx2;
+  points->coords[5] = y + dy2;
+  points->coords[6] = x + dx2;
+  points->coords[7] = y + dy2;
+  points->coords[8] = x + dx1;
+  points->coords[9] = y - dy1;
 
-
-void DrawPentagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
-                    guint32 outline_color_rgba, unsigned int size )
-   {
-   /* Declare variables */
-   double r, dx1, dx2, dy1, dy2;
-   GnomeCanvasItem *pentagon;
-   GnomeCanvasPoints *points;
+  gse_cairo_render_polygon (context->cr, points, 5, 1,
+			    outline_color_rgba,
+			    fill_color_rgba);
+      
+  gnome_canvas_points_unref(points);
+}
 
 
-   /* Draw pentagon */
-   if ( size == 0 )
-      return;
-   else
-      {
-      r = 0.618033988*size;
-      dx1 = 0.587785252*size;
-      dy1 = 0.190983005*size;
-      dx2 = 0.363271264*size;
-      dy2 = 0.5*size;
+void
+DrawHexagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+	     guint32 outline_color_rgba, unsigned int size )
+{
+  /* Draw hexagon */
+  if ( size == 0 )
+    return;
 
-      points = gnome_canvas_points_new(5);
-      points->coords[0] = x;
-      points->coords[1] = y - r;
-      points->coords[2] = x - dx1;
-      points->coords[3] = y - dy1;
-      points->coords[4] = x - dx2;
-      points->coords[5] = y + dy2;
-      points->coords[6] = x + dx2;
-      points->coords[7] = y + dy2;
-      points->coords[8] = x + dx1;
-      points->coords[9] = y - dy1;
+  double r = 0.577350269*size;
+  double dx = 0.288675134*size;
+  double dy = 0.5*size;
 
-      pentagon = gnome_canvas_item_new(context->group,
-                                       GNOME_TYPE_CANVAS_POLYGON,
-                                       "points", points,
-                                       "fill_color_rgba", fill_color_rgba,
-                                       "outline_color_rgba", outline_color_rgba,
-                                       "width_pixels", 1,
-                                       NULL);
+  GnomeCanvasPoints *points = gnome_canvas_points_new(6);
+  points->coords[0]  = x - dx;
+  points->coords[1]  = y - dy;
+  points->coords[2]  = x - r;
+  points->coords[3]  = y;
+  points->coords[4]  = x - dx;
+  points->coords[5]  = y + dy;
+  points->coords[6]  = x + dx;
+  points->coords[7]  = y + dy;
+  points->coords[8]  = x + r;
+  points->coords[9]  = y;
+  points->coords[10] = x + dx;
+  points->coords[11] = y - dy;
 
-      gnome_canvas_points_unref(points);
-      }
-   }
-
-
-void DrawHexagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
-                   guint32 outline_color_rgba, unsigned int size )
-   {
-   /* Declare variables */
-   double r, dx, dy;
-   GnomeCanvasItem *hexagon;
-   GnomeCanvasPoints *points;
-
-
-   /* Draw hexagon */
-   if ( size == 0 )
-      return;
-   else
-      {
-      r = 0.577350269*size;
-      dx = 0.288675134*size;
-      dy = 0.5*size;
-
-      points = gnome_canvas_points_new(6);
-      points->coords[0]  = x - dx;
-      points->coords[1]  = y - dy;
-      points->coords[2]  = x - r;
-      points->coords[3]  = y;
-      points->coords[4]  = x - dx;
-      points->coords[5]  = y + dy;
-      points->coords[6]  = x + dx;
-      points->coords[7]  = y + dy;
-      points->coords[8]  = x + r;
-      points->coords[9]  = y;
-      points->coords[10] = x + dx;
-      points->coords[11] = y - dy;
-
-      hexagon = gnome_canvas_item_new(context->group,
-                                      GNOME_TYPE_CANVAS_POLYGON,
-                                      "points", points,
-                                      "fill_color_rgba", fill_color_rgba,
-                                      "outline_color_rgba", outline_color_rgba,
-                                      "width_pixels", 1,
-                                      NULL);
-
-      gnome_canvas_points_unref(points);
-      }
-   }
+  gse_cairo_render_polygon (context->cr, points, 6, 1,
+			    outline_color_rgba,
+			    fill_color_rgba);
+      
+  gnome_canvas_points_unref(points);
+}
 
 
 void DrawPlus (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, unsigned int size )
