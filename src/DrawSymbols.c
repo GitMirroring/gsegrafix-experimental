@@ -74,8 +74,6 @@ void DrawDashedLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32
    double *x, *y, *length, length_total, inc, fspace, factor,
           xinterp[2], yinterp[2], length_interp[2];
    GnomeCanvasPoints *pts;
-   GnomeCanvasItem *line;
-
 
    /* Check linewidth */
    if ( line_width == 0 )
@@ -111,12 +109,9 @@ void DrawDashedLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32
       }
    else if (length_total <= context->dash)
       {
-      line = gnome_canvas_item_new(context->group,
-                                   GNOME_TYPE_CANVAS_LINE,
-                                   "points", points,
-                                   "fill_color_rgba", fill_color_rgba,
-                                   "width_pixels", line_width,
-                                   NULL);
+      gse_cairo_render_line (context->cr, points, points->num_points,
+			     line_width, fill_color_rgba);
+      
       free(x);
       free(y);
       free(length);
@@ -187,12 +182,8 @@ void DrawDashedLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32
       pts->coords[2*ipts+1] = yinterp[1];
 
       /* Draw dash */
-      line = gnome_canvas_item_new(context->group,
-                                   GNOME_TYPE_CANVAS_LINE,
-                                   "points", pts,
-                                   "fill_color_rgba", fill_color_rgba,
-                                   "width_pixels", line_width,
-                                   NULL);
+      gse_cairo_render_line (context->cr, pts, pts->num_points,
+			     line_width, fill_color_rgba);
       }
 
    free(x);
