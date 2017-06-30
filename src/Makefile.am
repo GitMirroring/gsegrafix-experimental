@@ -28,7 +28,7 @@ bin_PROGRAMS = nsa
 
 noinst_LIBRARIES = libgsegrafix.a
 
-libgsegrafix_a_CFLAGS = $(GNOME_CFLAGS) $(PANGO_CAIRO_CFLAGS)
+libgsegrafix_a_CFLAGS =  $(PANGO_CAIRO_CFLAGS) $(PANGO_CFLAGS) $(GLIB_CFLAGS) $(GDK_PIXBUF_CFLAGS)
 
 
 libgsegrafix_a_SOURCES = \
@@ -140,6 +140,8 @@ ZoomIn.c \
 ZoomIn.h \
 ZoomOut.c \
 ZoomOut.h \
+dummy-gnome.c \
+dummy-gnome.h \
 gse-cairo.c \
 gse-cairo.h \
 gse-context.c \
@@ -150,74 +152,13 @@ gsegraf.h
 
 
 
-
-gsegraf_LDADD = libgsegrafix.a
-
-gsegraf_CFLAGS = $(GNOME_CFLAGS) \
-	 $(GNOME_PRINT_CFLAGS) \
-	-DPREFIX=\""$(prefix)"\" \
-	-DSYSCONFDIR=\""$(prefix)/etc"\" \
-	-DDATADIR=\""$(prefix)/share"\" \
-	-DLIBDIR=\""$(prefix)/lib"\"
-
-
-gsegraf_LDFLAGS = $(GNOME_LIBS) \
-	 $(GNOME_PRINT_LIBS) -lm
-
-
-gsegraf_SOURCES = \
- CreateMenuBar.c \
- CreateMenuBar.h \
- Dialogs.c \
- Dialogs.h \
- EditMenu.c \
- EditMenu.h \
- EventHandler.c \
- EventHandler.h \
- FileMenu.c \
- FileMenu.h \
- GSEGraf.c \
- HelpMenu.c \
- HelpMenu.h \
- ViewMenu.c \
- ViewMenu.h \
- gse-ui.h
-
-
-
-
-
-gsegrafix_CFLAGS = $(GNOME_CFLAGS) \
-	 $(GNOME_PRINT_CFLAGS) \
-  -DPREFIX=\""$(prefix)"\" \
-  -DDATADIR=\""$(prefix)/share"\" \
-  -DSYSCONFDIR=\""$(prefix)/etc"\" \
-  -DLIBDIR=\""$(prefix)/lib"\"\
-  -I$(top_srcdir)
-
-gsegrafix_LDFLAGS = $(GNOME_LIBS)
-
-
-gsegrafix_SOURCES = \
- Dialogs.c \
-  Dialogs.h \
-  GSEGrafix.c \
-  HelpMenu.c \
-  HelpMenu.h \
-  gsegrafix.h
-
-
-
-
-
-
 # New simple application
 
 nsa_LDADD = libgsegrafix.a
 
-nsa_CFLAGS = $(GTK_CFLAGS) $(GNOME_CFLAGS)
+nsa_CFLAGS = $(GTK_CFLAGS)
 
-nsa_LDFLAGS = $(GTK_LIBS) -lm $(GNOME_LIBS)
+nsa_LDFLAGS = $(GTK_LIBS) -lm 
 
 
-nsa_SOURCES = nsa.c
+nsa_SOURCES = nsa.c gse-ui.h

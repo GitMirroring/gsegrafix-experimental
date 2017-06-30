@@ -77,7 +77,7 @@
 # Initialization
 AC_PREREQ([2.63])
 AC_INIT([gsegrafix-experimental], [1.0.7], [http://savannah.gnu.org/projects/gsegrafix])
-AC_CONFIG_SRCDIR([src/EditMenu.c])
+AC_CONFIG_SRCDIR([src/DrawGraph.c])
 AC_CONFIG_HEADERS([config.h])
 AM_INIT_AUTOMAKE
 
@@ -101,12 +101,6 @@ AC_CHECK_FUNCS([atexit floor memset pow snprintf sqrt strchr strrchr])
 # Checks for GNOME et. al.
 GLIB_MODULES="glib-2.0 >= 2.50.3"
 PKG_CHECK_MODULES(GLIB, $GLIB_MODULES)
-
-GNOME_MODULES="libgnomeui-2.0 >= 2.0.0"
-PKG_CHECK_MODULES(GNOME, $GNOME_MODULES)
-
-GNOME_PRINT_MODULES="libgnomeprintui-2.2 >= 2.0.0"
-PKG_CHECK_MODULES(GNOME_PRINT, $GNOME_PRINT_MODULES)
 
 GTK_MODULES="gtk+-2.0 >= 2.24.0"
 PKG_CHECK_MODULES(GTK, $GTK_MODULES)

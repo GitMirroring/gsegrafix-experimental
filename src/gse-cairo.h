@@ -23,7 +23,7 @@
 #include <cairo.h>
 #include <glib.h>
 
-#include <gtk/gtk.h>
+#include "gsegraf.h"
 
 void gse_cairo_set_source_rgba (cairo_t *cr, guint32 color);
 
@@ -57,7 +57,7 @@ void gse_cairo_render_rectangle (cairo_t *cr, double x, double y,
 				 guint32 outline_color, guint32 fill_color);
 
 
-#include <gnome.h>
+#include <dummy-gnome.h>
 void gse_cairo_render_line (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
 			    gint line_width,
 			    guint32 color);

@@ -18,6 +18,7 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+
 struct gse_ui
 {
   GdkPixbuf *pixbuf_logo;
@@ -28,9 +29,9 @@ struct gse_ui
 
   int close_flag;
   
-  GnomeApp *window;
+  //  GnomeApp *window;
 
-  GtkWidget *canvas;
+  //  GtkWidget *canvas;
   int flag;
 
   GnomeCanvasGroup *group_root;
@@ -40,7 +41,7 @@ struct gse_ui
   
   /* Declare menu bar variables */
   int height_menu_bar;
-  GtkMenuBar *menu_bar;
+  //  GtkMenuBar *menu_bar;
 };
 
 

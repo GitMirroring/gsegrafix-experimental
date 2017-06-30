@@ -28,7 +28,7 @@
 #ifndef GSEGRAF_H
 #define GSEGRAF_H
 
-#include <gnome.h>
+#include <dummy-gnome.h>
 #include <glib.h>
 #include <setjmp.h>
 
@@ -36,6 +36,22 @@
 #include <gdk-pixbuf/gdk-pixbuf.h>
 
 #include <cairo.h>
+
+#ifndef __GTK_ENUMS_H__
+/* Anchor types */
+typedef enum
+{
+  GTK_ANCHOR_CENTER,
+  GTK_ANCHOR_NORTH,
+  GTK_ANCHOR_NORTH_WEST,
+  GTK_ANCHOR_NORTH_EAST,
+  GTK_ANCHOR_SOUTH,
+  GTK_ANCHOR_SOUTH_WEST,
+  GTK_ANCHOR_SOUTH_EAST,
+  GTK_ANCHOR_WEST,
+  GTK_ANCHOR_EAST,
+} GtkAnchorType;
+#endif
 
 /* Define structures */
 typedef struct

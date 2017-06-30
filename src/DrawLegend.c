@@ -557,7 +557,7 @@ background_legend (struct gse_ctx *context, char *legend_str, double height_line
                                          "fill_color_rgba", 0xFFFFFF00,
                                          NULL);
             gnome_canvas_item_get_bounds(text, &x1rec, &y1rec, &x2rec, &y2rec);
-            gtk_object_destroy((GtkObject*) text);
+            g_object_unref (text);
 
             x11 = x1 - 1.0;
             x22 = x1 + 70.0 + x2rec - x1rec + 1.0;

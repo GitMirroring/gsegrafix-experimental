@@ -22,9 +22,9 @@
 #include <pango/pango.h>
 #include <pango/pangocairo.h>
 
-#include <gtk/gtk.h>
-
 #include <gdk-pixbuf/gdk-pixbuf.h>
+
+#include <math.h>
 
 /* 
    A simple wrapper around cairo_set_source_rgba.
@@ -164,7 +164,7 @@ gse_cairo_render_text (cairo_t *cr, const char *text, int x, int y,
 }
 
 
-#include <gnome.h>
+#include <dummy-gnome.h>
 
 /* 
    Render an open line defined by the array POINTS.  N_POINTS is the size

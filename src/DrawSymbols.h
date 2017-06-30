@@ -18,7 +18,7 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include <glib.h>
-#include <gnome.h>
+#include <dummy-gnome.h>
 
 struct gse_ctx;
 /* DrawSymbols.c */

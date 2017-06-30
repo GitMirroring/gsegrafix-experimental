@@ -27,7 +27,6 @@
 #include "InitializePlot.h"
 #include "DrawGraph.h"
 
-#include <gnome.h>
 #include "gse-ui.h"
 
 struct gse_ui gse_user_interface;
@@ -52,7 +51,6 @@ on_expose (GtkWidget *w, GdkEvent *e, gpointer ud)
 {
   struct gse_ctx *context = ud;
   GdkWindow *win = gtk_widget_get_window (w);
-  g_print ("%s:%d %s\n", __FILE__, __LINE__, __FUNCTION__);
   cairo_t *cr = gdk_cairo_create (win);
 
   context->cr = cr;

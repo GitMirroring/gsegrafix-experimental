@@ -33,6 +33,8 @@
 #include "gsegraf.h"
 #include "gse-ui.h"
 
+#include <string.h>
+
 void ReadParamFile (struct gse_ctx *context)
    {
    /* Declare variables */
