@@ -101,14 +101,10 @@ void PlotNormal3d (struct gse_ctx *context, int iplot, int imesh,
          else
 	   color_polygon = interp_color_2(context, fraction);
          color_polygon = color_polygon - 0xFF + context->alphacolor[iplot-1];
-
-         polygon = gnome_canvas_item_new(context->group,
-                                         GNOME_TYPE_CANVAS_POLYGON,
-                                         "points", points_polygon,
-                                         "fill_color_rgba", color_polygon,
-                                         "outline_color_rgba", context->meshcolors[imesh-1],
-                                         "width_pixels", 1,
-                                         NULL);
+	 gse_cairo_render_polygon (context->cr, points_polygon, 4,
+				   1,
+				   color_polygon,
+				   context->meshcolors[imesh - 1]);
          }
       else
          {
@@ -117,13 +113,9 @@ void PlotNormal3d (struct gse_ctx *context, int iplot, int imesh,
          else
             ifill = 1;
 
-         polygon = gnome_canvas_item_new(context->group,
-                                         GNOME_TYPE_CANVAS_POLYGON,
-                                         "points", points_polygon,
-                                         "fill_color_rgba", fill_color[ifill],
-                                         "outline_color_rgba", context->meshcolors[imesh-1],
-                                         "width_pixels", 1,
-                                         NULL);
+	 gse_cairo_render_polygon (context->cr, points_polygon, 4,
+				   1, fill_color[ifill],
+				   context->meshcolors[imesh - 1]);
          }
       }
 

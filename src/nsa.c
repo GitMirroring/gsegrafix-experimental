@@ -58,16 +58,6 @@ on_expose (GtkWidget *w, GdkEvent *e, gpointer ud)
   GetAxisLabelPixbufs(context);
   DrawGraph(context);
 
-#if 0
-  cairo_select_font_face (cr, "serif",
-			  CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
-
-  cairo_set_font_size (cr, 32.0);
-  cairo_set_source_rgb (cr, 0,0,1);
-  cairo_move_to (cr, 10, 50);
-  cairo_show_text (cr, "Hello world");
-#endif  
-
   cairo_destroy (cr);
 
   gse_context_destroy (context);

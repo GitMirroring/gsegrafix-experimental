@@ -122,14 +122,10 @@ void DrawLabels3d (struct gse_ctx *context)
       points->coords[10] = origin[1] + axis1[1] + axis2[1];
       points->coords[11] = origin[2] - axis1[2] - axis2[2];
 
-      gnome_canvas_item_new(context->group,
-                            GNOME_TYPE_CANVAS_POLYGON,
-                            "points", points,
-                            "fill_color_rgba", 0xFFFFFF00,
-                            "outline_color_rgba", context->canvas_fg_color,
-                            "width_pixels", 2,
-                            NULL);
-
+      gse_cairo_render_polygon (context->cr, points, 6, 2,
+				context->canvas_fg_color,
+				0xFFFFFF00);
+      
       gnome_canvas_points_unref(points);
       }
 
