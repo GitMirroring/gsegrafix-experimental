@@ -37,7 +37,7 @@
 void PlotRectangles (struct gse_ctx *context)
    {
    /* Declare variables */
-   int i, nx, ny;
+   int nx, ny;
    unsigned int index, line_width;
    guint32 line_color;
    double x1_box, x2_box, y1_box, y2_box,
@@ -54,15 +54,17 @@ void PlotRectangles (struct gse_ctx *context)
    FILE *fptr;
 
 
+   {
    /* Return if no rectangles to plot */
    fptr = fopen(context->p_param_file, "r");
-   i = 0;
+   int i = 0;
    while ( fgets(context->line, context->maxline, fptr) != NULL )
       if ( strncmp(context->line, "rect_coords", 11) == 0 )
          i++;
    fclose(fptr);
    if ( i == 0 )
       return;
+   }
 
    /* Get plot box minimum and maximum values */
    if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
