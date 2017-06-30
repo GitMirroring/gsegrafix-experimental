@@ -33,6 +33,8 @@
 #include <string.h> // for strcmp
 #include <stdlib.h> // for free
 
+#include "gse-cairo.h"
+
 void DrawImage (struct gse_ctx *context)
    {
    /* Declare variables */
@@ -212,13 +214,8 @@ void DrawImage (struct gse_ctx *context)
                continue;
 
             image = gdk_pixbuf_new_from_file(image_file, NULL);
-            image_item = gnome_canvas_item_new(context->group,
-                                               GNOME_TYPE_CANVAS_PIXBUF,
-                                               "pixbuf", image,
-                                               "x", xanchor,
-                                               "y", yanchor,
-                                               "anchor", image_anchor,
-                                               NULL);
+	    gse_cairo_render_pixbuf (context->cr, image, xanchor, yanchor, image_anchor);
+	    
             g_object_unref(image);
             }
 
