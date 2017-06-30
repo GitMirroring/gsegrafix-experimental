@@ -24,6 +24,10 @@
 
 #include <gtk/gtk.h>
 
+/* 
+   A simple wrapper around cairo_set_source_rgba.
+   COLOR is a 32 bit value with the format 0xRRGGBBAA
+ */
 void
 gse_cairo_set_source_rgba (cairo_t *cr, guint32 color)
 {
@@ -112,6 +116,10 @@ gse_cairo_render_text (cairo_t *cr, const char *text, int x, int y,
 
 #include <gnome.h>
 
+/* 
+   Render an open line defined by the array POINTS.  N_POINTS is the size
+   of the array.  LINEWIDTH is the width of the line and COLOR is its color.
+ */
 void
 gse_cairo_render_line (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
 		       gint linewidth,
@@ -134,6 +142,12 @@ gse_cairo_render_line (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
 }
 
 
+/* 
+   Render a closed polygon defined by the array POINTS.  N_POINTS is the size
+   of the array (ie: the number of corners).  LINEWIDTH is the width of the outline.
+   OUTLINE_COLOR is the color of the outline and FILL_COLOR the color of the 
+   interior.
+ */
 void
 gse_cairo_render_polygon (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
 			  gint linewidth,
@@ -160,11 +174,16 @@ gse_cairo_render_polygon (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
   cairo_stroke (cr);
 }
 
-
+/* 
+   Render a circle of radius R at the position X,Y.
+   LINEWIDTH is the width of the outline.  OUTLINE_COLOR is its color.
+   FILL_COLOR is the color of the interior.
+*/
 void
-gse_cairo_render_circle (cairo_t *cr, gint linewidth,
+gse_cairo_render_circle (cairo_t *cr,
 			 double x, double y, double r,
-			 guint outline_color, guint fill_color)
+			 gint linewidth,
+			 guint32 outline_color, guint32 fill_color)
 {
   cairo_set_line_width (cr, linewidth);
   cairo_arc (cr,  x, y, r, 0, 2 * M_PI);

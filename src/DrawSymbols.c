@@ -272,7 +272,7 @@ DrawCircle (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba
   if ( size == 0 )
     return;
 
-  gse_cairo_render_circle (context->cr, 1, x, y, 0.5 * size, outline_color_rgba,
+  gse_cairo_render_circle (context->cr, x, y, 0.5 * size, 1, outline_color_rgba,
 		       fill_color_rgba);
 }
 
