@@ -36,47 +36,23 @@ void DrawAxisLabels (struct gse_ctx *context)
    /* Declare variables */
    double x1_box, x2_box, y1_box, y2_box, x, y;
 
-
    /* Get plot box minimum and maximum values */
    x1_box = context->plot_box_data.xmin;
    x2_box = context->plot_box_data.xmax;
    y1_box = context->plot_box_data.ymin;
    y2_box = context->plot_box_data.ymax;
 
-
    /* Draw plot box rectangle */
    if ( strcmp(context->plot_param.plot_box, "on") == 0 )
      {
-#if GNOME_BACKEND       
-      gnome_canvas_item_new(context->group,
-                            GNOME_TYPE_CANVAS_RECT,
-                            "x1", x1_box,
-                            "x2", x2_box,
-                            "y1", y1_box,
-                            "y2", y2_box,
-                            "fill_color_rgba", 0xFFFFFF00,
-                            "outline_color_rgba", context->canvas_fg_color,
-                            "width_pixels", 2,
-                            NULL);
-#endif
-      if (1)
-	{
-	  cairo_set_line_width (context->cr, 2);
-
-	  cairo_rectangle (context->cr,
-			   x1_box, y1_box,
-			   x2_box - x1_box, y2_box - y1_box);
-      
-	  gse_cairo_set_source_rgba (context->cr, 0xFFFFFF00);
-
-	  cairo_fill_preserve (context->cr);
-
-	  gse_cairo_set_source_rgba (context->cr, context->canvas_fg_color);
-  
-	  cairo_stroke (context->cr);
-	}	       
+       gse_cairo_render_rectangle (context->cr,
+				   x1_box, y1_box,
+				   x2_box - x1_box,
+				   y2_box - y1_box,
+				   2,
+				   context->canvas_fg_color,
+				   0xFFFFFF00);
      }
-
 
    /* Draw x-axis label */
    if ( context->xlabel != NULL )

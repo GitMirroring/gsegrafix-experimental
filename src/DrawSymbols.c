@@ -578,7 +578,7 @@ void DrawMesh (struct gse_ctx *context, double x1, double y1, double x2, double 
    /* Draw rectangle */
    if ( flag != 7 )
       {
-      rectangle = gnome_canvas_item_new(context->group,
+	rectangle = gnome_canvas_item_new(context->group,
                                         GNOME_TYPE_CANVAS_RECT,
                                         "x1", x1,
                                         "x2", x2,
@@ -593,25 +593,21 @@ void DrawMesh (struct gse_ctx *context, double x1, double y1, double x2, double 
       {
 	guint32 fill_color[] = { 0xFF000000, 0xFF800000, 0xFFFF0000, 0x80FF0000, 0x00FF0000 };
 	guint32 alpha_mesh = fill_color_rgba;
-	for ( i=1; i<=5; i++ )
+	for (i = 1; i <= 5; i++)
 	  {
 	    fill_color[i-1] = fill_color[i-1] + alpha_mesh;
-
-	    if (1)
-	      {
-		cairo_rectangle (context->cr,
-				 x1 + dx[2*(i-1)],
-				 y1 - 6.0,
-				 x1 + dx[2*i] - (x1 + dx[2*(i-1)]),
-				 y2 + 6.0 - (y1 - 6.0));
-		gse_cairo_set_source_rgba (context->cr, fill_color[i-1]);
-		cairo_fill_preserve (context->cr);
-		gse_cairo_set_source_rgba (context->cr, outline_color_rgba);
-		cairo_stroke (context->cr);
-	      }
+	    
+	    gse_cairo_render_rectangle (context->cr, 
+					x1 + dx[2*(i-1)],
+					y1 - 6.0,
+				        dx[2*i] - dx[2*(i-1)],
+					y2 + 12.0 - y1,
+					1,
+					outline_color_rgba,
+					fill_color_rgba);
 	  }
       }
-
+   
    /* Draw horizontal line */
    points = gnome_canvas_points_new(2);
 
