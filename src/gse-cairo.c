@@ -60,23 +60,23 @@ gse_cairo_render_text_with_extents (cairo_t *cr, const char *text, int x, int y,
   switch (anchor)
     {
     case GTK_ANCHOR_NORTH:
-      cairo_rel_move_to (cr, -rect.width / 2 / PANGO_SCALE, 0);
+      cairo_rel_move_to (cr, -rect.width / 2.0 / PANGO_SCALE, 0);
       break;
     case GTK_ANCHOR_EAST:
       cairo_rel_move_to (cr, -rect.width / PANGO_SCALE,
-			 -rect.height / 2 / PANGO_SCALE);
+			 -rect.height / 2.0 / PANGO_SCALE);
       break;
     case GTK_ANCHOR_SOUTH:
-      cairo_rel_move_to (cr, -rect.width / 2 / PANGO_SCALE,
+      cairo_rel_move_to (cr, -rect.width / 2.0 / PANGO_SCALE,
 			 -rect.height / PANGO_SCALE);
       break;
     case GTK_ANCHOR_WEST:
       cairo_rel_move_to (cr, 0,
-			 -rect.height / 2 / PANGO_SCALE);
+			 -rect.height / 2.0 / PANGO_SCALE);
       break;
     case GTK_ANCHOR_SOUTH_WEST:
       cairo_rel_move_to (cr, -rect.width / PANGO_SCALE,
-			 -rect.height / 2 / PANGO_SCALE);
+			 -rect.height / 2.0 / PANGO_SCALE);
       break;
     case GTK_ANCHOR_NORTH_EAST:
       cairo_rel_move_to (cr, -rect.width / PANGO_SCALE, 0);
@@ -87,6 +87,10 @@ gse_cairo_render_text_with_extents (cairo_t *cr, const char *text, int x, int y,
       break;
     case GTK_ANCHOR_NORTH_WEST:
       /* Nothing to be done */
+      break;
+    case GTK_ANCHOR_CENTER:
+      cairo_rel_move_to (cr, -rect.width / 2.0 / PANGO_SCALE,
+			 -rect.height / 2.0 / PANGO_SCALE);
       break;
     default:
       g_critical ("Unknown anchor value %d\n", anchor);
