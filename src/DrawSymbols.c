@@ -58,12 +58,12 @@
 void DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, int n_points,
 	       guint32 fill_color_rgba, unsigned int line_width )
    {
-   /* Check linewidth */
-   if ( line_width == 0 )
-      return;
+     /* Check linewidth */
+     if ( line_width == 0 )
+       return;
 
-   gse_cairo_render_line (context->cr, points, n_points, line_width,
-			  fill_color_rgba);
+     gse_cairo_render_line (context->cr, points, n_points, line_width,
+			    fill_color_rgba);
    }
 
 
@@ -294,35 +294,31 @@ DrawTriangle (struct gse_ctx *context, double x, double y, guint32 fill_color_rg
   gnome_canvas_points_unref(points);
 }
 
-void DrawSquare (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
-                  guint32 outline_color_rgba, unsigned int size )
-   {
-   /* Declare variables */
-   double dx, dy;
-   GnomeCanvasItem *square;
+void
+DrawSquare (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+	    guint32 outline_color_rgba, unsigned int size)
+{
+  /* Draw square */
+  if ( size == 0 )
+    return;
+     
+  double dx = 0.5*size;
+  double dy = 0.5*size;
+      
+  if (1)
+    {
+      cairo_rectangle (context->cr,
+		       x - dx,
+		       y - dy,
+		       x + dx - (x - dx),
+		       y + dy - (y - dy));
+      gse_cairo_set_source_rgba (context->cr, fill_color_rgba);
+      cairo_fill_preserve (context->cr);
+      gse_cairo_set_source_rgba (context->cr, outline_color_rgba);
+      cairo_stroke (context->cr);
+    }
+}
 
-
-   /* Draw square */
-   if ( size == 0 )
-      return;
-   else
-      {
-      dx = 0.5*size;
-      dy = 0.5*size;
-
-      square = gnome_canvas_item_new(context->group,
-                                     GNOME_TYPE_CANVAS_RECT,
-                                     "x1", x - dx,
-                                     "x2", x + dx,
-                                     "y1", y - dy,
-                                     "y2", y + dy,
-                                     "fill_color_rgba", fill_color_rgba,
-                                     "outline_color_rgba", outline_color_rgba,
-                                     "width_pixels", 1,
-                                     NULL);
-      }
-
-   }
 
 
 void
@@ -587,11 +583,10 @@ void DrawMesh (struct gse_ctx *context, double x1, double y1, double x2, double 
    {
    /* Declare variables */
    int i;
-   guint32 fill_color[] = { 0xFF000000, 0xFF800000, 0xFFFF0000, 0x80FF0000, 0x00FF0000 }, alpha_mesh;
-   double dx[] = { 0.0, 6.0, 12.0, 18.0, 24.0, 30.0, 36.0, 42.0, 48.0, 54.0, 60.0 };
-   GnomeCanvasItem *rectangle, *line;
-   GnomeCanvasPoints *points;
 
+   double dx[] = { 0.0, 6.0, 12.0, 18.0, 24.0, 30.0, 36.0, 42.0, 48.0, 54.0, 60.0 };
+   GnomeCanvasItem *rectangle;
+   GnomeCanvasPoints *points;
 
    /* Draw rectangle */
    if ( flag != 7 )
@@ -607,26 +602,28 @@ void DrawMesh (struct gse_ctx *context, double x1, double y1, double x2, double 
                                         "width_pixels", 1,
                                         NULL);
       }
-
    else
       {
-      alpha_mesh = fill_color_rgba;
-      for ( i=1; i<=5; i++ )
-         {
-         fill_color[i-1] = fill_color[i-1] + alpha_mesh;
-         rectangle = gnome_canvas_item_new(context->group,
-                                           GNOME_TYPE_CANVAS_RECT,
-                                           "x1", x1 + dx[2*(i-1)],
-                                           "x2", x1 + dx[2*i],
-                                           "y1", y1 - 6.0,
-                                           "y2", y2 + 6.0,
-                                           "fill_color_rgba", fill_color[i-1],
-                                           "outline_color_rgba", outline_color_rgba,
-                                           "width_pixels", 1,
-                                           NULL);
-         }
-      }
+	guint32 fill_color[] = { 0xFF000000, 0xFF800000, 0xFFFF0000, 0x80FF0000, 0x00FF0000 };
+	guint32 alpha_mesh = fill_color_rgba;
+	for ( i=1; i<=5; i++ )
+	  {
+	    fill_color[i-1] = fill_color[i-1] + alpha_mesh;
 
+	    if (1)
+	      {
+		cairo_rectangle (context->cr,
+				 x1 + dx[2*(i-1)],
+				 y1 - 6.0,
+				 x1 + dx[2*i] - (x1 + dx[2*(i-1)]),
+				 y2 + 6.0 - (y1 - 6.0));
+		gse_cairo_set_source_rgba (context->cr, fill_color[i-1]);
+		cairo_fill_preserve (context->cr);
+		gse_cairo_set_source_rgba (context->cr, outline_color_rgba);
+		cairo_stroke (context->cr);
+	      }
+	  }
+      }
 
    /* Draw horizontal line */
    points = gnome_canvas_points_new(2);
@@ -636,12 +633,7 @@ void DrawMesh (struct gse_ctx *context, double x1, double y1, double x2, double 
    points->coords[2] = x2;
    points->coords[3] = y2;
 
-   line = gnome_canvas_item_new(context->group,
-                                GNOME_TYPE_CANVAS_LINE,
-                                "points", points,
-                                "fill_color_rgba", outline_color_rgba,
-                                "width_pixels", 1,
-                                NULL);
+   gse_cairo_render_line (context->cr, points, 2, 1, outline_color_rgba);
 
 
    /* Draw vertical lines */
@@ -652,12 +644,7 @@ void DrawMesh (struct gse_ctx *context, double x1, double y1, double x2, double 
       points->coords[2] = x1 + dx[i-1];
       points->coords[3] = y2 + 6.0;
 
-      line = gnome_canvas_item_new(context->group,
-                                   GNOME_TYPE_CANVAS_LINE,
-                                   "points", points,
-                                   "fill_color_rgba", outline_color_rgba,
-                                   "width_pixels", 1,
-                                   NULL);
+      gse_cairo_render_line (context->cr, points, 2, 1, outline_color_rgba);
       }
 
    gnome_canvas_points_unref(points);
