@@ -111,9 +111,6 @@ struct gse_ctx
   data_min_max_type  data_min_max;
   plot_param_3d_type plot_param_3d;
 
-  /* Declare screen variables */
-  int width_screen, height_screen;
-
   /* Declare a gnome canvas group pointers */
   GnomeCanvasGroup *group;
 

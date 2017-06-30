@@ -23,7 +23,7 @@
 ##
 ################################################################################
 
-bin_PROGRAMS = gsegraf gsegrafix nsa
+bin_PROGRAMS = nsa
 
 
 noinst_LIBRARIES = libgsegrafix.a

@@ -72,15 +72,6 @@ void CheckParamData (struct gse_ctx *context)
    FILE *fptr;
 
 
-   /* Check window size */
-   if ( context->window_data.width  > context->width_screen ||
-        context->window_data.height > context->height_screen )
-      {
-      g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
-      longjmp (context->finish, 1);
-      }
-
-
    /* Get number of plots */
    nplots = context->plot_param.nplots;
 

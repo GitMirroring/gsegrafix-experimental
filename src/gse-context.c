@@ -58,11 +58,6 @@ gse_context_create ()
   context->symbol_func2[3] = DrawAsterisk;
 
 
-  /* Get screen size */
-  context->width_screen  = gdk_screen_width();
-  context->height_screen = gdk_screen_height();
-
-
   /* Get date and time */
   memset(context->date_time, 0, sizeof(context->date_time));
   time_current = time(NULL);
@@ -71,12 +66,11 @@ gse_context_create ()
 	   "%d-%b-%Y %H:%M:%S",
 	   localtime(&time_current));
 
-
   /* Specify default plot parameters */
   context->window_data.x      = 0;
   context->window_data.y      = 0;
   context->window_data.width  = 768;
-  context->window_data.height = 576;
+  context->window_data.height = 1.5 * 576;
    
   strcpy(context->plot_param.axis_scale,       "auto");
   strcpy(context->plot_param.grid,             "off");

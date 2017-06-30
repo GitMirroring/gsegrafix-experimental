@@ -54,10 +54,6 @@ void InitializePlot (struct gse_ctx *context)
    double window_width, window_height, max_dimension;
 
 
-   /* Initialize variables */
-   //   InitializeVariables();
-
-
    /* Read plot-parameter file */
    ReadParamFile(context);
 

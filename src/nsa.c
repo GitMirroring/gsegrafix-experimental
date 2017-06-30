@@ -35,20 +35,25 @@ struct gse_ui gse_user_interface;
 char *filename;
 
 
-void
-on_realize ()
+gboolean
+on_configure (GtkWidget *w, GdkEventConfigure *e, gpointer ud)
 {
-  g_print ("%s:%d %s\n", __FILE__, __LINE__, __FUNCTION__);
+  struct gse_ctx *context = ud;
+
+  context->window_data.width = e->width;
+  context->window_data.height = e->height;
+  
+  return TRUE;
 }
+
 
 gboolean
 on_expose (GtkWidget *w, GdkEvent *e, gpointer ud)
 {
+  struct gse_ctx *context = ud;
   GdkWindow *win = gtk_widget_get_window (w);
   g_print ("%s:%d %s\n", __FILE__, __LINE__, __FUNCTION__);
   cairo_t *cr = gdk_cairo_create (win);
-
-  struct gse_ctx *context = gse_context_create ();
 
   context->cr = cr;
 
@@ -60,8 +65,6 @@ on_expose (GtkWidget *w, GdkEvent *e, gpointer ud)
 
   cairo_destroy (cr);
 
-  gse_context_destroy (context);
-  
   return FALSE;
 }
 
@@ -85,13 +88,18 @@ main (int argc, char **argv)
 
   gtk_container_add (GTK_CONTAINER (window), drawing_area);
 
-  g_signal_connect (drawing_area, "realize", G_CALLBACK (on_realize), NULL);
-  g_signal_connect (drawing_area, "expose-event", G_CALLBACK (on_expose), NULL);
+  struct gse_ctx *context = gse_context_create ();
+
+  g_signal_connect (drawing_area, "expose-event", G_CALLBACK (on_expose), context);
+  g_signal_connect (drawing_area, "configure-event",
+		    G_CALLBACK (on_configure), context);
 
   
   gtk_widget_show_all (window);
   
   gtk_main ();
+
+  gse_context_destroy (context);
   
   return 0;
 }
