@@ -82,13 +82,8 @@ void DrawAxisLabels (struct gse_ctx *context)
       else
          x = x1_box - 8.0;
       y = (y1_box + y2_box)/2.0;
-      gnome_canvas_item_new(context->group,
-                            GNOME_TYPE_CANVAS_PIXBUF,
-                            "pixbuf", context->pixbuf_ylabel,
-                            "x", x,
-                            "y", y,
-                            "anchor", GTK_ANCHOR_EAST,
-                            NULL);
+      gse_cairo_render_pixbuf (context->cr, context->pixbuf_ylabel, x, y,
+			       GTK_ANCHOR_EAST);
       }
 
 
