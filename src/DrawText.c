@@ -37,6 +37,9 @@
 #include <string.h>
 #include <stdlib.h>
 
+#include "gse-cairo.h"
+
+
 static void background_text (struct gse_ctx *context, char *text_str, double height_lines, double x1, double y1 );
 
 void
@@ -241,18 +244,12 @@ DrawText (struct gse_ctx *context)
                  (xanchor < 0 || yanchor < 0) )
                continue;
 
-            text = gnome_canvas_item_new(context->group,
-                                         GNOME_TYPE_CANVAS_TEXT,
-                                         "text", text_str,
-                                         "x", xanchor,
-                                         "y", yanchor,
-                                         "anchor", text_anchor,
-                                         "font-desc", context->font_text,
-                                         "fill_color_rgba", context->canvas_fg_color,
-                                         NULL);
+	    gse_cairo_render_text_with_extents (context->cr, text_str, xanchor, yanchor,
+				   text_anchor, context->canvas_fg_color,
+						context->font_text,
+						&x1, &y1, &x2, &y2);
 
             /* Draw text background rectangles */
-            gnome_canvas_item_get_bounds(text, &x1, &y1, &x2, &y2);
             height_lines = (y2 - y1)/nlines;
             background_text(context, text_str, height_lines, x1, y1);
             gnome_canvas_item_raise_to_top(text);
