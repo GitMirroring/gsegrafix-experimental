@@ -550,28 +550,19 @@ DrawAsterisk (struct gse_ctx *context, double x, double y, guint32 fill_color_rg
 }
 
 
-void DrawBar (struct gse_ctx *context, double x1, double y1, double x2, double y2,
-               guint32 fill_color_rgba, guint32 outline_color_rgba )
-   {
-   /* Declare variables */
-   GnomeCanvasItem *bar;
-
-
-   /* Draw bar */
-   bar = gnome_canvas_item_new(context->group,
-                               GNOME_TYPE_CANVAS_RECT,
-                               "x1", x1,
-                               "x2", x2,
-                               "y1", y1,
-                               "y2", y2,
-                               "fill_color_rgba", fill_color_rgba,
-                               "outline_color_rgba", outline_color_rgba,
-                               "width_pixels", 1,
-                               NULL);
-
-
-   
-   }
+void
+DrawBar (struct gse_ctx *context, double x1, double y1, double x2, double y2,
+	 guint32 fill_color, guint32 outline_color )
+{
+  /* Note: y1 >= y2 !! Hence the arguments are in the other
+     way around to what you might expect! */
+  gse_cairo_render_rectangle (context->cr,
+			      x1, y2,
+			      x2 - x1,
+			      y1 - y2, 1,
+			      outline_color,
+			      fill_color);
+}
 
 
 void DrawMesh (struct gse_ctx *context, double x1, double y1, double x2, double y2,
