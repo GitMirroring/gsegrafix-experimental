@@ -240,3 +240,27 @@ gse_cairo_render_circle (cairo_t *cr,
   gse_cairo_set_source_rgba (cr, outline_color);
   cairo_stroke (cr);
 }
+
+
+
+void
+gse_cairo_render_ellipse (cairo_t *cr, double x, double y,
+			  double width, double height,
+			  gint linewidth, 
+			  guint32 outline_color, guint32 fill_color)
+{
+  if (height <= 0 || width <= 0)
+    return;
+
+  cairo_save (cr);
+  cairo_translate (cr, x + width / 2.0, y + height / 2.0);
+  cairo_scale (cr, width / 2.0, height / 2.0);
+  cairo_arc (cr, 0, 0, 1.0, 0, 2 * M_PI);
+  cairo_restore (cr);
+
+  gse_cairo_set_source_rgba (cr, fill_color);
+  cairo_fill_preserve (cr);
+  gse_cairo_set_source_rgba (cr, outline_color);
+  cairo_set_line_width (cr, linewidth);
+  cairo_stroke (cr);
+}

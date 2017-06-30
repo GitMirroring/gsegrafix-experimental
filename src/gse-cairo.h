@@ -43,9 +43,13 @@ void gse_cairo_render_circle (cairo_t *cr,
 			      gint linewidth,
 			      guint32 outline_color, guint32 fill_color);
 
-void
-gse_cairo_render_pixbuf (cairo_t *cr, GdkPixbuf *pixbuf,
+void gse_cairo_render_pixbuf (cairo_t *cr, GdkPixbuf *pixbuf,
 			 double x, double y, GtkAnchorType anchor);
+
+
+void gse_cairo_render_ellipse (cairo_t *cr, double x, double y, double width, double height,
+			  gint linewidth, 
+			  guint32 outline_color, guint32 fill_color);
 
 
 #include <gnome.h>
