@@ -132,16 +132,13 @@ void PolarPlot (struct gse_ctx *context)
 
             if ( context->gridchar1 == 'l' )
 	      {
-               gnome_canvas_item_new(context->group,
-                                     GNOME_TYPE_CANVAS_ELLIPSE,
-                                     "x1", x1,
-                                     "x2", x2,
-                                     "y1", y1,
-                                     "y2", y2,
-                                     "fill_color_rgba", 0xFFFFFF00,
-                                     "outline_color_rgba", context->gridcolor,
-                                     "width_pixels", 1,
-                                     NULL);
+	       gse_cairo_render_ellipse (context->cr,
+					 x1, y1,
+					 x2 - x1,
+					 y2 - y1,
+					 1,
+					 context->gridcolor,
+					 0xFFFFFF00);
 	      }
             else if ( context->gridchar1 == 'd' )
                {
@@ -217,16 +214,16 @@ void PolarPlot (struct gse_ctx *context)
 
    /* Draw plot circle */
    if ( strcmp(context->plot_param.plot_box, "on") == 0 )
-      gnome_canvas_item_new(context->group,
-                            GNOME_TYPE_CANVAS_ELLIPSE,
-                            "x1", xorigin - radius,
-                            "x2", xorigin + radius,
-                            "y1", yorigin - radius,
-                            "y2", yorigin + radius,
-                            "fill_color_rgba", 0xFFFFFF00,
-                            "outline_color_rgba", context->canvas_fg_color,
-                            "width_pixels", 2,
-                            NULL);
+     {
+       gse_cairo_render_ellipse (context->cr,
+				 xorigin - radius,
+				 yorigin - radius,
+				 2 * radius,
+				 2 * radius,
+				 2,
+				 context->canvas_fg_color,
+				 0xFFFFFF00);
+     }
 
 
    /* Draw theta tick-mark labels */
