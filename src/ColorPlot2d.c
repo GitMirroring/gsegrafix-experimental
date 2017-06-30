@@ -35,6 +35,8 @@
 #include <string.h>
 #include <stdlib.h>  // for free
 
+#include "gse-cairo.h"
+
 void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, int yindex, int zindex, int nx, int ny )
    {
    /* Declare variables */
@@ -105,13 +107,8 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
                put_pixel(pixbuf_colorbar, i-1, height-j, color);
             }
 
-         gnome_canvas_item_new(context->group,
-                               GNOME_TYPE_CANVAS_PIXBUF,
-                               "pixbuf", pixbuf_colorbar,
-                               "x", x1_bar,
-                               "y", y1_bar,
-                               "anchor", GTK_ANCHOR_SOUTH_WEST,
-                               NULL);
+	 gse_cairo_render_pixbuf (context->cr, pixbuf_colorbar,
+				  x1_bar, y1_bar, GTK_ANCHOR_SOUTH_WEST);
 
          g_object_unref(pixbuf_colorbar);
          }
@@ -129,12 +126,10 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
          points->coords[5] = y2_bar;
          points->coords[6] = x2_bar + 8.0;
          points->coords[7] = y2_bar;
-         gnome_canvas_item_new(context->group,
-                               GNOME_TYPE_CANVAS_LINE,
-                               "points", points,
-                               "fill_color_rgba", context->canvas_fg_color,
-                               "width_pixels", 2,
-                               NULL);
+
+	 gse_cairo_render_line (context->cr, points, 4, 2, context->canvas_fg_color);
+				
+	 
          gnome_canvas_points_unref(points);
 
          /* Draw tick marks and tick-mark labels */
@@ -159,17 +154,15 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
                   else
                      snprintf(string, sizeof(string), "%g", context->ticklabels.zvalues[i-1]);
 
-                  text = gnome_canvas_item_new(context->group,
-                                               GNOME_TYPE_CANVAS_TEXT,
-                                               "text", string,
-                                               "x", x2_bar + 8.0 + context->tick_major + 8.0,
-                                               "y", y1_bar - (context->ticklabels.zvalues[i-1] - zmin)*zscale,
-                                               "anchor", GTK_ANCHOR_WEST,
-                                               "font-desc", context->font_tick_labels,
-                                               "fill_color_rgba", context->canvas_fg_color,
-                                               NULL);
+		  gse_cairo_render_text_with_extents (context->cr, string,
+						      x2_bar + 8.0 + context->tick_major + 8.0,
+						      y1_bar - (context->ticklabels.zvalues[i-1] - zmin)*zscale,
+						      GTK_ANCHOR_WEST,
+						      context->canvas_fg_color,
+						      context->font_tick_labels,
+						      &x1, &y1, &x2, &y2);
 
-                  gnome_canvas_item_get_bounds(text, &x1, &y1, &x2, &y2);
+		  
                   if ( x2 - x1 > width_ztick_labels )
                      width_ztick_labels = x2 - x1;
                   }
@@ -190,13 +183,10 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
          x = x2_bar + 8.0 + context->tick_major + 8.0 + width_ztick_labels + 8.0;
       else
          x = x2_bar + 8.0 + context->tick_major + 8.0;
-      gnome_canvas_item_new(context->group,
-                            GNOME_TYPE_CANVAS_PIXBUF,
-                            "pixbuf", context->pixbuf_zlabel,
-                            "x", x,
-                            "y", y,
-                            "anchor", GTK_ANCHOR_WEST,
-                            NULL);
+
+      gse_cairo_render_pixbuf (context->cr, context->pixbuf_zlabel,
+			       x, y, GTK_ANCHOR_WEST);
+      
       }
 
 
@@ -324,16 +314,14 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
 	   color = interp_color_1(context, fraction);
          put_pixel(pixbuf_color, i-1, height-j, color);
          }
+   
 
-
-   /* Draw pixbuf on canvas */
-   gnome_canvas_item_new(context->group,
-                         GNOME_TYPE_CANVAS_PIXBUF,
-                         "pixbuf", pixbuf_color,
-                         "x", (x1_box + x2_box + (dx1 - dx2)*xscale)/2.0,
-                         "y", (y2_box + y1_box + (dy2 - dy1)*yscale)/2.0,
-                         "anchor", GTK_ANCHOR_CENTER,
-                         NULL);
+   gse_cairo_render_pixbuf (context->cr, pixbuf_color,
+		     (x1_box + x2_box + (dx1 - dx2)*xscale)/2.0,
+		     (y2_box + y1_box + (dy2 - dy1)*yscale)/2.0,
+		     GTK_ANCHOR_CENTER);
+		     
+   
    g_object_unref(pixbuf_color);
 
 
