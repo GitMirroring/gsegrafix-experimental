@@ -431,221 +431,143 @@ DrawHexagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rgb
 }
 
 
-void DrawPlus (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, unsigned int size )
-   {
-   /* Declare variables */
-   double r;
-   GnomeCanvasItem *line;
-   GnomeCanvasPoints *points;
+void
+DrawPlus (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, unsigned int size )
+{
+  /* Draw plus sign */
+  if ( size == 0 )
+    return;
+   
+  double r = 0.707106781*size;
+  GnomeCanvasPoints *points = gnome_canvas_points_new(2);
+  points->coords[0] = x;
+  points->coords[1] = y - r;
+  points->coords[2] = x;
+  points->coords[3] = y + r;
+
+  gse_cairo_render_line (context->cr, points, 2, 1, fill_color_rgba);
+
+  points->coords[0] = x - r;
+  points->coords[1] = y;
+  points->coords[2] = x + r;
+  points->coords[3] = y;
+
+  gse_cairo_render_line (context->cr, points, 2, 1, fill_color_rgba);
+
+  gnome_canvas_points_unref(points);
+}
 
 
-   /* Draw plus sign */
-   if ( size == 0 )
-      return;
-   else
-      {
-      r = 0.707106781*size;
+void
+DrawX (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, unsigned int size )
+{
+  /* Draw x */
+  if ( size == 0 )
+    return;
 
-      points = gnome_canvas_points_new(2);
-      points->coords[0] = x;
-      points->coords[1] = y - r;
-      points->coords[2] = x;
-      points->coords[3] = y + r;
+  double dx = 0.5*size;
+  double dy = 0.5*size;
 
-      line = gnome_canvas_item_new(context->group,
-                                   GNOME_TYPE_CANVAS_LINE,
-                                   "points", points,
-                                   "fill_color_rgba", fill_color_rgba,
-                                   "width_pixels", 1,
-                                   NULL);
+  GnomeCanvasPoints *points = gnome_canvas_points_new(2);
+  points->coords[0] = x - dx;
+  points->coords[1] = y - dy;
+  points->coords[2] = x + dx;
+  points->coords[3] = y + dy;
+  gse_cairo_render_line (context->cr, points, 2, 1, fill_color_rgba);
+      
+  points->coords[0] = x + dx;
+  points->coords[1] = y - dy;
+  points->coords[2] = x - dx;
+  points->coords[3] = y + dy;
+  gse_cairo_render_line (context->cr, points, 2, 1, fill_color_rgba);
 
-      points->coords[0] = x - r;
-      points->coords[1] = y;
-      points->coords[2] = x + r;
-      points->coords[3] = y;
-
-      line = gnome_canvas_item_new(context->group,
-                                   GNOME_TYPE_CANVAS_LINE,
-                                   "points", points,
-                                   "fill_color_rgba", fill_color_rgba,
-                                   "width_pixels", 1,
-                                   NULL);
-
-      gnome_canvas_points_unref(points);
-      }
-   }
+  gnome_canvas_points_unref(points);
+}
 
 
-void DrawX (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, unsigned int size )
-   {
-   /* Declare variables */
-   double dx, dy;
-   GnomeCanvasItem *line;
-   GnomeCanvasPoints *points;
+void
+DrawStar (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, unsigned int size )
+{
+  /* Draw star */
+  if ( size == 0 )
+    return;
+
+  double r = 0.618033988*size;
+  double      dx1 = 0.587785252*size;
+  double      dy1 = 0.190983005*size;
+  double      dx2 = 0.363271264*size;
+  double      dy2 = 0.5*size;
+
+  GnomeCanvasPoints *points = gnome_canvas_points_new(3);
+  points->coords[0] = x;
+  points->coords[1] = y - r;
+  points->coords[2] = x;
+  points->coords[3] = y;
+  points->coords[4] = x - dx2;
+  points->coords[5] = y + dy2;
+
+  gse_cairo_render_line (context->cr, points, 3, 1, fill_color_rgba);
+
+      
+  points->coords[0] = x;
+  points->coords[1] = y - r;
+  points->coords[2] = x;
+  points->coords[3] = y;
+  points->coords[4] = x + dx2;
+  points->coords[5] = y + dy2;
+
+  gse_cairo_render_line (context->cr, points, 3, 1, fill_color_rgba);
+
+      
+  points->coords[0] = x - dx1;
+  points->coords[1] = y - dy1;
+  points->coords[2] = x;
+  points->coords[3] = y;
+  points->coords[4] = x + dx1;
+  points->coords[5] = y - dy1;
+
+  gse_cairo_render_line (context->cr, points, 3, 1, fill_color_rgba);
+
+  gnome_canvas_points_unref(points);
+}
 
 
-   /* Draw x */
-   if ( size == 0 )
-      return;
-   else
-      {
-      dx = 0.5*size;
-      dy = 0.5*size;
+void
+DrawAsterisk (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, unsigned int size )
+{
+  /* Draw asterisk */
+  if ( size == 0 )
+    return;
 
-      points = gnome_canvas_points_new(2);
-      points->coords[0] = x - dx;
-      points->coords[1] = y - dy;
-      points->coords[2] = x + dx;
-      points->coords[3] = y + dy;
+  double r = 0.577350269*size;
+  double dx = 0.5*size;
+  double dy = 0.288675134*size;
 
-      line = gnome_canvas_item_new(context->group,
-                                   GNOME_TYPE_CANVAS_LINE,
-                                   "points", points,
-                                   "fill_color_rgba", fill_color_rgba,
-                                   "width_pixels", 1,
-                                   NULL);
+  GnomeCanvasPoints *points = gnome_canvas_points_new(2);
+  points->coords[0] = x;
+  points->coords[1] = y - r;
+  points->coords[2] = x;
+  points->coords[3] = y + r;
+      
+  gse_cairo_render_line (context->cr, points, 2, 1, fill_color_rgba);
+      
+  points->coords[0] = x + dx;
+  points->coords[1] = y + dy;
+  points->coords[2] = x - dx;
+  points->coords[3] = y - dy;
 
-      points->coords[0] = x + dx;
-      points->coords[1] = y - dy;
-      points->coords[2] = x - dx;
-      points->coords[3] = y + dy;
+  gse_cairo_render_line (context->cr, points, 2, 1, fill_color_rgba);
 
-      line = gnome_canvas_item_new(context->group,
-                                   GNOME_TYPE_CANVAS_LINE,
-                                   "points", points,
-                                   "fill_color_rgba", fill_color_rgba,
-                                   "width_pixels", 1,
-                                   NULL);
+      
+  points->coords[0] = x - dx;
+  points->coords[1] = y + dy;
+  points->coords[2] = x + dx;
+  points->coords[3] = y - dy;
 
-      gnome_canvas_points_unref(points);
-      }
-   }
+  gse_cairo_render_line (context->cr, points, 2, 1, fill_color_rgba);
 
-
-void DrawStar (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, unsigned int size )
-   {
-   /* Declare variables */
-   double r, dx1, dx2, dy1, dy2;
-   GnomeCanvasItem *line;
-   GnomeCanvasPoints *points;
-
-
-   /* Draw star */
-   if ( size == 0 )
-      return;
-   else
-      {
-      r = 0.618033988*size;
-      dx1 = 0.587785252*size;
-      dy1 = 0.190983005*size;
-      dx2 = 0.363271264*size;
-      dy2 = 0.5*size;
-
-      points = gnome_canvas_points_new(3);
-      points->coords[0] = x;
-      points->coords[1] = y - r;
-      points->coords[2] = x;
-      points->coords[3] = y;
-      points->coords[4] = x - dx2;
-      points->coords[5] = y + dy2;
-
-      line = gnome_canvas_item_new(context->group,
-                                   GNOME_TYPE_CANVAS_LINE,
-                                   "points", points,
-                                   "fill_color_rgba", fill_color_rgba,
-                                   "width_pixels", 1,
-                                   NULL);
-
-      points->coords[0] = x;
-      points->coords[1] = y - r;
-      points->coords[2] = x;
-      points->coords[3] = y;
-      points->coords[4] = x + dx2;
-      points->coords[5] = y + dy2;
-
-      line = gnome_canvas_item_new(context->group,
-                                   GNOME_TYPE_CANVAS_LINE,
-                                   "points", points,
-                                   "fill_color_rgba", fill_color_rgba,
-                                   "width_pixels", 1,
-                                   NULL);
-
-      points->coords[0] = x - dx1;
-      points->coords[1] = y - dy1;
-      points->coords[2] = x;
-      points->coords[3] = y;
-      points->coords[4] = x + dx1;
-      points->coords[5] = y - dy1;
-
-      line = gnome_canvas_item_new(context->group,
-                                   GNOME_TYPE_CANVAS_LINE,
-                                   "points", points,
-                                   "fill_color_rgba", fill_color_rgba,
-                                   "width_pixels", 1,
-                                   NULL);
-
-      gnome_canvas_points_unref(points);
-      }
-   }
-
-
-void DrawAsterisk (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, unsigned int size )
-   {
-   /* Declare variables */
-   double r, dx, dy;
-   GnomeCanvasItem *line;
-   GnomeCanvasPoints *points;
-
-
-   /* Draw asterisk */
-   if ( size == 0 )
-      return;
-   else
-      {
-      r = 0.577350269*size;
-      dx = 0.5*size;
-      dy = 0.288675134*size;
-
-      points = gnome_canvas_points_new(2);
-      points->coords[0] = x;
-      points->coords[1] = y - r;
-      points->coords[2] = x;
-      points->coords[3] = y + r;
-
-      line = gnome_canvas_item_new(context->group,
-                                   GNOME_TYPE_CANVAS_LINE,
-                                   "points", points,
-                                   "fill_color_rgba", fill_color_rgba,
-                                   "width_pixels", 1,
-                                   NULL);
-
-      points->coords[0] = x + dx;
-      points->coords[1] = y + dy;
-      points->coords[2] = x - dx;
-      points->coords[3] = y - dy;
-
-      line = gnome_canvas_item_new(context->group,
-                                   GNOME_TYPE_CANVAS_LINE,
-                                   "points", points,
-                                   "fill_color_rgba", fill_color_rgba,
-                                   "width_pixels", 1,
-                                   NULL);
-
-      points->coords[0] = x - dx;
-      points->coords[1] = y + dy;
-      points->coords[2] = x + dx;
-      points->coords[3] = y - dy;
-
-      line = gnome_canvas_item_new(context->group,
-                                   GNOME_TYPE_CANVAS_LINE,
-                                   "points", points,
-                                   "fill_color_rgba", fill_color_rgba,
-                                   "width_pixels", 1,
-                                   NULL);
-
-      gnome_canvas_points_unref(points);
-      }
-   }
+  gnome_canvas_points_unref(points);
+}
 
 
 void DrawBar (struct gse_ctx *context, double x1, double y1, double x2, double y2,
