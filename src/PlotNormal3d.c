@@ -32,6 +32,8 @@
 
 #include <string.h>
 
+#include "gse-cairo.h"
+
 void PlotNormal3d (struct gse_ctx *context, int iplot, int imesh,
                     double xmin, double ymin, double zmin, double zmax,
                     double xscale, double yscale, double zscale,
