@@ -187,7 +187,7 @@ void DrawLabels3d (struct gse_ctx *context)
 
 
    /* Draw z-axis label */
-   if ( context->zlabel != NULL && context->pixbuf_zlabel != NULL )
+   if ( context->zlabel != NULL)
       {
       x1 = origin[1] + axis1[1];
       y1 = origin[2] - axis1[2];
@@ -196,7 +196,15 @@ void DrawLabels3d (struct gse_ctx *context)
       y = -(y1 + y2)/2.0;
       x = x1 - 8.0 - context->width_axis3_tick_labels - 8.0;
       y = (y1 + y2)/2.0;
-      gse_cairo_render_pixbuf (context->cr, context->pixbuf_zlabel, x, y, GTK_ANCHOR_EAST);
+
+      cairo_save (context->cr);
+      cairo_translate (context->cr, x, y);
+      cairo_rotate (context->cr, -M_PI / 2.0);
+      gse_cairo_render_text (context->cr, context->zlabel, 0, 0,
+			     GTK_ANCHOR_EAST,
+			     context->canvas_fg_color,
+			     context->font_axis_labels);
+      cairo_restore (context->cr);
       }
 
 

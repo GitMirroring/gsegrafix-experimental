@@ -99,8 +99,6 @@ FileRead.c \
 FileRead.h \
 FileRead3d.c \
 FileRead3d.h \
-GetAxisLabelPixbufs.c \
-GetAxisLabelPixbufs.h \
 GetWindowCoords.c \
 GetWindowCoords.h \
 Histogram.c \

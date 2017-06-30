@@ -73,7 +73,7 @@ void DrawAxisLabels (struct gse_ctx *context)
 
 
    /* Draw y-axis label */
-   if ( context->ylabel != NULL && context->pixbuf_ylabel != NULL )
+   if ( context->ylabel != NULL)
       {
       if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
            strcmp(context->plot_param.y_tick_marks, "on") == 0 &&
@@ -82,8 +82,16 @@ void DrawAxisLabels (struct gse_ctx *context)
       else
          x = x1_box - 8.0;
       y = (y1_box + y2_box)/2.0;
-      gse_cairo_render_pixbuf (context->cr, context->pixbuf_ylabel, x, y,
-			       GTK_ANCHOR_EAST);
+
+
+      cairo_save (context->cr);
+      cairo_translate (context->cr, x, y);
+      cairo_rotate (context->cr, -M_PI / 2.0);
+      gse_cairo_render_text (context->cr, context->ylabel, 0, 0,
+			     GTK_ANCHOR_WEST,
+			     context->canvas_fg_color,
+			     context->font_axis_labels);
+      cairo_restore (context->cr);
       }
 
 

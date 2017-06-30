@@ -174,7 +174,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
 
    /* Label color-bar */
    if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
-        icolor == 1 && context->zlabel != NULL && context->pixbuf_zlabel != NULL )
+        icolor == 1 && context->zlabel != NULL)
       {
       /* Draw z-axis label */
       y = (y1_box + y2_box)/2.0;
@@ -184,9 +184,16 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
       else
          x = x2_bar + 8.0 + context->tick_major + 8.0;
 
-      gse_cairo_render_pixbuf (context->cr, context->pixbuf_zlabel,
-			       x, y, GTK_ANCHOR_WEST);
-      
+
+
+      cairo_save (context->cr);
+      cairo_translate (context->cr, x, y);
+      cairo_rotate (context->cr, -M_PI / 2.0);
+      gse_cairo_render_text (context->cr, context->zlabel, 0, 0,
+			     GTK_ANCHOR_WEST,
+			     context->canvas_fg_color,
+			     context->font_axis_labels);
+      cairo_restore (context->cr);
       }
 
 

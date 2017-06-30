@@ -284,10 +284,6 @@ gse_context_destroy (struct gse_ctx *context)
 
    if ( G_IS_OBJECT(context->pixbuf_xlabel) )
      g_object_unref(context->pixbuf_xlabel);
-   if ( G_IS_OBJECT(context->pixbuf_ylabel) )
-     g_object_unref(context->pixbuf_ylabel);
-   if ( G_IS_OBJECT(context->pixbuf_zlabel) )
-     g_object_unref(context->pixbuf_zlabel);
    if ( G_IS_OBJECT(context->pixbuf_title) )
      g_object_unref(context->pixbuf_title);
 }

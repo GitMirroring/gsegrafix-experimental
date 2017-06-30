@@ -25,7 +25,6 @@
 #include "gsegraf.h"
 
 #include "InitializePlot.h"
-#include "GetAxisLabelPixbufs.h"
 #include "DrawGraph.h"
 
 #include <gnome.h>
@@ -33,7 +32,7 @@
 
 struct gse_ui gse_user_interface;
 
-const char *filename;
+char *filename;
 
 
 void
@@ -57,7 +56,6 @@ on_expose (GtkWidget *w, GdkEvent *e, gpointer ud)
 
   InitializePlot(context);
 
-  GetAxisLabelPixbufs(context);
   DrawGraph(context);
 
   cairo_destroy (cr);

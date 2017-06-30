@@ -202,6 +202,9 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
             }
          }
 
+#if 0
+I think this section is a mistake. A 2D contour plot cannot have a Z label!
+      
       /* Label color-bar */
       if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
            icontour == 1 && context->zlabel != NULL && context->pixbuf_zlabel != NULL )
@@ -227,6 +230,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
          art_affine_translate(affine2, x, y);
          gnome_canvas_item_affine_relative(pixbuf_item, affine2);
          }
+#endif      
       }
 
 
