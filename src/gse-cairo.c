@@ -116,6 +116,8 @@ gse_cairo_render_text_with_extents (cairo_t *cr, const char *text, int x, int y,
   PangoLayout *layout = pango_cairo_create_layout (cr);
 
   gse_cairo_set_source_rgba (cr, color);
+
+  cairo_new_path (cr);
 	   
   pango_layout_set_text (layout, text, -1);
   pango_layout_set_font_description (layout, font_desc);
@@ -233,6 +235,7 @@ gse_cairo_render_circle (cairo_t *cr,
 			 gint linewidth,
 			 guint32 outline_color, guint32 fill_color)
 {
+  cairo_new_path (cr);
   cairo_set_line_width (cr, linewidth);
   cairo_arc (cr,  x, y, r, 0, 2 * M_PI);
   gse_cairo_set_source_rgba (cr, fill_color);
@@ -253,6 +256,7 @@ gse_cairo_render_ellipse (cairo_t *cr, double x, double y,
     return;
 
   cairo_save (cr);
+  cairo_new_path (cr);
   cairo_translate (cr, x + width / 2.0, y + height / 2.0);
   cairo_scale (cr, width / 2.0, height / 2.0);
   cairo_arc (cr, 0, 0, 1.0, 0, 2 * M_PI);
