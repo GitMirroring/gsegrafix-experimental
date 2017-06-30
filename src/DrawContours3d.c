@@ -29,6 +29,7 @@
 #include <math.h>
 #include "gsegraf.h"
 
+#include "gse-cairo.h"
 
 void DrawContours3d (struct gse_ctx *context, int icontour, double *xpoints, double *ypoints, double *zpoints )
    {
@@ -363,12 +364,9 @@ void DrawContours3d (struct gse_ctx *context, int icontour, double *xpoints, dou
          points->coords[1] = y1 - dy;
          points->coords[2] = x2 + dx;
          points->coords[3] = y2 + dy;
-         line = gnome_canvas_item_new(context->group,
-                                      GNOME_TYPE_CANVAS_LINE,
-                                      "points", points,
-                                      "fill_color_rgba", context->contourcolors[icontour-1],
-                                      "width_pixels", 1,
-                                      NULL);
+	 gse_cairo_render_line (context->cr, points, 2, 1,
+				context->contourcolors[icontour-1]);
+	 
          }
       }
 
