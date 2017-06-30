@@ -57,45 +57,52 @@ gse_cairo_render_text_with_extents (cairo_t *cr, const char *text, int x, int y,
   PangoRectangle rect;
   pango_layout_get_extents (layout, NULL, &rect);
 
+  double xshift, yshift;
   switch (anchor)
     {
     case GTK_ANCHOR_NORTH:
-      cairo_rel_move_to (cr, -rect.width / 2.0 / PANGO_SCALE, 0);
+    case GTK_ANCHOR_SOUTH:
+    case GTK_ANCHOR_CENTER:
+	xshift = -rect.width / 2.0 / PANGO_SCALE;
       break;
     case GTK_ANCHOR_EAST:
-      cairo_rel_move_to (cr, -rect.width / PANGO_SCALE,
-			 -rect.height / 2.0 / PANGO_SCALE);
-      break;
-    case GTK_ANCHOR_SOUTH:
-      cairo_rel_move_to (cr, -rect.width / 2.0 / PANGO_SCALE,
-			 -rect.height / PANGO_SCALE);
+    case GTK_ANCHOR_SOUTH_WEST:
+    case GTK_ANCHOR_NORTH_EAST:
+    case GTK_ANCHOR_SOUTH_EAST:
+      xshift = -rect.width / PANGO_SCALE;
       break;
     case GTK_ANCHOR_WEST:
-      cairo_rel_move_to (cr, 0,
-			 -rect.height / 2.0 / PANGO_SCALE);
-      break;
-    case GTK_ANCHOR_SOUTH_WEST:
-      cairo_rel_move_to (cr, -rect.width / PANGO_SCALE,
-			 -rect.height / 2.0 / PANGO_SCALE);
-      break;
-    case GTK_ANCHOR_NORTH_EAST:
-      cairo_rel_move_to (cr, -rect.width / PANGO_SCALE, 0);
-      break;
-    case GTK_ANCHOR_SOUTH_EAST:
-      cairo_rel_move_to (cr, -rect.width / PANGO_SCALE,
-			 -rect.height / PANGO_SCALE);
-      break;
     case GTK_ANCHOR_NORTH_WEST:
-      /* Nothing to be done */
-      break;
-    case GTK_ANCHOR_CENTER:
-      cairo_rel_move_to (cr, -rect.width / 2.0 / PANGO_SCALE,
-			 -rect.height / 2.0 / PANGO_SCALE);
+      xshift = 0;
       break;
     default:
-      g_critical ("Unknown anchor value %d\n", anchor);
+      g_critical ("Unknown anchor value %d", anchor);
       break;
     }
+
+  switch (anchor)
+    {
+    case GTK_ANCHOR_NORTH_EAST:
+    case GTK_ANCHOR_NORTH:
+    case GTK_ANCHOR_NORTH_WEST:
+      yshift = 0;
+      break;
+    case GTK_ANCHOR_EAST:
+    case GTK_ANCHOR_WEST:
+    case GTK_ANCHOR_SOUTH_WEST:
+    case GTK_ANCHOR_CENTER:
+      yshift = -rect.height / 2.0 / PANGO_SCALE;
+      break;
+    case GTK_ANCHOR_SOUTH:
+    case GTK_ANCHOR_SOUTH_EAST:
+      yshift = -rect.height / PANGO_SCALE;
+      break;
+    default:
+      g_critical ("Unknown anchor value %d", anchor);
+      break;
+    }
+
+  cairo_rel_move_to (cr, xshift, yshift);
 	   
   pango_cairo_show_layout (cr, layout);
 
