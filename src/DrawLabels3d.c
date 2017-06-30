@@ -196,13 +196,7 @@ void DrawLabels3d (struct gse_ctx *context)
       y = -(y1 + y2)/2.0;
       x = x1 - 8.0 - context->width_axis3_tick_labels - 8.0;
       y = (y1 + y2)/2.0;
-      gnome_canvas_item_new(context->group,
-                            GNOME_TYPE_CANVAS_PIXBUF,
-                            "pixbuf", context->pixbuf_zlabel,
-                            "x", x,
-                            "y", y,
-                            "anchor", GTK_ANCHOR_EAST,
-                            NULL);
+      gse_cairo_render_pixbuf (context->cr, context->pixbuf_zlabel, x, y, GTK_ANCHOR_EAST);
       }
 
 
