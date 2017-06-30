@@ -43,6 +43,11 @@ void gse_cairo_render_circle (cairo_t *cr,
 			      gint linewidth,
 			      guint32 outline_color, guint32 fill_color);
 
+void
+gse_cairo_render_pixbuf (cairo_t *cr, GdkPixbuf *pixbuf,
+			 double x, double y, GtkAnchorType anchor);
+
+
 #include <gnome.h>
 void gse_cairo_render_line (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
 			    gint line_width,
@@ -51,6 +56,7 @@ void gse_cairo_render_line (cairo_t *cr, GnomeCanvasPoints *points, int n_points
 void gse_cairo_render_polygon (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
 			       gint line_width,
 			       guint32 outline_color, guint32 fill_color);
+
 
 
 #endif

@@ -24,6 +24,8 @@
 
 #include <gtk/gtk.h>
 
+#include <gdk-pixbuf/gdk-pixbuf.h>
+
 /* 
    A simple wrapper around cairo_set_source_rgba.
    COLOR is a 32 bit value with the format 0xRRGGBBAA
@@ -37,6 +39,71 @@ gse_cairo_set_source_rgba (cairo_t *cr, guint32 color)
 			 ((color >> 8) & 0xFF) / (double) 0xFF,
 			 ((color >> 0) & 0xFF) / (double) 0xFF);
 }
+
+static void
+get_shift_for_anchor (GtkAnchorType anchor, double width, double height,
+     double *xshift, double *yshift)
+{
+  switch (anchor)
+    {
+    case GTK_ANCHOR_WEST:
+    case GTK_ANCHOR_NORTH_WEST:
+    case GTK_ANCHOR_SOUTH_WEST:
+      *xshift = 0;
+      break;
+    case GTK_ANCHOR_NORTH:
+    case GTK_ANCHOR_SOUTH:
+    case GTK_ANCHOR_CENTER:
+	*xshift = -width / 2.0;
+      break;
+    case GTK_ANCHOR_EAST:
+    case GTK_ANCHOR_NORTH_EAST:
+    case GTK_ANCHOR_SOUTH_EAST:
+      *xshift = -width;
+      break;
+    default:
+      g_critical ("Unknown anchor value %d", anchor);
+      break;
+    }
+
+  switch (anchor)
+    {
+    case GTK_ANCHOR_NORTH_EAST:
+    case GTK_ANCHOR_NORTH:
+    case GTK_ANCHOR_NORTH_WEST:
+      *yshift = 0;
+      break;
+    case GTK_ANCHOR_EAST:
+    case GTK_ANCHOR_WEST:
+    case GTK_ANCHOR_CENTER:
+      *yshift = -height / 2.0;
+      break;
+    case GTK_ANCHOR_SOUTH:
+    case GTK_ANCHOR_SOUTH_EAST:
+    case GTK_ANCHOR_SOUTH_WEST:
+      *yshift = -height;
+      break;
+    default:
+      g_critical ("Unknown anchor value %d", anchor);
+      break;
+    }
+}
+
+
+void
+gse_cairo_render_pixbuf (cairo_t *cr, GdkPixbuf *pixbuf,
+			 double x, double y, GtkAnchorType anchor)
+{
+  double xshift = 0, yshift = 0;
+  get_shift_for_anchor (anchor, gdk_pixbuf_get_width (pixbuf),
+       gdk_pixbuf_get_height (pixbuf), &xshift, &yshift);
+
+  gdk_cairo_set_source_pixbuf (cr,
+			       pixbuf,
+			       x + xshift, y + yshift);
+  cairo_paint (cr);
+}
+
 
 
 void
@@ -58,50 +125,10 @@ gse_cairo_render_text_with_extents (cairo_t *cr, const char *text, int x, int y,
   pango_layout_get_extents (layout, NULL, &rect);
 
   double xshift, yshift;
-  switch (anchor)
-    {
-    case GTK_ANCHOR_NORTH:
-    case GTK_ANCHOR_SOUTH:
-    case GTK_ANCHOR_CENTER:
-	xshift = -rect.width / 2.0 / PANGO_SCALE;
-      break;
-    case GTK_ANCHOR_EAST:
-    case GTK_ANCHOR_SOUTH_WEST:
-    case GTK_ANCHOR_NORTH_EAST:
-    case GTK_ANCHOR_SOUTH_EAST:
-      xshift = -rect.width / PANGO_SCALE;
-      break;
-    case GTK_ANCHOR_WEST:
-    case GTK_ANCHOR_NORTH_WEST:
-      xshift = 0;
-      break;
-    default:
-      g_critical ("Unknown anchor value %d", anchor);
-      break;
-    }
-
-  switch (anchor)
-    {
-    case GTK_ANCHOR_NORTH_EAST:
-    case GTK_ANCHOR_NORTH:
-    case GTK_ANCHOR_NORTH_WEST:
-      yshift = 0;
-      break;
-    case GTK_ANCHOR_EAST:
-    case GTK_ANCHOR_WEST:
-    case GTK_ANCHOR_SOUTH_WEST:
-    case GTK_ANCHOR_CENTER:
-      yshift = -rect.height / 2.0 / PANGO_SCALE;
-      break;
-    case GTK_ANCHOR_SOUTH:
-    case GTK_ANCHOR_SOUTH_EAST:
-      yshift = -rect.height / PANGO_SCALE;
-      break;
-    default:
-      g_critical ("Unknown anchor value %d", anchor);
-      break;
-    }
-
+  get_shift_for_anchor (anchor, rect.width, rect.height, &xshift, &yshift);
+  xshift /= PANGO_SCALE;
+  yshift /= PANGO_SCALE;
+  
   cairo_rel_move_to (cr, xshift, yshift);
 	   
   pango_cairo_show_layout (cr, layout);
