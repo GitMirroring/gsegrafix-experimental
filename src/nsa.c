@@ -33,6 +33,8 @@
 
 struct gse_ui gse_user_interface;
 
+const char *filename;
+
 
 void
 on_realize ()
@@ -51,7 +53,7 @@ on_expose (GtkWidget *w, GdkEvent *e, gpointer ud)
 
   context->cr = cr;
 
-  context->p_param_file = "./help_files/sinc_param.txt";
+  context->p_param_file = filename;
 
   InitializePlot(context);
 
@@ -70,7 +72,14 @@ on_expose (GtkWidget *w, GdkEvent *e, gpointer ud)
 int
 main (int argc, char **argv)
 {
+  if (argc < 2)
+	{
+	printf ("Usage: nsa <paramfile>\n");
+        return 1;
+	}
   gtk_init (&argc, &argv);
+
+  filename = argv[1];
 
   GtkWidget *window = gtk_window_new (GTK_WINDOW_TOPLEVEL);
 
