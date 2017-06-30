@@ -10,8 +10,6 @@ file_name               "./help_files/sinc3d.txt"
 plot_type               "mesh"
 plot_style              "auto" 0xC0
 
-date_time               "southwest"
-
 axis_type               "3d"
 
 view3d                  30 30
