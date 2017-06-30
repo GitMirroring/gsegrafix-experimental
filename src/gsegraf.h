@@ -201,12 +201,6 @@ double font_size_date_time,
 
   char *title;
   char *stemflags;
-  
-  /* Declare pixbufs */
-  GdkPixbuf 
-    *pixbuf_xlabel,
-    *pixbuf_title;
-
 
   void     ( *symbol_func1[12] ) (struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba,
                                  unsigned int size );

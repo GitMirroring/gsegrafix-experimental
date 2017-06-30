@@ -281,9 +281,4 @@ gse_context_destroy (struct gse_ctx *context)
    pango_font_description_free(context->font_tick_labels);
    pango_font_description_free(context->font_axis_labels);
    pango_font_description_free(context->font_title);
-
-   if ( G_IS_OBJECT(context->pixbuf_xlabel) )
-     g_object_unref(context->pixbuf_xlabel);
-   if ( G_IS_OBJECT(context->pixbuf_title) )
-     g_object_unref(context->pixbuf_title);
 }
