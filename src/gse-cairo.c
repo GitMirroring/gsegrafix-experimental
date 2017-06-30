@@ -78,8 +78,18 @@ gse_cairo_render_text_with_extents (cairo_t *cr, const char *text, int x, int y,
       cairo_rel_move_to (cr, -rect.width / PANGO_SCALE,
 			 -rect.height / 2 / PANGO_SCALE);
       break;
+    case GTK_ANCHOR_NORTH_EAST:
+      cairo_rel_move_to (cr, -rect.width / PANGO_SCALE, 0);
+      break;
+    case GTK_ANCHOR_SOUTH_EAST:
+      cairo_rel_move_to (cr, -rect.width / PANGO_SCALE,
+			 -rect.height / PANGO_SCALE);
+      break;
+    case GTK_ANCHOR_NORTH_WEST:
+      /* Nothing to be done */
+      break;
     default:
-      g_critical ("Unsupported anchor value %d\n", anchor);
+      g_critical ("Unknown anchor value %d\n", anchor);
       break;
     }
 	   
