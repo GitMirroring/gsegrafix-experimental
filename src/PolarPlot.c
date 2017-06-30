@@ -37,6 +37,7 @@
 #include <string.h>
 #include "gsegraf.h"
 
+#include "gse-cairo.h"
 
 static void     DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int index, int npts,
                                  double xorigin, double yorigin, double rmin, double rmax,
@@ -130,6 +131,7 @@ void PolarPlot (struct gse_ctx *context)
             y2 = yorigin + (context->ticklabels.yvalues[i-1] - rmin)*rscale;
 
             if ( context->gridchar1 == 'l' )
+	      {
                gnome_canvas_item_new(context->group,
                                      GNOME_TYPE_CANVAS_ELLIPSE,
                                      "x1", x1,
@@ -140,6 +142,7 @@ void PolarPlot (struct gse_ctx *context)
                                      "outline_color_rgba", context->gridcolor,
                                      "width_pixels", 1,
                                      NULL);
+	      }
             else if ( context->gridchar1 == 'd' )
                {
                radius_grid = (context->ticklabels.yvalues[i-1] - rmin)*rscale;
@@ -168,12 +171,7 @@ void PolarPlot (struct gse_ctx *context)
          points->coords[2] = xorigin + (radius - context->tick_major)*cos(theta);
          points->coords[3] = yorigin - (radius - context->tick_major)*sin(theta);
 
-         gnome_canvas_item_new(context->group,
-                               GNOME_TYPE_CANVAS_LINE,
-                               "points", points,
-                               "fill_color_rgba", context->canvas_fg_color,
-                               "width_pixels", 1,
-                               NULL);
+	 gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
 
          if ( context->minor_ticks_flag == 1 )
             {
@@ -185,12 +183,7 @@ void PolarPlot (struct gse_ctx *context)
                points->coords[2] = xorigin + (radius - context->tick_minor)*cos(theta_minor);
                points->coords[3] = yorigin - (radius - context->tick_minor)*sin(theta_minor);
 
-               gnome_canvas_item_new(context->group,
-                                     GNOME_TYPE_CANVAS_LINE,
-                                     "points", points,
-                                     "fill_color_rgba", context->canvas_fg_color,
-                                     "width_pixels", 1,
-                                     NULL);
+	       gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
                }
             }
          }
@@ -210,12 +203,7 @@ void PolarPlot (struct gse_ctx *context)
       points->coords[2] = xorigin + radius*cos(theta);
       points->coords[3] = yorigin - radius*sin(theta);
 
-      gnome_canvas_item_new(context->group,
-                            GNOME_TYPE_CANVAS_LINE,
-                            "points", points,
-                            "fill_color_rgba", context->canvas_fg_color,
-                            "width_pixels", 1,
-                            NULL);
+      gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
 
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 1,
                     xorigin, yorigin, xorigin + radius*cos(45.0*deg2rad), yorigin - radius*sin(theta),
@@ -272,20 +260,15 @@ void PolarPlot (struct gse_ctx *context)
          else if ( i == 11  || i == 12 )
             anchor = GTK_ANCHOR_NORTH_WEST;
 
-         text = gnome_canvas_item_new(context->group,
-                                      GNOME_TYPE_CANVAS_TEXT,
-                                      "text", string,
-                                      "x", x,
-                                      "y", y,
-                                      "anchor", anchor,
-                                      "font-desc", context->font_tick_labels,
-                                      "fill_color_rgba", context->canvas_fg_color,
-                                      NULL);
+	 gse_cairo_render_text_with_extents (context->cr, string, x, y, anchor,
+					     context->canvas_fg_color,
+					     context->font_tick_labels,
+					     &x1, &y1, &x2, &y2);
 
          if ( i == 1 )
             {
-            gnome_canvas_item_get_bounds(text, &x1, &y1, &x2, &y2);
-            width_xtick_label = x2 - x1;
+	      //	      gnome_canvas_item_get_bounds (text, 
+	      width_xtick_label = x2 - x1;
             }
          }
       }
@@ -307,12 +290,7 @@ void PolarPlot (struct gse_ctx *context)
             points->coords[2] = xorigin + (radius + 8.0 + width_xtick_label + 10.0)*cos(theta);
             points->coords[3] = yorigin - (radius + 8.0 + width_xtick_label + 10.0)*sin(theta);
 
-            gnome_canvas_item_new(context->group,
-                                  GNOME_TYPE_CANVAS_LINE,
-                                  "points", points,
-                                  "fill_color_rgba", context->canvas_fg_color,
-                                  "width_pixels", 1,
-                                  NULL);
+	    gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
             }
 
          theta = 0.9*theta_max;
@@ -337,15 +315,10 @@ void PolarPlot (struct gse_ctx *context)
 
       x = xorigin + radius + 28.0 + width_xtick_label;
       y = yorigin;
-      gnome_canvas_item_new(context->group,
-                            GNOME_TYPE_CANVAS_TEXT,
-                            "text", context->xlabel,
-                            "x", x,
-                            "y", y,
-                            "anchor", GTK_ANCHOR_WEST,
-                            "font-desc", context->font_axis_labels,
-                            "fill_color_rgba", context->canvas_fg_color,
-                            NULL);
+      gse_cairo_render_text (context->cr, context->xlabel, x, y, GTK_ANCHOR_WEST,
+			     context->canvas_fg_color,
+			     context->font_axis_labels);
+
       }
 
 
@@ -377,15 +350,8 @@ void PolarPlot (struct gse_ctx *context)
       theta = 45.0*deg2rad;
       x = xorigin + (radius + 70.0)*cos(theta);
       y = yorigin - (radius + 70.0)*sin(theta);
-      gnome_canvas_item_new(context->group,
-                            GNOME_TYPE_CANVAS_TEXT,
-                            "text", context->ylabel,
-                            "x", x,
-                            "y", y,
-                            "anchor", GTK_ANCHOR_WEST,
-                            "font-desc", context->font_axis_labels,
-                            "fill_color_rgba", context->canvas_fg_color,
-                            NULL);
+      gse_cairo_render_text (context->cr, context->ylabel, x, y, GTK_ANCHOR_WEST,
+			     context->canvas_fg_color, context->font_axis_labels);
       }
 
 
@@ -399,15 +365,8 @@ void PolarPlot (struct gse_ctx *context)
          y = yorigin - radius - 8.0 - context->font_size_tick_labels - 8.0;
       else
          y = yorigin - radius - 8.0;
-      gnome_canvas_item_new(context->group,
-                            GNOME_TYPE_CANVAS_TEXT,
-                            "text", context->title,
-                            "x", x,
-                            "y", y,
-                            "anchor", GTK_ANCHOR_SOUTH,
-                            "font-desc", context->font_title,
-                            "fill_color_rgba", context->canvas_fg_color,
-                            NULL);
+      gse_cairo_render_text (context->cr, context->title, x, y, GTK_ANCHOR_SOUTH,
+			     context->canvas_fg_color, context->font_title);
       }
 
 
@@ -545,17 +504,9 @@ void PolarPlot (struct gse_ctx *context)
          else
             snprintf(string, sizeof(string), "%g", context->ticklabels.yvalues[i-1]);
 
-         text = gnome_canvas_item_new(context->group,
-                                      GNOME_TYPE_CANVAS_TEXT,
-                                      "text", string,
-                                      "x", x - 10.0,
-                                      "y", y,
-                                      "anchor", GTK_ANCHOR_EAST,
-                                      "font-desc", context->font_tick_labels,
-                                      "fill_color_rgba", context->canvas_fg_color,
-                                      NULL);
-
-         gnome_canvas_item_get_bounds(text, &xtext1, &ytext1, &xtext2, &ytext2);
+	 gse_cairo_render_text_with_extents (context->cr, string, x - 10.0, y, GTK_ANCHOR_EAST,
+				context->canvas_fg_color, context->font_tick_labels,
+				&xtext1, &ytext1, &xtext2, &ytext2);
 
          fill_color = context->canvas_bg_color - 0xFF + 0xC0;
          outline_color = context->canvas_bg_color - 0xFF + 0xC0;
