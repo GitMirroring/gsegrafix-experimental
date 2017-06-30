@@ -159,3 +159,17 @@ gse_cairo_render_polygon (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
   gse_cairo_set_source_rgba (cr, outline_color);
   cairo_stroke (cr);
 }
+
+
+void
+gse_cairo_render_circle (cairo_t *cr, gint linewidth,
+			 double x, double y, double r,
+			 guint outline_color, guint fill_color)
+{
+  cairo_set_line_width (cr, linewidth);
+  cairo_arc (cr,  x, y, r, 0, 2 * M_PI);
+  gse_cairo_set_source_rgba (cr, fill_color);
+  cairo_fill_preserve (cr);
+  gse_cairo_set_source_rgba (cr, outline_color);
+  cairo_stroke (cr);
+}

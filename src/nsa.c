@@ -51,7 +51,7 @@ on_expose (GtkWidget *w, GdkEvent *e, gpointer ud)
 
   context->cr = cr;
 
-  context->p_param_file = "./help_files/sinc3d_param.txt";
+  context->p_param_file = "./help_files/sinc_param.txt";
 
   InitializePlot(context);
 

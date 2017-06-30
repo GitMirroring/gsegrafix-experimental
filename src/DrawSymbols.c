@@ -264,44 +264,17 @@ void DrawDottedLine (struct gse_ctx *context,  GnomeCanvasPoints *points, guint3
    }
 
 
-void DrawCircle (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
-                  guint32 outline_color_rgba, unsigned int size )
-   {
-   /* Draw circle */
-   if ( size == 0 )
-      return;
+void
+DrawCircle (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+	    guint32 outline_color_rgba, unsigned int size )
+{
+  /* Draw circle */
+  if ( size == 0 )
+    return;
 
-   double r = 0.5*size;
-
-#if GNOME_BACKEND
-   
-      {
-   GnomeCanvasItem *circle;
-   /* Declare variables */
-
-      circle = gnome_canvas_item_new(context->group,
-                                     GNOME_TYPE_CANVAS_ELLIPSE,
-                                     "x1", x - r,
-                                     "x2", x + r,
-                                     "y1", y - r,
-                                     "y2", y + r,
-                                     "fill_color_rgba", fill_color_rgba,
-                                     "outline_color_rgba", outline_color_rgba,
-                                     "width_pixels", 1,
-                                     NULL);
-      }
-#endif
-
-      if (1)
-	{
-	  cairo_set_line_width (context->cr, 1.0);
-  	  cairo_arc (context->cr,  x, y, r, 0, 2 * M_PI);
-	  gse_cairo_set_source_rgba (context->cr, fill_color_rgba);
-	  cairo_fill_preserve (context->cr);
-	  gse_cairo_set_source_rgba (context->cr, outline_color_rgba);
-	  cairo_stroke (context->cr);
-	}
-   }
+  gse_cairo_render_circle (context->cr, 1, x, y, 0.5 * size, outline_color_rgba,
+		       fill_color_rgba);
+}
 
 
 void
