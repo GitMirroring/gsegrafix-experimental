@@ -34,6 +34,8 @@
 #include "gse-ui.h"
 
 #include <string.h>
+#include <stdlib.h>
+#include <math.h> // for abs
 
 void ReadParamFile (struct gse_ctx *context)
    {

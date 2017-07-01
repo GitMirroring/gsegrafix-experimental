@@ -25,6 +25,8 @@
 #include <Misc.h>
 #include "DrawSymbols.h"
 
+#include <string.h>
+
 struct gse_ctx *
 gse_context_create ()
 {
