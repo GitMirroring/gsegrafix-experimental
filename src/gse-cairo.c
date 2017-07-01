@@ -22,6 +22,7 @@
 #include <pango/pango.h>
 #include <pango/pangocairo.h>
 
+#include <gdk/gdk.h>
 #include <gdk-pixbuf/gdk-pixbuf.h>
 
 #include <math.h>
