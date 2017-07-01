@@ -102,7 +102,12 @@ AC_CHECK_FUNCS([atexit floor memset pow snprintf sqrt strchr strrchr])
 GLIB_MODULES="glib-2.0 >= 2.50.3"
 PKG_CHECK_MODULES(GLIB, $GLIB_MODULES)
 
+GDK_MODULES="gdk-2.0 >= 2.24.0"
+dnl GDK_MODULES="gdk-3.0 >= 3.14"
+PKG_CHECK_MODULES(GDK, $GDK_MODULES)
+
 GTK_MODULES="gtk+-2.0 >= 2.24.0"
+dnl GTK_MODULES="gtk+-3.0 >= 3.14"
 PKG_CHECK_MODULES(GTK, $GTK_MODULES)
 
 CAIRO_MODULES="cairo >= 1.14.8"

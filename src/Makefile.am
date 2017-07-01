@@ -28,7 +28,7 @@ bin_PROGRAMS = nsa
 
 noinst_LIBRARIES = libgsegrafix.a
 
-libgsegrafix_a_CFLAGS =  $(PANGO_CAIRO_CFLAGS) $(PANGO_CFLAGS) $(GLIB_CFLAGS) $(GDK_PIXBUF_CFLAGS)
+libgsegrafix_a_CFLAGS =  $(PANGO_CAIRO_CFLAGS) $(PANGO_CFLAGS) $(GLIB_CFLAGS) $(GDK_PIXBUF_CFLAGS) $(GDK_CFLAGS)
 
 
 libgsegrafix_a_SOURCES = \
@@ -159,6 +159,5 @@ nsa_LDADD = libgsegrafix.a
 nsa_CFLAGS = $(GTK_CFLAGS)
 
 nsa_LDFLAGS = $(GTK_LIBS) -lm 
-
 
 nsa_SOURCES = nsa.c gse-ui.h
