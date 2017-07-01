@@ -47,11 +47,9 @@ on_configure (GtkWidget *w, GdkEventConfigure *e, gpointer ud)
 
 
 gboolean
-on_expose (GtkWidget *w, GdkEvent *e, gpointer ud)
+draw (GtkWidget *w, cairo_t *cr, gpointer ud)
 {
   struct gse_ctx *context = ud;
-  GdkWindow *win = gtk_widget_get_window (w);
-  cairo_t *cr = gdk_cairo_create (win);
 
   context->cr = cr;
 
@@ -60,8 +58,6 @@ on_expose (GtkWidget *w, GdkEvent *e, gpointer ud)
   InitializePlot(context);
 
   DrawGraph(context);
-
-  cairo_destroy (cr);
 
   return FALSE;
 }
@@ -88,7 +84,7 @@ main (int argc, char **argv)
 
   struct gse_ctx *context = gse_context_create ();
 
-  g_signal_connect (drawing_area, "expose-event", G_CALLBACK (on_expose), context);
+  g_signal_connect (drawing_area, "draw", G_CALLBACK (draw), context);
   g_signal_connect (drawing_area, "configure-event",
 		    G_CALLBACK (on_configure), context);
 
