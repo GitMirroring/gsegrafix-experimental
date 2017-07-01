@@ -99,7 +99,7 @@ AC_FUNC_MALLOC
 AC_CHECK_FUNCS([atexit floor memset pow snprintf sqrt strchr strrchr])
 
 # Checks for GNOME et. al.
-GLIB_MODULES="glib-2.0 >= 2.50.3"
+GLIB_MODULES="glib-2.0 >= 2.42.0"
 PKG_CHECK_MODULES(GLIB, $GLIB_MODULES)
 
 GDK_MODULES="gdk-2.0 >= 2.24.0"
@@ -110,13 +110,13 @@ GTK_MODULES="gtk+-2.0 >= 2.24.0"
 dnl GTK_MODULES="gtk+-3.0 >= 3.14"
 PKG_CHECK_MODULES(GTK, $GTK_MODULES)
 
-CAIRO_MODULES="cairo >= 1.14.8"
+CAIRO_MODULES="cairo >= 1.14.0"
 PKG_CHECK_MODULES(CAIRO, $CAIRO_MODULES)
 
-PANGO_MODULES="pango >= 1.40.3, pangocairo >= 1.40.3"
+PANGO_MODULES="pango >= 1.36.0, pangocairo >= 1.36.0"
 PKG_CHECK_MODULES(PANGO, $PANGO_MODULES)
 
-GDK_PIXBUF_MODULES="gdk-pixbuf-2.0 >= 2.36.6"
+GDK_PIXBUF_MODULES="gdk-pixbuf-2.0 >= 2.31.0"
 PKG_CHECK_MODULES(GDK_PIXBUF, $GDK_PIXBUF_MODULES)
 
 
