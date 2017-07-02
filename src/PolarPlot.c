@@ -375,16 +375,16 @@ void PolarPlot (struct gse_ctx *context)
       npts = context->plot_parameters[iplot-1].ndata;
 
       /* Draw stem lines */
-      index_stemflags = (iplot - 1)*4;
-      if ( strcmp(&context->stemflags[index_stemflags],  "on") == 0 ||
-           strcmp(&context->stemflags[index_stemflags], "num") == 0 )
+      index_stemflags = (iplot - 1);
+      if ( strncmp (context->plot_parameters[index_stemflags].stemflags,  "on", 9) == 0 ||
+           strncmp (context->plot_parameters[index_stemflags].stemflags, "num", 9) == 0 )
          {
          points = gnome_canvas_points_new(2);
 
          /* Calculate r coordinate of stem point 1 */
-         if ( strcmp(&context->stemflags[index_stemflags], "on") == 0 )
+         if ( strncmp (context->plot_parameters[index_stemflags].stemflags, "on", 9) == 0 )
             r1 = rmin;
-         else if ( strcmp(&context->stemflags[index_stemflags], "num") == 0 )
+         else if ( strncmp (context->plot_parameters[index_stemflags].stemflags, "num", 9) == 0 )
             {
             if ( rmin <= context->plot_parameters[iplot-1].stemvalues && context->plot_parameters[iplot-1].stemvalues <= rmax )
                r1 = context->plot_parameters[iplot-1].stemvalues;

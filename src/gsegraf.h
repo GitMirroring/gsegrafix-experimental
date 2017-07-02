@@ -130,6 +130,8 @@ struct plot_parameters
   char bin_values[9];
   char bin_refs[9];
   char plot_types[10];
+
+  char stemflags[4];
 };
 
 struct gse_ctx
@@ -232,7 +234,7 @@ double font_size_date_time,
   char *background_image_file;
 
   char *title;
-  char *stemflags;
+
 
   void     ( *symbol_func1[12] ) (struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba,
                                  unsigned int size );

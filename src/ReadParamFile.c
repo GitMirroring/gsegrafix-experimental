@@ -304,9 +304,6 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
    context->plot_parameters  = xmalloc (nplots * sizeof (*context->plot_parameters));
    memset (context->plot_parameters, 0, sizeof (*context->plot_parameters));
 
-   context->stemflags           = xmalloc(4*nplots*sizeof(char));
-   memset(context->stemflags,   0, 4*nplots*sizeof(char));
-
    memset(parser->filenames,   0, nfilenames_total*sizeof(char));
    memset(parser->formats,     0, nformats_total*sizeof(char));
    memset(parser->formats_mod, 0, nformats_total*sizeof(char));
@@ -321,7 +318,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
        context->plot_parameters[i-1].bin_widths = -1.0;
        strncpy(context->plot_parameters[i-1].bin_values, "percent", 9);
        strncpy(context->plot_parameters[i-1].bin_refs, "mean", 9);
-       strcpy(&context->stemflags[(i-1)*4], "off");
+       strncpy(context->plot_parameters[i-1].stemflags, "off", 4);
        context->plot_parameters[i-1].ninterp = 20;
        context->plot_parameters[i-1].meshcolors = context->canvas_fg_color;
        context->plot_parameters[i-1].contourcolors = context->canvas_fg_color;
@@ -931,7 +928,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
             {
             if ( sscanf(&context->line[5], "%lf", &context->plot_parameters[istemflag-1].stemvalues) == 1 )
                {
-               strcpy(&context->stemflags[index_stemflags], "num");
+		 strncpy (context->plot_parameters[index_stemflags].stemflags, "num", 4);
                if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
                     strcmp(context->plot_param.axis_type, "loglog")   == 0 )
                   {
@@ -940,15 +937,15 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   else
                      context->plot_parameters[istemflag-1].stemvalues = log10(DBL_MIN);
                   }
-               index_stemflags = index_stemflags + 4;
+               index_stemflags++;
                }
             else
                {
                size = strlen(&context->line[5]);
                if ( (string = get_string (context, &context->line[5], &i1_str, &i2_str, &size, 0)) != NULL )
                   {
-                  strncpy(&context->stemflags[index_stemflags], string, 3);
-                  index_stemflags = index_stemflags + 4;
+                  strncpy (context->plot_parameters[index_stemflags].stemflags, string, 3);
+                  index_stemflags++;
                   }
                }
             }
