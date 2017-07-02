@@ -31,6 +31,7 @@
 
 #include <stdlib.h>  // for free
 
+#include "gse-cairo.h"
 
 void ColorPlot3d (struct gse_ctx *context, int iplot, int xindex, int yindex, int zindex, int nx, int ny )
    {
@@ -252,14 +253,12 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int xindex, int yindex, in
             put_pixel(pixbuf_color, i-1, j-1, colors[height*(i-1)+(j-1)]);
 
 
-   /* Draw pixbuf on canvas */
-   pixbuf_item = gnome_canvas_item_new(context->group,
-                                       GNOME_TYPE_CANVAS_PIXBUF,
-                                       "pixbuf", pixbuf_color,
-                                       "x", (x1_box + x2_box)/2.0,
-                                       "y", (y1_box + y2_box)/2.0,
-                                       "anchor", GTK_ANCHOR_CENTER,
-                                       NULL);
+   gse_cairo_render_pixbuf (context->cr, pixbuf_color,
+			    (x1_box + x2_box)/2.0,
+			    (y1_box + y2_box)/2.0,
+			    GTK_ANCHOR_CENTER);
+
+
    g_object_unref(pixbuf_color);
 
 
