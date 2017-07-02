@@ -1,0 +1,24 @@
+file_name               "coverage/logz.txt"
+plot_type               "contour"
+plot_style              k
+
+axis_type               "linear"
+
+axis_limits             -3 3 -2.25 2.25 0 4
+
+contours                9
+
+minor_ticks             "on"
+
+grid                    ls
+
+xlabel                  "x axis"
+ylabel                  "y axis"
+title                   "Magnitude of Complex Function log(z)"
+
+font_size_date_time     12
+font_size_legend        12
+font_size_text          12
+font_size_tick_labels   14
+font_size_axis_labels   16
+font_size_title         18
