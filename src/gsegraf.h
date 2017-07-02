@@ -128,6 +128,7 @@ struct plot_parameters
   int ndata;
 
   char bin_values[9];
+  char bin_refs[9];
   char plot_types[10];
 };
 
@@ -205,7 +206,6 @@ double font_size_date_time,
   guint32 canvas_fg_color, canvas_bg_color, gridcolor;
 
   char *line, *string_get, *p_param_file;
-  char *bin_refs;
 
   struct plot_parameters *plot_parameters;
   

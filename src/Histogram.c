@@ -93,7 +93,7 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
 
    /* Calculate number of bins, context->binmin, and context->binmax */
    index_bin_refs = (ihist - 1)*9;
-   if ( strcmp(&context->bin_refs[index_bin_refs], "mean") == 0 )
+   if ( strncmp (context->plot_parameters[index_bin_refs].bin_refs, "mean", 9) == 0 )
       {
       n1 = ceil(((mean - binwidth/2.0) - data_min)/binwidth);
       n2 = ceil((data_max - (mean + binwidth/2.0))/binwidth);
@@ -101,7 +101,7 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
       context->binmin = (mean - binwidth/2.0) - n1*binwidth;
       context->binmax = (mean + binwidth/2.0) + n2*binwidth;
       }
-   else if ( strcmp(&context->bin_refs[index_bin_refs], "zero") == 0 )
+   else if ( strncmp (context->plot_parameters[index_bin_refs].bin_refs, "zero", 9) == 0 )
       {
       if ( data_max > 0 )
          {
@@ -112,7 +112,7 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
       else
          return;
       }
-   else if ( strcmp(&context->bin_refs[index_bin_refs], "integers") == 0 )
+   else if ( strncmp (context->plot_parameters[index_bin_refs].bin_refs, "integers", 9) == 0 )
       {
       binwidth = 1.0;
       nbins = roundint(data_max) - roundint(data_min) + 1.0;

@@ -434,15 +434,15 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
    index_bin_refs = 0;
    for ( i=1; i<=nplots; i++ )
       {
-      if ( strcmp(&context->bin_refs[index_bin_refs], "mean")     != 0 &&
-           strcmp(&context->bin_refs[index_bin_refs], "zero")     != 0 &&
-           strcmp(&context->bin_refs[index_bin_refs], "integers") != 0 )
+      if ( strncmp (context->plot_parameters[index_bin_refs].bin_refs, "mean", 9)     != 0 &&
+           strncmp (context->plot_parameters[index_bin_refs].bin_refs, "zero", 9)     != 0 &&
+           strncmp (context->plot_parameters[index_bin_refs].bin_refs, "integers", 9) != 0 )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[13]);
          longjmp (context->finish, 1);
          }
 
-      index_bin_refs = index_bin_refs + 9;
+      index_bin_refs++;
       }
 
 

@@ -304,9 +304,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
    context->plot_parameters  = xmalloc (nplots * sizeof (*context->plot_parameters));
    memset (context->plot_parameters, 0, sizeof (*context->plot_parameters));
 
-   context->bin_refs            = xmalloc(9*nplots*sizeof(char));
    context->stemflags           = xmalloc(4*nplots*sizeof(char));
-   memset(context->bin_refs,    0, 9*nplots*sizeof(char));
    memset(context->stemflags,   0, 4*nplots*sizeof(char));
 
    memset(parser->filenames,   0, nfilenames_total*sizeof(char));
@@ -321,8 +319,8 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
    for ( i=1; i<=nplots; i++ )
      {
        context->plot_parameters[i-1].bin_widths = -1.0;
-       strncpy(context->plot_parameters[(i-1)].bin_values, "percent", 9);
-       strcpy(&context->bin_refs[(i-1)*9], "mean");
+       strncpy(context->plot_parameters[i-1].bin_values, "percent", 9);
+       strncpy(context->plot_parameters[i-1].bin_refs, "mean", 9);
        strcpy(&context->stemflags[(i-1)*4], "off");
        context->plot_parameters[i-1].ninterp = 20;
        context->plot_parameters[i-1].meshcolors = context->canvas_fg_color;
@@ -854,8 +852,8 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
             size = strlen(&context->line[7]);
             if ( (string = get_string (context, &context->line[7], &i1_str, &i2_str, &size, 0)) != NULL )
                {
-               strncpy(&context->bin_refs[index_bin_refs], string, 8);
-               index_bin_refs = index_bin_refs + 9;
+               strncpy (context->plot_parameters[index_bin_refs].bin_refs, string, 9);
+               index_bin_refs++;
                }
             }
          }
