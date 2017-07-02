@@ -47,8 +47,6 @@ void DrawTickMarks (struct gse_ctx *context, char *axis_type, int minor_ticks_fl
           major_increment, minor_increment,
           x1_tick, y1_tick;
    GnomeCanvasPoints *points;
-   GnomeCanvasItem *line;
-
 
    /* Correct tick_angle for screen coordinates that increase downward */
    tick_angle = -tick_angle;
@@ -208,12 +206,7 @@ void DrawTickMarks (struct gse_ctx *context, char *axis_type, int minor_ticks_fl
             points->coords[3] = points->coords[3] - 0.5*context->tick_major*sin(tick_angle);
             }
 
-         line = gnome_canvas_item_new(context->group,
-                                      GNOME_TYPE_CANVAS_LINE,
-                                      "points", points,
-                                      "fill_color_rgba", context->canvas_fg_color,
-                                      "width_pixels", 1,
-                                      NULL);
+	 gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
          }
 
       /* Draw minor tick marks */
@@ -238,12 +231,8 @@ void DrawTickMarks (struct gse_ctx *context, char *axis_type, int minor_ticks_fl
                   points->coords[3] = points->coords[3] - 0.5*context->tick_minor*sin(tick_angle);
                   }
 
-               line = gnome_canvas_item_new(context->group,
-                                            GNOME_TYPE_CANVAS_LINE,
-                                            "points", points,
-                                            "fill_color_rgba", context->canvas_fg_color,
-                                            "width_pixels", 1,
-                                            NULL);
+	       gse_cairo_render_line (context->cr, points, 2, 1,
+				      context->canvas_fg_color);
                }
             }
 

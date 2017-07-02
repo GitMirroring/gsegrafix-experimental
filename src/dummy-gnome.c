@@ -23,6 +23,7 @@ gnome_canvas_points_unref (GnomeCanvasPoints *pts)
 GnomeCanvasItem*
 gnome_canvas_item_new(GnomeCanvasItem *x,...)
 {
+  g_critical ("Unreplaced %s\n", __FUNCTION__);
   return NULL;
 }
 

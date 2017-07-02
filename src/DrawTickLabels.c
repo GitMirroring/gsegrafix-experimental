@@ -111,17 +111,15 @@ double DrawTickLabels (struct gse_ctx *context, char *axis_type,
          memset(string, 0, sizeof(string));
          snprintf(string, sizeof(string), "%g", tickvalue);
 
-         text = gnome_canvas_item_new(context->group,
-                                      GNOME_TYPE_CANVAS_TEXT,
-                                      "text", string,
-                                      "x", xtick + xoffset,
-                                      "y", ytick + yoffset,
-                                      "anchor", anchor,
-                                      "font-desc", context->font_tick_labels,
-                                      "fill_color_rgba", context->canvas_fg_color,
-                                      NULL);
-
-         gnome_canvas_item_get_bounds(text, &x1, &y1, &x2, &y2);
+	 gse_cairo_render_text_with_extents (context->cr, string,
+					     xtick + xoffset,
+					     ytick + yoffset,
+					     anchor,
+					     context->canvas_fg_color,
+					     context->font_tick_labels,
+					     &x1, &y1, &x2, &y2);
+					     
+	 
          if ( x2 - x1 > width_tick_labels )
             width_tick_labels = x2 - x1;
          }
