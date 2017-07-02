@@ -28,8 +28,6 @@ void *   xmalloc ( size_t size );
 double   min ( int n, double *x );
 double   max ( int n, double *x );
 int      roundint ( double  x );
-double   dot ( double *vector1, double *vector2 );
-double * cross ( double *vector1, double *vector2 );
 double * multiply_mv ( double *matrix, double *vector );
 double * multiply_mm ( double *matrix1, double *matrix2 );
 void     interp1 ( int n, int ni, double *x, double *y, double *xi, double *yi );

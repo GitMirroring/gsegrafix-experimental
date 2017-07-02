@@ -121,33 +121,6 @@ int roundint ( double x )
    return i;
    }
 
-
-double dot ( double *vector1, double *vector2 )
-   {
-   /* Dot product of two vectors */
-
-   double scalar_out;
-
-   scalar_out = vector1[0]*vector2[0] + vector1[1]*vector2[1] + vector1[2]*vector2[2];
-
-   return scalar_out;
-   }
-
-
-double * cross ( double *vector1, double *vector2 )
-   {
-   /* Cross product of two vectors */
-
-   static double vector_out[3];
-
-   vector_out[0] = vector1[1]*vector2[2] - vector1[2]*vector2[1];
-   vector_out[1] = vector1[2]*vector2[0] - vector1[0]*vector2[2];
-   vector_out[2] = vector1[0]*vector2[1] - vector1[1]*vector2[0];
-
-   return &vector_out[0];
-   }
-
-
 double * multiply_mv ( double *matrix, double *vector )
    {
    /* Product of matrix and vector */
