@@ -77,12 +77,14 @@ main (int argc, char **argv)
   filename = argv[1];
 
   GtkWidget *window = gtk_window_new (GTK_WINDOW_TOPLEVEL);
-
+  g_signal_connect (window, "destroy", G_CALLBACK (gtk_main_quit), NULL);
+    
   GtkWidget *drawing_area = gtk_drawing_area_new ();
 
   gtk_container_add (GTK_CONTAINER (window), drawing_area);
 
   struct gse_ctx *context = gse_context_create ();
+
 
   g_signal_connect (drawing_area, "draw", G_CALLBACK (draw), context);
   g_signal_connect (drawing_area, "configure-event",
