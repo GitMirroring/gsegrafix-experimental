@@ -141,7 +141,7 @@ void PlotData2d (struct gse_ctx *context)
       if ( strcmp(&context->plot_types[index_plot_types], "points") == 0 )
          {
          ipoints++;
-         npts = context->ndata[ipoints+ihist-1];
+         npts = context->plot_parameters[ipoints+ihist-1].ndata;
 
          /* Draw stem lines */
          index_stemflags = (iplot - 1)*4;
@@ -156,11 +156,11 @@ void PlotData2d (struct gse_ctx *context)
                y = y2_box;
             else if ( strcmp(&context->stemflags[index_stemflags], "num") == 0 )
                {
-               if ( ymin <= context->stemvalues[iplot-1] && context->stemvalues[iplot-1] <= ymax )
-                  y = y2_box - (context->stemvalues[iplot-1] - ymin)*yscale;
-               else if ( context->stemvalues[iplot-1] < ymin )
+               if ( ymin <= context->plot_parameters[iplot-1].stemvalues && context->plot_parameters[iplot-1].stemvalues <= ymax )
+                  y = y2_box - (context->plot_parameters[iplot-1].stemvalues - ymin)*yscale;
+               else if ( context->plot_parameters[iplot-1].stemvalues < ymin )
                   y = y2_box;
-               else if ( context->stemvalues[iplot-1] > ymax )
+               else if ( context->plot_parameters[iplot-1].stemvalues > ymax )
                   y = y1_box;
                }
             points->coords[1] = y;
@@ -179,7 +179,7 @@ void PlotData2d (struct gse_ctx *context)
                   points->coords[2] = x;
                   points->coords[3] = y;
 
-                  DrawLine(context, points, 2, context->outline_colors_rgba[iplot-1], 1);
+                  DrawLine(context, points, 2, context->plot_parameters[iplot-1].outline_colors_rgba, 1);
                   }
 
             gnome_canvas_points_unref(points);
@@ -187,25 +187,25 @@ void PlotData2d (struct gse_ctx *context)
 
 
          /* Draw lines */
-         if ( context->stylechar1[iplot-1] == 'l' )
+         if ( context->plot_parameters[iplot-1].stylechar1 == 'l' )
 	   DrawLineSegments(context, iplot, index, npts, xmin, xmax, ymin, ymax,
                              xscale, yscale, 'l');
 
 
          /* Draw dashed lines */
-         else if ( context->stylechar1[iplot-1] == 'd' )
+         else if ( context->plot_parameters[iplot-1].stylechar1 == 'd' )
 	   DrawLineSegments(context, iplot, index, npts, xmin, xmax, ymin, ymax,
                              xscale, yscale, 'd');
 
 
          /* Draw dotted lines */
-         else if ( context->stylechar1[iplot-1] == '.' )
+         else if ( context->plot_parameters[iplot-1].stylechar1 == '.' )
 	   DrawLineSegments(context, iplot, index, npts, xmin, xmax, ymin, ymax,
                              xscale, yscale, '.');
 
 
          /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
-         else if ( (pchar = strchr(symbol_string1, context->stylechar1[iplot-1])) != NULL )
+         else if ( (pchar = strchr(symbol_string1, context->plot_parameters[iplot-1].stylechar1)) != NULL )
             {
             ifunc = pchar - symbol_string1;
             for ( i=1; i<=npts; i++ )
@@ -214,14 +214,14 @@ void PlotData2d (struct gse_ctx *context)
                   {
                   x = x1_box + (context->xdata[index+i-1] - xmin)*xscale;
                   y = y2_box - (context->ydata[index+i-1] - ymin)*yscale;
-                  context->symbol_func1[ifunc](context, x, y, context->fill_colors_rgba[iplot-1], context->outline_colors_rgba[iplot-1],
-                                      context->stylesizes[iplot-1]);
+                  context->symbol_func1[ifunc](context, x, y, context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].outline_colors_rgba,
+                                      context->plot_parameters[iplot-1].stylesizes);
                   }
             }
 
 
          /* Draw symbols in symbol_string2 ("+xra") */
-         else if ( (pchar = strchr(symbol_string2, context->stylechar1[iplot-1])) != NULL )
+         else if ( (pchar = strchr(symbol_string2, context->plot_parameters[iplot-1].stylechar1)) != NULL )
             {
             ifunc = pchar - symbol_string2;
             for ( i=1; i<=npts; i++ )
@@ -230,11 +230,11 @@ void PlotData2d (struct gse_ctx *context)
                   {
                   x = x1_box + (context->xdata[index+i-1] - xmin)*xscale;
                   y = y2_box - (context->ydata[index+i-1] - ymin)*yscale;
-                  context->symbol_func2[ifunc](context, x, y, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
+                  context->symbol_func2[ifunc](context, x, y, context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes);
                   }
             }
 
-         index = index + context->ndata[ipoints+ihist-1];
+         index = index + context->plot_parameters[ipoints+ihist-1].ndata;
          }
 
 
@@ -242,7 +242,7 @@ void PlotData2d (struct gse_ctx *context)
          {
          ihist++;
          Histogram(context, iplot, ihist);
-         index = index + context->ndata[ipoints+ihist-1];
+         index = index + context->plot_parameters[ipoints+ihist-1].ndata;
          }
 
 
@@ -308,7 +308,7 @@ static void DrawLineSegments (struct gse_ctx *context, int iplot, int index, int
          idraw++;
          npts_seg = context->nlinebreak[iseg-1] - iseg1;
          DrawLines2d(context, npts_seg, &context->xdata[iseg1], &context->ydata[iseg1], xmin, xmax, ymin, ymax,
-                     xscale, yscale, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1],
+                     xscale, yscale, context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes,
                      linetype);
          iseg1 = context->nlinebreak[iseg-1];
          }
@@ -320,14 +320,14 @@ static void DrawLineSegments (struct gse_ctx *context, int iplot, int index, int
       {
       npts_seg = index + npts - iseg1;
       DrawLines2d(context, npts_seg, &context->xdata[iseg1], &context->ydata[iseg1], xmin, xmax, ymin, ymax,
-                  xscale, yscale, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1],
+                  xscale, yscale, context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes,
                   linetype);
       }
 
    /* Draw continuous line */
    else
      DrawLines2d(context, npts, &context->xdata[index], &context->ydata[index], xmin, xmax, ymin, ymax,
-                  xscale, yscale, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1],
+                  xscale, yscale, context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes,
                   linetype);
 
    return;

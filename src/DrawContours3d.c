@@ -365,7 +365,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour, double *xpoints, dou
          points->coords[2] = x2 + dx;
          points->coords[3] = y2 + dy;
 	 gse_cairo_render_line (context->cr, points, 2, 1,
-				context->contourcolors[icontour-1]);
+				context->plot_parameters[icontour-1].contourcolors);
 	 
          }
       }

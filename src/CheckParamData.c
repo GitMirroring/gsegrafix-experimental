@@ -195,8 +195,8 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
       {
       if ( strcmp(&context->plot_types[index_plot_types], "points") == 0 )
          {
-         if ( context->styleflags[iplot-1] != 2 &&
-              context->styleflags[iplot-1] != 4 )
+         if ( context->plot_parameters[iplot-1].styleflags != 2 &&
+              context->plot_parameters[iplot-1].styleflags != 4 )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
@@ -205,8 +205,8 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
 
       else if ( strcmp(&context->plot_types[index_plot_types], "histogram") == 0 )
          {
-         if ( context->styleflags[iplot-1] != 2 &&
-              context->styleflags[iplot-1] != 4 )
+         if ( context->plot_parameters[iplot-1].styleflags != 2 &&
+              context->plot_parameters[iplot-1].styleflags != 4 )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
@@ -216,9 +216,9 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
       else if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 &&
                 strcmp(context->plot_param.axis_type, "linear") == 0 )
          {
-         if ( context->styleflags[iplot-1] != 1 &&
-              context->styleflags[iplot-1] != 3 &&
-              context->styleflags[iplot-1] != 7 )
+         if ( context->plot_parameters[iplot-1].styleflags != 1 &&
+              context->plot_parameters[iplot-1].styleflags != 3 &&
+              context->plot_parameters[iplot-1].styleflags != 7 )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
@@ -228,8 +228,8 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
       else if ( strcmp(&context->plot_types[index_plot_types], "color") == 0 &&
                 strcmp(context->plot_param.axis_type, "linear") == 0 )
          {
-         if ( context->styleflags[iplot-1] != 8 &&
-              context->styleflags[iplot-1] != 9 )
+         if ( context->plot_parameters[iplot-1].styleflags != 8 &&
+              context->plot_parameters[iplot-1].styleflags != 9 )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
@@ -238,11 +238,11 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
 
       else if ( strcmp(&context->plot_types[index_plot_types], "mesh") == 0 )
          {
-         if ( context->styleflags[iplot-1] != 2 &&
-              context->styleflags[iplot-1] != 4 &&
-              context->styleflags[iplot-1] != 5 &&
-              context->styleflags[iplot-1] != 6 &&
-              context->styleflags[iplot-1] != 7 )
+         if ( context->plot_parameters[iplot-1].styleflags != 2 &&
+              context->plot_parameters[iplot-1].styleflags != 4 &&
+              context->plot_parameters[iplot-1].styleflags != 5 &&
+              context->plot_parameters[iplot-1].styleflags != 6 &&
+              context->plot_parameters[iplot-1].styleflags != 7 )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
@@ -252,10 +252,10 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
       else if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 &&
                 strcmp(context->plot_param.axis_type, "3d") == 0 )
          {
-         if ( context->styleflags[iplot-1] != 2 &&
-              context->styleflags[iplot-1] != 4 &&
-              context->styleflags[iplot-1] != 5 &&
-              context->styleflags[iplot-1] != 6 )
+         if ( context->plot_parameters[iplot-1].styleflags != 2 &&
+              context->plot_parameters[iplot-1].styleflags != 4 &&
+              context->plot_parameters[iplot-1].styleflags != 5 &&
+              context->plot_parameters[iplot-1].styleflags != 6 )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
@@ -265,7 +265,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
       else if ( strcmp(&context->plot_types[index_plot_types], "color") == 0 &&
                 strcmp(context->plot_param.axis_type, "3d") == 0 )
          {
-         if ( context->styleflags[iplot-1] != 7 )
+         if ( context->plot_parameters[iplot-1].styleflags != 7 )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
@@ -284,7 +284,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
       {
       if ( strcmp(&context->plot_types[index_plot_types], "points") == 0 )
          {
-         if ( (pchar = strchr(symbol_string, context->stylechar1[iplot-1])) == NULL )
+         if ( (pchar = strchr(symbol_string, context->plot_parameters[iplot-1].stylechar1)) == NULL )
             {
             size = strlen("Invalid or missing plot symbol for file:\n") + strlen(&parser->filenames[index_filenames]);
             string = xmalloc(size + 1);
@@ -297,7 +297,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
 
       else if ( strcmp(&context->plot_types[index_plot_types], "histogram") == 0 )
          {
-         if ( (pchar = strchr("lbB", context->stylechar1[iplot-1])) == NULL )
+         if ( (pchar = strchr("lbB", context->plot_parameters[iplot-1].stylechar1)) == NULL )
             {
             size = strlen("Invalid or missing plot symbol for file:\n") + strlen(&parser->filenames[index_filenames]);
             string = xmalloc(size + 1);
@@ -310,10 +310,10 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
 
       else if ( strcmp(&context->plot_types[index_plot_types], "mesh") == 0 )
          {
-         if ( context->styleflags[iplot-1] ==  2 ||
-              context->styleflags[iplot-1] ==  4 )
+         if ( context->plot_parameters[iplot-1].styleflags ==  2 ||
+              context->plot_parameters[iplot-1].styleflags ==  4 )
             {
-            if ( (pchar = strchr(color_string, context->stylechar1[iplot-1])) == NULL )
+            if ( (pchar = strchr(color_string, context->plot_parameters[iplot-1].stylechar1)) == NULL )
                {
                size = strlen("Invalid or missing plot color for file:\n") + strlen(&parser->filenames[index_filenames]);
                string = xmalloc(size + 1);
@@ -328,10 +328,10 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
       else if ( strcmp(context->plot_param.axis_type, "3d") == 0 &&
                 strcmp(&context->plot_types[index_plot_types], "contour") == 0 )
          {
-         if ( context->styleflags[iplot-1] ==  2 ||
-              context->styleflags[iplot-1] ==  4 )
+         if ( context->plot_parameters[iplot-1].styleflags ==  2 ||
+              context->plot_parameters[iplot-1].styleflags ==  4 )
             {
-            if ( (pchar = strchr(color_string, context->stylechar1[iplot-1])) == NULL )
+            if ( (pchar = strchr(color_string, context->plot_parameters[iplot-1].stylechar1)) == NULL )
                {
                size = strlen("Invalid or missing plot color for file:\n") + strlen(&parser->filenames[index_filenames]);
                string = xmalloc(size + 1);
@@ -359,9 +359,9 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
            strcmp(&context->plot_types[index_plot_types], "mesh")      == 0 ||
            strcmp(&context->plot_types[index_plot_types], "contour")   == 0 )
          {
-         if ( context->styleflags[iplot-1] ==  2 ||
-              context->styleflags[iplot-1] ==  5 )
-            if ( (pchar = strchr(color_string, context->stylechar2[iplot-1])) == NULL )
+         if ( context->plot_parameters[iplot-1].styleflags ==  2 ||
+              context->plot_parameters[iplot-1].styleflags ==  5 )
+            if ( (pchar = strchr(color_string, context->plot_parameters[iplot-1].stylechar2)) == NULL )
                {
                size = strlen("Invalid or missing plot color for file:\n") + strlen(&parser->filenames[index_filenames]);
                string = xmalloc(size + 1);

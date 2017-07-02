@@ -84,7 +84,7 @@ void PlotNormal3d (struct gse_ctx *context, int iplot, int imesh,
    index_plot_types = 10*(iplot - 1);
    if ( strcmp(&context->plot_types[index_plot_types], "mesh") == 0 )
       {
-      if ( context->styleflags[iplot-1] == 7 )
+      if ( context->plot_parameters[iplot-1].styleflags == 7 )
          {
          zmin_polygon = zmax;
          zmax_polygon = zmin;
@@ -102,11 +102,11 @@ void PlotNormal3d (struct gse_ctx *context, int iplot, int imesh,
 	   color_polygon = interp_color_1(context, fraction);
          else
 	   color_polygon = interp_color_2(context, fraction);
-         color_polygon = color_polygon - 0xFF + context->alphacolor[iplot-1];
+         color_polygon = color_polygon - 0xFF + context->plot_parameters[iplot-1].alphacolor;
 	 gse_cairo_render_polygon (context->cr, points_polygon, 4,
 				   1,
 				   color_polygon,
-				   context->meshcolors[imesh - 1]);
+				   context->plot_parameters[imesh - 1].meshcolors);
          }
       else
          {
@@ -117,7 +117,7 @@ void PlotNormal3d (struct gse_ctx *context, int iplot, int imesh,
 
 	 gse_cairo_render_polygon (context->cr, points_polygon, 4,
 				   1, fill_color[ifill],
-				   context->meshcolors[imesh - 1]);
+				   context->plot_parameters[imesh - 1].meshcolors);
          }
       }
 

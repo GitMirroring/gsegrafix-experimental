@@ -168,7 +168,7 @@ PlotBox (struct gse_ctx *context)
       for ( iplot=1; iplot<=nplots; iplot++ )
          if ( strcmp(&context->plot_types[(iplot-1)*10], "color") == 0 ||
               (strcmp(&context->plot_types[(iplot-1)*10], "contour") == 0 &&
-               context->styleflags[iplot-1] == 7) )
+               context->plot_parameters[iplot-1].styleflags == 7) )
             flag = 1;
 
 

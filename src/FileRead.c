@@ -121,7 +121,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
                }
             index_formats = index_formats + parser->nformats[ipoints+ihist-1];
             npts = i;
-            context->ndata[ipoints+ihist-1] = npts;
+            context->plot_parameters[ipoints+ihist-1].ndata = npts;
             npts_total = npts_total + npts;
             }
 
@@ -132,7 +132,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
                i++;
             index_formats = index_formats + parser->nformats[ipoints+ihist-1];
             npts = i;
-            context->ndata[ipoints+ihist-1] = npts;
+            context->plot_parameters[ipoints+ihist-1].ndata = npts;
             npts_total = npts_total + npts;
             }
 
@@ -245,7 +245,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 	   if ( strcmp(&context->plot_types[index_plot_types], "points") == 0 )
 	     {
 	       ipoints++;
-	       npts = context->ndata[ipoints+ihist-1];
+	       npts = context->plot_parameters[ipoints+ihist-1].ndata;
 	       nchar = 0;
 	       for ( i=1; i<=npts; i++ )
 		 {
@@ -284,13 +284,13 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 	       }
 
 	       index_formats = index_formats + parser->nformats[ipoints+ihist-1];
-	       index = index + context->ndata[ipoints+ihist-1];
+	       index = index + context->plot_parameters[ipoints+ihist-1].ndata;
 	     }
 
          else if ( strcmp(&context->plot_types[index_plot_types], "histogram") == 0 )
             {
             ihist++;
-            npts = context->ndata[ipoints+ihist-1];
+            npts = context->plot_parameters[ipoints+ihist-1].ndata;
             for ( i=1; i<=npts; i++ )
                {
                fscanf(fptr, &parser->formats[index_formats], &context->xdata[index+i-1]);
@@ -299,7 +299,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 
             qsort(&context->xdata[index], npts, sizeof(double), sort_compare_double);
             index_formats = index_formats + parser->nformats[ipoints+ihist-1];
-            index = index + context->ndata[ipoints+ihist-1];
+            index = index + context->plot_parameters[ipoints+ihist-1].ndata;
             }
 
          else if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 )

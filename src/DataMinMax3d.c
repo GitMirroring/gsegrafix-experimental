@@ -76,7 +76,7 @@ void DataMinMax3d (struct gse_ctx *context)
          {
          ipoints++;
 
-         npts = context->ndata[ipoints-1];
+         npts = context->plot_parameters[ipoints-1].ndata;
          for ( i=1; i<=npts; i++ )
             {
             if ( context->xdata[index+i-1] < xmin )
@@ -98,7 +98,7 @@ void DataMinMax3d (struct gse_ctx *context)
                zmax = context->zdata[index+i-1];
             }
 
-         index = index + context->ndata[ipoints-1];
+         index = index + context->plot_parameters[ipoints-1].ndata;
          }
 
       else if ( strcmp(&context->plot_types[index_plot_types], "mesh") == 0 )

@@ -68,11 +68,11 @@ void PlotData3d (struct gse_ctx *context)
          ipoints++;
 
          /* Plot 3d line data */
-         npts = context->ndata[ipoints-1];
+         npts = context->plot_parameters[ipoints-1].ndata;
          PlotPoints3d(context, iplot, index, npts);
 
          /* Increment index */
-         index = index + context->ndata[ipoints-1];
+         index = index + context->plot_parameters[ipoints-1].ndata;
          }
 
       else if ( strcmp(&context->plot_types[index_plot_types], "mesh") == 0 )

@@ -52,12 +52,12 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
    index = 0;
    if ( iplot > 1 )
       for ( i=1; i<iplot; i++ )
-         index = index + context->ndata[i-1];
+         index = index + context->plot_parameters[i-1].ndata;
 
 
    /* Calculate data mean and standard deviation */
    sum = 0.0;
-   npts = context->ndata[iplot-1];
+   npts = context->plot_parameters[iplot-1].ndata;
    for ( i=1; i<=npts; i++ )
       sum = sum + context->xdata[index+i-1];
    mean = sum/npts;
@@ -81,14 +81,14 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
 
 
    /* Estimate optimal histogram bin width */
-   if ( context->bin_widths[ihist-1] <= 0.0 )
+   if ( context->plot_parameters[ihist-1].bin_widths <= 0.0 )
       {
       /* binwidth = 3.49*std/pow((double) npts, 1.0/3.0); */   /* Scott */
       binwidth = 2.0*(q[3] - q[1])/pow((double) npts, 1.0/3.0);   /* Freedman, Diaconis */
-      context->bin_widths[ihist-1] = binwidth;
+      context->plot_parameters[ihist-1].bin_widths = binwidth;
       }
    else
-      binwidth = context->bin_widths[ihist-1];
+      binwidth = context->plot_parameters[ihist-1].bin_widths;
 
 
    /* Calculate number of bins, context->binmin, and context->binmax */
@@ -202,7 +202,7 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
       y1 = y2_box - (y1_bar - ymin)*yscale;
       y2 = y2_box - (y2_bar - ymin)*yscale;
 
-      if ( context->stylechar1[iplot-1] == 'b' || context->stylechar1[iplot-1] == 'B' )
+      if ( context->plot_parameters[iplot-1].stylechar1 == 'b' || context->plot_parameters[iplot-1].stylechar1 == 'B' )
          {
          /* Draw bars */
          x1_bar = context->binmin + (i - 1.0)/(nbins - 1.0)*(context->binmax - binwidth - context->binmin);
@@ -218,10 +218,10 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
          x1 = x1_box + (x1_bar - xmin)*xscale;
          x2 = x1_box + (x2_bar - xmin)*xscale;
 
-         DrawBar(context, x1+1.0, y1, x2-1.0, y2, context->fill_colors_rgba[iplot-1], context->outline_colors_rgba[iplot-1]);
+         DrawBar(context, x1+1.0, y1, x2-1.0, y2, context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].outline_colors_rgba);
          DrawBar(context, x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, context->canvas_bg_color);
          }
-      else if ( context->stylechar1[iplot-1] == 'l' )
+      else if ( context->plot_parameters[iplot-1].stylechar1 == 'l' )
          {
          /* Draw lines */
          xline = context->binmin + (i - 1.0)/(nbins - 1.0)*(context->binmax - binwidth - context->binmin) + binwidth/2.0;
@@ -232,7 +232,7 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
             points->coords[2] = points->coords[0];
             points->coords[3] = y2;
             DrawLine(context, points, 2,
-		     context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
+		     context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes);
             }
          }
       }

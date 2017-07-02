@@ -300,86 +300,45 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
    parser->filenames           = xmalloc(nfilenames_total*sizeof(char));
    parser->formats             = xmalloc(nformats_total*sizeof(char));
    parser->formats_mod         = xmalloc(nformats_total*sizeof(char));
+
+   context->plot_parameters  = xmalloc (nplots * sizeof (*context->plot_parameters));
+   memset (context->plot_parameters, 0, sizeof (*context->plot_parameters));
+
    context->plot_types          = xmalloc(10*nplots*sizeof(char));
-   context->styleflags          = xmalloc(nplots*sizeof(int));
-   context->stylechar1          = xmalloc(nplots*sizeof(char));
-   context->stylechar2          = xmalloc(nplots*sizeof(char));
-   context->stylecolor1         = xmalloc(nplots*sizeof(guint32));
-   context->stylecolor2         = xmalloc(nplots*sizeof(guint32));
-   context->alphacolor          = xmalloc(nplots*sizeof(guint32));
-   context->stylesizes          = xmalloc(nplots*sizeof(unsigned int));
-   context->zblack              = xmalloc(nplots*sizeof(double));
-   context->zwhite              = xmalloc(nplots*sizeof(double));
-   context->fill_colors_rgba    = xmalloc(nplots*sizeof(guint32));
-   context->outline_colors_rgba = xmalloc(nplots*sizeof(guint32));
-   context->bin_widths          = xmalloc(nplots*sizeof(double));
    context->bin_values          = xmalloc(9*nplots*sizeof(char));
    context->bin_refs            = xmalloc(9*nplots*sizeof(char));
-   context->ninterp             = xmalloc(nplots*sizeof(int));
    context->stemflags           = xmalloc(4*nplots*sizeof(char));
-   context->stemvalues          = xmalloc(nplots*sizeof(double));
-   context->meshcolors          = xmalloc(nplots*sizeof(guint32));
-   context->contourcolors       = xmalloc(nplots*sizeof(guint32));
-   context->ndata               = xmalloc(nplots*sizeof(int));
-   memset(parser->filenames,   0, nfilenames_total*sizeof(char));
-   memset(parser->formats,     0, nformats_total*sizeof(char));
-   memset(parser->formats_mod, 0, nformats_total*sizeof(char));
    memset(context->plot_types,  0, 10*nplots*sizeof(char));
-   memset(context->stylechar1,  0, nplots*sizeof(char));
-   memset(context->stylechar2,  0, nplots*sizeof(char));
    memset(context->bin_values,  0, 9*nplots*sizeof(char));
    memset(context->bin_refs,    0, 9*nplots*sizeof(char));
    memset(context->stemflags,   0, 4*nplots*sizeof(char));
 
-
-   /* Set default style parameters */
-   for ( i=1; i<=nplots; i++ )
-      {
-      context->styleflags[i-1] = -1;
-      context->stylechar1[i-1] = '*';
-      context->stylechar2[i-1] = '*';
-      context->stylesizes[i-1] = 1;
-      context->alphacolor[i-1] = 0xFF;
-      context->zblack[i-1] = -DBL_MAX;
-      context->zwhite[i-1] =  DBL_MAX;
-      }
-
-
-   /* Set default histogram context->bin_widths and bin_values */
-   for ( i=1; i<=nplots; i++ )
-      {
-      context->bin_widths[i-1] = -1.0;
-      strcpy(&context->bin_values[(i-1)*9], "percent");
-      strcpy(&context->bin_refs[(i-1)*9], "mean");
-      }
-
-
-   /* Set default stem flags and stem values */
-   for ( i=1; i<=nplots; i++ )
-      {
-      strcpy(&context->stemflags[(i-1)*4], "off");
-      context->stemvalues[i-1] = 0.0;   /* not used */
-      }
-
+   memset(parser->filenames,   0, nfilenames_total*sizeof(char));
+   memset(parser->formats,     0, nformats_total*sizeof(char));
+   memset(parser->formats_mod, 0, nformats_total*sizeof(char));
 
    /* Set default number of contours */
    /* (2d and 3d contour plots) */
    context->ncontours = 0;
 
-
-   /* Set default number of interpolation intervals */
-   /* (3d color plots) */
+   /* Set defaults */
    for ( i=1; i<=nplots; i++ )
-      context->ninterp[i-1] = 20;
-
-
-   /* Set default 3d-mesh colors and 3d-contour colors */
-   for ( i=1; i<=nplots; i++ )
-      {
-      context->meshcolors[i-1] = context->canvas_fg_color;
-      context->contourcolors[i-1] = context->canvas_fg_color;
-      }
-
+     {
+       context->plot_parameters[i-1].bin_widths = -1.0;
+       strcpy(&context->bin_values[(i-1)*9], "percent");
+       strcpy(&context->bin_refs[(i-1)*9], "mean");
+       strcpy(&context->stemflags[(i-1)*4], "off");
+       context->plot_parameters[i-1].ninterp = 20;
+       context->plot_parameters[i-1].meshcolors = context->canvas_fg_color;
+       context->plot_parameters[i-1].contourcolors = context->canvas_fg_color;
+       context->plot_parameters[i-1].styleflags = -1;
+       context->plot_parameters[i-1].stylechar1 = '*';
+       context->plot_parameters[i-1].stylechar2 = '*';
+       context->plot_parameters[i-1].stylesizes = 1;
+       context->plot_parameters[i-1].alphacolor = 0xFF;
+       context->plot_parameters[i-1].zblack = -DBL_MAX;
+       context->plot_parameters[i-1].zwhite =  DBL_MAX;
+     }
 
    /* Read filenames */
    iplot = 0;
@@ -516,9 +475,9 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
             if ( strcmp(&context->plot_types[index_plot_types], "points")    == 0 ||
                  strcmp(&context->plot_types[index_plot_types], "histogram") == 0 )
                {
-               if ( (sscanf(&context->line[10], " %c 0x%x", &context->stylechar1[iplot-1], (unsigned int *) &context->stylecolor2[iplot-1]) == 2 ||
-                     sscanf(&context->line[10], " %c 0X%x", &context->stylechar1[iplot-1], (unsigned int *) &context->stylecolor2[iplot-1]) == 2) &&
-                    isdigit(context->stylechar1[iplot-1]) == 0 )
+               if ( (sscanf(&context->line[10], " %c 0x%x", &context->plot_parameters[iplot-1].stylechar1, (unsigned int *) &context->plot_parameters[iplot-1].stylecolor2) == 2 ||
+                     sscanf(&context->line[10], " %c 0X%x", &context->plot_parameters[iplot-1].stylechar1, (unsigned int *) &context->plot_parameters[iplot-1].stylecolor2) == 2) &&
+                    isdigit(context->plot_parameters[iplot-1].stylechar1) == 0 )
                   {
                   /************************************************************
                   *
@@ -529,19 +488,19 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   * Read symbol character and hexadecimal color
                   *
                   ************************************************************/
-                  context->styleflags[iplot-1] = 4;
-                  context->fill_colors_rgba[iplot-1]    = context->stylecolor2[iplot-1];         /* set specified fill color */
-                  context->outline_colors_rgba[iplot-1] = context->stylecolor2[iplot-1];         /* set specified outline color */
-                  if ( (pchar = strchr("ctsiphb", context->stylechar1[iplot-1])) != NULL )
-                     context->fill_colors_rgba[iplot-1] = context->canvas_bg_color;             /* set fill color to background color */
-                  if ( (pchar = strchr("cCtTsSiIpPhH+xra", context->stylechar1[iplot-1])) != NULL )
-                     context->stylesizes[iplot-1] = 6;                                  /* set default symbol size */
+                  context->plot_parameters[iplot-1].styleflags = 4;
+                  context->plot_parameters[iplot-1].fill_colors_rgba    = context->plot_parameters[iplot-1].stylecolor2;         /* set specified fill color */
+                  context->plot_parameters[iplot-1].outline_colors_rgba = context->plot_parameters[iplot-1].stylecolor2;         /* set specified outline color */
+                  if ( (pchar = strchr("ctsiphb", context->plot_parameters[iplot-1].stylechar1)) != NULL )
+                     context->plot_parameters[iplot-1].fill_colors_rgba = context->canvas_bg_color;             /* set fill color to background color */
+                  if ( (pchar = strchr("cCtTsSiIpPhH+xra", context->plot_parameters[iplot-1].stylechar1)) != NULL )
+                     context->plot_parameters[iplot-1].stylesizes = 6;                                  /* set default symbol size */
                   if ( sscanf(&context->line[10], " %*c %*s %d", &stylesize) == 1 )
-                     context->stylesizes[iplot-1] = abs(stylesize);                     /* get symbol size */
+                     context->plot_parameters[iplot-1].stylesizes = abs(stylesize);                     /* get symbol size */
                   }
 
-               else if ( sscanf(&context->line[10], " %c %c", &context->stylechar1[iplot-1], &context->stylechar2[iplot-1]) == 2 &&
-                         (pchar = strchr(color_string, context->stylechar2[iplot-1])) != NULL )
+               else if ( sscanf(&context->line[10], " %c %c", &context->plot_parameters[iplot-1].stylechar1, &context->plot_parameters[iplot-1].stylechar2) == 2 &&
+                         (pchar = strchr(color_string, context->plot_parameters[iplot-1].stylechar2)) != NULL )
                   {
                   /************************************************************
                   *
@@ -552,17 +511,17 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   * Read symbol character and color character
                   *
                   ************************************************************/
-                  context->styleflags[iplot-1] = 2;
+                  context->plot_parameters[iplot-1].styleflags = 2;
                   index = pchar - &color_string[0];                            /* get index to color character */
-                  context->stylecolor2[iplot-1] = context->color_rgba[index];                    /* set specified color */
-                  context->fill_colors_rgba[iplot-1]    = context->stylecolor2[iplot-1];         /* set specified fill color */
-                  context->outline_colors_rgba[iplot-1] = context->stylecolor2[iplot-1];         /* set specified outline color */
-                  if ( (pchar = strchr("ctsiphb", context->stylechar1[iplot-1])) != NULL )
-                     context->fill_colors_rgba[iplot-1] = context->canvas_bg_color;              /* set fill color to background color */
-                  if ( (pchar = strchr("cCtTsSiIpPhH+xra", context->stylechar1[iplot-1])) != NULL )
-                     context->stylesizes[iplot-1] = 6;                                  /* set default symbol size */
+                  context->plot_parameters[iplot-1].stylecolor2 = context->color_rgba[index];                    /* set specified color */
+                  context->plot_parameters[iplot-1].fill_colors_rgba    = context->plot_parameters[iplot-1].stylecolor2;         /* set specified fill color */
+                  context->plot_parameters[iplot-1].outline_colors_rgba = context->plot_parameters[iplot-1].stylecolor2;         /* set specified outline color */
+                  if ( (pchar = strchr("ctsiphb", context->plot_parameters[iplot-1].stylechar1)) != NULL )
+                     context->plot_parameters[iplot-1].fill_colors_rgba = context->canvas_bg_color;              /* set fill color to background color */
+                  if ( (pchar = strchr("cCtTsSiIpPhH+xra", context->plot_parameters[iplot-1].stylechar1)) != NULL )
+                     context->plot_parameters[iplot-1].stylesizes = 6;                                  /* set default symbol size */
                   if ( sscanf(&context->line[10], " %*c %*c %d", &stylesize) == 1 )
-                     context->stylesizes[iplot-1] = abs(stylesize);                     /* get symbol size */
+                     context->plot_parameters[iplot-1].stylesizes = abs(stylesize);                     /* get symbol size */
                   }
                }
 
@@ -580,13 +539,13 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   ************************************************************/
                   if ( strcmp(string, "nearest") == 0 )
                      {
-                     context->styleflags[iplot-1] = 9;
-                     sscanf(&string[size+1], " %lf %lf", &context->zblack[iplot-1], &context->zwhite[iplot-1]);
+                     context->plot_parameters[iplot-1].styleflags = 9;
+                     sscanf(&string[size+1], " %lf %lf", &context->plot_parameters[iplot-1].zblack, &context->plot_parameters[iplot-1].zwhite);
                      }
                   else if ( strcmp(string, "bilinear") == 0 )
                      {
-                     context->styleflags[iplot-1] = 8;
-                     sscanf(&string[size+1], " %lf %lf", &context->zblack[iplot-1], &context->zwhite[iplot-1]);
+                     context->plot_parameters[iplot-1].styleflags = 8;
+                     sscanf(&string[size+1], " %lf %lf", &context->plot_parameters[iplot-1].zblack, &context->plot_parameters[iplot-1].zwhite);
                      }
                   }
                }
@@ -605,14 +564,14 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   ************************************************************/
                   if ( strcmp(string, "auto") == 0 )
                      {
-                     context->styleflags[iplot-1] = 7;
+                     context->plot_parameters[iplot-1].styleflags = 7;
                      if ( sscanf(&string[size+1], " %d", &stylesize) == 1 )
-                        context->stylesizes[iplot-1] = abs(stylesize);                  /* get line width */
+                        context->plot_parameters[iplot-1].stylesizes = abs(stylesize);                  /* get line width */
                      }
                   }
 
-               else if ( sscanf(&context->line[10], " 0x%x", (unsigned int *) &context->stylecolor1[iplot-1]) == 1 ||
-                         sscanf(&context->line[10], " 0X%x", (unsigned int *) &context->stylecolor1[iplot-1]) == 1 )
+               else if ( sscanf(&context->line[10], " 0x%x", (unsigned int *) &context->plot_parameters[iplot-1].stylecolor1) == 1 ||
+                         sscanf(&context->line[10], " 0X%x", (unsigned int *) &context->plot_parameters[iplot-1].stylecolor1) == 1 )
                   {
                   /************************************************************
                   *
@@ -620,13 +579,13 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   * Read hexadecimal color and line width
                   *
                   ************************************************************/
-                  context->styleflags[iplot-1] = 3;
+                  context->plot_parameters[iplot-1].styleflags = 3;
                   if ( sscanf(&context->line[10], " %*s %d", &stylesize) == 1 )
-                     context->stylesizes[iplot-1] = abs(stylesize);                     /* get line width */
+                     context->plot_parameters[iplot-1].stylesizes = abs(stylesize);                     /* get line width */
                   }
 
-               else if ( sscanf(&context->line[10], " %c", &context->stylechar1[iplot-1]) == 1 &&
-                         (pchar = strchr(color_string, context->stylechar1[iplot-1])) != NULL )
+               else if ( sscanf(&context->line[10], " %c", &context->plot_parameters[iplot-1].stylechar1) == 1 &&
+                         (pchar = strchr(color_string, context->plot_parameters[iplot-1].stylechar1)) != NULL )
                   {
                   /************************************************************
                   *
@@ -634,11 +593,11 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   * Read color character and line width
                   *
                   ************************************************************/
-                  context->styleflags[iplot-1] = 1;
+                  context->plot_parameters[iplot-1].styleflags = 1;
                   index = pchar - &color_string[0];                            /* get index to color character */
-                  context->stylecolor1[iplot-1] = context->color_rgba[index];                    /* set specified color */
+                  context->plot_parameters[iplot-1].stylecolor1 = context->color_rgba[index];                    /* set specified color */
                   if ( sscanf(&context->line[10], " %*c %d", &stylesize) == 1 )
-                     context->stylesizes[iplot-1] = abs(stylesize);                     /* get line width */
+                     context->plot_parameters[iplot-1].stylesizes = abs(stylesize);                     /* get line width */
                   }
                }
 
@@ -660,20 +619,20 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   ************************************************************/
                   if ( strcmp(string, "auto") == 0 )
                      {
-                     context->styleflags[iplot-1] = 7;
-                     if ( sscanf(&string[size+1], " 0x%x", (unsigned int *) &context->alphacolor[iplot-1]) == 1 ||
-                          sscanf(&string[size+1], " 0X%x", (unsigned int *) &context->alphacolor[iplot-1]) == 1 )
+                     context->plot_parameters[iplot-1].styleflags = 7;
+                     if ( sscanf(&string[size+1], " 0x%x", (unsigned int *) &context->plot_parameters[iplot-1].alphacolor) == 1 ||
+                          sscanf(&string[size+1], " 0X%x", (unsigned int *) &context->plot_parameters[iplot-1].alphacolor) == 1 )
                         {
-                        if ( context->alphacolor[iplot-1] > 0xFF )                      /* check alpha value */
-                           context->alphacolor[iplot-1] = 0xFF;
+                        if ( context->plot_parameters[iplot-1].alphacolor > 0xFF )                      /* check alpha value */
+                           context->plot_parameters[iplot-1].alphacolor = 0xFF;
                         }
                      }
                   }
 
-               else if ( sscanf(&context->line[10], " 0x%x 0x%x", (unsigned int *) &context->stylecolor1[iplot-1], (unsigned int *) &context->stylecolor2[iplot-1]) == 2 ||
-                         sscanf(&context->line[10], " 0X%x 0X%x", (unsigned int *) &context->stylecolor1[iplot-1], (unsigned int *) &context->stylecolor2[iplot-1]) == 2 ||
-                         sscanf(&context->line[10], " 0x%x 0X%x", (unsigned int *) &context->stylecolor1[iplot-1], (unsigned int *) &context->stylecolor2[iplot-1]) == 2 ||
-                         sscanf(&context->line[10], " 0X%x 0x%x", (unsigned int *) &context->stylecolor1[iplot-1], (unsigned int *) &context->stylecolor2[iplot-1]) == 2 )
+               else if ( sscanf(&context->line[10], " 0x%x 0x%x", (unsigned int *) &context->plot_parameters[iplot-1].stylecolor1, (unsigned int *) &context->plot_parameters[iplot-1].stylecolor2) == 2 ||
+                         sscanf(&context->line[10], " 0X%x 0X%x", (unsigned int *) &context->plot_parameters[iplot-1].stylecolor1, (unsigned int *) &context->plot_parameters[iplot-1].stylecolor2) == 2 ||
+                         sscanf(&context->line[10], " 0x%x 0X%x", (unsigned int *) &context->plot_parameters[iplot-1].stylecolor1, (unsigned int *) &context->plot_parameters[iplot-1].stylecolor2) == 2 ||
+                         sscanf(&context->line[10], " 0X%x 0x%x", (unsigned int *) &context->plot_parameters[iplot-1].stylecolor1, (unsigned int *) &context->plot_parameters[iplot-1].stylecolor2) == 2 )
                   {
                   /************************************************************
                   *
@@ -681,11 +640,11 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   * Read two hexadecimal colors
                   *
                   ************************************************************/
-                  context->styleflags[iplot-1] = 6;
+                  context->plot_parameters[iplot-1].styleflags = 6;
                   }
 
-               else if ( sscanf(&context->line[10], " 0x%x %c", (unsigned int *) &context->stylecolor1[iplot-1], &context->stylechar2[iplot-1]) == 2 ||
-                         sscanf(&context->line[10], " 0X%x %c", (unsigned int *) &context->stylecolor1[iplot-1], &context->stylechar2[iplot-1]) == 2 )
+               else if ( sscanf(&context->line[10], " 0x%x %c", (unsigned int *) &context->plot_parameters[iplot-1].stylecolor1, &context->plot_parameters[iplot-1].stylechar2) == 2 ||
+                         sscanf(&context->line[10], " 0X%x %c", (unsigned int *) &context->plot_parameters[iplot-1].stylecolor1, &context->plot_parameters[iplot-1].stylechar2) == 2 )
                   {
                   /************************************************************
                   *
@@ -693,11 +652,11 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   * Read hexadecimal color and color character
                   *
                   ************************************************************/
-                  context->styleflags[iplot-1] = 5;
+                  context->plot_parameters[iplot-1].styleflags = 5;
                   }
 
-               else if ( sscanf(&context->line[10], " %c 0x%x", &context->stylechar1[iplot-1], (unsigned int *) &context->stylecolor2[iplot-1]) == 2 ||
-                         sscanf(&context->line[10], " %c 0X%x", &context->stylechar1[iplot-1], (unsigned int *) &context->stylecolor2[iplot-1]) == 2 )
+               else if ( sscanf(&context->line[10], " %c 0x%x", &context->plot_parameters[iplot-1].stylechar1, (unsigned int *) &context->plot_parameters[iplot-1].stylecolor2) == 2 ||
+                         sscanf(&context->line[10], " %c 0X%x", &context->plot_parameters[iplot-1].stylechar1, (unsigned int *) &context->plot_parameters[iplot-1].stylecolor2) == 2 )
                   {
                   /************************************************************
                   *
@@ -705,10 +664,10 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   * Read color character and hexadecimal color
                   *
                   ************************************************************/
-                  context->styleflags[iplot-1] = 4;
+                  context->plot_parameters[iplot-1].styleflags = 4;
                   }
 
-               else if ( sscanf(&context->line[10], " %c %c", &context->stylechar1[iplot-1], &context->stylechar2[iplot-1]) == 2 )
+               else if ( sscanf(&context->line[10], " %c %c", &context->plot_parameters[iplot-1].stylechar1, &context->plot_parameters[iplot-1].stylechar2) == 2 )
                   {
                   /************************************************************
                   *
@@ -716,7 +675,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   * Read two color characters
                   *
                   ************************************************************/
-                  context->styleflags[iplot-1] = 2;
+                  context->plot_parameters[iplot-1].styleflags = 2;
                   }
                }
 
@@ -871,7 +830,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
          {
          ibinwidth++;
          if ( ibinwidth <= nplots )
-            if ( sscanf(&context->line[9], "%lf", &context->bin_widths[ibinwidth-1]) != 1 )
+            if ( sscanf(&context->line[9], "%lf", &context->plot_parameters[ibinwidth-1].bin_widths) != 1 )
                {
                g_set_error_literal (&context->err, context->domain, 0, error_str[7]);
                longjmp (context->finish, 1);
@@ -910,7 +869,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
          {
          ininterp++;
          if ( ininterp <= nplots )
-            if ( sscanf(&context->line[7], "%d", &context->ninterp[ininterp-1]) != 1 )
+            if ( sscanf(&context->line[7], "%d", &context->plot_parameters[ininterp-1].ninterp) != 1 )
                {
                g_set_error_literal (&context->err, context->domain, 0, error_str[8]);
                longjmp (context->finish, 1);
@@ -931,14 +890,14 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
          icontourcolor++;
          if ( icontourcolor <= nplots )
             {
-            if ( sscanf(&context->line[13], " 0x%x", (unsigned int *) &context->contourcolors[icontourcolor-1]) != 1 &&
-                 sscanf(&context->line[13], " 0X%x", (unsigned int *) &context->contourcolors[icontourcolor-1]) != 1 )
+            if ( sscanf(&context->line[13], " 0x%x", (unsigned int *) &context->plot_parameters[icontourcolor-1].contourcolors) != 1 &&
+                 sscanf(&context->line[13], " 0X%x", (unsigned int *) &context->plot_parameters[icontourcolor-1].contourcolors) != 1 )
                {
                if ( sscanf(&context->line[13], " %c", &character) == 1 &&
                     (pchar = strchr(color_string, character)) != NULL )
                   {
                   index = pchar - &color_string[0];                     /* get index to color character */
-                  context->contourcolors[icontourcolor-1] = context->color_rgba[index];   /* set specified color */
+                  context->plot_parameters[icontourcolor-1].contourcolors = context->color_rgba[index];   /* set specified color */
                   }
                else
                   {
@@ -954,14 +913,14 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
          imeshcolor++;
          if ( imeshcolor <= nplots )
             {
-            if ( sscanf(&context->line[10], " 0x%x", (unsigned int *) &context->meshcolors[imeshcolor-1]) != 1 &&
-                 sscanf(&context->line[10], " 0X%x", (unsigned int *) &context->meshcolors[imeshcolor-1]) != 1 )
+            if ( sscanf(&context->line[10], " 0x%x", (unsigned int *) &context->plot_parameters[imeshcolor-1].meshcolors) != 1 &&
+                 sscanf(&context->line[10], " 0X%x", (unsigned int *) &context->plot_parameters[imeshcolor-1].meshcolors) != 1 )
                {
                if ( sscanf(&context->line[10], " %c", &character) == 1 &&
                     (pchar = strchr(color_string, character)) != NULL )
                   {
                   index = pchar - &color_string[0];               /* get index to color character */
-                  context->meshcolors[imeshcolor-1] = context->color_rgba[index];   /* set specified color */
+                  context->plot_parameters[imeshcolor-1].meshcolors = context->color_rgba[index];   /* set specified color */
                   }
                else
                   {
@@ -977,16 +936,16 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
          istemflag++;
          if ( istemflag <= nplots )
             {
-            if ( sscanf(&context->line[5], "%lf", &context->stemvalues[istemflag-1]) == 1 )
+            if ( sscanf(&context->line[5], "%lf", &context->plot_parameters[istemflag-1].stemvalues) == 1 )
                {
                strcpy(&context->stemflags[index_stemflags], "num");
                if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
                     strcmp(context->plot_param.axis_type, "loglog")   == 0 )
                   {
-                  if ( context->stemvalues[istemflag-1] != 0.0 )
-                     context->stemvalues[istemflag-1] = log10(fabs(context->stemvalues[istemflag-1]));
+                  if ( context->plot_parameters[istemflag-1].stemvalues != 0.0 )
+                     context->plot_parameters[istemflag-1].stemvalues = log10(fabs(context->plot_parameters[istemflag-1].stemvalues));
                   else
-                     context->stemvalues[istemflag-1] = log10(DBL_MIN);
+                     context->plot_parameters[istemflag-1].stemvalues = log10(DBL_MIN);
                   }
                index_stemflags = index_stemflags + 4;
                }

@@ -113,7 +113,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
             }
          index_formats = index_formats + parser->nformats[ipoints-1];
          npts = i;
-         context->ndata[ipoints-1] = npts;
+         context->plot_parameters[ipoints-1].ndata = npts;
          npts_total = npts_total + npts;
          }
 
@@ -252,7 +252,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
       if ( strcmp(&context->plot_types[index_plot_types], "points") == 0 )
          {
          ipoints++;
-         npts = context->ndata[ipoints-1];
+         npts = context->plot_parameters[ipoints-1].ndata;
          nchar = 0;
          for ( i=1; i<=npts; i++ )
             if ( (ndouble = fscanf(fptr, &parser->formats[index_formats], &context->xdata[index+i-1], &context->ydata[index+i-1], &context->zdata[index+i-1])) == 3 ||
@@ -265,7 +265,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
                   i--;
                   }
          index_formats = index_formats + parser->nformats[ipoints-1];
-         index = index + context->ndata[ipoints-1];
+         index = index + context->plot_parameters[ipoints-1].ndata;
          }
 
       else if ( strcmp(&context->plot_types[index_plot_types], "mesh") == 0 )

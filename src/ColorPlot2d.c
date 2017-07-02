@@ -255,7 +255,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
 
 
    /* Get interpolated values of z (bilinear interpolation) */
-   if ( context->styleflags[iplot-1] == 8 )
+   if ( context->plot_parameters[iplot-1].styleflags == 8 )
       for ( i=1; i<=width; i++ )
          for ( j=1; j<=height; j++ )
             interp2(nx, ny, 1, &context->xcolor[xindex], &context->ycolor[yindex], &context->zcolor[zindex],
@@ -263,7 +263,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
 
 
    /* Get interpolated values of z (nearest-neighbor interpolation) */
-   else if ( context->styleflags[iplot-1] == 9 )
+   else if ( context->plot_parameters[iplot-1].styleflags == 9 )
       for ( i=1; i<=width; i++ )
          {
          if ( xi[i-1] <= context->xcolor[xindex] )
@@ -313,9 +313,9 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
             fraction = 0.0;
          else if ( fraction > 1.0 )
             fraction = 1.0;
-         if ( z < context->zblack[iplot-1] )
+         if ( z < context->plot_parameters[iplot-1].zblack )
             color = 0x000000FF;
-         else if ( z > context->zwhite[iplot-1] )
+         else if ( z > context->plot_parameters[iplot-1].zwhite )
             color = 0xFFFFFFFF;
          else
 	   color = interp_color_1(context, fraction);

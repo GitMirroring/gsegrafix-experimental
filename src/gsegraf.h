@@ -110,12 +110,29 @@ typedef struct
 
 #define deg2rad (M_PI / 180.0)
 
+struct plot_parameters
+{
+  unsigned int stylesizes;
+
+  int styleflags;
+  
+  char stylechar1, stylechar2;
+
+  guint32 stylecolor1, stylecolor2,  alphacolor;
+
+  guint32 meshcolors, contourcolors;
+  
+  guint32  fill_colors_rgba, outline_colors_rgba;
+  double zblack, zwhite, bin_widths, stemvalues;
+  int ninterp;
+  int ndata;
+};
+
 struct gse_ctx
 {
   GError *err;
   GQuark domain;
   jmp_buf finish;
-
 
   cairo_t *cr;
   
@@ -138,7 +155,8 @@ struct gse_ctx
     flag_2d, flag_2d_rect, flag_hist;
 
   /* Declare color variables and pointers for colors specified by color characters */
-  guint32 color_rgba[17], zoom_fill_color, *fill_colors_rgba, *outline_colors_rgba;
+  guint32 color_rgba[17], zoom_fill_color;
+
 
 /* Declare color variables for all colors with maximum saturation from blue to green to red */
   int n_color_spectrum_1, n_color_spectrum_2;
@@ -174,22 +192,21 @@ double font_size_date_time,
   double xmouse, ymouse, *xy_coords_data[2], *z_coords_data;
 
   /* Declare plot-parameter variables and pointers */
-  int maxline, ilocale, *styleflags, axis_limits[6],
-    minor_ticks_flag, ncontours, *ninterp, background_image_style;
+  int maxline, ilocale;
+  int axis_limits[6],
+    minor_ticks_flag, ncontours;
+  int background_image_style;
 
-  char *plot_types, *stylechar1, *stylechar2, gridchar1, gridchar2;
+  char *plot_types;
+  char gridchar1, gridchar2;
 
-  unsigned int *stylesizes;
-
-  guint32 canvas_fg_color, canvas_bg_color, gridcolor, *stylecolor1, *stylecolor2,
-    *alphacolor, *meshcolors, *contourcolors;
+  guint32 canvas_fg_color, canvas_bg_color, gridcolor;
 
   char *line, *string_get, *p_param_file;
   char *bin_values, *bin_refs;
-  
-  double *zblack, *zwhite, *bin_widths, *stemvalues;
 
-  int *ndata;
+  struct plot_parameters *plot_parameters;
+  
   int    *nlinebreak;
   int nlinebreaks;
 

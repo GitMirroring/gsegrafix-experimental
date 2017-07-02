@@ -156,11 +156,11 @@ void PlotPoints3d (struct gse_ctx *context, int iplot, int index, int npts )
          rstem[2] = 0.0;
       else if ( strcmp(&context->stemflags[index_stemflags], "num") == 0 )
          {
-         if ( zmin <= context->stemvalues[iplot-1] && context->stemvalues[iplot-1] <= zmax )
-            rstem[2] = (context->stemvalues[iplot-1] - zmin)*zscale;
-         else if ( context->stemvalues[iplot-1] < zmin )
+         if ( zmin <= context->plot_parameters[iplot-1].stemvalues && context->plot_parameters[iplot-1].stemvalues <= zmax )
+            rstem[2] = (context->plot_parameters[iplot-1].stemvalues - zmin)*zscale;
+         else if ( context->plot_parameters[iplot-1].stemvalues < zmin )
             rstem[2] = 0.0;
-         else if ( context->stemvalues[iplot-1] > zmax )
+         else if ( context->plot_parameters[iplot-1].stemvalues > zmax )
             rstem[2] = axis_length;
          }
 
@@ -195,7 +195,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot, int index, int npts )
             points->coords[2] = x;
             points->coords[3] = y;
 
-            DrawLine(context, points, 2, context->outline_colors_rgba[iplot-1], 1);
+            DrawLine(context, points, 2, context->plot_parameters[iplot-1].outline_colors_rgba, 1);
             }
 
       gnome_canvas_points_unref(points);
@@ -203,28 +203,28 @@ void PlotPoints3d (struct gse_ctx *context, int iplot, int index, int npts )
 
 
    /* Draw lines */
-   if ( context->stylechar1[iplot-1] == 'l' )
+   if ( context->plot_parameters[iplot-1].stylechar1 == 'l' )
      DrawLineSegments3d(context, iplot, index, npts, &origin[0], &Ryz[0],
                          xmin, xmax, ymin, ymax, zmin, zmax,
                          xscale, yscale, zscale, 'l');
 
 
    /* Draw dashed lines */
-   else if ( context->stylechar1[iplot-1] == 'd' )
+   else if ( context->plot_parameters[iplot-1].stylechar1 == 'd' )
      DrawLineSegments3d(context, iplot, index, npts, &origin[0], &Ryz[0],
                          xmin, xmax, ymin, ymax, zmin, zmax,
                          xscale, yscale, zscale, 'd');
 
 
    /* Draw dotted lines */
-   else if ( context->stylechar1[iplot-1] == '.' )
+   else if ( context->plot_parameters[iplot-1].stylechar1 == '.' )
      DrawLineSegments3d(context, iplot, index, npts, &origin[0], &Ryz[0],
                          xmin, xmax, ymin, ymax, zmin, zmax,
                          xscale, yscale, zscale, '.');
 
 
    /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
-   else if ( (pchar = strchr(symbol_string1, context->stylechar1[iplot-1])) != NULL )
+   else if ( (pchar = strchr(symbol_string1, context->plot_parameters[iplot-1].stylechar1)) != NULL )
       {
       ifunc = pchar - symbol_string1;
       for ( i=1; i<=npts; i++ )
@@ -242,14 +242,14 @@ void PlotPoints3d (struct gse_ctx *context, int iplot, int index, int npts )
 
             x = origin[1] + r[1];
             y = origin[2] - r[2];
-            context->symbol_func1[ifunc](context, x, y, context->fill_colors_rgba[iplot-1], context->outline_colors_rgba[iplot-1],
-                                context->stylesizes[iplot-1]);
+            context->symbol_func1[ifunc](context, x, y, context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].outline_colors_rgba,
+                                context->plot_parameters[iplot-1].stylesizes);
             }
       }
 
 
    /* Draw symbols in symbol_string2 ("+xra") */
-   else if ( (pchar = strchr(symbol_string2, context->stylechar1[iplot-1])) != NULL )
+   else if ( (pchar = strchr(symbol_string2, context->plot_parameters[iplot-1].stylechar1)) != NULL )
       {
       ifunc = pchar - symbol_string2;
       for ( i=1; i<=npts; i++ )
@@ -267,7 +267,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot, int index, int npts )
 
             x = origin[1] + r[1];
             y = origin[2] - r[2];
-            context->symbol_func2[ifunc](context, x, y, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
+            context->symbol_func2[ifunc](context, x, y, context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes);
             }
       }
 
@@ -307,7 +307,7 @@ static void DrawLineSegments3d (struct gse_ctx *context,
          npts_seg = context->nlinebreak[iseg-1] - iseg1;
          DrawLines3d(context, npts_seg, &context->xdata[iseg1], &context->ydata[iseg1], &context->zdata[iseg1], origin, Ryz,
                      xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
-                     context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1], linetype);
+                     context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes, linetype);
          iseg1 = context->nlinebreak[iseg-1];
          }
       }
@@ -319,14 +319,14 @@ static void DrawLineSegments3d (struct gse_ctx *context,
       npts_seg = index + npts - iseg1;
       DrawLines3d(context, npts_seg, &context->xdata[iseg1], &context->ydata[iseg1], &context->zdata[iseg1], origin, Ryz,
                   xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
-                  context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1], linetype);
+                  context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes, linetype);
       }
 
    /* Draw continuous line */
    else
      DrawLines3d(context, npts, &context->xdata[index], &context->ydata[index], &context->zdata[index], origin, Ryz,
                   xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
-                  context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1], linetype);
+                  context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes, linetype);
 
    return;
    }

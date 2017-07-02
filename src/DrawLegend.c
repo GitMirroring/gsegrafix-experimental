@@ -341,73 +341,73 @@ void DrawLegend (struct gse_ctx *context)
            strcmp(&context->plot_types[index_plot_types], "histogram") == 0 )
          {
          /* Draw line */
-         if ( context->stylechar1[iplot-1] == 'l' )
+         if ( context->plot_parameters[iplot-1].stylechar1 == 'l' )
             {
             points = gnome_canvas_points_new(2);
             points->coords[0] = xanchor_symbol;
             points->coords[1] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
             points->coords[2] = xanchor_symbol + 60.0;
             points->coords[3] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-            DrawLine(context, points, 2, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
+            DrawLine(context, points, 2, context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes);
             gnome_canvas_points_unref(points);
             }
 
 
          /* Draw dashed line */
-         else if ( context->stylechar1[iplot-1] == 'd' )
+         else if ( context->plot_parameters[iplot-1].stylechar1 == 'd' )
             {
             points = gnome_canvas_points_new(2);
             points->coords[0] = xanchor_symbol;
             points->coords[1] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
             points->coords[2] = xanchor_symbol + 60.0;
             points->coords[3] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-            DrawDashedLine(context, points, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
+            DrawDashedLine(context, points, context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes);
             gnome_canvas_points_unref(points);
             }
 
 
          /* Draw dotted line */
-         else if ( context->stylechar1[iplot-1] == '.' )
+         else if ( context->plot_parameters[iplot-1].stylechar1 == '.' )
             {
             points = gnome_canvas_points_new(2);
             points->coords[0] = xanchor_symbol;
             points->coords[1] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
             points->coords[2] = xanchor_symbol + 60.0;
             points->coords[3] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-            DrawDottedLine(context, points, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
+            DrawDottedLine(context, points, context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes);
             gnome_canvas_points_unref(points);
             }
 
 
          /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
-         else if ( (pchar = strchr(symbol_string1, context->stylechar1[iplot-1])) != NULL )
+         else if ( (pchar = strchr(symbol_string1, context->plot_parameters[iplot-1].stylechar1)) != NULL )
             {
             ifunc = pchar - symbol_string1;
             for ( i=1; i<=3; i++ )
                {
                x = xanchor_symbol + 10.0 + (i-1)*20.0;
                y = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-               context->symbol_func1[ifunc](context, x, y, context->fill_colors_rgba[iplot-1], context->outline_colors_rgba[iplot-1],
-                                   context->stylesizes[iplot-1]);
+               context->symbol_func1[ifunc](context, x, y, context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].outline_colors_rgba,
+                                   context->plot_parameters[iplot-1].stylesizes);
                }
             }
 
 
          /* Draw symbols in symbol_string2 ("+xra") */
-         else if ( (pchar = strchr(symbol_string2, context->stylechar1[iplot-1])) != NULL )
+         else if ( (pchar = strchr(symbol_string2, context->plot_parameters[iplot-1].stylechar1)) != NULL )
             {
             ifunc = pchar - symbol_string2;
             for ( i=1; i<=3; i++ )
                {
                x = xanchor_symbol + 10.0 + (i-1)*20.0;
                y = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-               context->symbol_func2[ifunc](context, x, y, context->fill_colors_rgba[iplot-1], context->stylesizes[iplot-1]);
+               context->symbol_func2[ifunc](context, x, y, context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes);
                }
             }
 
 
          /* Draw bars */
-         else if ( context->stylechar1[iplot-1] == 'b' || context->stylechar1[iplot-1] == 'B' )
+         else if ( context->plot_parameters[iplot-1].stylechar1 == 'b' || context->plot_parameters[iplot-1].stylechar1 == 'B' )
             {
             for ( i=1; i<=3; i++ )
                {
@@ -419,7 +419,7 @@ void DrawLegend (struct gse_ctx *context)
                y1 = y + 6.0;
                y2 = y - dy_bar[i-1];
 
-               DrawBar(context, x1+1.0, y1, x2-1.0, y2, context->fill_colors_rgba[iplot-1], context->outline_colors_rgba[iplot-1]);
+               DrawBar(context, x1+1.0, y1, x2-1.0, y2, context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].outline_colors_rgba);
                DrawBar(context, x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, context->canvas_bg_color);
                }
             }
@@ -434,20 +434,20 @@ void DrawLegend (struct gse_ctx *context)
          x2 = xanchor_symbol + 60.0;
          y2 = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
 
-         if ( context->styleflags[iplot-1] == 2 || context->styleflags[iplot-1] == 4 )
+         if ( context->plot_parameters[iplot-1].styleflags == 2 || context->plot_parameters[iplot-1].styleflags == 4 )
             {
-            if ( (pchar = strchr(color_string, context->stylechar1[iplot-1])) != NULL )
+            if ( (pchar = strchr(color_string, context->plot_parameters[iplot-1].stylechar1)) != NULL )
                {
                index = pchar - &color_string[0];
-               DrawMesh(context, x1, y1, x2, y2, context->color_rgba[index], context->meshcolors[imesh-1], context->styleflags[iplot-1]);
+               DrawMesh(context, x1, y1, x2, y2, context->color_rgba[index], context->plot_parameters[imesh-1].meshcolors, context->plot_parameters[iplot-1].styleflags);
                }
             }
 
-         else if ( context->styleflags[iplot-1] == 5 || context->styleflags[iplot-1] == 6 )
-	   DrawMesh(context, x1, y1, x2, y2, context->stylecolor1[iplot-1], context->meshcolors[imesh-1], context->styleflags[iplot-1]);
+         else if ( context->plot_parameters[iplot-1].styleflags == 5 || context->plot_parameters[iplot-1].styleflags == 6 )
+	   DrawMesh(context, x1, y1, x2, y2, context->plot_parameters[iplot-1].stylecolor1, context->plot_parameters[imesh-1].meshcolors, context->plot_parameters[iplot-1].styleflags);
 
-         else if ( context->styleflags[iplot-1] == 7 )
-	   DrawMesh(context, x1, y1, x2, y2, context->alphacolor[iplot-1], context->meshcolors[imesh-1], context->styleflags[iplot-1]);
+         else if ( context->plot_parameters[iplot-1].styleflags == 7 )
+	   DrawMesh(context, x1, y1, x2, y2, context->plot_parameters[iplot-1].alphacolor, context->plot_parameters[imesh-1].meshcolors, context->plot_parameters[iplot-1].styleflags);
          }
 
 
@@ -459,42 +459,42 @@ void DrawLegend (struct gse_ctx *context)
          x2 = xanchor_symbol + 60.0;
          y2 = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
 
-         if ( context->styleflags[iplot-1] == 1 )
+         if ( context->plot_parameters[iplot-1].styleflags == 1 )
             {
             /* 2d contour plot */
-            if ( (pchar = strchr(color_string, context->stylechar1[iplot-1])) != NULL )
+            if ( (pchar = strchr(color_string, context->plot_parameters[iplot-1].stylechar1)) != NULL )
                {
                index = pchar - &color_string[0];
-               DrawContour(context, x1, y1, x2, y2, context->color_rgba[index], 0xFFFFFF00, context->styleflags[iplot-1]);
+               DrawContour(context, x1, y1, x2, y2, context->color_rgba[index], 0xFFFFFF00, context->plot_parameters[iplot-1].styleflags);
                }
             }
 
-         else if ( context->styleflags[iplot-1] == 3 )
+         else if ( context->plot_parameters[iplot-1].styleflags == 3 )
             {
             /* 2d contour plot */
-	      DrawContour(context, x1, y1, x2, y2, context->stylecolor1[iplot-1], 0xFFFFFF00, context->styleflags[iplot-1]);
+	      DrawContour(context, x1, y1, x2, y2, context->plot_parameters[iplot-1].stylecolor1, 0xFFFFFF00, context->plot_parameters[iplot-1].styleflags);
             }
 
-         else if ( context->styleflags[iplot-1] == 7 )
+         else if ( context->plot_parameters[iplot-1].styleflags == 7 )
             {
             /* 2d contour plot */
-	      DrawContour(context, x1, y1, x2, y2, context->color_rgba[3], 0xFFFFFF00, context->styleflags[iplot-1]);
+	      DrawContour(context, x1, y1, x2, y2, context->color_rgba[3], 0xFFFFFF00, context->plot_parameters[iplot-1].styleflags);
             }
 
-         else if ( context->styleflags[iplot-1] == 2 || context->styleflags[iplot-1] == 4 )
+         else if ( context->plot_parameters[iplot-1].styleflags == 2 || context->plot_parameters[iplot-1].styleflags == 4 )
             {
             /* 3d contour plot */
-            if ( (pchar = strchr(color_string, context->stylechar1[iplot-1])) != NULL )
+            if ( (pchar = strchr(color_string, context->plot_parameters[iplot-1].stylechar1)) != NULL )
                {
                index = pchar - &color_string[0];
-               DrawContour(context, x1, y1, x2, y2, context->color_rgba[index], context->contourcolors[icontour-1], context->styleflags[iplot-1]);
+               DrawContour(context, x1, y1, x2, y2, context->color_rgba[index], context->plot_parameters[icontour-1].contourcolors, context->plot_parameters[iplot-1].styleflags);
                }
             }
 
-         else if ( context->styleflags[iplot-1] == 5 || context->styleflags[iplot-1] == 6 )
+         else if ( context->plot_parameters[iplot-1].styleflags == 5 || context->plot_parameters[iplot-1].styleflags == 6 )
             {
             /* 3d contour plot */
-	      DrawContour(context, x1, y1, x2, y2, context->stylecolor1[iplot-1], context->contourcolors[icontour-1], context->styleflags[iplot-1]);
+	      DrawContour(context, x1, y1, x2, y2, context->plot_parameters[iplot-1].stylecolor1, context->plot_parameters[icontour-1].contourcolors, context->plot_parameters[iplot-1].styleflags);
             }
          }
 

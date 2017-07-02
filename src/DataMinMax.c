@@ -77,7 +77,7 @@ void DataMinMax (struct gse_ctx *context)
          {
          ipoints++;
 
-         npts = context->ndata[ipoints + ihist -1];
+         npts = context->plot_parameters[ipoints + ihist -1].ndata;
          for ( i=1; i<=npts; i++ )
             {
             if ( context->xdata[index+i-1] < xmin )
@@ -93,7 +93,7 @@ void DataMinMax (struct gse_ctx *context)
                ymax = context->ydata[index+i-1];
             }
 
-         index = index + context->ndata[ipoints+ihist-1];
+         index = index + context->plot_parameters[ipoints+ihist-1].ndata;
          }
 
       else if ( strcmp(&context->plot_types[index_plot_types], "histogram") == 0 )
@@ -115,7 +115,7 @@ void DataMinMax (struct gse_ctx *context)
          if ( context->histmax > ymax )
             ymax = context->histmax;
 
-         index = index + context->ndata[ipoints + ihist -1];
+         index = index + context->plot_parameters[ipoints + ihist -1].ndata;
          }
 
       else if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 )

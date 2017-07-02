@@ -104,10 +104,10 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
          if ( strcmp(&context->plot_types[(iplot-1)*10], "color") == 0 )
             flag1 = 1;
          else if ( strcmp(&context->plot_types[(iplot-1)*10], "contour") == 0 &&
-                   context->styleflags[iplot-1] == 7 )
+                   context->plot_parameters[iplot-1].styleflags == 7 )
             flag1 = 1;
          else if ( strcmp(&context->plot_types[(iplot-1)*10], "contour") == 0 &&
-                   (context->styleflags[iplot-1] == 1 || context->styleflags[iplot-1] == 3) )
+                   (context->plot_parameters[iplot-1].styleflags == 1 || context->plot_parameters[iplot-1].styleflags == 3) )
             flag2 = 1;
          }
 
