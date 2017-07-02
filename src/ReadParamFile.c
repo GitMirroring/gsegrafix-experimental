@@ -40,6 +40,7 @@
 
 void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
    {
+     int locale = 0;
    /* Declare variables */
    int i, j, ch, iplot, nplots, iformat, nformat, nfilenames_total, nformats_total,
        index, index_filenames, index_formats, index_plot_types, index_bin_values,
@@ -117,13 +118,12 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 
 
    /* Get locale information */
-   context->ilocale = 0;
    rewind(fptr);
    while ( fgets(context->line, context->maxline, fptr) != NULL )
       {
       if ( strncmp(context->line, "locale", 6) == 0 )
          {
-         if ( sscanf(&context->line[6], "%d", &context->ilocale) != 1 )
+         if ( sscanf(&context->line[6], "%d", &locale) != 1 )
             {
             g_set_error_literal (&context->err, context->domain, 0, "Unable to read locale integer.");
             longjmp (context->finish, 1);
@@ -132,28 +132,28 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
       }
 
    /* decimal point is a period */
-   if ( context->ilocale == 1 )
+   if ( locale == 1 )
       {
       if ( setlocale(LC_NUMERIC, "C" ) == NULL )
          g_set_error_literal (&context->err, context->domain, 0, "Error setting \"C\" locale.");
       }
 
    /* native locale */
-   else if ( context->ilocale == 2 )
+   else if ( locale == 2 )
       {
       if ( setlocale(LC_NUMERIC, "" ) == NULL )
          g_set_error_literal (&context->err, context->domain, 0, "Error setting \"\" locale.");
       }
 
    /* french locale */
-   else if ( context->ilocale == 3 )
+   else if ( locale == 3 )
       {
       if ( setlocale(LC_NUMERIC, "french" ) == NULL )
          g_set_error_literal (&context->err, context->domain, 0, "Error setting \"french\" locale.");
       }
 
    /* german locale */
-   else if ( context->ilocale == 4 )
+   else if ( locale == 4 )
       {
       if ( setlocale(LC_NUMERIC, "german" ) == NULL )
          g_set_error_literal (&context->err, context->domain, 0, "Error setting \"german\" locale.");

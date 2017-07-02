@@ -89,7 +89,6 @@ gse_context_create ()
 
   context->canvas_bg_color = 0xFFFFFFFF;   /* white */
   context->canvas_fg_color = 0x000000FF;   /* black */
-  context->zoom_fill_color = 0x80808080;   /* gray */
   context->gridchar1 = 'l';                /* solid line */
   context->gridchar2 = 's';                /* silver */
   context->gridcolor = 0xC0C0C0FF;         /* silver */
@@ -109,9 +108,6 @@ gse_context_create ()
   context->plot_param_3d.theta = 30.0;
 
   context->minor_ticks_flag = 0;
-  context->coords_display_flag = 0;
-  context->contour_labels_flag = 0;
-
 
   /* Specify default font name */
   size = sizeof("FreeSans");

@@ -161,7 +161,7 @@ struct gse_ctx
     flag_2d, flag_2d_rect, flag_hist;
 
   /* Declare color variables and pointers for colors specified by color characters */
-  guint32 color_rgba[17], zoom_fill_color;
+  guint32 color_rgba[17];
 
 
 /* Declare color variables for all colors with maximum saturation from blue to green to red */
@@ -189,16 +189,9 @@ double font_size_date_time,
     width_axis2_tick_labels,
     width_axis3_tick_labels;
 
-  /* Declare variables for 2d-contour labeling */
-  int contour_labels_flag, icontour_plots;
-  double *zcontour_data, *contour_label;
-
-  /* Declare variables for x-y coordinates display */
-  int *plot_type_data, coords_display_flag, icolor_plots, itotal_plots;
-  double xmouse, ymouse, *xy_coords_data[2], *z_coords_data;
 
   /* Declare plot-parameter variables and pointers */
-  int maxline, ilocale;
+  int maxline;
   int axis_limits[6],
     minor_ticks_flag, ncontours;
   int background_image_style;
