@@ -39,8 +39,6 @@ double   interp_rect ( double x1, double x2, double y1, double y2, double xi );
 guint32  interp_color_1 (struct gse_ctx *, double fraction );
 guint32  interp_color_2 (struct gse_ctx *, double fraction );
 int      find_indices ( int n1, int n2, double *x, double xi );
-int      search_compare_ascending ( const void *p1, const void *p2 );
-int      search_compare_descending ( const void *p1, const void *p2 );
 char *   get_string (struct gse_ctx *context, char *string, unsigned int *i1_str, unsigned int *i2_str,
                       unsigned int *size, int flag );
 void     put_pixel ( GdkPixbuf *pixbuf, int i, int j, guint32 color );

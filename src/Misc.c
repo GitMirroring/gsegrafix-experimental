@@ -186,6 +186,10 @@ double * multiply_mm ( double *matrix1, double *matrix2 )
    }
 
 
+static int      search_compare_ascending ( const void *p1, const void *p2 );
+static int      search_compare_descending ( const void *p1, const void *p2 );
+
+
 void interp1 ( int n, int ni, double *x, double *y, double *xi, double *yi )
    {
    /********************************************************************************
@@ -457,7 +461,7 @@ int find_indices ( int index1, int index2, double *x, double xi )
    }
 
 
-int search_compare_ascending ( const void *p1, const void *p2 )
+static int search_compare_ascending ( const void *p1, const void *p2 )
    {
    double key = *(const double *) p1,
           x   = *(const double *) p2;
@@ -487,7 +491,7 @@ int search_compare_ascending ( const void *p1, const void *p2 )
    }
 
 
-int search_compare_descending ( const void *p1, const void *p2 )
+static int search_compare_descending ( const void *p1, const void *p2 )
    {
    double key = *(const double *) p1,
           x   = *(const double *) p2;
