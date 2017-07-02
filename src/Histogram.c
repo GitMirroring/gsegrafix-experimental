@@ -37,7 +37,7 @@
 void Histogram (struct gse_ctx *context, int iplot, int ihist )
    {
    /* Declare variables */
-   int i, j, index, npts, nx, ny, n1, n2, nbins, index_bin_values, index_bin_refs;
+   int i, j, index, npts, nx, ny, n1, n2, nbins, index_bin_refs;
    double data_min, data_max,
           sum, sumsq, mean, std, q[5],
           binwidth, bin1, bin2,
@@ -140,12 +140,12 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
       yhist[nbins-1] = yhist[nbins-1] + 1.0;
 
    context->histmin = 0.0;
-   index_bin_values = (ihist - 1)*9;
-   if ( strcmp(&context->bin_values[index_bin_values], "number") == 0 )
+
+   if ( strncmp(context->plot_parameters[ihist-1].bin_values, "number", 9) == 0 )
       context->histmax = max(nbins, yhist);
-   else if ( strcmp(&context->bin_values[index_bin_values], "fraction") == 0 )
+   else if ( strncmp(context->plot_parameters[ihist-1].bin_values, "fraction", 9) == 0 )
       context->histmax = max(nbins, yhist)/npts;
-   else if ( strcmp(&context->bin_values[index_bin_values], "percent") == 0 )
+   else if ( strncmp(context->plot_parameters[ihist-1].bin_values, "percent", 9) == 0 )
       context->histmax = 100.0*max(nbins, yhist)/npts;
 
    if ( context->flag_hist == 1 )
@@ -185,11 +185,11 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
    for ( i=1; i<=nbins; i++ )
       {
       y1_bar = 0.0;
-      if ( strcmp(&context->bin_values[index_bin_values], "number") == 0 )
+      if ( strncmp(context->plot_parameters[ihist-1].bin_values, "number", 9) == 0 )
          y2_bar = yhist[i-1];
-      else if ( strcmp(&context->bin_values[index_bin_values], "fraction") == 0 )
+      else if ( strncmp(context->plot_parameters[ihist-1].bin_values, "fraction", 9) == 0 )
          y2_bar = yhist[i-1]/npts;
-      else if ( strcmp(&context->bin_values[index_bin_values], "percent") == 0 )
+      else if ( strncmp(context->plot_parameters[ihist-1].bin_values, "percent", 9) == 0 )
          y2_bar = 100.0*yhist[i-1]/npts;
 
       if ( y1_bar >= ymax || y2_bar <= ymin )

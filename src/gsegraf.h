@@ -126,6 +126,8 @@ struct plot_parameters
   double zblack, zwhite, bin_widths, stemvalues;
   int ninterp;
   int ndata;
+
+  char bin_values[9];
 };
 
 struct gse_ctx
@@ -203,7 +205,7 @@ double font_size_date_time,
   guint32 canvas_fg_color, canvas_bg_color, gridcolor;
 
   char *line, *string_get, *p_param_file;
-  char *bin_values, *bin_refs;
+  char *bin_refs;
 
   struct plot_parameters *plot_parameters;
   

@@ -418,15 +418,15 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
    index_bin_values = 0;
    for ( i=1; i<=nplots; i++ )
       {
-      if ( strcmp(&context->bin_values[index_bin_values], "number")   != 0 &&
-           strcmp(&context->bin_values[index_bin_values], "fraction") != 0 &&
-           strcmp(&context->bin_values[index_bin_values], "percent")  != 0 )
+	if ( strncmp(context->plot_parameters[index_bin_values].bin_values, "number", 9)   != 0 &&
+	     strncmp(context->plot_parameters[index_bin_values].bin_values, "fraction", 9) != 0 &&
+	     strncmp(context->plot_parameters[index_bin_values].bin_values, "percent", 9)  != 0 )
          {
-         g_set_error_literal (&context->err, context->domain, 0, error_str[12]);
-         longjmp (context->finish, 1);
+	   g_set_error_literal (&context->err, context->domain, 0, error_str[12]);
+	   longjmp (context->finish, 1);
          }
 
-      index_bin_values = index_bin_values + 9;
+	index_bin_values++;
       }
 
 
