@@ -299,12 +299,9 @@ void  PlotInterp3d (struct gse_ctx *context, int iplot, int imesh,
       else
          ifill = 1;
 
-      polygon = gnome_canvas_item_new(context->group,
-                                      GNOME_TYPE_CANVAS_POLYGON,
-                                      "points", points_polygon,
-                                      "fill_color_rgba", fill_color[ifill],
-                                      "outline_color_rgba", fill_color[ifill],
-                                      NULL);
+      gse_cairo_render_polygon (context->cr, points_polygon, npolygon, 1,
+				fill_color[ifill],
+				fill_color[ifill]);
 
       points_line = gnome_canvas_points_new(3);
       for ( i=1; i<=3; i++ )
@@ -313,13 +310,8 @@ void  PlotInterp3d (struct gse_ctx *context, int iplot, int imesh,
          points_line->coords[2*i-1] = origin[2] - r[i-1][2];
          }
 
-      line = gnome_canvas_item_new(context->group,
-                                   GNOME_TYPE_CANVAS_LINE,
-                                   "points", points_line,
-                                   "fill_color_rgba", fill_color[ifill],
-                                   "width_pixels", 1,
-                                   NULL);
-
+      gse_cairo_render_line (context->cr, points_line, 3, 1, fill_color[ifill]);
+      
       gnome_canvas_points_unref(points_line);
       }
 
