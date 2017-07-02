@@ -138,7 +138,7 @@ void PlotData2d (struct gse_ctx *context)
    zindex_color = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strcmp(&context->plot_types[index_plot_types], "points") == 0 )
+      if ( strncmp (context->plot_parameters[index_plot_types].plot_types,  "points", 10) == 0 )
          {
          ipoints++;
          npts = context->plot_parameters[ipoints+ihist-1].ndata;
@@ -238,7 +238,7 @@ void PlotData2d (struct gse_ctx *context)
          }
 
 
-      else if ( strcmp(&context->plot_types[index_plot_types], "histogram") == 0 )
+      else if ( strncmp (context->plot_parameters[index_plot_types].plot_types,  "histogram", 10) == 0 )
          {
          ihist++;
          Histogram(context, iplot, ihist);
@@ -246,7 +246,7 @@ void PlotData2d (struct gse_ctx *context)
          }
 
 
-      else if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 )
+      else if ( strncmp (context->plot_parameters[index_plot_types].plot_types,  "contour", 10) == 0 )
          {
          icontour++;
          nxcontourplot = context->nxcontour[icontour-1];
@@ -258,7 +258,7 @@ void PlotData2d (struct gse_ctx *context)
          }
 
 
-      else if ( strcmp(&context->plot_types[index_plot_types], "color")  == 0 )
+      else if ( strncmp (context->plot_parameters[index_plot_types].plot_types,  "color", 10)  == 0 )
          {
          icolor++;
          nxcolorplot = context->nxcolor[icolor-1];
@@ -271,7 +271,7 @@ void PlotData2d (struct gse_ctx *context)
 
 
       /* Increment indices */
-      index_plot_types = index_plot_types + 10;
+      index_plot_types++;
       }
 
    return;

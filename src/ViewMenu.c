@@ -114,10 +114,10 @@ ViewAxesHandler (struct gse_ctx *context)
       flag = 0;
       for ( iplot=1; iplot<=nplots; iplot++ )
 	{
-	  if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 ||
-	       strcmp(&context->plot_types[index_plot_types], "color")   == 0 )
+	  if ( strncmp (context->plot_parameters[index_plot_types].plot_types,  "contour", 10) == 0 ||
+	       strncmp (context->plot_parameters[index_plot_types].plot_types,  "color", 10)   == 0 )
             flag = 1;
-	  index_plot_types = index_plot_types + 10;
+	  index_plot_types++;
 	}
 
       if ( flag == 1 )
@@ -190,10 +190,10 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
          flag = 0;
          for ( iplot=1; iplot<=nplots; iplot++ )
             {
-            if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 ||
-                 strcmp(&context->plot_types[index_plot_types], "color")   == 0 )
+            if ( strncmp (context->plot_parameters[index_plot_types].plot_types,  "contour", 10) == 0 ||
+                 strncmp (context->plot_parameters[index_plot_types].plot_types,  "color", 10)   == 0 )
                flag = 1;
-            index_plot_types = index_plot_types + 10;
+            index_plot_types++;
             }
 
          if ( flag == 0 )
