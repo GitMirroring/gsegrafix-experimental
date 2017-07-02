@@ -1,0 +1,26 @@
+#!/bin/sh
+
+tempdir=$(mktemp -d)
+
+rm -f src/*.gcda src/*.gcov
+
+for p in coverage/*.param; do 
+    src/nsa -t $p ;
+    if test $? -ne 0; then echo failed to run $p; exit 1; fi ;
+done    
+
+
+#Run the coverage on a single object file
+function file_coverage ()
+{
+    dir=$(dirname $1)
+    file=$(basename $1)
+
+    mkdir -p $tempdir/$dir
+    (cd $dir ; gcov $file) > $tempdir/$1
+    executed=$(awk -F : '/^Lines/{print $2}' $tempdir/$1 | awk '{print $1}')
+    echo $1 $executed
+}
+
+
+for f in src/*.o; do  file_coverage $f; done  | sort -k 2 -n

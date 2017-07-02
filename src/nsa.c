@@ -33,6 +33,7 @@ struct gse_ui gse_user_interface;
 
 char *filename;
 
+gboolean test_mode;
 
 gboolean
 on_configure (GtkWidget *w, GdkEventConfigure *e, gpointer ud)
@@ -59,6 +60,9 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
 
   DrawGraph(context);
 
+  if (test_mode)
+    gtk_main_quit ();
+  
   return FALSE;
 }
 
@@ -68,13 +72,17 @@ int
 main (int argc, char **argv)
 {
   if (argc < 2)
-	{
-	printf ("Usage: nsa <paramfile>\n");
-        return 1;
-	}
+    {
+      printf ("Usage: nsa [-t] <paramfile>\n");
+      return 1;
+    }
+
   gtk_init (&argc, &argv);
 
-  filename = argv[1];
+  if (0 == g_strcmp0 ("-t", argv[1]))
+    test_mode = TRUE;
+  
+  filename = argv[argc - 1];
 
   GtkWidget *window = gtk_window_new (GTK_WINDOW_TOPLEVEL);
   g_signal_connect (window, "destroy", G_CALLBACK (gtk_main_quit), NULL);

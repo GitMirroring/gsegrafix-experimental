@@ -1,2 +1,5 @@
 *.o
+*.gcno
+*.gcda
+*.gcov
 
