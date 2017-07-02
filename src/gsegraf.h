@@ -174,17 +174,17 @@ double font_size_date_time,
   double xmouse, ymouse, *xy_coords_data[2], *z_coords_data;
 
   /* Declare plot-parameter variables and pointers */
-  int maxline, ilocale, *nfilenames, *nformats, *styleflags, axis_limits[6],
+  int maxline, ilocale, *styleflags, axis_limits[6],
     minor_ticks_flag, ncontours, *ninterp, background_image_style;
 
-  char *formats_mod,  *plot_types, *stylechar1, *stylechar2, gridchar1, gridchar2;
+  char *plot_types, *stylechar1, *stylechar2, gridchar1, gridchar2;
 
   unsigned int *stylesizes;
 
   guint32 canvas_fg_color, canvas_bg_color, gridcolor, *stylecolor1, *stylecolor2,
     *alphacolor, *meshcolors, *contourcolors;
 
-  char *line, *string_get, *p_param_file, *p_tempfile, *filenames, *formats;
+  char *line, *string_get, *p_param_file;
   char *bin_values, *bin_refs;
   
   double *zblack, *zwhite, *bin_widths, *stemvalues;
@@ -193,10 +193,10 @@ double font_size_date_time,
   int    *nlinebreak;
   int nlinebreaks;
 
-  double       *xmesh, *ymesh, *zmesh;
-  int *nxmesh, *nymesh;
-  int *nxcontour, *nycontour;
-  int *nxcolor, *nycolor;
+  double *xmesh,     *ymesh, *zmesh;
+  int    *nxmesh,    *nymesh;
+  int    *nxcontour, *nycontour;
+  int    *nxcolor,   *nycolor;
 
   double       *xcolor, *ycolor, *zcolor;
   double       *xcontour, *ycontour, *zcontour;

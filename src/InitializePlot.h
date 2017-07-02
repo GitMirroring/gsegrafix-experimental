@@ -18,6 +18,22 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
+
+struct data_parser
+{
+  /* A scanf format string to parse numeric data */
+  char  *formats;
+
+  /* A scanf format string to parse modifiers (typicaly asterisks) */
+  char  *formats_mod;
+
+  int *nformats;
+
+  char *filenames;
+
+  int *nfilenames;
+};
+
 void     InitializePlot (struct gse_ctx *);
 
 

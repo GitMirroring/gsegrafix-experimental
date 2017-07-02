@@ -53,13 +53,14 @@ void InitializePlot (struct gse_ctx *context)
    /* Declare variables */
    double window_width, window_height, max_dimension;
 
+   struct data_parser data_parser;
 
    /* Read plot-parameter file */
-   ReadParamFile(context);
+   ReadParamFile(context, &data_parser);
 
 
    /* Check plot-parameter values */
-   CheckParamData(context);
+   CheckParamData(context, &data_parser);
 
 
    /* Set axis_type flags */
@@ -116,7 +117,7 @@ void InitializePlot (struct gse_ctx *context)
    if ( context->flag_2d_rect == 1 )
       {
       /* Read plot data files */
-      FileRead(context);
+	FileRead(context, &data_parser);
 
       /* Find minimum and maximum values of plot data */
       DataMinMax(context);
@@ -128,7 +129,7 @@ void InitializePlot (struct gse_ctx *context)
    else if ( context->flag_polar == 1 )
       {
       /* Read plot data files */
-      FileRead(context);
+	FileRead(context, &data_parser);
 
       /* Find minimum and maximum values of plot data */
       DataMinMax(context);
@@ -140,7 +141,7 @@ void InitializePlot (struct gse_ctx *context)
    else if ( context->flag_3d == 1 )
       {
       /* Read plot data file */
-      FileRead3d(context);
+	FileRead3d(context, &data_parser);
 
       /* Find minimum and maximum values of plot data */
       DataMinMax3d(context);

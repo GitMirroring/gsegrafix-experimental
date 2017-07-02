@@ -221,11 +221,6 @@ gse_context_destroy (struct gse_ctx *context)
 {
    free(context->line);
    free(context->string_get);
-   free(context->nfilenames);
-   free(context->nformats);
-   free(context->filenames);
-   free(context->formats);
-   free(context->formats_mod);
    free(context->nlinebreak);
    free(context->plot_types);
    free(context->styleflags);

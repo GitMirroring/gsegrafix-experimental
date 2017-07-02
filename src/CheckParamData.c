@@ -25,6 +25,9 @@
 *******************************************************************************/
 
 #include "CheckParamData.h"
+
+#include "InitializePlot.h"
+
 #include "Misc.h"
 
 #include <ctype.h>
@@ -33,7 +36,7 @@
 #include <string.h>
 #include <stdlib.h> // for free
 
-void CheckParamData (struct gse_ctx *context)
+void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
    {
    /* Declare variables */
    int iplot, nplots, iformat, index_filenames, index_formats, index_plot_types,
@@ -80,11 +83,11 @@ void CheckParamData (struct gse_ctx *context)
    index_filenames = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( (fptr = fopen(&context->filenames[index_filenames], "r")) == NULL )
+      if ( (fptr = fopen(&parser->filenames[index_filenames], "r")) == NULL )
          {
-         size = strlen("Cannot open data file:\n") + strlen(&context->filenames[index_filenames]);
+         size = strlen("Cannot open data file:\n") + strlen(&parser->filenames[index_filenames]);
          string = xmalloc(size + 1);
-         sprintf(string, "%s%s", "Cannot open data file:\n", &context->filenames[index_filenames]);
+         sprintf(string, "%s%s", "Cannot open data file:\n", &parser->filenames[index_filenames]);
          g_set_error_literal (&context->err, context->domain, 0, string);
          free(string);
          longjmp (context->finish, 1);
@@ -92,7 +95,7 @@ void CheckParamData (struct gse_ctx *context)
       else
          {
          fclose(fptr);
-         index_filenames = index_filenames + context->nfilenames[iplot-1];
+         index_filenames = index_filenames + parser->nfilenames[iplot-1];
          }
       }
 
@@ -283,9 +286,9 @@ void CheckParamData (struct gse_ctx *context)
          {
          if ( (pchar = strchr(symbol_string, context->stylechar1[iplot-1])) == NULL )
             {
-            size = strlen("Invalid or missing plot symbol for file:\n") + strlen(&context->filenames[index_filenames]);
+            size = strlen("Invalid or missing plot symbol for file:\n") + strlen(&parser->filenames[index_filenames]);
             string = xmalloc(size + 1);
-            sprintf(string, "%s%s", "Invalid or missing plot symbol for file:\n", &context->filenames[index_filenames]);
+            sprintf(string, "%s%s", "Invalid or missing plot symbol for file:\n", &parser->filenames[index_filenames]);
             g_set_error_literal (&context->err, context->domain, 0, string);
             free(string);
             longjmp (context->finish, 1);
@@ -296,9 +299,9 @@ void CheckParamData (struct gse_ctx *context)
          {
          if ( (pchar = strchr("lbB", context->stylechar1[iplot-1])) == NULL )
             {
-            size = strlen("Invalid or missing plot symbol for file:\n") + strlen(&context->filenames[index_filenames]);
+            size = strlen("Invalid or missing plot symbol for file:\n") + strlen(&parser->filenames[index_filenames]);
             string = xmalloc(size + 1);
-            sprintf(string, "%s%s", "Invalid or missing plot symbol for file:\n", &context->filenames[index_filenames]);
+            sprintf(string, "%s%s", "Invalid or missing plot symbol for file:\n", &parser->filenames[index_filenames]);
             g_set_error_literal (&context->err, context->domain, 0, string);
             free(string);
             longjmp (context->finish, 1);
@@ -312,9 +315,9 @@ void CheckParamData (struct gse_ctx *context)
             {
             if ( (pchar = strchr(color_string, context->stylechar1[iplot-1])) == NULL )
                {
-               size = strlen("Invalid or missing plot color for file:\n") + strlen(&context->filenames[index_filenames]);
+               size = strlen("Invalid or missing plot color for file:\n") + strlen(&parser->filenames[index_filenames]);
                string = xmalloc(size + 1);
-               sprintf(string, "%s%s", "Invalid or missing plot color for file:\n", &context->filenames[index_filenames]);
+               sprintf(string, "%s%s", "Invalid or missing plot color for file:\n", &parser->filenames[index_filenames]);
                g_set_error_literal (&context->err, context->domain, 0, string);
                free(string);
                longjmp (context->finish, 1);
@@ -330,9 +333,9 @@ void CheckParamData (struct gse_ctx *context)
             {
             if ( (pchar = strchr(color_string, context->stylechar1[iplot-1])) == NULL )
                {
-               size = strlen("Invalid or missing plot color for file:\n") + strlen(&context->filenames[index_filenames]);
+               size = strlen("Invalid or missing plot color for file:\n") + strlen(&parser->filenames[index_filenames]);
                string = xmalloc(size + 1);
-               sprintf(string, "%s%s", "Invalid or missing plot color for file:\n", &context->filenames[index_filenames]);
+               sprintf(string, "%s%s", "Invalid or missing plot color for file:\n", &parser->filenames[index_filenames]);
                g_set_error_literal (&context->err, context->domain, 0, string);
                free(string);
                longjmp (context->finish, 1);
@@ -341,7 +344,7 @@ void CheckParamData (struct gse_ctx *context)
          }
 
       /* Increment indices */
-      index_filenames = index_filenames + context->nfilenames[iplot-1];
+      index_filenames = index_filenames + parser->nfilenames[iplot-1];
       index_plot_types = index_plot_types + 10;
       }
 
@@ -360,16 +363,16 @@ void CheckParamData (struct gse_ctx *context)
               context->styleflags[iplot-1] ==  5 )
             if ( (pchar = strchr(color_string, context->stylechar2[iplot-1])) == NULL )
                {
-               size = strlen("Invalid or missing plot color for file:\n") + strlen(&context->filenames[index_filenames]);
+               size = strlen("Invalid or missing plot color for file:\n") + strlen(&parser->filenames[index_filenames]);
                string = xmalloc(size + 1);
-               sprintf(string, "%s%s", "Invalid or missing plot color for file:\n", &context->filenames[index_filenames]);
+               sprintf(string, "%s%s", "Invalid or missing plot color for file:\n", &parser->filenames[index_filenames]);
                g_set_error_literal (&context->err, context->domain, 0, string);
                free(string);
                longjmp (context->finish, 1);
                }
          }
 
-      index_filenames = index_filenames + context->nfilenames[iplot-1];
+      index_filenames = index_filenames + parser->nfilenames[iplot-1];
       index_plot_types = index_plot_types + 10;
       }
 
@@ -544,7 +547,7 @@ void CheckParamData (struct gse_ctx *context)
          /* Check that format is for double data type */
          icount = 0;
          i = 0;
-         while ( (pchar = strchr(&context->formats[index_formats+i], '%')) != NULL )
+         while ( (pchar = strchr(&parser->formats[index_formats+i], '%')) != NULL )
             {
             if ( *(pchar+1) != '*' )
                {
@@ -555,7 +558,7 @@ void CheckParamData (struct gse_ctx *context)
                     (*(pchar+j+2) == 'e' || *(pchar+j+2) == 'f' || *(pchar+j+2) == 'g') )
                   icount++;
                }
-            i = i + pchar - &context->formats[index_formats+i] + j + 3;
+            i = i + pchar - &parser->formats[index_formats+i] + j + 3;
             }
 
          if ( strcmp(&context->plot_types[index_plot_types], "histogram") == 0 )
@@ -591,7 +594,7 @@ void CheckParamData (struct gse_ctx *context)
             }
 
          /* Increment indices */
-         index_formats = index_formats + context->nformats[iformat-1];
+         index_formats = index_formats + parser->nformats[iformat-1];
          index_plot_types = index_plot_types + 10;
          }
       }
@@ -608,28 +611,28 @@ void CheckParamData (struct gse_ctx *context)
          {
          iformat++;
 
-         strcpy(&context->formats_mod[index_formats], &context->formats[index_formats]);
+         strcpy(&parser->formats_mod[index_formats], &parser->formats[index_formats]);
 
          i = 0;
-         while ( (pchar = strchr(&context->formats[index_formats+i], '%')) != NULL )
+         while ( (pchar = strchr(&parser->formats[index_formats+i], '%')) != NULL )
             {
             if ( *(pchar+1) != '*' )
                {
-               j = pchar - &context->formats[index_formats+i];
+               j = pchar - &parser->formats[index_formats+i];
                k = 0;
                while ( isdigit(*(pchar+k+1)) != 0 )
                   {
-                  context->formats_mod[index_formats+i+j+k+1] = ' ';
+                  parser->formats_mod[index_formats+i+j+k+1] = ' ';
                   k++;
                   }
-               context->formats_mod[index_formats+i+j+k+1] = ' ';
-               context->formats_mod[index_formats+i+j+k+2] = ' ';
-               context->formats_mod[index_formats+i+j+1] = 'c';
+               parser->formats_mod[index_formats+i+j+k+1] = ' ';
+               parser->formats_mod[index_formats+i+j+k+2] = ' ';
+               parser->formats_mod[index_formats+i+j+1] = 'c';
                }
             i = i + j + k + 3;
             }
 
-         index_formats = index_formats + context->nformats[iformat-1];
+         index_formats = index_formats + parser->nformats[iformat-1];
          index_plot_types = index_plot_types + 10;
          }
       }

@@ -18,4 +18,5 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void     ReadParamFile (struct gse_ctx *);
+struct data_parser;
+void     ReadParamFile (struct gse_ctx *, struct data_parser *);

@@ -25,6 +25,7 @@
 *******************************************************************************/
 
 #include "ReadParamFile.h"
+#include "InitializePlot.h"
 #include "Misc.h"
 
 #include <ctype.h>
@@ -37,7 +38,7 @@
 #include <stdlib.h>
 #include <math.h> // for abs
 
-void ReadParamFile (struct gse_ctx *context)
+void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
    {
    /* Declare variables */
    int i, j, ch, iplot, nplots, iformat, nformat, nfilenames_total, nformats_total,
@@ -45,7 +46,8 @@ void ReadParamFile (struct gse_ctx *context)
        index_bin_refs, ibinwidth, index_stemflags, ibinvalue, ibinref, ininterp,
        istemflag, imeshcolor, icontourcolor, stylesize;
    unsigned int i1_str, i2_str, size;
-   char *string, *pchar, character;
+   const char *string;
+   char *pchar, character;
    extern char color_string[];   /* color-specification characters "kaswrylqbfmogtnpx" */
    const char *error_str[] =
       { "Missing file_name data.",
@@ -77,10 +79,12 @@ void ReadParamFile (struct gse_ctx *context)
    if ( (fptr = fopen(context->p_param_file, "r")) == NULL )
       {
       size = strlen("Cannot open plot-parameter file:\n") + strlen(context->p_param_file);
-      string = xmalloc(size + 1);
+      {
+      char *string = xmalloc(size + 1);
       sprintf(string, "%s%s", "Cannot open plot-parameter file:\n", context->p_param_file);
       g_set_error_literal (&context->err, context->domain, 0, string);
       free(string);
+      }      
       longjmp (context->finish, 1);
       }
 
@@ -169,7 +173,7 @@ void ReadParamFile (struct gse_ctx *context)
    nplots = iplot;
    context->plot_param.nplots = nplots;
    if ( nplots > 0 )
-      context->nfilenames = xmalloc(nplots*sizeof(int));
+      parser->nfilenames = xmalloc(nplots*sizeof(int));
 
 
    /* Get number of file_format entries */
@@ -187,7 +191,7 @@ void ReadParamFile (struct gse_ctx *context)
          }
       nformat = iformat;
       if ( nformat > 0 )
-         context->nformats = xmalloc(nformat*sizeof(int));
+         parser->nformats = xmalloc(nformat*sizeof(int));
       }
 
 
@@ -204,14 +208,14 @@ void ReadParamFile (struct gse_ctx *context)
             iplot++;
             size = strlen(&context->line[9]);
             if ( (string = get_string (context, &context->line[9], &i1_str, &i2_str, &size, 0)) != NULL )
-               context->nfilenames[iplot-1] = size + 1;
+               parser->nfilenames[iplot-1] = size + 1;
             else
                {
                g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                longjmp (context->finish, 1);
                }
 
-            nfilenames_total = nfilenames_total + context->nfilenames[iplot-1];
+            nfilenames_total = nfilenames_total + parser->nfilenames[iplot-1];
             }
 
          else if ( strncmp(context->line, "#####", 5) == 0 )
@@ -233,14 +237,14 @@ void ReadParamFile (struct gse_ctx *context)
             iformat++;
             size = strlen(&context->line[11]);
             if ( (string = get_string (context, &context->line[11], &i1_str, &i2_str, &size, 0)) != NULL )
-               context->nformats[iformat-1] = size + 1;
+               parser->nformats[iformat-1] = size + 1;
             else
                {
                g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
                longjmp (context->finish, 1);
                }
 
-            nformats_total = nformats_total + context->nformats[iformat-1];
+            nformats_total = nformats_total + parser->nformats[iformat-1];
             }
 
          else if ( strncmp(context->line, "#####", 5) == 0 )
@@ -293,9 +297,9 @@ void ReadParamFile (struct gse_ctx *context)
 
 
    /* Allocate memory for plot parameters */
-   context->filenames           = xmalloc(nfilenames_total*sizeof(char));
-   context->formats             = xmalloc(nformats_total*sizeof(char));
-   context->formats_mod         = xmalloc(nformats_total*sizeof(char));
+   parser->filenames           = xmalloc(nfilenames_total*sizeof(char));
+   parser->formats             = xmalloc(nformats_total*sizeof(char));
+   parser->formats_mod         = xmalloc(nformats_total*sizeof(char));
    context->plot_types          = xmalloc(10*nplots*sizeof(char));
    context->styleflags          = xmalloc(nplots*sizeof(int));
    context->stylechar1          = xmalloc(nplots*sizeof(char));
@@ -317,9 +321,9 @@ void ReadParamFile (struct gse_ctx *context)
    context->meshcolors          = xmalloc(nplots*sizeof(guint32));
    context->contourcolors       = xmalloc(nplots*sizeof(guint32));
    context->ndata               = xmalloc(nplots*sizeof(int));
-   memset(context->filenames,   0, nfilenames_total*sizeof(char));
-   memset(context->formats,     0, nformats_total*sizeof(char));
-   memset(context->formats_mod, 0, nformats_total*sizeof(char));
+   memset(parser->filenames,   0, nfilenames_total*sizeof(char));
+   memset(parser->formats,     0, nformats_total*sizeof(char));
+   memset(parser->formats_mod, 0, nformats_total*sizeof(char));
    memset(context->plot_types,  0, 10*nplots*sizeof(char));
    memset(context->stylechar1,  0, nplots*sizeof(char));
    memset(context->stylechar2,  0, nplots*sizeof(char));
@@ -391,8 +395,8 @@ void ReadParamFile (struct gse_ctx *context)
             size = strlen(&context->line[9]);
             if ( (string = get_string (context, &context->line[9], &i1_str, &i2_str, &size, 0)) != NULL )
                {
-               strcpy(&context->filenames[index_filenames], string);
-               index_filenames = index_filenames + context->nfilenames[iplot-1];
+               strcpy(&parser->filenames[index_filenames], string);
+               index_filenames = index_filenames + parser->nfilenames[iplot-1];
                }
             }
 
@@ -417,8 +421,8 @@ void ReadParamFile (struct gse_ctx *context)
             size = strlen(&context->line[11]);
             if ( (string = get_string (context, &context->line[11], &i1_str, &i2_str, &size, 0)) != NULL )
                {
-               strcpy(&context->formats[index_formats], string);
-               index_formats = index_formats + context->nformats[iformat-1];
+               strcpy(&parser->formats[index_formats], string);
+               index_formats = index_formats + parser->nformats[iformat-1];
                }
             }
 

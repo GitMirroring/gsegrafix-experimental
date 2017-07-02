@@ -25,13 +25,14 @@
 *******************************************************************************/
 
 #include "FileRead3d.h"
+#include "InitializePlot.h"
 #include "Misc.h"
 #include "gsegraf.h"
 
 #include <string.h>
 #include <stdlib.h>
 
-void FileRead3d (struct gse_ctx *context)
+void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
    {
    /* Declare variables */
    int i, j, iplot, ipoints, imesh, icontour, icolor, nplots, npts, npts_total,
@@ -77,11 +78,11 @@ void FileRead3d (struct gse_ctx *context)
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
       /* Open data file */
-      if ( (fptr = fopen( &context->filenames[index_filenames], "r")) == NULL )
+      if ( (fptr = fopen( &parser->filenames[index_filenames], "r")) == NULL )
          {
-         size = strlen("Cannot open data file:\n") + strlen(&context->filenames[index_filenames]);
+         size = strlen("Cannot open data file:\n") + strlen(&parser->filenames[index_filenames]);
          string = xmalloc(size + 1);
-         sprintf(string, "%s%s", "Cannot open data file:\n", &context->filenames[index_filenames]);
+         sprintf(string, "%s%s", "Cannot open data file:\n", &parser->filenames[index_filenames]);
          g_set_error_literal (&context->err, context->domain, 0, string);
          free(string);
          longjmp (context->finish, 1);
@@ -95,8 +96,8 @@ void FileRead3d (struct gse_ctx *context)
          i = 0;
          ndouble = 0;
          nchar = 0;
-         while ( (ndouble = fscanf(fptr, &context->formats[index_formats], &x, &y, &z)) == 3 ||
-                 ((nchar = fscanf(fptr, &context->formats_mod[index_formats], &ast1, &ast2, &ast3)) == 3 &&
+         while ( (ndouble = fscanf(fptr, &parser->formats[index_formats], &x, &y, &z)) == 3 ||
+                 ((nchar = fscanf(fptr, &parser->formats_mod[index_formats], &ast1, &ast2, &ast3)) == 3 &&
                    ast1 == '*' && ast2 == '*' && ast3 == '*') )
             {
             if ( ndouble == 3 )
@@ -110,7 +111,7 @@ void FileRead3d (struct gse_ctx *context)
                nchar = 0;
                }
             }
-         index_formats = index_formats + context->nformats[ipoints-1];
+         index_formats = index_formats + parser->nformats[ipoints-1];
          npts = i;
          context->ndata[ipoints-1] = npts;
          npts_total = npts_total + npts;
@@ -158,7 +159,7 @@ void FileRead3d (struct gse_ctx *context)
 
       /* Increment indices */
       fclose(fptr);
-      index_filenames = index_filenames + context->nfilenames[iplot-1];
+      index_filenames = index_filenames + parser->nfilenames[iplot-1];
       index_plot_types = index_plot_types + 10;
       }
 
@@ -245,7 +246,7 @@ void FileRead3d (struct gse_ctx *context)
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
       /* Open data file */
-      fptr = fopen( &context->filenames[index_filenames], "r");
+      fptr = fopen( &parser->filenames[index_filenames], "r");
 
       /* Read data file */
       if ( strcmp(&context->plot_types[index_plot_types], "points") == 0 )
@@ -254,8 +255,8 @@ void FileRead3d (struct gse_ctx *context)
          npts = context->ndata[ipoints-1];
          nchar = 0;
          for ( i=1; i<=npts; i++ )
-            if ( (ndouble = fscanf(fptr, &context->formats[index_formats], &context->xdata[index+i-1], &context->ydata[index+i-1], &context->zdata[index+i-1])) == 3 ||
-                 (nchar = fscanf(fptr, &context->formats_mod[index_formats], &ast1, &ast2, &ast3)) == 3 )
+            if ( (ndouble = fscanf(fptr, &parser->formats[index_formats], &context->xdata[index+i-1], &context->ydata[index+i-1], &context->zdata[index+i-1])) == 3 ||
+                 (nchar = fscanf(fptr, &parser->formats_mod[index_formats], &ast1, &ast2, &ast3)) == 3 )
                if ( ndouble != 3 && nchar == 3 )
                   {
                   ichar++;
@@ -263,7 +264,7 @@ void FileRead3d (struct gse_ctx *context)
                   nchar = 0;
                   i--;
                   }
-         index_formats = index_formats + context->nformats[ipoints-1];
+         index_formats = index_formats + parser->nformats[ipoints-1];
          index = index + context->ndata[ipoints-1];
          }
 
@@ -385,7 +386,7 @@ void FileRead3d (struct gse_ctx *context)
 
       /* Increment indices */
       fclose(fptr);
-      index_filenames = index_filenames + context->nfilenames[iplot-1];
+      index_filenames = index_filenames + parser->nfilenames[iplot-1];
       index_plot_types = index_plot_types + 10;
       }
 

@@ -19,5 +19,6 @@
 */
 /* FileRead.c */
 struct gse_ctx;
-void     FileRead (struct gse_ctx *);
+struct data_parser;
+void     FileRead (struct gse_ctx *, struct data_parser *);
 

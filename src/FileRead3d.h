@@ -18,4 +18,5 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void FileRead3d (struct gse_ctx *context);
+struct data_parser;
+void FileRead3d (struct gse_ctx *context, struct data_parser *);

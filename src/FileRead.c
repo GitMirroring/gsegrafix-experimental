@@ -29,6 +29,7 @@
 *******************************************************************************/
 
 #include "FileRead.h"
+#include "InitializePlot.h"
 #include "Misc.h"
 #include <math.h>
 #include "gsegraf.h"
@@ -39,7 +40,7 @@
 static int      sort_compare_double ( const void *p1, const void *p2 );
 
 
-void FileRead (struct gse_ctx *context)
+void FileRead (struct gse_ctx *context, struct data_parser *parser)
    {
    /* Declare variables */
    int i, j, iplot, ipoints, ihist, icontour, icolor, nplots, npts, npts_total,
@@ -80,11 +81,11 @@ void FileRead (struct gse_ctx *context)
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
       /* Open data file */
-      if ( (fptr = fopen( &context->filenames[index_filenames], "r")) == NULL )
+      if ( (fptr = fopen( &parser->filenames[index_filenames], "r")) == NULL )
          {
-         size = strlen("Cannot open data file:\n") + strlen(&context->filenames[index_filenames]);
+         size = strlen("Cannot open data file:\n") + strlen(&parser->filenames[index_filenames]);
          string = xmalloc(size + 1);
-         sprintf(string, "%s%s", "Cannot open data file:\n", &context->filenames[index_filenames]);
+         sprintf(string, "%s%s", "Cannot open data file:\n", &parser->filenames[index_filenames]);
          g_set_error_literal (&context->err, context->domain, 0, string);
          free(string);
          longjmp (context->finish, 1);
@@ -103,8 +104,8 @@ void FileRead (struct gse_ctx *context)
             ipoints++;
             ndouble = 0;
             nchar = 0;
-            while ( (ndouble = fscanf(fptr, &context->formats[index_formats], &x, &y)) == 2 ||
-                    ((nchar = fscanf(fptr, &context->formats_mod[index_formats], &ast1, &ast2)) == 2 &&
+            while ( (ndouble = fscanf(fptr, &parser->formats[index_formats], &x, &y)) == 2 ||
+                    ((nchar = fscanf(fptr, &parser->formats_mod[index_formats], &ast1, &ast2)) == 2 &&
                       ast1 == '*' && ast2 == '*') )
                {
                if ( ndouble == 2 )
@@ -118,7 +119,7 @@ void FileRead (struct gse_ctx *context)
                   nchar = 0;
                   }
                }
-            index_formats = index_formats + context->nformats[ipoints+ihist-1];
+            index_formats = index_formats + parser->nformats[ipoints+ihist-1];
             npts = i;
             context->ndata[ipoints+ihist-1] = npts;
             npts_total = npts_total + npts;
@@ -127,9 +128,9 @@ void FileRead (struct gse_ctx *context)
          else if ( strcmp(&context->plot_types[index_plot_types], "histogram") == 0 )
             {
             ihist++;
-            while ( fscanf(fptr, &context->formats[index_formats], &x) == 1 )
+            while ( fscanf(fptr, &parser->formats[index_formats], &x) == 1 )
                i++;
-            index_formats = index_formats + context->nformats[ipoints+ihist-1];
+            index_formats = index_formats + parser->nformats[ipoints+ihist-1];
             npts = i;
             context->ndata[ipoints+ihist-1] = npts;
             npts_total = npts_total + npts;
@@ -164,7 +165,7 @@ void FileRead (struct gse_ctx *context)
 
       /* Increment indices */
       fclose(fptr);
-      index_filenames = index_filenames + context->nfilenames[iplot-1];
+      index_filenames = index_filenames + parser->nfilenames[iplot-1];
       index_plot_types = index_plot_types + 10;
       }
 
@@ -232,7 +233,7 @@ void FileRead (struct gse_ctx *context)
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
       /* Open data file */
-      fptr = fopen( &context->filenames[index_filenames], "r");
+      fptr = fopen( &parser->filenames[index_filenames], "r");
 
       /* Read data file */
       if ( strcmp(context->plot_param.axis_type, "linear")   == 0 ||
@@ -241,46 +242,50 @@ void FileRead (struct gse_ctx *context)
            strcmp(context->plot_param.axis_type, "loglog")   == 0 ||
            strcmp(context->plot_param.axis_type, "polar")    == 0 )
          {
-         if ( strcmp(&context->plot_types[index_plot_types], "points") == 0 )
-            {
-            ipoints++;
-            npts = context->ndata[ipoints+ihist-1];
-            nchar = 0;
-            for ( i=1; i<=npts; i++ )
-               if ( (ndouble = fscanf(fptr, &context->formats[index_formats], &context->xdata[index+i-1], &context->ydata[index+i-1])) == 2 ||
-                    (nchar = fscanf(fptr, &context->formats_mod[index_formats], &ast1, &ast2)) == 2 )
-                  if ( ndouble != 2 && nchar == 2 )
-                     {
-                     ichar++;
-                     context->nlinebreak[ichar-1] = index + i - 1;
-                     nchar = 0;
-                     i--;
-                     }
+	   if ( strcmp(&context->plot_types[index_plot_types], "points") == 0 )
+	     {
+	       ipoints++;
+	       npts = context->ndata[ipoints+ihist-1];
+	       nchar = 0;
+	       for ( i=1; i<=npts; i++ )
+		 {
+		   if ( (ndouble = fscanf(fptr, &parser->formats[index_formats], &context->xdata[index+i-1], &context->ydata[index+i-1])) == 2 ||
+			(nchar = fscanf(fptr, &parser->formats_mod[index_formats], &ast1, &ast2)) == 2 )
+		     if ( ndouble != 2 && nchar == 2 )
+		       {
+			 ichar++;
+			 context->nlinebreak[ichar-1] = index + i - 1;
+			 nchar = 0;
+			 i--;
+		       }
+		 }
 
-            /* Modify data for logarithmic axes */
-            if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 ||
-                 strcmp(context->plot_param.axis_type, "loglog")   == 0 )
-               for ( i=1; i<=npts; i++ )
-                  {
-                  if ( context->xdata[index+i-1] != 0.0 )
-                     context->xdata[index+i-1] = log10(fabs(context->xdata[index+i-1]));
-                  else
-                     context->xdata[index+i-1] = log10(DBL_MIN);
-                  }
+	       {
+		 /* Modify data for logarithmic axes */
+		 if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 ||
+		      strcmp(context->plot_param.axis_type, "loglog")   == 0 )
+		   for ( i=1; i<=npts; i++ )
+		     {
+		       if ( context->xdata[index+i-1] != 0.0 )
+			 context->xdata[index+i-1] = log10(fabs(context->xdata[index+i-1]));
+		       else
+			 context->xdata[index+i-1] = log10(DBL_MIN);
+		     }
 
-            if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
-                 strcmp(context->plot_param.axis_type, "loglog")   == 0 )
-               for ( i=1; i<=npts; i++ )
-                  {
-                  if ( context->ydata[index+i-1] != 0.0 )
-                     context->ydata[index+i-1] = log10(fabs(context->ydata[index+i-1]));
-                  else
-                     context->ydata[index+i-1] = log10(DBL_MIN);
-                  }
+		 if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
+		      strcmp(context->plot_param.axis_type, "loglog")   == 0 )
+		   for ( i=1; i<=npts; i++ )
+		     {
+		       if ( context->ydata[index+i-1] != 0.0 )
+			 context->ydata[index+i-1] = log10(fabs(context->ydata[index+i-1]));
+		       else
+			 context->ydata[index+i-1] = log10(DBL_MIN);
+		     }
+	       }
 
-            index_formats = index_formats + context->nformats[ipoints+ihist-1];
-            index = index + context->ndata[ipoints+ihist-1];
-            }
+	       index_formats = index_formats + parser->nformats[ipoints+ihist-1];
+	       index = index + context->ndata[ipoints+ihist-1];
+	     }
 
          else if ( strcmp(&context->plot_types[index_plot_types], "histogram") == 0 )
             {
@@ -288,12 +293,12 @@ void FileRead (struct gse_ctx *context)
             npts = context->ndata[ipoints+ihist-1];
             for ( i=1; i<=npts; i++ )
                {
-               fscanf(fptr, &context->formats[index_formats], &context->xdata[index+i-1]);
+               fscanf(fptr, &parser->formats[index_formats], &context->xdata[index+i-1]);
                context->ydata[index+i-1] = 0.0;
                }
 
             qsort(&context->xdata[index], npts, sizeof(double), sort_compare_double);
-            index_formats = index_formats + context->nformats[ipoints+ihist-1];
+            index_formats = index_formats + parser->nformats[ipoints+ihist-1];
             index = index + context->ndata[ipoints+ihist-1];
             }
 
@@ -377,7 +382,7 @@ void FileRead (struct gse_ctx *context)
 
       /* Increment indices */
       fclose(fptr);
-      index_filenames = index_filenames + context->nfilenames[iplot-1];
+      index_filenames = index_filenames + parser->nfilenames[iplot-1];
       index_plot_types = index_plot_types + 10;
       }
 
