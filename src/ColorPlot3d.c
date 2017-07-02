@@ -46,7 +46,6 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int xindex, int yindex, in
    GdkPixbuf *pixbuf_color;
    GnomeCanvasItem *pixbuf_item;
 
-
    /* Get plot box minimum and maximum values */
    x1_box = context->plot_box_data.xmin;
    x2_box = context->plot_box_data.xmax;

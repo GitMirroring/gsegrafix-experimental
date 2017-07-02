@@ -49,9 +49,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
           *xi, *yi, *zi, x, y, z;
    char string[21];
    GdkPixbuf *pixbuf_colorbar, *pixbuf_color;
-   GnomeCanvasItem *text;
    GnomeCanvasPoints *points;
-
 
    /* Get plot box minimum and maximum values */
    x1_box = context->plot_box_data.xmin;

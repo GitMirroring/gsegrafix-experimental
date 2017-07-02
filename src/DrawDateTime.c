@@ -38,7 +38,6 @@ void DrawDateTime (struct gse_ctx *context)
    double xposition, yposition;
    const char *error_str[] =
       { "Invalid date_time location." };
-   GnomeCanvasItem *text;
 
    if ( strcmp(context->plot_param.date_time_anchor, "off") == 0 )
       return;

@@ -45,7 +45,7 @@ void DrawLines2d (struct gse_ctx *context, int npts, double *x, double *y, doubl
    {
    /* Declare variables */
    int i, i1, i2, j, ipoints;
-   double x1_box, x2_box, y1_box, y2_box, line_coords[4], x1, y1, x2, y2;
+   double x1_box, y2_box, line_coords[4], x1, y1, x2, y2;
    GnomeCanvasPoints *points;
 
 
@@ -56,8 +56,6 @@ void DrawLines2d (struct gse_ctx *context, int npts, double *x, double *y, doubl
 
    /* Specify plot box minimum and maximum values */
    x1_box = context->plot_box_data.xmin;
-   x2_box = context->plot_box_data.xmax;
-   y1_box = context->plot_box_data.ymin;
    y2_box = context->plot_box_data.ymax;
 
 

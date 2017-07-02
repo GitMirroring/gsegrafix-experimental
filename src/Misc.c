@@ -438,7 +438,6 @@ int find_indices ( int index1, int index2, double *x, double xi )
    ********************************************************************************/
 
    int npts, i1;
-   double *x1;
 
    /* Check need for search */
    if ( index2 - index1 < 2 )
@@ -449,9 +448,9 @@ int find_indices ( int index1, int index2, double *x, double xi )
    pi2 = &x[index2];
    npts = index2 - index1 + 1;
    if ( x[index1] < x[index2] )
-      x1 = bsearch(&xi, &x[index1], npts, sizeof(double), search_compare_ascending);
+     bsearch(&xi, &x[index1], npts, sizeof(double), search_compare_ascending);
    else
-      x1 = bsearch(&xi, &x[index1], npts, sizeof(double), search_compare_descending);
+     bsearch(&xi, &x[index1], npts, sizeof(double), search_compare_descending);
    i1 = (pi1 - &x[index1]) + index1;
 
    return i1;

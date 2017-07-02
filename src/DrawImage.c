@@ -45,7 +45,6 @@ void DrawImage (struct gse_ctx *context)
    char *image_file=NULL, *string, anchor[10],
         image_coords_flag[4];
    GdkPixbuf *image;
-   GnomeCanvasItem *image_item;
    FILE *fptr, *fptr_image;
  
 

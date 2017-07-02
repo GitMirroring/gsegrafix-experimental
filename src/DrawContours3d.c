@@ -43,8 +43,6 @@ void DrawContours3d (struct gse_ctx *context, int icontour, double *xpoints, dou
           x1, y1, z1, x2, y2, z2, r1[3], r2[3],
           length, dx, dy;
    GnomeCanvasPoints *points;
-   GnomeCanvasItem *line;
-
 
    /* Get origin */
    if ( context->plot_param_3d.quadrant == 1 )

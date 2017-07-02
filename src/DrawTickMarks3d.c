@@ -42,8 +42,8 @@ void DrawTickMarks3d (struct gse_ctx *context)
    int quadrant, i, nxticks, nyticks, nzticks, nticks;
    double origin[3], axis1[3], axis2[3], axis3[3],
           xmin, xmax, ymin, ymax, zmin, zmax,
-          delta, offset1, offset2,
-          *tickvalues, xscale, yscale, axismin,
+          offset1, offset2,
+          *tickvalues, 
           x1, x2, y1, y2, x11, y11, x22, y22, angle;
 
 
@@ -95,10 +95,6 @@ void DrawTickMarks3d (struct gse_ctx *context)
       y1 = origin[2] - axis2[2];
       x2 = origin[1] + axis1[1] + axis2[1];
       y2 = origin[2] - axis1[2] - axis2[2];
-      xscale =  axis1[1]/(xmax - xmin);
-      yscale = -axis1[2]/(xmax - xmin);
-      axismin = xmin;
-      delta = (xmax - xmin)/(nxticks - 1.0);
       nticks = nxticks;
       tickvalues = &context->ticklabels.xvalues[0];
       offset1 = context->ticklabels.xoffset1;
@@ -111,10 +107,6 @@ void DrawTickMarks3d (struct gse_ctx *context)
       y1 = origin[2] - axis2[2];
       x2 = origin[1] + axis1[1] + axis2[1];
       y2 = origin[2] - axis1[2] - axis2[2];
-      xscale =  axis1[1]/(ymax - ymin);
-      yscale = -axis1[2]/(ymax - ymin);
-      axismin = ymin;
-      delta = (ymax - ymin)/(nyticks - 1.0);
       nticks = nyticks;
       tickvalues = &context->ticklabels.yvalues[0];
       offset1 = context->ticklabels.yoffset1;
@@ -127,10 +119,6 @@ void DrawTickMarks3d (struct gse_ctx *context)
       y1 = origin[2] - axis1[2] - axis2[2];
       x2 = origin[1] + axis2[1];
       y2 = origin[2] - axis2[2];
-      xscale = -axis1[1]/(xmax - xmin);
-      yscale =  axis1[2]/(xmax - xmin);
-      axismin = xmin;
-      delta = (xmax - xmin)/(nxticks - 1.0);
       nticks = nxticks;
       tickvalues = &context->ticklabels.xvalues[0];
       offset1 = context->ticklabels.xoffset1;
@@ -143,10 +131,6 @@ void DrawTickMarks3d (struct gse_ctx *context)
       y1 = origin[2] - axis1[2] - axis2[2];
       x2 = origin[1] + axis2[1];
       y2 = origin[2] - axis2[2];
-      xscale = -axis1[1]/(ymax - ymin);
-      yscale =  axis1[2]/(ymax - ymin);
-      axismin = ymin;
-      delta = (ymax - ymin)/(nyticks - 1.0);
       nticks = nyticks;
       tickvalues = &context->ticklabels.yvalues[0];
       offset1 = context->ticklabels.yoffset1;
@@ -214,10 +198,6 @@ void DrawTickMarks3d (struct gse_ctx *context)
       y1 = origin[2] - axis1[2];
       x2 = origin[1] + axis1[1] + axis2[1];
       y2 = origin[2] - axis1[2] - axis2[2];
-      xscale =  axis2[1]/(ymax - ymin);
-      yscale = -axis2[2]/(ymax - ymin);
-      axismin = ymin;
-      delta = (ymax - ymin)/(nyticks - 1.0);
       nticks = nyticks;
       tickvalues = &context->ticklabels.yvalues[0];
       offset1 = context->ticklabels.yoffset1;
@@ -230,10 +210,6 @@ void DrawTickMarks3d (struct gse_ctx *context)
       y1 = origin[2] - axis1[2] - axis2[2];
       x2 = origin[1] + axis1[1];
       y2 = origin[2] - axis1[2];
-      xscale = -axis2[1]/(xmax - xmin);
-      yscale =  axis2[2]/(xmax - xmin);
-      axismin = xmin;
-      delta = (xmax - xmin)/(nxticks - 1.0);
       nticks = nxticks;
       tickvalues = &context->ticklabels.xvalues[0];
       offset1 = context->ticklabels.xoffset1;
@@ -246,10 +222,6 @@ void DrawTickMarks3d (struct gse_ctx *context)
       y1 = origin[2] - axis1[2] - axis2[2];
       x2 = origin[1] + axis1[1];
       y2 = origin[2] - axis1[2];
-      xscale = -axis2[1]/(ymax - ymin);
-      yscale =  axis2[2]/(ymax - ymin);
-      axismin = ymin;
-      delta = (ymax - ymin)/(nyticks - 1.0);
       nticks = nyticks;
       tickvalues = &context->ticklabels.yvalues[0];
       offset1 = context->ticklabels.yoffset1;
@@ -262,10 +234,6 @@ void DrawTickMarks3d (struct gse_ctx *context)
       y1 = origin[2] - axis1[2];
       x2 = origin[1] + axis1[1] + axis2[1];
       y2 = origin[2] - axis1[2] - axis2[2];
-      xscale =  axis2[1]/(xmax - xmin);
-      yscale = -axis2[2]/(xmax - xmin);
-      axismin = xmin;
-      delta = (xmax - xmin)/(nxticks - 1.0);
       nticks = nxticks;
       tickvalues = &context->ticklabels.xvalues[0];
       offset1 = context->ticklabels.xoffset1;

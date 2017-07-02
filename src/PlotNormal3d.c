@@ -46,8 +46,6 @@ void PlotNormal3d (struct gse_ctx *context, int iplot, int imesh,
    guint32 color_polygon;
    double *p, cross_prod, r[4][3], zmin_polygon, zmax_polygon, zavg_polygon, fraction;
    GnomeCanvasPoints *points_polygon, *points_line;
-   GnomeCanvasItem *polygon, *line;
-
 
    /* Specify polygon position vectors */
    for ( i=1; i<=4; i++ )

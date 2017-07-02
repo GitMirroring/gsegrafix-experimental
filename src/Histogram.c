@@ -39,7 +39,7 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
    /* Declare variables */
    int i, j, index, npts, nx, ny, n1, n2, nbins, index_bin_refs;
    double data_min, data_max,
-          sum, sumsq, mean, std, q[5],
+          sum, sumsq, mean, q[5],
           binwidth, bin1, bin2,
           x1_box, y1_box, x2_box, y2_box,
           xmin, xmax, ymin, ymax, xscale, yscale,
@@ -65,8 +65,6 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
    sumsq = 0.0;
    for ( i=1; i<=npts; i++ )
       sumsq = sumsq + (context->xdata[index+i-1] - mean)*(context->xdata[index+i-1] - mean);
-   std = sqrt(sumsq/(npts - 1.0));
-
 
    /* Calculate data quartile values */
    data_min = context->xdata[index];

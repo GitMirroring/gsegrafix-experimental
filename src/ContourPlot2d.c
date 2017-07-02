@@ -43,12 +43,12 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
    guint32 color, *color0 = NULL;
    double x1_box, x2_box, y1_box, y2_box, xmin, xmax, ymin, ymax, zmin, zmax,
           xscale, yscale, zscale, dz, width_bar, height_bar,
-          x1_bar, x2_bar, y1_bar, y2_bar, x1_tick, x2_tick, y1_tick, y2_tick,
-          width_ztick_labels, x1, x2, y1, y2, affine1[6], affine2[6], fraction,
+          x1_bar, x2_bar, y1_bar, y2_bar,
+          width_ztick_labels, x1, x2, y1, y2, fraction,
           dx1, dx2, dy1, dy2, *contours, *xi, *yi, *zi, x, y, dzdx, dzdy, dr, grad, dr0;
    char string[21];
    GdkPixbuf *pixbuf_contour;
-   GnomeCanvasItem *line, *text, *pixbuf_item;
+   GnomeCanvasItem *line, *text;
    GnomeCanvasPoints *points;
 
 
@@ -137,10 +137,6 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
 
 
          /* Draw and label color-bar tick marks */
-         x1_tick = x2_bar + 8.0;
-         x2_tick = x2_bar + 8.0 + context->tick_major;
-         y1_tick = y1_bar;
-         y2_tick = y2_bar;
          if ( strcmp(context->plot_param.plot_box, "on") == 0 )
             {
             /* Draw vertical line */
