@@ -20,6 +20,15 @@ axis_type               "linear"
 
 minor_ticks             "on"
 
+
+rect_coords             0 0 1 0.2 1
+rect_style              lb
+
+
+ellipse_coords          8 0.5 1.5 0.4 0
+ellipse_style           lg
+
+
 grid                    ls
 
 xlabel                  "x axis"
