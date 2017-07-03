@@ -51,7 +51,7 @@ static void     DrawDottedCircle (struct gse_ctx *context, double xorigin, doubl
 void PolarPlot (struct gse_ctx *context)
    {
    /* Declare variables */
-   int i, j, ifunc, nyvalues, nrvalues, iplot, nplots, npts, index, index_stemflags,
+   int i, j, ifunc, nyvalues, nrvalues, iplot, nplots, npts, index, 
        anchor, window_width, window_height;
    guint32 fill_color, outline_color;
    double rmin, rmax, xorigin, yorigin, radius, radius_grid, rscale,
@@ -375,16 +375,15 @@ void PolarPlot (struct gse_ctx *context)
       npts = context->plot_parameters[iplot-1].ndata;
 
       /* Draw stem lines */
-      index_stemflags = (iplot - 1);
-      if ( strncmp (context->plot_parameters[index_stemflags].stemflags,  "on", 9) == 0 ||
-           strncmp (context->plot_parameters[index_stemflags].stemflags, "num", 9) == 0 )
+      if ( strncmp (context->plot_parameters[iplot-1].stemflags,  "on", 9) == 0 ||
+           strncmp (context->plot_parameters[iplot-1].stemflags, "num", 9) == 0 )
          {
          points = gnome_canvas_points_new(2);
 
          /* Calculate r coordinate of stem point 1 */
-         if ( strncmp (context->plot_parameters[index_stemflags].stemflags, "on", 9) == 0 )
+         if ( strncmp (context->plot_parameters[iplot-1].stemflags, "on", 9) == 0 )
             r1 = rmin;
-         else if ( strncmp (context->plot_parameters[index_stemflags].stemflags, "num", 9) == 0 )
+         else if ( strncmp (context->plot_parameters[iplot-1].stemflags, "num", 9) == 0 )
             {
             if ( rmin <= context->plot_parameters[iplot-1].stemvalues && context->plot_parameters[iplot-1].stemvalues <= rmax )
                r1 = context->plot_parameters[iplot-1].stemvalues;
