@@ -1,7 +1,15 @@
 file_name               "coverage/loghelix.txt"
 file_format             "%lf %lf %lf"
 plot_type               "points"
+plot_style              cg
+
+
+
+file_name               "coverage/loghelix.txt"
+file_format             "%lf %lf %lf"
+plot_type               "points"
 plot_style              lr
+
 
 axis_type               "3d"
 
