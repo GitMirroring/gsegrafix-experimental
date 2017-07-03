@@ -31,6 +31,8 @@
 
 #include <string.h>
 
+#include "gse-cairo.h"
+
 void
 DrawBackgroundImage (struct gse_ctx *context)
    {
@@ -42,8 +44,6 @@ DrawBackgroundImage (struct gse_ctx *context)
    double x1_box, x2_box, y1_box, y2_box, xcenter, ycenter,
           radius, ratio_plot, ratio_image, i0, j0, rsq;
    GdkPixbuf *image_file, *image_copied, *image_scaled, *image;
-   GnomeCanvasItem *image_item, *rectangle_item;
-
 
    /* Check context->background_image_file */
    if ( context->background_image_file == NULL )
@@ -238,27 +238,19 @@ DrawBackgroundImage (struct gse_ctx *context)
             }
       }
 
-
-   /* Draw image on canvas */
-   image_item = gnome_canvas_item_new(context->group,
-                                      GNOME_TYPE_CANVAS_PIXBUF,
-                                      "pixbuf", image,
-                                      "x", xcenter,
-                                      "y", ycenter,
-                                      "anchor", GTK_ANCHOR_CENTER,
-                                      NULL);
-
+   gse_cairo_render_pixbuf (context->cr, image, xcenter, ycenter,
+			    GTK_ANCHOR_CENTER);
+   
    if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
-      rectangle_item = gnome_canvas_item_new(context->group,
-                                             GNOME_TYPE_CANVAS_RECT,
-                                             "x1", xcenter - radius,
-                                             "x2", xcenter + radius,
-                                             "y1", ycenter + radius,
-                                             "y2", ycenter - radius,
-                                             "fill_color_rgba", 0xFFFFFF00,
-                                             "outline_color_rgba", context->canvas_bg_color,
-                                             "width_pixels", 2,
-                                             NULL);
+     {
+     gse_cairo_render_rectangle (context->cr, 
+				 xcenter - radius,
+				 ycenter - radius,
+				 2*radius, 2*radius,
+				 2,
+				 context->canvas_bg_color,
+				 0xFFFFFF00);
+     }
 
    if ( G_IS_OBJECT(image_scaled) )
       g_object_unref(image_scaled);
