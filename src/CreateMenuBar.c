@@ -160,7 +160,7 @@ void CreateMenuBar (struct gse_ctx *context)
    if ( context->flag_linear == 1 )
       {
       for ( iplot=1; iplot<=nplots; iplot++ )
-         if ( strcmp(&context->plot_types[(iplot-1)*10], "contour") == 0 )
+         if ( strncmp (&context->plot_types[(iplot-1)*10], "contour", 10) == 0 )
             icount++;
       if ( icount >= 1 )
          gtk_widget_set_sensitive(label_menu_item, TRUE);

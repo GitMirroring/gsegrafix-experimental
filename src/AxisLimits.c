@@ -72,8 +72,8 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
    if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
       {
       for ( iplot=1; iplot<=nplots; iplot++ )
-         if ( (strcmp(&context->plot_types[(iplot-1)*10], "contour") == 0 ||
-               strcmp(&context->plot_types[(iplot-1)*10], "color")   == 0) &&
+         if ( (strncmp (&context->plot_types[(iplot-1)*10], "contour", 10) == 0 ||
+               strncmp (&context->plot_types[(iplot-1)*10], "color", 10)   == 0) &&
               context->data_min_max.zmin >= context->data_min_max.zmax )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
@@ -101,12 +101,12 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
       {
       for ( iplot=1; iplot<=nplots; iplot++ )
          {
-         if ( strcmp(&context->plot_types[(iplot-1)*10], "color") == 0 )
+         if ( strncmp (&context->plot_types[(iplot-1)*10], "color", 10) == 0 )
             flag1 = 1;
-         else if ( strcmp(&context->plot_types[(iplot-1)*10], "contour") == 0 &&
+         else if ( strncmp (&context->plot_types[(iplot-1)*10], "contour", 10) == 0 &&
                    context->plot_parameters[iplot-1].styleflags == 7 )
             flag1 = 1;
-         else if ( strcmp(&context->plot_types[(iplot-1)*10], "contour") == 0 &&
+         else if ( strncmp (&context->plot_types[(iplot-1)*10], "contour", 10) == 0 &&
                    (context->plot_parameters[iplot-1].styleflags == 1 || context->plot_parameters[iplot-1].styleflags == 3) )
             flag2 = 1;
          }

@@ -114,8 +114,8 @@ ViewAxesHandler (struct gse_ctx *context)
       flag = 0;
       for ( iplot=1; iplot<=nplots; iplot++ )
 	{
-	  if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 ||
-	       strcmp(&context->plot_types[index_plot_types], "color")   == 0 )
+	  if ( strncmp (&context->plot_types[index_plot_types], "contour", 10) == 0 ||
+	       strncmp (&context->plot_types[index_plot_types], "color", 10)   == 0 )
             flag = 1;
 	  index_plot_types = index_plot_types + 10;
 	}
@@ -190,8 +190,8 @@ ViewAxesCallback (GtkEntry *entry_box, gpointer ud)
          flag = 0;
          for ( iplot=1; iplot<=nplots; iplot++ )
             {
-            if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 ||
-                 strcmp(&context->plot_types[index_plot_types], "color")   == 0 )
+            if ( strncmp (&context->plot_types[index_plot_types], "contour", 10) == 0 ||
+                 strncmp (&context->plot_types[index_plot_types], "color", 10)   == 0 )
                flag = 1;
             index_plot_types = index_plot_types + 10;
             }
@@ -512,7 +512,7 @@ ViewLabelHandler (struct gse_ctx *context)
       nplots = context->plot_param.nplots;
       icount = 0;
       for ( iplot=1; iplot<=nplots; iplot++ )
-         if ( strcmp(&context->plot_types[(iplot-1)*10], "contour") == 0 )
+         if ( strncmp (&context->plot_types[(iplot-1)*10], "contour", 10) == 0 )
             icount++;
       ncontour_plots = icount;
 
@@ -685,12 +685,12 @@ ViewCoordsDisplayHandler (struct gse_ctx *context)
       icount_contour = 0;
       for ( iplot=1; iplot<=nplots; iplot++ )
          {
-         if ( strcmp(&context->plot_types[(iplot-1)*10], "color") == 0 )
+         if ( strncmp (&context->plot_types[(iplot-1)*10], "color", 10) == 0 )
             {
             icount_color++;
             context->plot_type_data[iplot-1] = icount_color;
             }
-         else if ( strcmp(&context->plot_types[(iplot-1)*10], "contour") == 0 )
+         else if ( strncmp (&context->plot_types[(iplot-1)*10], "contour", 10) == 0 )
             {
             icount_contour++;
             context->plot_type_data[iplot-1] = -icount_contour;

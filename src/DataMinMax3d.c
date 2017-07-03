@@ -72,7 +72,7 @@ void DataMinMax3d (struct gse_ctx *context)
    icolor = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strcmp(&context->plot_types[index_plot_types], "points") == 0 )
+      if ( strncmp (&context->plot_types[index_plot_types], "points", 10) == 0 )
          {
          ipoints++;
 
@@ -101,7 +101,7 @@ void DataMinMax3d (struct gse_ctx *context)
          index = index + context->plot_parameters[ipoints-1].ndata;
          }
 
-      else if ( strcmp(&context->plot_types[index_plot_types], "mesh") == 0 )
+      else if ( strncmp (&context->plot_types[index_plot_types], "mesh", 10) == 0 )
          {
          imesh++;
 
@@ -131,7 +131,7 @@ void DataMinMax3d (struct gse_ctx *context)
          zindex_mesh = zindex_mesh + nx*ny;
          }
 
-      else if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 )
+      else if ( strncmp (&context->plot_types[index_plot_types], "contour", 10) == 0 )
          {
          icontour++;
 
@@ -161,7 +161,7 @@ void DataMinMax3d (struct gse_ctx *context)
          zindex_contour = zindex_contour + nx*ny;
          }
 
-      else if ( strcmp(&context->plot_types[index_plot_types], "color") == 0 )
+      else if ( strncmp (&context->plot_types[index_plot_types], "color", 10) == 0 )
          {
          icolor++;
 
