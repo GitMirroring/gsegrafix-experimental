@@ -110,6 +110,11 @@ typedef struct
 
 #define deg2rad (M_PI / 180.0)
 
+struct datum
+{
+  double x, y, z;
+};
+
 struct plot_parameters
 {
   unsigned int stylesizes;
@@ -214,7 +219,8 @@ double font_size_date_time,
   double       *xcolor, *ycolor, *zcolor;
   double       *xcontour, *ycontour, *zcontour;
 
-  double *xdata, *ydata, *zdata;
+  struct datum *data;
+  
   char *xlabel, *ylabel, *zlabel;
   
   char date_time[21];

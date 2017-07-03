@@ -166,16 +166,16 @@ void PlotData2d (struct gse_ctx *context)
             points->coords[1] = y;
 
             for ( i=1; i<=npts; i++ )
-               if ( xmin <= context->xdata[index+i-1] && context->xdata[index+i-1] <= xmax &&
-                    ymin <= context->ydata[index+i-1] && context->ydata[index+i-1] <= ymax )
+               if ( xmin <= context->data[index+i-1].x && context->data[index+i-1].x <= xmax &&
+                    ymin <= context->data[index+i-1].y && context->data[index+i-1].y <= ymax )
                   {
                   /* Calculate x coordinate of stem point 1 */
-                  x = x1_box + (context->xdata[index+i-1] - xmin)*xscale;
+                  x = x1_box + (context->data[index+i-1].x - xmin)*xscale;
                   points->coords[0] = x;
 
                   /* Calculate x and y coordinates of stem point 2 */
-                  x = x1_box + (context->xdata[index+i-1] - xmin)*xscale;
-                  y = y2_box - (context->ydata[index+i-1] - ymin)*yscale;
+                  x = x1_box + (context->data[index+i-1].x - xmin)*xscale;
+                  y = y2_box - (context->data[index+i-1].y - ymin)*yscale;
                   points->coords[2] = x;
                   points->coords[3] = y;
 
@@ -209,11 +209,11 @@ void PlotData2d (struct gse_ctx *context)
             {
             ifunc = pchar - symbol_string1;
             for ( i=1; i<=npts; i++ )
-               if ( xmin <= context->xdata[index+i-1] && context->xdata[index+i-1] <= xmax &&
-                    ymin <= context->ydata[index+i-1] && context->ydata[index+i-1] <= ymax )
+               if ( xmin <= context->data[index+i-1].x && context->data[index+i-1].x <= xmax &&
+                    ymin <= context->data[index+i-1].y && context->data[index+i-1].y <= ymax )
                   {
-                  x = x1_box + (context->xdata[index+i-1] - xmin)*xscale;
-                  y = y2_box - (context->ydata[index+i-1] - ymin)*yscale;
+                  x = x1_box + (context->data[index+i-1].x - xmin)*xscale;
+                  y = y2_box - (context->data[index+i-1].y - ymin)*yscale;
                   context->symbol_func1[ifunc](context, x, y, context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].outline_colors_rgba,
                                       context->plot_parameters[iplot-1].stylesizes);
                   }
@@ -225,11 +225,11 @@ void PlotData2d (struct gse_ctx *context)
             {
             ifunc = pchar - symbol_string2;
             for ( i=1; i<=npts; i++ )
-               if ( xmin <= context->xdata[index+i-1] && context->xdata[index+i-1] <= xmax &&
-                    ymin <= context->ydata[index+i-1] && context->ydata[index+i-1] <= ymax )
+               if ( xmin <= context->data[index+i-1].x && context->data[index+i-1].x <= xmax &&
+                    ymin <= context->data[index+i-1].y && context->data[index+i-1].y <= ymax )
                   {
-                  x = x1_box + (context->xdata[index+i-1] - xmin)*xscale;
-                  y = y2_box - (context->ydata[index+i-1] - ymin)*yscale;
+                  x = x1_box + (context->data[index+i-1].x - xmin)*xscale;
+                  y = y2_box - (context->data[index+i-1].y - ymin)*yscale;
                   context->symbol_func2[ifunc](context, x, y, context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes);
                   }
             }
@@ -307,7 +307,9 @@ static void DrawLineSegments (struct gse_ctx *context, int iplot, int index, int
          {
          idraw++;
          npts_seg = context->nlinebreak[iseg-1] - iseg1;
-         DrawLines2d(context, npts_seg, &context->xdata[iseg1], &context->ydata[iseg1], xmin, xmax, ymin, ymax,
+         DrawLines2d(context, npts_seg,
+		     &context->data[iseg1],
+		     xmin, xmax, ymin, ymax,
                      xscale, yscale, context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes,
                      linetype);
          iseg1 = context->nlinebreak[iseg-1];
@@ -319,16 +321,20 @@ static void DrawLineSegments (struct gse_ctx *context, int iplot, int index, int
    if ( idraw > 0 )
       {
       npts_seg = index + npts - iseg1;
-      DrawLines2d(context, npts_seg, &context->xdata[iseg1], &context->ydata[iseg1], xmin, xmax, ymin, ymax,
+      DrawLines2d(context, npts_seg,
+		  &context->data[iseg1],
+		  xmin, xmax, ymin, ymax,
                   xscale, yscale, context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes,
                   linetype);
       }
 
    /* Draw continuous line */
    else
-     DrawLines2d(context, npts, &context->xdata[index], &context->ydata[index], xmin, xmax, ymin, ymax,
-                  xscale, yscale, context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes,
-                  linetype);
+     DrawLines2d(context, npts,
+		 &context->data[index],
+		 xmin, xmax, ymin, ymax,
+		 xscale, yscale, context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes,
+		 linetype);
 
    return;
    }

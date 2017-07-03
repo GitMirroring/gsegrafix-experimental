@@ -396,8 +396,8 @@ void PolarPlot (struct gse_ctx *context)
 
          for ( i=1; i<=npts; i++ )
             {
-            theta = context->xdata[index+i-1];
-            r     = context->ydata[index+i-1];
+            theta = context->data[index+i-1].x;
+            r     = context->data[index+i-1].y;
             if ( r <= rmax )
                {
                /* Calculate coordinates of stem point 1 */
@@ -442,8 +442,8 @@ void PolarPlot (struct gse_ctx *context)
          ifunc = pchar - symbol_string1;
          for ( i=1; i<=npts; i++ )
             {
-            theta = context->xdata[index+i-1];
-            r     = context->ydata[index+i-1];
+            theta = context->data[index+i-1].x;
+            r     = context->data[index+i-1].y;
             if ( rmin <= r && r <= rmax )
                {
                x = xorigin + (r - rmin)*cos(theta)*rscale;
@@ -463,8 +463,8 @@ void PolarPlot (struct gse_ctx *context)
          ifunc = pchar - symbol_string2;
          for ( i=1; i<=npts; i++ )
             {
-            theta = context->xdata[index+i-1];
-            r     = context->ydata[index+i-1];
+            theta = context->data[index+i-1].x;
+            r     = context->data[index+i-1].y;
             if ( rmin <= r && r <= rmax )
                {
                x = xorigin + (r - rmin)*cos(theta)*rscale;
@@ -555,7 +555,9 @@ void DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int index, int n
          {
          idraw++;
          npts_seg = context->nlinebreak[iseg-1] - iseg1;
-         DrawLinesPolar(context, npts_seg, &context->xdata[iseg1], &context->ydata[iseg1], xorigin, yorigin, rmin, rmax, rscale,
+         DrawLinesPolar(context, npts_seg,
+			&context->data[iseg1],
+			xorigin, yorigin, rmin, rmax, rscale,
                         context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes, linetype);
          iseg1 = context->nlinebreak[iseg-1];
          }
@@ -566,13 +568,17 @@ void DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int index, int n
    if ( idraw > 0 )
       {
       npts_seg = index + npts - iseg1;
-      DrawLinesPolar(context, npts_seg, &context->xdata[iseg1], &context->ydata[iseg1], xorigin, yorigin, rmin, rmax, rscale,
+      DrawLinesPolar(context, npts_seg,
+		     &context->data[iseg1],
+		     xorigin, yorigin, rmin, rmax, rscale,
                      context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes, linetype);
       }
 
    /* Draw continuous line */
    else
-     DrawLinesPolar(context, npts, &context->xdata[index], &context->ydata[index], xorigin, yorigin, rmin, rmax, rscale,
+     DrawLinesPolar(context, npts,
+		    &context->data[index],
+		    xorigin, yorigin, rmin, rmax, rscale,
                      context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes, linetype);
 
    return;

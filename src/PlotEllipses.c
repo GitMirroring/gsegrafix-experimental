@@ -43,7 +43,10 @@ void PlotEllipses (struct gse_ctx *context)
    double x1_box, x2_box, y1_box, y2_box,
           xmin, xmax, ymin, ymax, xscale, yscale,
           x0, y0, width, height, angle, a, b, t,
-          R[4], x[361], y[361];
+     R[4];
+
+   struct datum data[361];
+   
    char *pchar, line_char, color_char;
    extern char color_string[];   /* color-specification characters "kaswrylqbfmogtnpx" */
    const char *error_str[] =
@@ -165,8 +168,8 @@ void PlotEllipses (struct gse_ctx *context)
             for ( i=1; i<=npts; i++ )
                {
                t = 2.0*M_PI*(i - 1)/(npts - 1);
-               x[i-1] = x0 + a*cos(t);
-               y[i-1] = y0 - b*sin(t);
+               data[i-1].x = x0 + a*cos(t);
+               data[i-1].y = y0 - b*sin(t);
                }
             }
          else
@@ -183,21 +186,30 @@ void PlotEllipses (struct gse_ctx *context)
             for ( i=1; i<=npts; i++ )
                {
                t = 2.0*M_PI*(i - 1)/(npts - 1);
-               x[i-1] = x0 + (R[0]*a*cos(t) + R[1]*b*sin(t));
-               y[i-1] = y0 - (R[2]*a*cos(t) + R[3]*b*sin(t));
+               data[i-1].x = x0 + (R[0]*a*cos(t) + R[1]*b*sin(t));
+               data[i-1].y = y0 - (R[2]*a*cos(t) + R[3]*b*sin(t));
                }
             }
 
          /* Draw ellipse */
          if ( line_char == 'l' )
-	   DrawLines2d(context, npts, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
+	   DrawLines2d(context, npts,
+		       //       &x[0],  &y[0],
+		       data,
+		       xmin, xmax, ymin, ymax, xscale, yscale,
                         line_color, line_width, "solid");
          else if ( line_char == 'd' )
-	   DrawLines2d(context, npts, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
+	   DrawLines2d(context, npts,
+		       //&x[0],  &y[0],
+		       data,
+		       xmin, xmax, ymin, ymax, xscale, yscale,
                         line_color, line_width, "dashed");
          else if ( line_char == '.' )
-	   DrawLines2d(context, npts, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
-                        line_color, line_width, "dotted");
+	   DrawLines2d(context, npts,
+		       //&x[0],  &y[0],
+		       data,
+		       xmin, xmax, ymin, ymax, xscale, yscale,
+		       line_color, line_width, "dotted");
          }
 
       else if ( strncmp(context->line, "#####", 5) == 0 )

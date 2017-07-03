@@ -39,7 +39,12 @@
 
 #include <string.h>
 
-void DrawLines2d (struct gse_ctx *context, int npts, double *x, double *y, double xmin, double xmax,
+#include "DrawLines2d.h"
+
+void DrawLines2d (struct gse_ctx *context, int npts,
+		  // double *x, double *y,
+		  const struct datum *data,
+		  double xmin, double xmax,
                    double ymin, double ymax, double xscale, double yscale,
                    guint32 color, unsigned int line_width, char *line_type )
    {
@@ -65,8 +70,8 @@ void DrawLines2d (struct gse_ctx *context, int npts, double *x, double *y, doubl
    for ( i=1; i<=npts; i++ )
       {
       /* Check if current point is in plotting area */
-      if ( xmin <= x[i-1] && x[i-1] <= xmax &&
-           ymin <= y[i-1] && y[i-1] <= ymax )
+      if ( xmin <= data[i-1].x && data[i-1].x <= xmax &&
+           ymin <= data[i-1].y && data[i-1].y <= ymax )
          {
          if ( (i2 = i) < npts )
             continue;
@@ -77,20 +82,20 @@ void DrawLines2d (struct gse_ctx *context, int npts, double *x, double *y, doubl
          {
          if ( i1 > 0 )
             i1--;
-         line_coords[0] = x[i1];
-         line_coords[1] = y[i1];
-         line_coords[2] = x[i1+1];
-         line_coords[3] = y[i1+1];
+         line_coords[0] = data[i1].x;
+         line_coords[1] = data[i1].y;
+         line_coords[2] = data[i1+1].x;
+         line_coords[3] = data[i1+1].y;
          Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]);
          x1 = line_coords[0];
          y1 = line_coords[1];
 
          if ( i2 < npts )
             {
-            line_coords[0] = x[i2-1];
-            line_coords[1] = y[i2-1];
-            line_coords[2] = x[i2];
-            line_coords[3] = y[i2];
+            line_coords[0] = data[i2-1].x;
+            line_coords[1] = data[i2-1].y;
+            line_coords[2] = data[i2].x;
+            line_coords[3] = data[i2].y;
             Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]);
             x2 = line_coords[2];
             y2 = line_coords[3];
@@ -107,8 +112,8 @@ void DrawLines2d (struct gse_ctx *context, int npts, double *x, double *y, doubl
          for ( j=i1+1; j<=i2-1; j++ )
             {
             ipoints++;
-            points->coords[2*ipoints]   = x1_box + (x[j] - xmin)*xscale;
-            points->coords[2*ipoints+1] = y2_box - (y[j] - ymin)*yscale;
+            points->coords[2*ipoints]   = x1_box + (data[j].x - xmin)*xscale;
+            points->coords[2*ipoints+1] = y2_box - (data[j].y - ymin)*yscale;
             }
          if ( i2 < npts )
             {
@@ -129,10 +134,10 @@ void DrawLines2d (struct gse_ctx *context, int npts, double *x, double *y, doubl
       /* Draw lines between points outside plotting area if lines intersect plotting area */
       else if ( i2 == i1 && 0 < i1 && i1 < npts )
          {
-         line_coords[0] = x[i1-1];
-         line_coords[1] = y[i1-1];
-         line_coords[2] = x[i1];
-         line_coords[3] = y[i1];
+         line_coords[0] = data[i1-1].x;
+         line_coords[1] = data[i1-1].y;
+         line_coords[2] = data[i1].x;
+         line_coords[3] = data[i1].y;
 
          if ( Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]) == 1 )
             {
@@ -158,9 +163,12 @@ void DrawLines2d (struct gse_ctx *context, int npts, double *x, double *y, doubl
    }
 
 
-void DrawLinesPolar (struct gse_ctx *context, int npts, double *x, double *y, double xorigin, double yorigin,
-                      double rmin, double rmax, double rscale,
-                      guint32 color, unsigned int line_width, char *line_type )
+void
+DrawLinesPolar (struct gse_ctx *context, int npts,
+		     const struct datum *data,
+		     double xorigin, double yorigin,
+		     double rmin, double rmax, double rscale,
+		     guint32 color, unsigned int line_width, char *line_type )
    {
    /* Declare variables */
    int i, i1, i2, j, ipoints;
@@ -179,7 +187,7 @@ void DrawLinesPolar (struct gse_ctx *context, int npts, double *x, double *y, do
    for ( i=1; i<=npts; i++ )
       {
       /* Check if current point is in plotting area */
-      if ( y[i-1] <= rmax )
+      if ( data[i-1].y <= rmax )
          {
          if ( (i2 = i) < npts )
             continue;
@@ -190,20 +198,20 @@ void DrawLinesPolar (struct gse_ctx *context, int npts, double *x, double *y, do
          {
          if ( i1 > 0 )
             i1--;
-         line_coords[0] = x[i1];
-         line_coords[1] = y[i1];
-         line_coords[2] = x[i1+1];
-         line_coords[3] = y[i1+1];
+         line_coords[0] = data[i1].x;
+         line_coords[1] = data[i1].y;
+         line_coords[2] = data[i1+1].x;
+         line_coords[3] = data[i1+1].y;
          ClipPolar(rmin, rmax, &line_coords[0]);
          theta1 = line_coords[0];
          r1     = line_coords[1];
 
          if ( i2 < npts )
             {
-            line_coords[0] = x[i2-1];
-            line_coords[1] = y[i2-1];
-            line_coords[2] = x[i2];
-            line_coords[3] = y[i2];
+            line_coords[0] = data[i2-1].x;
+            line_coords[1] = data[i2-1].y;
+            line_coords[2] = data[i2].x;
+            line_coords[3] = data[i2].y;
             ClipPolar(rmin, rmax, &line_coords[0]);
             theta2 = line_coords[2];
             r2     = line_coords[3];
@@ -220,8 +228,8 @@ void DrawLinesPolar (struct gse_ctx *context, int npts, double *x, double *y, do
          for ( j=i1+1; j<=i2-1; j++ )
             {
             ipoints++;
-            theta = x[j];
-            if ( (r = y[j]) < rmin )
+            theta = data[j].x;
+            if ( (r = data[j].y) < rmin )
                r = rmin;
             points->coords[2*ipoints]   = xorigin + (r - rmin)*cos(theta)*rscale;
             points->coords[2*ipoints+1] = yorigin - (r - rmin)*sin(theta)*rscale;
@@ -245,10 +253,10 @@ void DrawLinesPolar (struct gse_ctx *context, int npts, double *x, double *y, do
       /* Draw lines between points outside plotting area if lines intersect plotting area */
       else if ( i2 == i1 && 0 < i1 && i1 < npts )
          {
-         line_coords[0] = x[i1-1];
-         line_coords[1] = y[i1-1];
-         line_coords[2] = x[i1];
-         line_coords[3] = y[i1];
+         line_coords[0] = data[i1-1].x;
+         line_coords[1] = data[i1-1].y;
+         line_coords[2] = data[i1].x;
+         line_coords[3] = data[i1].y;
          if ( ClipPolar(rmin, rmax, &line_coords[0]) == 1 )
             {
             points = gnome_canvas_points_new(2);
@@ -276,11 +284,14 @@ void DrawLinesPolar (struct gse_ctx *context, int npts, double *x, double *y, do
    }
 
 
-void DrawLines3d (struct gse_ctx *context, int npts, double *x, double *y, double *z, double *origin, double *Ryz,
-                   double xmin, double xmax, double ymin, double ymax, double zmin, double zmax,
-                   double xscale, double yscale, double zscale, guint32 color,
-                   unsigned int line_width, char *line_type )
-   {
+void
+DrawLines3d (struct gse_ctx *context, int npts,
+	     const struct datum *data,
+	     double *origin, double *Ryz,
+	     double xmin, double xmax, double ymin, double ymax, double zmin, double zmax,
+	     double xscale, double yscale, double zscale, guint32 color,
+	     unsigned int line_width, char *line_type )
+{
    /* Declare variables */
    int i, i1, i2, j, k, ipoints;
    double line_coords[6], x1, y1, z1, x2, y2, z2, r[3], *p;
@@ -298,9 +309,9 @@ void DrawLines3d (struct gse_ctx *context, int npts, double *x, double *y, doubl
    for ( i=1; i<=npts; i++ )
       {
       /* Check if current point is in plotting area */
-      if ( xmin <= x[i-1] && x[i-1] <= xmax &&
-           ymin <= y[i-1] && y[i-1] <= ymax &&
-           zmin <= z[i-1] && z[i-1] <= zmax )
+      if ( xmin <= data[i-1].x && data[i-1].x <= xmax &&
+           ymin <= data[i-1].y && data[i-1].y <= ymax &&
+           zmin <= data[i-1].z && data[i-1].z <= zmax )
          {
          if ( (i2 = i) < npts )
             continue;
@@ -311,12 +322,12 @@ void DrawLines3d (struct gse_ctx *context, int npts, double *x, double *y, doubl
          {
          if ( i1 > 0 )
             i1--;
-         line_coords[0] = x[i1];
-         line_coords[1] = y[i1];
-         line_coords[2] = z[i1];
-         line_coords[3] = x[i1+1];
-         line_coords[4] = y[i1+1];
-         line_coords[5] = z[i1+1];
+         line_coords[0] = data[i1].x;
+         line_coords[1] = data[i1].y;
+         line_coords[2] = data[i1].z;
+         line_coords[3] = data[i1+1].x;
+         line_coords[4] = data[i1+1].y;
+         line_coords[5] = data[i1+1].z;
          Clip3d(xmin, xmax, ymin, ymax, zmin, zmax, &line_coords[0]);
          x1 = line_coords[0];
          y1 = line_coords[1];
@@ -324,12 +335,12 @@ void DrawLines3d (struct gse_ctx *context, int npts, double *x, double *y, doubl
 
          if ( i2 < npts )
             {
-            line_coords[0] = x[i2-1];
-            line_coords[1] = y[i2-1];
-            line_coords[2] = z[i2-1];
-            line_coords[3] = x[i2];
-            line_coords[4] = y[i2];
-            line_coords[5] = z[i2];
+            line_coords[0] = data[i2-1].x;
+            line_coords[1] = data[i2-1].y;
+            line_coords[2] = data[i2-1].z;
+            line_coords[3] = data[i2].x;
+            line_coords[4] = data[i2].y;
+            line_coords[5] = data[i2].z;
             Clip3d(xmin, xmax, ymin, ymax, zmin, zmax, &line_coords[0]);
             x2 = line_coords[3];
             y2 = line_coords[4];
@@ -353,9 +364,9 @@ void DrawLines3d (struct gse_ctx *context, int npts, double *x, double *y, doubl
          points->coords[1] = origin[2] - r[2];
          for ( j=i1+1; j<=i2-1; j++ )
             {
-            r[0] = (x[j] - xmin)*xscale;
-            r[1] = (y[j] - ymin)*yscale;
-            r[2] = (z[j] - zmin)*zscale;
+            r[0] = (data[j].x - xmin)*xscale;
+            r[1] = (data[j].y - ymin)*yscale;
+            r[2] = (data[j].z - zmin)*zscale;
             p = multiply_mv(Ryz, r);
             for ( k=1; k<=3; k++, p++ )
                r[k-1] = *p;
@@ -388,12 +399,12 @@ void DrawLines3d (struct gse_ctx *context, int npts, double *x, double *y, doubl
       /* Draw lines between points outside plotting area if lines intersect plotting area */
       else if ( i2 == i1 && 0 < i1 && i1 < npts )
          {
-         line_coords[0] = x[i1-1];
-         line_coords[1] = y[i1-1];
-         line_coords[2] = z[i1-1];
-         line_coords[3] = x[i1];
-         line_coords[4] = y[i1];
-         line_coords[5] = z[i1];
+         line_coords[0] = data[i1-1].x;
+         line_coords[1] = data[i1-1].y;
+         line_coords[2] = data[i1-1].z;
+         line_coords[3] = data[i1].x;
+         line_coords[4] = data[i1].y;
+         line_coords[5] = data[i1].z;
          if ( Clip3d(xmin, xmax, ymin, ymax, zmin, zmax, &line_coords[0]) == 1 )
             {
             points = gnome_canvas_points_new(2);

@@ -79,23 +79,23 @@ void DataMinMax3d (struct gse_ctx *context)
          npts = context->plot_parameters[ipoints-1].ndata;
          for ( i=1; i<=npts; i++ )
             {
-            if ( context->xdata[index+i-1] < xmin )
-               xmin = context->xdata[index+i-1];
+            if ( context->data[index+i-1].x < xmin )
+               xmin = context->data[index+i-1].x;
 
-            if ( context->xdata[index+i-1] > xmax )
-               xmax = context->xdata[index+i-1];
+            if ( context->data[index+i-1].x > xmax )
+               xmax = context->data[index+i-1].x;
 
-            if ( context->ydata[index+i-1] < ymin )
-               ymin = context->ydata[index+i-1];
+            if ( context->data[index+i-1].y < ymin )
+               ymin = context->data[index+i-1].y;
 
-            if ( context->ydata[index+i-1] > ymax )
-               ymax = context->ydata[index+i-1];
+            if ( context->data[index+i-1].y > ymax )
+               ymax = context->data[index+i-1].y;
 
-            if ( context->zdata[index+i-1] < zmin )
-               zmin = context->zdata[index+i-1];
+            if ( context->data[index+i-1].z < zmin )
+               zmin = context->data[index+i-1].z;
 
-            if ( context->zdata[index+i-1] > zmax )
-               zmax = context->zdata[index+i-1];
+            if ( context->data[index+i-1].z > zmax )
+               zmax = context->data[index+i-1].z;
             }
 
          index = index + context->plot_parameters[ipoints-1].ndata;

@@ -37,7 +37,7 @@
 #include <string.h> // for strlen
 #include <stdlib.h>
 
-static int      sort_compare_double ( const void *p1, const void *p2 );
+static int      compare_datum_by_x ( const void *p1, const void *p2 );
 
 
 void FileRead (struct gse_ctx *context, struct data_parser *parser)
@@ -171,8 +171,9 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 
 
    /* Allocate memory for points- and histogram-data arrays */
-   if ( (context->xdata = xmalloc(npts_total*sizeof(double))) == NULL ||
-        (context->ydata = xmalloc(npts_total*sizeof(double))) == NULL )
+   if (
+	(context->data = xmalloc(npts_total * sizeof(*context->data))) == NULL
+	)
       {
       g_set_error_literal (&context->err, context->domain, 0, error_str[2]);
       longjmp (context->finish, 1);
@@ -249,7 +250,9 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 	       nchar = 0;
 	       for ( i=1; i<=npts; i++ )
 		 {
-		   if ( (ndouble = fscanf(fptr, &parser->formats[index_formats], &context->xdata[index+i-1], &context->ydata[index+i-1])) == 2 ||
+		   if ( (ndouble = fscanf(fptr, &parser->formats[index_formats],
+					  &context->data[index+i-1].x,
+					  &context->data[index+i-1].y)) == 2 ||
 			(nchar = fscanf(fptr, &parser->formats_mod[index_formats], &ast1, &ast2)) == 2 )
 		     if ( ndouble != 2 && nchar == 2 )
 		       {
@@ -266,20 +269,20 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 		      strcmp(context->plot_param.axis_type, "loglog")   == 0 )
 		   for ( i=1; i<=npts; i++ )
 		     {
-		       if ( context->xdata[index+i-1] != 0.0 )
-			 context->xdata[index+i-1] = log10(fabs(context->xdata[index+i-1]));
+		       if ( context->data[index+i-1].x != 0.0 )
+			 context->data[index+i-1].x = log10(fabs(context->data[index+i-1].x));
 		       else
-			 context->xdata[index+i-1] = log10(DBL_MIN);
+			 context->data[index+i-1].x = log10(DBL_MIN);
 		     }
 
 		 if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
 		      strcmp(context->plot_param.axis_type, "loglog")   == 0 )
 		   for ( i=1; i<=npts; i++ )
 		     {
-		       if ( context->ydata[index+i-1] != 0.0 )
-			 context->ydata[index+i-1] = log10(fabs(context->ydata[index+i-1]));
+		       if ( context->data[index+i-1].y != 0.0 )
+			 context->data[index+i-1].y = log10(fabs(context->data[index+i-1].y));
 		       else
-			 context->ydata[index+i-1] = log10(DBL_MIN);
+			 context->data[index+i-1].y = log10(DBL_MIN);
 		     }
 	       }
 
@@ -293,11 +296,11 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
             npts = context->plot_parameters[ipoints+ihist-1].ndata;
             for ( i=1; i<=npts; i++ )
                {
-               fscanf(fptr, &parser->formats[index_formats], &context->xdata[index+i-1]);
-               context->ydata[index+i-1] = 0.0;
+		 fscanf(fptr, &parser->formats[index_formats], &context->data[index+i-1].x);
+		 context->data[index+i-1].y = 0.0;
                }
 
-            qsort(&context->xdata[index], npts, sizeof(double), sort_compare_double);
+	    qsort(&context->data[index], npts, sizeof(*context->data), compare_datum_by_x);
             index_formats = index_formats + parser->nformats[ipoints+ihist-1];
             index = index + context->plot_parameters[ipoints+ihist-1].ndata;
             }
@@ -389,17 +392,14 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
    return;
    }
 
-
 static int
-sort_compare_double ( const void *p1, const void *p2 )
-   {
-   double key = *(const double *) p1,
-          x   = *(const double *) p2;
+compare_datum_by_x (const void *p1_, const void *p2_)
+{
+  const struct datum *p1 = p1_;
+  const struct datum *p2 = p2_;
 
-   if ( key < x )
-      return -1;
-   else if ( key == x )
-      return 0;
-   else
-      return 1;
-   }
+  if (p1->x < p2->x)
+    return -1;
+
+  return (p1->x > p2->x);
+}

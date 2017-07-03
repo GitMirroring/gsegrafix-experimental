@@ -59,22 +59,22 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
    sum = 0.0;
    npts = context->plot_parameters[iplot-1].ndata;
    for ( i=1; i<=npts; i++ )
-      sum = sum + context->xdata[index+i-1];
+      sum = sum + context->data[index+i-1].x;
    mean = sum/npts;
 
    sumsq = 0.0;
    for ( i=1; i<=npts; i++ )
-      sumsq = sumsq + (context->xdata[index+i-1] - mean)*(context->xdata[index+i-1] - mean);
+      sumsq = sumsq + (context->data[index+i-1].x - mean)*(context->data[index+i-1].x - mean);
 
    /* Calculate data quartile values */
-   data_min = context->xdata[index];
-   data_max = context->xdata[index+npts-1];
+   data_min = context->data[index].x;
+   data_max = context->data[index+npts-1].x;
    q[0] = data_min;
    q[4] = data_max;
    for ( i=1; i<=3; i++ )
       {
       j = roundint(i*0.25*npts);
-      q[i] = context->xdata[index+j-1];
+      q[i] = context->data[index+j-1].x;
       }
 
 
@@ -128,13 +128,13 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
       {
       bin1 = context->binmin + (i - 1.0)/(nbins - 1.0)*(context->binmax - context->binmin - binwidth);
       bin2 = bin1 + binwidth;
-      while ( (j <= npts) && (bin1 <= context->xdata[index+j-1]) && (context->xdata[index+j-1] < bin2) )
+      while ( (j <= npts) && (bin1 <= context->data[index+j-1].x) && (context->data[index+j-1].x < bin2) )
          {
          yhist[i-1] = yhist[i-1] + 1.0;
          j++;
          }
       }
-   if ( context->xdata[index+npts-1] == bin2 )
+   if ( context->data[index+npts-1].x == bin2 )
       yhist[nbins-1] = yhist[nbins-1] + 1.0;
 
    context->histmin = 0.0;

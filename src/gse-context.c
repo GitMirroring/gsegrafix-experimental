@@ -225,9 +225,7 @@ gse_context_destroy (struct gse_ctx *context)
    free(context->title);
    free(context->background_image_file);
    free(context->plot_parameters);
-   free(context->xdata);
-   free(context->ydata);
-   free(context->zdata);
+   free(context->data);
    free(context->nxmesh);
    free(context->nymesh);
    free(context->xmesh);

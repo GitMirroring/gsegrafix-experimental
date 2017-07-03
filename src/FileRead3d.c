@@ -166,9 +166,8 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
 
    /* Allocate memory for points-data arrays */
    if ( ipoints > 0 )
-      if ( (context->xdata = xmalloc(npts_total*sizeof(double))) == NULL ||
-           (context->ydata = xmalloc(npts_total*sizeof(double))) == NULL ||
-           (context->zdata = xmalloc(npts_total*sizeof(double))) == NULL )
+     if ((context->data = xmalloc (npts_total * sizeof (*context->data))) == NULL
+	   )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[2]);
          longjmp (context->finish, 1);
@@ -255,15 +254,22 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
          npts = context->plot_parameters[ipoints-1].ndata;
          nchar = 0;
          for ( i=1; i<=npts; i++ )
-            if ( (ndouble = fscanf(fptr, &parser->formats[index_formats], &context->xdata[index+i-1], &context->ydata[index+i-1], &context->zdata[index+i-1])) == 3 ||
-                 (nchar = fscanf(fptr, &parser->formats_mod[index_formats], &ast1, &ast2, &ast3)) == 3 )
-               if ( ndouble != 3 && nchar == 3 )
-                  {
-                  ichar++;
-                  context->nlinebreak[ichar-1] = index + i - 1;
-                  nchar = 0;
-                  i--;
-                  }
+	   {
+	     if ( (ndouble = fscanf(fptr, &parser->formats[index_formats],
+				    &context->data[index+i-1].x,
+				    &context->data[index+i-1].y,
+				    &context->data[index+i-1].z)) == 3 ||
+		  (nchar = fscanf(fptr, &parser->formats_mod[index_formats], &ast1, &ast2, &ast3)) == 3 )
+	       {
+		 if ( ndouble != 3 && nchar == 3 )
+		   {
+		     ichar++;
+		     context->nlinebreak[ichar-1] = index + i - 1;
+		     nchar = 0;
+		     i--;
+		   }
+	       }
+	   }
          index_formats = index_formats + parser->nformats[ipoints-1];
          index = index + context->plot_parameters[ipoints-1].ndata;
          }

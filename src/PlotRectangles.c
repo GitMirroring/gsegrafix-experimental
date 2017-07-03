@@ -43,7 +43,10 @@ void PlotRectangles (struct gse_ctx *context)
    double x1_box, x2_box, y1_box, y2_box,
           xmin, xmax, ymin, ymax, xscale, yscale,
           x0, y0, width, height, angle, a, b,
-          R[4], x[5], y[5];
+     R[4];
+
+
+   struct datum data[5];
    char *pchar, line_char, color_char;
    extern char color_string[];   /* color-specification characters "kaswrylqbfmogtnpx" */
    const char *error_str[] =
@@ -159,16 +162,16 @@ void PlotRectangles (struct gse_ctx *context)
          if ( angle == 0.0 )
             {
             /* Calculate unrotated rectangle */
-            x[0] = x0 - a;
-            y[0] = y0 - b;
-            x[1] = x0 + a;
-            y[1] = y0 - b;
-            x[2] = x0 + a;
-            y[2] = y0 + b;
-            x[3] = x0 - a;
-            y[3] = y0 + b;
-            x[4] = x[0];
-            y[4] = y[0];
+            data[0].x = x0 - a;
+            data[0].y = y0 - b;
+            data[1].x = x0 + a;
+            data[1].y = y0 - b;
+            data[2].x = x0 + a;
+            data[2].y = y0 + b;
+            data[3].x = x0 - a;
+            data[3].y = y0 + b;
+            data[4].x = data[0].x;
+            data[4].y = data[0].y;
             }
          else
             {
@@ -181,27 +184,36 @@ void PlotRectangles (struct gse_ctx *context)
             R[3] =  cos(angle);
 
             /* Calculate rotated rectangle */
-            x[0] = x0 + (- R[0]*a - R[1]*b);
-            y[0] = y0 - (- R[2]*a - R[3]*b);
-            x[1] = x0 + (+ R[0]*a - R[1]*b);
-            y[1] = y0 - (+ R[2]*a - R[3]*b);
-            x[2] = x0 + (+ R[0]*a + R[1]*b);
-            y[2] = y0 - (+ R[2]*a + R[3]*b);
-            x[3] = x0 + (- R[0]*a + R[1]*b);
-            y[3] = y0 - (- R[2]*a + R[3]*b);
-            x[4] = x[0];
-            y[4] = y[0];
+            data[0].x = x0 + (- R[0]*a - R[1]*b);
+            data[0].y = y0 - (- R[2]*a - R[3]*b);
+            data[1].x = x0 + (+ R[0]*a - R[1]*b);
+            data[1].y = y0 - (+ R[2]*a - R[3]*b);
+            data[2].x = x0 + (+ R[0]*a + R[1]*b);
+            data[2].y = y0 - (+ R[2]*a + R[3]*b);
+            data[3].x = x0 + (- R[0]*a + R[1]*b);
+            data[3].y = y0 - (- R[2]*a + R[3]*b);
+            data[4].x = data[0].x;
+            data[4].y = data[0].y;
             }
 
          /* Draw rectangle */
          if ( line_char == 'l' )
-	   DrawLines2d(context, 5, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
+	   DrawLines2d(context, 5,
+		       data,
+		       //&x[0],  &y[0],
+		       xmin, xmax, ymin, ymax, xscale, yscale,
                         line_color, line_width, "solid");
          else if ( line_char == 'd' )
-            DrawLines2d(context, 5, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
+            DrawLines2d(context, 5,
+			data,
+			//&x[0],  &y[0],
+			xmin, xmax, ymin, ymax, xscale, yscale,
                         line_color, line_width, "dashed");
          else if ( line_char == '.' )
-            DrawLines2d(context, 5, &x[0],  &y[0], xmin, xmax, ymin, ymax, xscale, yscale,
+            DrawLines2d(context, 5,
+			data,
+			//&x[0],  &y[0],
+			xmin, xmax, ymin, ymax, xscale, yscale,
                         line_color, line_width, "dotted");
          }
 
