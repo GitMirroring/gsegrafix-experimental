@@ -264,8 +264,8 @@ void  PlotInterp3d (struct gse_ctx *context, int iplot, int imesh,
 
 
    /* Draw polygon */
-   index_plot_types = (iplot - 1);
-   if ( strncmp (context->plot_parameters[index_plot_types].plot_types,  "mesh", 10) == 0 )
+   index_plot_types = 10*(iplot - 1);
+   if ( strcmp(&context->plot_types[index_plot_types], "mesh") == 0 )
       {
       if ( context->plot_parameters[iplot-1].styleflags == 7 )
          {
@@ -292,7 +292,7 @@ void  PlotInterp3d (struct gse_ctx *context, int iplot, int imesh,
          }
       }
 
-   else if ( strncmp (context->plot_parameters[index_plot_types].plot_types,  "contour", 10) == 0 )
+   else if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 )
       {
       if ( cross_prod >= 0.0 )
          ifill = 0;

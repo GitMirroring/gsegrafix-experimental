@@ -337,8 +337,8 @@ void DrawLegend (struct gse_ctx *context)
    icontour = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strncmp (context->plot_parameters[index_plot_types].plot_types,  "points", 10)    == 0 ||
-           strncmp (context->plot_parameters[index_plot_types].plot_types,  "histogram", 10) == 0 )
+      if ( strcmp(&context->plot_types[index_plot_types], "points")    == 0 ||
+           strcmp(&context->plot_types[index_plot_types], "histogram") == 0 )
          {
          /* Draw line */
          if ( context->plot_parameters[iplot-1].stylechar1 == 'l' )
@@ -426,7 +426,7 @@ void DrawLegend (struct gse_ctx *context)
          }
 
 
-      else if ( strncmp (context->plot_parameters[index_plot_types].plot_types,  "mesh", 10) == 0 )
+      else if ( strcmp(&context->plot_types[index_plot_types], "mesh") == 0 )
          {
          imesh++;
          x1 = xanchor_symbol;
@@ -451,7 +451,7 @@ void DrawLegend (struct gse_ctx *context)
          }
 
 
-      else if ( strncmp (context->plot_parameters[index_plot_types].plot_types,  "contour", 10) == 0 )
+      else if ( strcmp(&context->plot_types[index_plot_types], "contour") == 0 )
          {
          icontour++;
          x1 = xanchor_symbol;
@@ -499,7 +499,7 @@ void DrawLegend (struct gse_ctx *context)
          }
 
 
-      else if ( strncmp (context->plot_parameters[index_plot_types].plot_types,  "color", 10) == 0 )
+      else if ( strcmp(&context->plot_types[index_plot_types], "color") == 0 )
          {
          x1 = xanchor_symbol;
          y1 = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
@@ -510,7 +510,7 @@ void DrawLegend (struct gse_ctx *context)
 
 
       /* Increment indices */
-      index_plot_types++;
+      index_plot_types = index_plot_types + 10;
       }
 
    free(legend_str);
