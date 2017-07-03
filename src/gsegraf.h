@@ -56,7 +56,7 @@ typedef enum
 /* Define structures */
 typedef struct
    {
-     int x, y, width, height;
+     int width, height;
 } window_data_type;
 
 

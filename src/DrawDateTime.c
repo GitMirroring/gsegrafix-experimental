@@ -44,9 +44,9 @@ void DrawDateTime (struct gse_ctx *context)
 
 
    /* Specify window minimum and maximum values */
-   x1 = context->window_data.x;
+   x1 = 0;
    x2 = context->window_data.width;
-   y1 = context->window_data.y;
+   y1 = 0;
    y2 = context->window_data.height;
 
 

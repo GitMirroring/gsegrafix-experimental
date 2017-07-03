@@ -70,8 +70,6 @@ gse_context_create ()
 	   localtime(&time_current));
 
   /* Specify default plot parameters */
-  context->window_data.x      = 0;
-  context->window_data.y      = 0;
   context->window_data.width  = 768;
   context->window_data.height = 1.5 * 576;
    
