@@ -1,11 +1,30 @@
 #!/bin/sh
 
+manual=no
+
+while test $# -gt 0; do
+    case $1 in
+	-m*)
+	    manual=yes
+	    ;;
+    esac
+    shift;
+done
+
+    
+
 tempdir=$(mktemp -d)
 
 rm -f src/*.gcda src/*.gcov
 
+    
+opts=-t
+if test $manual = yes; then
+    opts="";
+fi    
+
 for p in coverage/*.param; do 
-    src/nsa -t $p ;
+    src/nsa $opts $p ;
     if test $? -ne 0; then echo failed to run $p; exit 1; fi ;
 done    
 
