@@ -135,6 +135,7 @@ struct plot_parameters
   char bin_values[9];
   char bin_refs[9];
   char stemflags[4];
+  char plot_types[10];
 };
 
 struct gse_ctx
@@ -199,7 +200,6 @@ double font_size_date_time,
     minor_ticks_flag, ncontours;
   int background_image_style;
 
-  char *plot_types;
   char gridchar1, gridchar2;
 
   guint32 canvas_fg_color, canvas_bg_color, gridcolor;

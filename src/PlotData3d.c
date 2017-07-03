@@ -37,7 +37,7 @@
 void PlotData3d (struct gse_ctx *context)
    {
    /* Declare variables */
-   int iplot, nplots, ipoints, imesh, icontour, icolor, index_plot_types,
+     int iplot, nplots, ipoints, imesh, icontour, icolor,
        npts, nx, ny, index, xindex_mesh, yindex_mesh, zindex_mesh,
        xindex_contour, yindex_contour, zindex_contour,
        xindex_color, yindex_color, zindex_color;
@@ -45,7 +45,6 @@ void PlotData3d (struct gse_ctx *context)
 
    /* Plot data */
    nplots = context->plot_param.nplots;
-   index_plot_types = 0;
    ipoints = 0;
    imesh = 0;
    icontour = 0;
@@ -62,7 +61,7 @@ void PlotData3d (struct gse_ctx *context)
    zindex_color = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strncmp (&context->plot_types[index_plot_types], "points", 10) == 0 )
+      if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) == 0 )
          {
          /* Increment plot counter */
          ipoints++;
@@ -75,7 +74,7 @@ void PlotData3d (struct gse_ctx *context)
          index = index + context->plot_parameters[ipoints-1].ndata;
          }
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "mesh", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "mesh", 10) == 0 )
          {
          /* Increment plot counter */
          imesh++;
@@ -91,7 +90,7 @@ void PlotData3d (struct gse_ctx *context)
          zindex_mesh = zindex_mesh + nx*ny;
          }
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "contour", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 )
          {
          /* Increment plot counter */
          icontour++;
@@ -108,7 +107,7 @@ void PlotData3d (struct gse_ctx *context)
          }
 
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "color", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10) == 0 )
          {
          /* Increment plot counter */
          icolor++;
@@ -123,10 +122,6 @@ void PlotData3d (struct gse_ctx *context)
          yindex_color = yindex_color + ny;
          zindex_color = zindex_color + nx*ny;
          }
-
-
-      /* Increment indices */
-      index_plot_types = index_plot_types + 10;
       }
 
    return;

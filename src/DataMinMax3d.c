@@ -33,7 +33,7 @@
 void DataMinMax3d (struct gse_ctx *context)
    {
    /* Declare variables */
-   int i, j, iplot, nplots, index_plot_types,
+   int i, j, iplot, nplots,
        npts, nx, ny, index, ipoints,
        imesh, xindex_mesh, yindex_mesh, zindex_mesh,
        icontour, xindex_contour, yindex_contour, zindex_contour,
@@ -55,7 +55,6 @@ void DataMinMax3d (struct gse_ctx *context)
 
    /* Find minimum and maximum values of data files */
    nplots = context->plot_param.nplots;
-   index_plot_types = 0;
    index = 0;
    xindex_mesh = 0;
    yindex_mesh = 0;
@@ -72,7 +71,7 @@ void DataMinMax3d (struct gse_ctx *context)
    icolor = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strncmp (&context->plot_types[index_plot_types], "points", 10) == 0 )
+      if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) == 0 )
          {
          ipoints++;
 
@@ -101,7 +100,7 @@ void DataMinMax3d (struct gse_ctx *context)
          index = index + context->plot_parameters[ipoints-1].ndata;
          }
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "mesh", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "mesh", 10) == 0 )
          {
          imesh++;
 
@@ -131,7 +130,7 @@ void DataMinMax3d (struct gse_ctx *context)
          zindex_mesh = zindex_mesh + nx*ny;
          }
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "contour", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 )
          {
          icontour++;
 
@@ -161,7 +160,7 @@ void DataMinMax3d (struct gse_ctx *context)
          zindex_contour = zindex_contour + nx*ny;
          }
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "color", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10) == 0 )
          {
          icolor++;
 
@@ -190,10 +189,6 @@ void DataMinMax3d (struct gse_ctx *context)
          yindex_color = yindex_color + ny;
          zindex_color = zindex_color + nx*ny;
          }
-
-
-      /* Increment indices */
-      index_plot_types = index_plot_types + 10;
       }
 
 

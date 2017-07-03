@@ -35,7 +35,7 @@
 void DataMinMax (struct gse_ctx *context)
    {
    /* Declare variables */
-   int i, j, iplot, nplots, npts, index, index_plot_types,
+     int i, j, iplot, nplots, npts, index,
        ipoints, ihist, icontour, icolor,
        nx, ny, xindex_contour, yindex_contour, zindex_contour,
        xindex_color, yindex_color, zindex_color,
@@ -59,7 +59,6 @@ void DataMinMax (struct gse_ctx *context)
 
    /* Find minimum and maximum values of data files */
    nplots = context->plot_param.nplots;
-   index_plot_types = 0;
    index = 0;
    ipoints = 0;
    ihist = 0;
@@ -73,7 +72,7 @@ void DataMinMax (struct gse_ctx *context)
    zindex_color = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strncmp (&context->plot_types[index_plot_types], "points", 10) == 0 )
+      if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) == 0 )
          {
          ipoints++;
 
@@ -96,7 +95,7 @@ void DataMinMax (struct gse_ctx *context)
          index = index + context->plot_parameters[ipoints+ihist-1].ndata;
          }
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "histogram", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) == 0 )
          {
          ihist++;
          context->flag_hist = 1;
@@ -118,7 +117,7 @@ void DataMinMax (struct gse_ctx *context)
          index = index + context->plot_parameters[ipoints + ihist -1].ndata;
          }
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "contour", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 )
          {
          icontour++;
 
@@ -151,7 +150,7 @@ void DataMinMax (struct gse_ctx *context)
          zindex_contour = zindex_contour + nx*ny;
          }
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "color", 10)  == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10)  == 0 )
          {
          icolor++;
 
@@ -183,9 +182,6 @@ void DataMinMax (struct gse_ctx *context)
          yindex_color = yindex_color + ny;
          zindex_color = zindex_color + nx*ny;
          }
-
-      /* Increment indices */
-      index_plot_types = index_plot_types + 10;
       }
 
 

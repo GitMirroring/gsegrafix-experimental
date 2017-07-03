@@ -42,7 +42,6 @@ void PlotNormal3d (struct gse_ctx *context, int iplot, int imesh,
    {
    /* Declare variables */
    int i, j, ifill;
-   unsigned int index_plot_types;
    guint32 color_polygon;
    double *p, cross_prod, r[4][3], zmin_polygon, zmax_polygon, zavg_polygon, fraction;
    GnomeCanvasPoints *points_polygon, *points_line;
@@ -79,8 +78,7 @@ void PlotNormal3d (struct gse_ctx *context, int iplot, int imesh,
 
 
    /* Draw polygon */
-   index_plot_types = 10*(iplot - 1);
-   if ( strncmp (&context->plot_types[index_plot_types], "mesh", 10) == 0 )
+   if ( strncmp (context->plot_parameters[iplot-1].plot_types, "mesh", 10) == 0 )
       {
       if ( context->plot_parameters[iplot-1].styleflags == 7 )
          {
@@ -119,7 +117,7 @@ void PlotNormal3d (struct gse_ctx *context, int iplot, int imesh,
          }
       }
 
-   else if ( strncmp (&context->plot_types[index_plot_types], "contour", 10) == 0 )
+   else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 )
       {
       if ( cross_prod >= 0.0 )
          ifill = 0;

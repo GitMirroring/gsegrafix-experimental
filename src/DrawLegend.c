@@ -45,7 +45,7 @@ background_legend (struct gse_ctx *context, char *legend_str, double height_line
 void DrawLegend (struct gse_ctx *context)
    {
    /* Declare variables */
-   int i, iplot, ifunc, nplots, nlines, index_plot_types, imesh, icontour, index, anchor_text;
+   int i, iplot, ifunc, nplots, nlines, imesh, icontour, index, anchor_text;
    unsigned int i1_str, i2_str, size, nchar;
    long int file_position, file_position_1;
    double x, y, x1, y1, x2, y2, x1_box, y1_box, x2_box, y2_box,
@@ -332,13 +332,12 @@ void DrawLegend (struct gse_ctx *context)
 
    /* Draw symbols */
    nplots = context->plot_param.nplots;
-   index_plot_types = 0;
    imesh = 0;
    icontour = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strncmp (&context->plot_types[index_plot_types], "points", 10)    == 0 ||
-           strncmp (&context->plot_types[index_plot_types], "histogram", 10) == 0 )
+      if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10)    == 0 ||
+           strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) == 0 )
          {
          /* Draw line */
          if ( context->plot_parameters[iplot-1].stylechar1 == 'l' )
@@ -426,7 +425,7 @@ void DrawLegend (struct gse_ctx *context)
          }
 
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "mesh", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "mesh", 10) == 0 )
          {
          imesh++;
          x1 = xanchor_symbol;
@@ -451,7 +450,7 @@ void DrawLegend (struct gse_ctx *context)
          }
 
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "contour", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 )
          {
          icontour++;
          x1 = xanchor_symbol;
@@ -499,7 +498,7 @@ void DrawLegend (struct gse_ctx *context)
          }
 
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "color", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10) == 0 )
          {
          x1 = xanchor_symbol;
          y1 = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
@@ -507,10 +506,6 @@ void DrawLegend (struct gse_ctx *context)
          y2 = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
          DrawColorPlot(context, x1, y1, x2, y2);                                            /* 2d color plot */
          }
-
-
-      /* Increment indices */
-      index_plot_types = index_plot_types + 10;
       }
 
    free(legend_str);

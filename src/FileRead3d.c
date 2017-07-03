@@ -39,7 +39,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
        npts_total_xmesh, npts_total_ymesh, npts_total_zmesh,
        npts_total_xcontour, npts_total_ycontour, npts_total_zcontour,
        npts_total_xcolor, npts_total_ycolor, npts_total_zcolor,
-       index_filenames, index_formats, index_plot_types,
+       index_filenames, index_formats,
        index, nx, ny, xindex_mesh, yindex_mesh, zindex_mesh,
        xindex_contour, yindex_contour, zindex_contour,
        xindex_color, yindex_color, zindex_color,
@@ -69,7 +69,6 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
    npts_total_zcolor = 0;
    index_filenames = 0;
    index_formats = 0;
-   index_plot_types = 0;
    ipoints = 0;
    imesh = 0;
    icontour = 0;
@@ -90,7 +89,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
 
 
       /* Get size of data file */
-      if ( strncmp (&context->plot_types[index_plot_types], "points", 10) == 0 )
+      if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) == 0 )
          {
          ipoints++;
          i = 0;
@@ -117,7 +116,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
          npts_total = npts_total + npts;
          }
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "mesh", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "mesh", 10) == 0 )
          {
          imesh++;
          if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
@@ -130,7 +129,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
          npts_total_zmesh = npts_total_zmesh + nx*ny;
          }
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "contour", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 )
          {
          icontour++;
          if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
@@ -143,7 +142,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
          npts_total_zcontour = npts_total_zcontour + nx*ny;
          }
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "color", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10) == 0 )
          {
          icolor++;
          if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
@@ -160,7 +159,6 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
       /* Increment indices */
       fclose(fptr);
       index_filenames = index_filenames + parser->nfilenames[iplot-1];
-      index_plot_types = index_plot_types + 10;
       }
 
 
@@ -226,7 +224,6 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
    /* Read data files */
    index_filenames = 0;
    index_formats = 0;
-   index_plot_types = 0;
    index = 0;
    xindex_mesh = 0;
    yindex_mesh = 0;
@@ -248,7 +245,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
       fptr = fopen( &parser->filenames[index_filenames], "r");
 
       /* Read data file */
-      if ( strncmp (&context->plot_types[index_plot_types], "points", 10) == 0 )
+      if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) == 0 )
          {
          ipoints++;
          npts = context->plot_parameters[ipoints-1].ndata;
@@ -274,7 +271,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
          index = index + context->plot_parameters[ipoints-1].ndata;
          }
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "mesh", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "mesh", 10) == 0 )
          {
          imesh++;
          if ( fscanf(fptr, "%d %d", &context->nxmesh[imesh-1], &context->nymesh[imesh-1]) != 2 )
@@ -312,7 +309,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
          zindex_mesh = zindex_mesh + nx*ny;
          }
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "contour", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 )
          {
          icontour++;
          if ( fscanf(fptr, "%d %d", &context->nxcontour[icontour-1], &context->nycontour[icontour-1]) != 2 )
@@ -351,7 +348,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
          }
 
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "color", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10) == 0 )
          {
          icolor++;
          if ( fscanf(fptr, "%d %d", &context->nxcolor[icolor-1], &context->nycolor[icolor-1]) != 2 )
@@ -393,7 +390,6 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
       /* Increment indices */
       fclose(fptr);
       index_filenames = index_filenames + parser->nfilenames[iplot-1];
-      index_plot_types = index_plot_types + 10;
       }
 
    return;

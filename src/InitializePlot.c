@@ -166,8 +166,8 @@ PlotBox (struct gse_ctx *context)
    flag = 0;
    if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
       for ( iplot=1; iplot<=nplots; iplot++ )
-         if ( strncmp (&context->plot_types[(iplot-1)*10], "color", 10) == 0 ||
-              (strncmp (&context->plot_types[(iplot-1)*10], "contour", 10) == 0 &&
+         if ( strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10) == 0 ||
+              (strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 &&
                context->plot_parameters[iplot-1].styleflags == 7) )
             flag = 1;
 

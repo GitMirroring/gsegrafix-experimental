@@ -46,7 +46,7 @@ void PlotData2d (struct gse_ctx *context)
    {
    /* Declare variables */
    int i, ifunc, nx, ny, iplot, nplots, npts,
-       index_plot_types, index_stemflags, index,
+       index_stemflags, index,
        ipoints, ihist, icontour, icolor,
        nxcontourplot, nycontourplot, xindex_contour, yindex_contour, zindex_contour,
        nxcolorplot, nycolorplot, xindex_color, yindex_color, zindex_color;
@@ -124,7 +124,6 @@ void PlotData2d (struct gse_ctx *context)
 
    /* Plot data */
    nplots = context->plot_param.nplots;
-   index_plot_types = 0;
    index = 0;
    ipoints = 0;
    ihist = 0;
@@ -138,7 +137,7 @@ void PlotData2d (struct gse_ctx *context)
    zindex_color = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strncmp (&context->plot_types[index_plot_types], "points", 10) == 0 )
+      if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) == 0 )
          {
          ipoints++;
          npts = context->plot_parameters[ipoints+ihist-1].ndata;
@@ -238,7 +237,7 @@ void PlotData2d (struct gse_ctx *context)
          }
 
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "histogram", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) == 0 )
          {
          ihist++;
          Histogram(context, iplot, ihist);
@@ -246,7 +245,7 @@ void PlotData2d (struct gse_ctx *context)
          }
 
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "contour", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 )
          {
          icontour++;
          nxcontourplot = context->nxcontour[icontour-1];
@@ -258,7 +257,7 @@ void PlotData2d (struct gse_ctx *context)
          }
 
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "color", 10)  == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10)  == 0 )
          {
          icolor++;
          nxcolorplot = context->nxcolor[icolor-1];
@@ -268,10 +267,6 @@ void PlotData2d (struct gse_ctx *context)
          yindex_color = yindex_color + nycolorplot;
          zindex_color = zindex_color + nxcolorplot*nycolorplot;
          }
-
-
-      /* Increment indices */
-      index_plot_types = index_plot_types + 10;
       }
 
    return;

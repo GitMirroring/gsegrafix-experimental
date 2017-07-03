@@ -47,7 +47,6 @@ void  PlotInterp3d (struct gse_ctx *context, int iplot, int imesh,
    int flag_interp_min[] = { 0, 0, 0, 0 };   /* flag_interp_min =  1: interpolation for point < zmin */
    int flag_interp_max[] = { 0, 0, 0, 0 };   /* flag_interp_max =  1: interpolation for point > zmax */
    int npoints, ninterp_min, ninterp_max, npolygon, imin, imax;
-   unsigned int index_plot_types;
    double *p, cross_prod,
           xinterp_min[4], yinterp_min[4], zinterp_min[4],
           xinterp_max[4], yinterp_max[4], zinterp_max[4],
@@ -264,8 +263,7 @@ void  PlotInterp3d (struct gse_ctx *context, int iplot, int imesh,
 
 
    /* Draw polygon */
-   index_plot_types = 10*(iplot - 1);
-   if ( strncmp (&context->plot_types[index_plot_types], "mesh", 10) == 0 )
+   if ( strncmp (context->plot_parameters[iplot-1].plot_types, "mesh", 10) == 0 )
       {
       if ( context->plot_parameters[iplot-1].styleflags == 7 )
          {
@@ -292,7 +290,7 @@ void  PlotInterp3d (struct gse_ctx *context, int iplot, int imesh,
          }
       }
 
-   else if ( strncmp (&context->plot_types[index_plot_types], "contour", 10) == 0 )
+   else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 )
       {
       if ( cross_prod >= 0.0 )
          ifill = 0;

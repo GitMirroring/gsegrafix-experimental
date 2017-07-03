@@ -39,7 +39,7 @@
 void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
    {
    /* Declare variables */
-   int iplot, nplots, iformat, index_filenames, index_formats, index_plot_types,
+   int iplot, nplots, iformat, index_filenames, index_formats,
        index_bin_values, index_bin_refs, icount, i, j, k;
    unsigned int size;
    char *pchar, *string;
@@ -114,86 +114,77 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
 
 
    /* Check plot_type parameters */
-   index_plot_types = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strncmp (&context->plot_types[index_plot_types], "points", 10)    != 0 &&
-           strncmp (&context->plot_types[index_plot_types], "histogram", 10) != 0 &&
-           strncmp (&context->plot_types[index_plot_types], "mesh", 10)      != 0 &&
-           strncmp (&context->plot_types[index_plot_types], "contour", 10)   != 0 &&
-           strncmp (&context->plot_types[index_plot_types], "color", 10)     != 0 )
+      if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10)    != 0 &&
+           strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) != 0 &&
+           strncmp (context->plot_parameters[iplot-1].plot_types, "mesh", 10)      != 0 &&
+           strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10)   != 0 &&
+           strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10)     != 0 )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[2]);
          longjmp (context->finish, 1);
          }
-
-      /* Increment index */
-      index_plot_types = index_plot_types + 10;
       }
 
 
    /* Check compatibility of axis_type and plot_type parameters */
-   index_plot_types = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
       if ( strcmp(context->plot_param.axis_type, "linear") == 0 &&
-           strncmp (&context->plot_types[index_plot_types], "points", 10)    != 0 &&
-           strncmp (&context->plot_types[index_plot_types], "histogram", 10) != 0 &&
-           strncmp (&context->plot_types[index_plot_types], "contour", 10)   != 0 &&
-           strncmp (&context->plot_types[index_plot_types], "color", 10)     != 0 )
+           strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10)    != 0 &&
+           strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) != 0 &&
+           strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10)   != 0 &&
+           strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10)     != 0 )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[3]);
          longjmp (context->finish, 1);
          }
 
       else if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 &&
-                strncmp (&context->plot_types[index_plot_types], "points", 10) != 0 )
+                strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) != 0 )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[4]);
          longjmp (context->finish, 1);
          }
 
       else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 &&
-                strncmp (&context->plot_types[index_plot_types], "points", 10) != 0 )
+                strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) != 0 )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[5]);
          longjmp (context->finish, 1);
          }
 
       else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 &&
-                strncmp (&context->plot_types[index_plot_types], "points", 10) != 0 )
+                strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) != 0 )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[6]);
          longjmp (context->finish, 1);
          }
 
       else if ( strcmp(context->plot_param.axis_type, "polar") == 0 &&
-                strncmp (&context->plot_types[index_plot_types], "points", 10) != 0 )
+                strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) != 0 )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[7]);
          longjmp (context->finish, 1);
          }
 
       else if ( strcmp(context->plot_param.axis_type, "3d") == 0 &&
-                strncmp (&context->plot_types[index_plot_types], "points", 10)  != 0 &&
-                strncmp (&context->plot_types[index_plot_types], "mesh", 10)    != 0 &&
-                strncmp (&context->plot_types[index_plot_types], "contour", 10) != 0 &&
-                strncmp (&context->plot_types[index_plot_types], "color", 10)   != 0 )
+                strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10)  != 0 &&
+                strncmp (context->plot_parameters[iplot-1].plot_types, "mesh", 10)    != 0 &&
+                strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) != 0 &&
+                strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10)   != 0 )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[8]);
          longjmp (context->finish, 1);
          }
-
-      /* Increment index */
-      index_plot_types = index_plot_types + 10;
       }
 
 
    /* Check compatibility of plot_type and plot_style parameters */
-   index_plot_types = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strncmp (&context->plot_types[index_plot_types], "points", 10) == 0 )
+      if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) == 0 )
          {
          if ( context->plot_parameters[iplot-1].styleflags != 2 &&
               context->plot_parameters[iplot-1].styleflags != 4 )
@@ -203,7 +194,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
             }
          }
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "histogram", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) == 0 )
          {
          if ( context->plot_parameters[iplot-1].styleflags != 2 &&
               context->plot_parameters[iplot-1].styleflags != 4 )
@@ -213,7 +204,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
             }
          }
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "contour", 10) == 0 &&
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 &&
                 strcmp(context->plot_param.axis_type, "linear") == 0 )
          {
          if ( context->plot_parameters[iplot-1].styleflags != 1 &&
@@ -225,7 +216,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
             }
          }
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "color", 10) == 0 &&
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10) == 0 &&
                 strcmp(context->plot_param.axis_type, "linear") == 0 )
          {
          if ( context->plot_parameters[iplot-1].styleflags != 8 &&
@@ -236,7 +227,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
             }
          }
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "mesh", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "mesh", 10) == 0 )
          {
          if ( context->plot_parameters[iplot-1].styleflags != 2 &&
               context->plot_parameters[iplot-1].styleflags != 4 &&
@@ -249,7 +240,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
             }
          }
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "contour", 10) == 0 &&
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 &&
                 strcmp(context->plot_param.axis_type, "3d") == 0 )
          {
          if ( context->plot_parameters[iplot-1].styleflags != 2 &&
@@ -262,7 +253,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
             }
          }
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "color", 10) == 0 &&
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10) == 0 &&
                 strcmp(context->plot_param.axis_type, "3d") == 0 )
          {
          if ( context->plot_parameters[iplot-1].styleflags != 7 )
@@ -271,18 +262,14 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
             longjmp (context->finish, 1);
             }
          }
-
-      /* Increment index */
-      index_plot_types = index_plot_types + 10;
       }
 
 
    /* Check context->stylechar1 data */
    index_filenames = 0;
-   index_plot_types = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strncmp (&context->plot_types[index_plot_types], "points", 10) == 0 )
+      if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) == 0 )
          {
          if ( (pchar = strchr(symbol_string, context->plot_parameters[iplot-1].stylechar1)) == NULL )
             {
@@ -295,7 +282,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
             }
          }
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "histogram", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) == 0 )
          {
          if ( (pchar = strchr("lbB", context->plot_parameters[iplot-1].stylechar1)) == NULL )
             {
@@ -308,7 +295,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
             }
          }
 
-      else if ( strncmp (&context->plot_types[index_plot_types], "mesh", 10) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "mesh", 10) == 0 )
          {
          if ( context->plot_parameters[iplot-1].styleflags ==  2 ||
               context->plot_parameters[iplot-1].styleflags ==  4 )
@@ -326,7 +313,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
          }
 
       else if ( strcmp(context->plot_param.axis_type, "3d") == 0 &&
-                strncmp (&context->plot_types[index_plot_types], "contour", 10) == 0 )
+                strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 )
          {
          if ( context->plot_parameters[iplot-1].styleflags ==  2 ||
               context->plot_parameters[iplot-1].styleflags ==  4 )
@@ -345,19 +332,17 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
 
       /* Increment indices */
       index_filenames = index_filenames + parser->nfilenames[iplot-1];
-      index_plot_types = index_plot_types + 10;
       }
 
 
    /* Check context->stylechar2 data */
    index_filenames = 0;
-   index_plot_types = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strncmp (&context->plot_types[index_plot_types], "points", 10)    == 0 ||
-           strncmp (&context->plot_types[index_plot_types], "histogram", 10) == 0 ||
-           strncmp (&context->plot_types[index_plot_types], "mesh", 10)      == 0 ||
-           strncmp (&context->plot_types[index_plot_types], "contour", 10)   == 0 )
+      if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10)    == 0 ||
+           strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) == 0 ||
+           strncmp (context->plot_parameters[iplot-1].plot_types, "mesh", 10)      == 0 ||
+           strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10)   == 0 )
          {
          if ( context->plot_parameters[iplot-1].styleflags ==  2 ||
               context->plot_parameters[iplot-1].styleflags ==  5 )
@@ -373,7 +358,6 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
          }
 
       index_filenames = index_filenames + parser->nfilenames[iplot-1];
-      index_plot_types = index_plot_types + 10;
       }
 
 
@@ -534,13 +518,12 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
 
 
    /* Check data formats for points and histogram plot types */
-   index_plot_types = 0;
    index_formats = 0;
    iformat = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strncmp (&context->plot_types[index_plot_types], "points", 10)    == 0 ||
-           strncmp (&context->plot_types[index_plot_types], "histogram", 10) == 0 )
+      if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10)    == 0 ||
+           strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) == 0 )
          {
          iformat++;
 
@@ -561,7 +544,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
             i = i + pchar - &parser->formats[index_formats+i] + j + 3;
             }
 
-         if ( strncmp (&context->plot_types[index_plot_types], "histogram", 10) == 0 )
+         if ( strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) == 0 )
             {
             if ( icount != 1 )
                {
@@ -569,7 +552,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
                longjmp (context->finish, 1);
                }
             }
-         else if ( strncmp (&context->plot_types[index_plot_types], "points", 10) == 0 )
+         else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) == 0 )
             {
             if ( strcmp(context->plot_param.axis_type, "linear")    == 0 ||
                  strcmp(context->plot_param.axis_type, "semilogx")  == 0 ||
@@ -595,19 +578,17 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
 
          /* Increment indices */
          index_formats = index_formats + parser->nformats[iformat-1];
-         index_plot_types = index_plot_types + 10;
          }
       }
 
 
    /* Create modified data formats to read asterisks instead of numbers for points plot types */
-   index_plot_types = 0;
    index_formats = 0;
    iformat = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strncmp (&context->plot_types[index_plot_types], "points", 10)    == 0 ||
-           strncmp (&context->plot_types[index_plot_types], "histogram", 10) == 0 )
+      if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10)    == 0 ||
+           strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) == 0 )
          {
          iformat++;
 
@@ -633,9 +614,6 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
             }
 
          index_formats = index_formats + parser->nformats[iformat-1];
-         index_plot_types = index_plot_types + 10;
          }
       }
-
-   return;
    }
