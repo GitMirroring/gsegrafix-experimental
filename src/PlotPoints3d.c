@@ -43,7 +43,7 @@ static void DrawLineSegments3d (struct gse_ctx *context,
 void PlotPoints3d (struct gse_ctx *context, int iplot, int index, int npts )
    {
    /* Declare variables */
-   int i, j, ifunc, nxvalues, nyvalues, nzvalues, index_stemflags;
+     int i, j, ifunc, nxvalues, nyvalues, nzvalues;
    double phi, theta, axis_length, origin[3], Ry[9], Rz[9], Ryz[9], r[3], rstem[3], *p,
           xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale, x, y;
    char *pchar;
@@ -145,16 +145,15 @@ void PlotPoints3d (struct gse_ctx *context, int iplot, int index, int npts )
 
 
    /* Draw stem lines */
-   index_stemflags = (iplot - 1);
-   if ( strncmp (context->plot_parameters[index_stemflags].stemflags,  "on", 9) == 0 || 
-        strncmp (context->plot_parameters[index_stemflags].stemflags, "num", 9) == 0 )
+   if ( strncmp (context->plot_parameters[iplot-1].stemflags,  "on", 9) == 0 || 
+        strncmp (context->plot_parameters[iplot-1].stemflags, "num", 9) == 0 )
       {
       points = gnome_canvas_points_new(2);
 
       /* Calculate z coordinate of stem point 1 */
-      if ( strncmp (context->plot_parameters[index_stemflags].stemflags, "on", 9) == 0 )
+      if ( strncmp (context->plot_parameters[iplot-1].stemflags, "on", 9) == 0 )
          rstem[2] = 0.0;
-      else if ( strncmp (context->plot_parameters[index_stemflags].stemflags, "num", 9) == 0 )
+      else if ( strncmp (context->plot_parameters[iplot-1].stemflags, "num", 9) == 0 )
          {
          if ( zmin <= context->plot_parameters[iplot-1].stemvalues && context->plot_parameters[iplot-1].stemvalues <= zmax )
             rstem[2] = (context->plot_parameters[iplot-1].stemvalues - zmin)*zscale;
