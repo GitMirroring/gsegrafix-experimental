@@ -80,6 +80,8 @@ void PlotNormal3d (struct gse_ctx *context, int iplot, int imesh,
    /* Draw polygon */
    if ( strncmp (context->plot_parameters[iplot-1].plot_types, "mesh", 10) == 0 )
       {
+	g_assert (imesh == iplot); // I think this is always true
+
       if ( context->plot_parameters[iplot-1].styleflags == 7 )
          {
          zmin_polygon = zmax;
