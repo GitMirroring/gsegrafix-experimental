@@ -58,9 +58,6 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
         "Error reading color-plot data file.",
         "Not enough memory for data.",
         "Not enough memory for line-break data." };
-   FILE *fptr;
-
-
    /* Get sizes of data files */
    nplots = context->plot_param.nplots;
    npts_total = 0;
@@ -79,7 +76,9 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
    context->nlinebreaks = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      /* Open data file */
+	FILE *fptr;
+   
+	/* Open data file */
       if ( (fptr = fopen( &parser->filenames[index_filenames], "r")) == NULL )
          {
          size = strlen("Cannot open data file:\n") + strlen(&parser->filenames[index_filenames]);
@@ -231,7 +230,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
       /* Open data file */
-      fptr = fopen( &parser->filenames[index_filenames], "r");
+	FILE *fptr = fopen( &parser->filenames[index_filenames], "r");
 
       /* Read data file */
       if ( strcmp(context->plot_param.axis_type, "linear")   == 0 ||
