@@ -34,6 +34,9 @@ font_size_tick_labels   14
 font_size_axis_labels   16
 font_size_title         18
 
+date_time               "southwest"
+
+
 # License:
 #    This document is released into the public domain.
 
