@@ -43,7 +43,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
        index, nx, ny, xindex_mesh, yindex_mesh, zindex_mesh,
        xindex_contour, yindex_contour, zindex_contour,
        xindex_color, yindex_color, zindex_color,
-       ndouble, nchar, ichar;
+     ndouble, nchar;
    unsigned int size;
    double x, y, z;
    char *string = NULL, ast1, ast2, ast3;
@@ -73,7 +73,6 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
    imesh = 0;
    icontour = 0;
    icolor = 0;
-   context->nlinebreaks = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
       /* Open data file */
@@ -106,7 +105,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
                }
             else if ( nchar == 3 )
                {
-               context->nlinebreaks++;
+	       context->plot_parameters[iplot-1].nlinebreaks++;
                nchar = 0;
                }
             }
@@ -211,16 +210,6 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
          }
 
 
-   /* Allocate memory for line-break index array */
-   context->nlinebreak = NULL;
-   if ( context->nlinebreaks > 0 )
-      if ( (context->nlinebreak = xmalloc(context->nlinebreaks*sizeof(int))) == NULL )
-         {
-         g_set_error_literal (&context->err, context->domain, 0, error_str[3]);
-         longjmp (context->finish, 1);
-         }
-
-
    /* Read data files */
    index_filenames = 0;
    index_formats = 0;
@@ -238,9 +227,14 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
    imesh = 0;
    icontour = 0;
    icolor = 0;
-   ichar = 0;
+
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
+	int ichar = 0;
+
+	context->plot_parameters[iplot-1].nlinebreak =
+	  xmalloc (context->plot_parameters[iplot-1].nlinebreaks * sizeof (int));
+	
       /* Open data file */
       fptr = fopen( &parser->filenames[index_filenames], "r");
 
@@ -261,7 +255,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
 		 if ( ndouble != 3 && nchar == 3 )
 		   {
 		     ichar++;
-		     context->nlinebreak[ichar-1] = index + i - 1;
+		     context->plot_parameters[iplot-1].nlinebreak[ichar-1] = index + i - 1;
 		     nchar = 0;
 		     i--;
 		   }

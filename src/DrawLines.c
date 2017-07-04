@@ -42,7 +42,6 @@
 #include "DrawLines2d.h"
 
 void DrawLines2d (struct gse_ctx *context, int npts,
-		  // double *x, double *y,
 		  const struct datum *data,
 		  double xmin, double xmax,
                    double ymin, double ymax, double xscale, double yscale,

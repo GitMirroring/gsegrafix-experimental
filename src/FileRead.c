@@ -49,7 +49,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
        index_filenames, index_formats, index,
        nx, ny, xindex_contour, yindex_contour, zindex_contour,
        xindex_color, yindex_color, zindex_color,
-       ndouble, nchar, ichar;
+     ndouble, nchar;
    unsigned int size;
    double x, y;
    char *string = NULL, ast1, ast2;
@@ -73,7 +73,6 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
    ihist = 0;
    icontour = 0;
    icolor = 0;
-   context->nlinebreaks = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
 	FILE *fptr;
@@ -113,7 +112,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
                   }
                else if ( nchar == 2 )
                   {
-                  context->nlinebreaks++;
+		  context->plot_parameters[iplot-1].nlinebreaks++;
                   nchar = 0;
                   }
                }
@@ -203,15 +202,6 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
          }
 
 
-   /* Allocate memory for line-break index array */
-   if ( context->nlinebreaks > 0 )
-      if ( (context->nlinebreak = xmalloc(context->nlinebreaks*sizeof(int))) == NULL )
-         {
-         g_set_error_literal (&context->err, context->domain, 0, error_str[3]);
-         longjmp (context->finish, 1);
-         }
-
-
    /* Read data files */
    index_filenames = 0;
    index_formats = 0;
@@ -226,12 +216,16 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
    ihist = 0;
    icontour = 0;
    icolor = 0;
-   ichar = 0;
+
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      /* Open data file */
+	int ichar = 0;
+	/* Open data file */
 	FILE *fptr = fopen( &parser->filenames[index_filenames], "r");
 
+	context->plot_parameters[iplot-1].nlinebreak =
+	  xmalloc (context->plot_parameters[iplot-1].nlinebreaks * sizeof (int));
+	
       /* Read data file */
       if ( strcmp(context->plot_param.axis_type, "linear")   == 0 ||
            strcmp(context->plot_param.axis_type, "semilogx") == 0 ||
@@ -242,7 +236,10 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 	   if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) == 0 )
 	     {
 	       ipoints++;
-	       npts = context->plot_parameters[ipoints+ihist-1].ndata;
+	       g_assert (ipoints+ihist == iplot);
+
+	       //	       npts = context->plot_parameters[ipoints+ihist-1].ndata;
+	       npts = context->plot_parameters[iplot-1].ndata;
 	       nchar = 0;
 	       for ( i=1; i<=npts; i++ )
 		 {
@@ -253,7 +250,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 		     if ( ndouble != 2 && nchar == 2 )
 		       {
 			 ichar++;
-			 context->nlinebreak[ichar-1] = index + i - 1;
+			 context->plot_parameters[iplot-1].nlinebreak[ichar-1] = index + i - 1;
 			 nchar = 0;
 			 i--;
 		       }

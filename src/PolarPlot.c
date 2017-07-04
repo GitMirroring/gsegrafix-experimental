@@ -545,19 +545,20 @@ void DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int index, int n
 
    /* Draw all line segments except last */
    idraw = 0;
-   nseg = context->nlinebreaks;
+   nseg = context->plot_parameters[iplot-1].nlinebreaks;
    iseg1 = index;
    for (iseg=1; iseg<=nseg; iseg++ )
       {
-      if ( index < context->nlinebreak[iseg-1] && context->nlinebreak[iseg-1] < index + npts )
+      if ( index < context->plot_parameters[iplot-1].nlinebreak[iseg-1] &&
+	   context->plot_parameters[iplot-1].nlinebreak[iseg-1] < index + npts )
          {
          idraw++;
-         npts_seg = context->nlinebreak[iseg-1] - iseg1;
+         npts_seg = context->plot_parameters[iplot-1].nlinebreak[iseg-1] - iseg1;
          DrawLinesPolar(context, npts_seg,
 			&context->data[iseg1],
 			xorigin, yorigin, rmin, rmax, rscale,
                         context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes, linetype);
-         iseg1 = context->nlinebreak[iseg-1];
+         iseg1 = context->plot_parameters[iplot-1].nlinebreak[iseg-1];
          }
       }
 

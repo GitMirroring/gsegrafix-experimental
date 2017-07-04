@@ -141,6 +141,10 @@ struct plot_parameters
   char bin_refs[9];
   char stemflags[4];
   char plot_types[10];
+
+
+  int    *nlinebreak;
+  int nlinebreaks;
 };
 
 struct gse_ctx
@@ -213,9 +217,6 @@ double font_size_date_time,
 
   struct plot_parameters *plot_parameters;
   
-  int    *nlinebreak;
-  int nlinebreaks;
-
   double *xmesh,     *ymesh, *zmesh;
   int    *nxmesh,    *nymesh;
   int    *nxcontour, *nycontour;

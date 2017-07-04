@@ -215,7 +215,6 @@ gse_context_destroy (struct gse_ctx *context)
 {
    free(context->line);
    free(context->string_get);
-   free(context->nlinebreak);
    free(context->xlabel);
    free(context->ylabel);
    free(context->zlabel);
