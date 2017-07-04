@@ -30,26 +30,11 @@ DOC_FILES = \
    ChangeLog \
    COPYING \
    COPYING-DOCS \
-   INSTALL \
-   NEWS \
-   README
+   INSTALL
 
 HELP_FILES_1 = \
    gsegrafix.xhtml \
-   gsegrafix.css \
    gsegrafix.xml
-
-HELP_FILES_2 = \
-   help_files/data_save.txt \
-   help_files/data_C_save.txt \
-   help_files/keyword_summary.odt \
-   help_files/keyword_summary.pdf \
-   help_files/gsegraf_plot.txt \
-   help_files/gsegraf_C_plot.txt \
-   help_files/sinc.txt \
-   help_files/sinc_param.txt \
-   help_files/sinc3d.txt \
-   help_files/sinc3d_param.txt
 
 HELP_FIGURE_FILES = \
    figures/dipole.png \
@@ -72,8 +57,7 @@ HELP_FIGURE_FILES = \
    figures/colors2.png \
    figures/colors3.png \
    figures/greek_letters.png \
-   figures/math_symbols.png \
-   figures/README
+   figures/math_symbols.png
 
 TEXINFO_FILES = \
    texinfo/color_specification.texi \
@@ -91,7 +75,6 @@ LICENSE_FILES = \
 
 LOGO_FILE = figures/gsegrafix-logo.png
 
-DESKTOP_FILE = gsegrafix.desktop
 
 docdir = $(datadir)/doc/$(PACKAGE)-$(VERSION)
 doc_DATA = $(DOC_FILES)
@@ -114,10 +97,6 @@ desktop_DATA = $(DESKTOP_FILE)
 EXTRA_DIST = \
    COPYING-DOCS \
    gsegrafix.xhtml \
-   gsegrafix.css \
    gsegrafix.xml \
-   gsegrafix.desktop \
-   texinfo_files \
-   help_files \
    figures
 
