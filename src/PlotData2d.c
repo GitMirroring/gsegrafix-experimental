@@ -46,7 +46,7 @@ void PlotData2d (struct gse_ctx *context)
    {
    /* Declare variables */
    int i, ifunc, nx, ny, iplot, nplots, npts,
-       index_stemflags, index,
+       index,
        ipoints, ihist, icontour, icolor,
        nxcontourplot, nycontourplot, xindex_contour, yindex_contour, zindex_contour,
        nxcolorplot, nycolorplot, xindex_color, yindex_color, zindex_color;
@@ -141,17 +141,16 @@ void PlotData2d (struct gse_ctx *context)
          npts = context->plot_parameters[ipoints+ihist-1].ndata;
 
          /* Draw stem lines */
-         index_stemflags = (iplot - 1);
-         if ( strncmp (context->plot_parameters[index_stemflags].stemflags,  "on", 9) == 0 ||
-              strncmp (context->plot_parameters[index_stemflags].stemflags, "num", 9) == 0 )
+         if ( strncmp (context->plot_parameters[iplot-1].stemflags,  "on", 9) == 0 ||
+              strncmp (context->plot_parameters[iplot-1].stemflags, "num", 9) == 0 )
             {
 	      GnomeCanvasPoints *points;
             points = gnome_canvas_points_new(2);
 
             /* Calculate y coordinate of stem point 1 */
-            if ( strncmp (context->plot_parameters[index_stemflags].stemflags, "on", 9) == 0 )
+            if ( strncmp (context->plot_parameters[iplot-1].stemflags, "on", 9) == 0 )
                y = y2_box;
-            else if ( strncmp (context->plot_parameters[index_stemflags].stemflags, "num", 9) == 0 )
+            else if ( strncmp (context->plot_parameters[iplot-1].stemflags, "num", 9) == 0 )
                {
                if ( ymin <= context->plot_parameters[iplot-1].stemvalues && context->plot_parameters[iplot-1].stemvalues <= ymax )
                   y = y2_box - (context->plot_parameters[iplot-1].stemvalues - ymin)*yscale;
