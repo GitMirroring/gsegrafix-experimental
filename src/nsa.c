@@ -54,9 +54,6 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
 
   context->cr = cr;
 
-  context->p_param_file = filename;
-
-  InitializePlot(context);
 
   DrawGraph(context);
 
@@ -93,7 +90,10 @@ main (int argc, char **argv)
 
   struct gse_ctx *context = gse_context_create ();
 
+  context->p_param_file = filename;
 
+  InitializePlot(context);
+  
   g_signal_connect (drawing_area, "draw", G_CALLBACK (draw), context);
   g_signal_connect (drawing_area, "configure-event",
 		    G_CALLBACK (on_configure), context);
