@@ -52,7 +52,6 @@ void DrawLines2d (struct gse_ctx *context, int npts,
    double x1_box, y2_box, line_coords[4], x1, y1, x2, y2;
    GnomeCanvasPoints *points;
 
-
    /* Check for at least two points */
    if ( npts < 2 )
       return;
@@ -101,14 +100,14 @@ void DrawLines2d (struct gse_ctx *context, int npts,
             }
 
 	 int n_points = i2 - i1;
-         if ( i2 != npts )
+	 if ( i2 != npts )
 	   n_points++;
 	 points = gnome_canvas_points_new(n_points);
 
          ipoints = 0;
          points->coords[0] = x1_box + (x1 - xmin)*xscale;
          points->coords[1] = y2_box - (y1 - ymin)*yscale;
-         for ( j=i1+1; j<=i2-1; j++ )
+         for (j = i1+1; j<=i2-1; j++ )
             {
             ipoints++;
             points->coords[2*ipoints]   = x1_box + (data[j].x - xmin)*xscale;
@@ -217,7 +216,7 @@ DrawLinesPolar (struct gse_ctx *context, int npts,
             }
 
 	 int n_points = i2 - i1;
-         if ( i2 == npts )
+         if ( i2 != npts )
 	   n_points++;
 	 points = gnome_canvas_points_new (n_points);
 
@@ -296,7 +295,6 @@ DrawLines3d (struct gse_ctx *context, int npts,
    double line_coords[6], x1, y1, z1, x2, y2, z2, r[3], *p;
    GnomeCanvasPoints *points;
 
-
    /* Check for at least two points */
    if ( npts < 2 )
       return;
@@ -313,7 +311,7 @@ DrawLines3d (struct gse_ctx *context, int npts,
            zmin <= data[i-1].z && data[i-1].z <= zmax )
          {
          if ( (i2 = i) < npts )
-            continue;
+	   continue;
          }
 
       /* Draw lines between points within plotting area */
@@ -347,7 +345,7 @@ DrawLines3d (struct gse_ctx *context, int npts,
             }
 
 	 int n_points = i2 - i1;
-         if ( i2 == npts )
+         if ( i2 != npts )
 	   n_points++;
 	 
 	 points = gnome_canvas_points_new (n_points);
