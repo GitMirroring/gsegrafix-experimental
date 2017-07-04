@@ -32,7 +32,6 @@
 
 #include "InitializePlot.h"
 
-#include "InitializeVariables.h"
 #include "ReadParamFile.h"
 #include "CheckParamData.h"
 #include "FileRead.h"

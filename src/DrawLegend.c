@@ -57,9 +57,7 @@ void DrawLegend (struct gse_ctx *context)
    double dy_bar[] = { 0.0, 6.0, 0.0 };
    char *string, *legend_str=NULL, anchor[10], *pchar,
         legend_coords_flag[4];
-   extern char symbol_string1[];   /* symbol-specification characters "cCtTsSiIpPhH" */
-   extern char symbol_string2[];   /* symbol-specification characters "+xra" */
-   extern char color_string[];     /* color-specification characters "kaswrylqbfmogtnpx" */
+
    const char *error_str[] =
       { "Invalid or incomplete legend coordinates.",
         "Legend anchor not found.",

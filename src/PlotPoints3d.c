@@ -47,8 +47,6 @@ void PlotPoints3d (struct gse_ctx *context, int iplot, int index, int npts )
    double phi, theta, axis_length, origin[3], Ry[9], Rz[9], Ryz[9], r[3], rstem[3], *p,
           xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale, x, y;
    char *pchar;
-   extern char symbol_string1[];   /* symbol-specification characters "cCtTsSiIpPhH" */
-   extern char symbol_string2[];   /* symbol-specification characters "+xra" */
    GnomeCanvasPoints *points;
 
 

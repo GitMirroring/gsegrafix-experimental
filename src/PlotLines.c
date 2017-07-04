@@ -48,7 +48,6 @@ void PlotLines (struct gse_ctx *context)
           axis_length, *p, origin[3], Ry[9], Rz[9], Ryz[9], r1[3], r2[3], 
           line_coords[6] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
    char *pchar, line_char, color_char;
-   extern char color_string[];   /* color-specification characters "kaswrylqbfmogtnpx" */
    const char *error_str[] =
       { "Invalid or missing line coordinates.",
         "Invalid line color character.",

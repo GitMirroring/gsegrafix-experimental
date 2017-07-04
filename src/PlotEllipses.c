@@ -48,7 +48,6 @@ void PlotEllipses (struct gse_ctx *context)
    struct datum data[361];
    
    char *pchar, line_char, color_char;
-   extern char color_string[];   /* color-specification characters "kaswrylqbfmogtnpx" */
    const char *error_str[] =
       { "Invalid or missing ellipse coordinates.",
         "Invalid ellipse color character.",

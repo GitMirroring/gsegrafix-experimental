@@ -46,9 +46,7 @@ void PlotSymbols (struct gse_ctx *context)
           axis_length, *p, origin[3], Ry[9], Rz[9], Ryz[9], r[3],
           symbol_coords[3] = { 0.0, 0.0, 0.0 }, x, y;
    char *pchar, symbol_char, color_char;
-   extern char symbol_string1[];   /* symbol-specification characters "cCtTsSiIpPhH" */
-   extern char symbol_string2[];   /* symbol-specification characters "+xra" */
-   extern char color_string[];     /* color-specification characters "kaswrylqbfmogtnpx" */
+
    const char *error_str[] =
       { "Invalid or missing symbol coordinates.",
         "Invalid symbol color character.",

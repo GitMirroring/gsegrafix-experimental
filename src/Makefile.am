@@ -107,8 +107,6 @@ Initialize3d.c \
 Initialize3d.h \
 InitializePlot.c \
 InitializePlot.h \
-InitializeVariables.c \
-InitializeVariables.h \
 MeshPlot3d.c \
 MeshPlot3d.h \
 Misc.c \

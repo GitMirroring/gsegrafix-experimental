@@ -37,6 +37,11 @@
 
 #include <cairo.h>
 
+extern const char symbol_string[]  ;
+extern const char symbol_string1[] ;
+extern const char symbol_string2[] ;
+extern const char color_string[]   ;
+
 #ifndef __GTK_ENUMS_H__
 /* Anchor types */
 typedef enum

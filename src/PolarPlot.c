@@ -58,8 +58,7 @@ void PolarPlot (struct gse_ctx *context)
           x, y, x1, y1, x2, y2, xtext1, xtext2, ytext1, ytext2,
           theta, theta_max, theta_minor, r, r1, dr, width_xtick_label;
    char string[21], *pchar;
-   extern char symbol_string1[];   /* symbol-specification characters "cCtTsSiIpPhH" */
-   extern char symbol_string2[];   /* symbol-specification characters "+xra" */
+
    GnomeCanvasPoints *points;
    GnomeCanvasItem *text;
 

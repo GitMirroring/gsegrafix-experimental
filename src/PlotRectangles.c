@@ -48,7 +48,7 @@ void PlotRectangles (struct gse_ctx *context)
 
    struct datum data[5];
    char *pchar, line_char, color_char;
-   extern char color_string[];   /* color-specification characters "kaswrylqbfmogtnpx" */
+
    const char *error_str[] =
       { "Invalid or missing rectangle coordinates.",
         "Invalid rectangle color character.",

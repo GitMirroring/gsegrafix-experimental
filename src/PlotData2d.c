@@ -53,8 +53,6 @@ void PlotData2d (struct gse_ctx *context)
    double x1_box, x2_box, y1_box, y2_box, xmin, xmax, ymin, ymax,
           xscale, yscale, x, y;
    char *pchar;
-   extern char symbol_string1[];   /* symbol-specification characters "cCtTsSiIpPhH" */
-   extern char symbol_string2[];   /* symbol-specification characters "+xra" */
 
    /* Get plot box minimum and maximum values */
    x1_box = context->plot_box_data.xmin;

@@ -41,8 +41,6 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
    double xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale, 
           axis_length, origin[3], xpoints[4], ypoints[4], zpoints[4];
    char *pchar;
-   extern char color_string[];   /* color-specification characters "kaswrylqbfmogtnpx" */
-
 
    /* Get minimum and maximum axis values */
    nxvalues = context->ticklabels.nxvalues;

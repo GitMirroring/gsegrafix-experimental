@@ -38,6 +38,13 @@
 #include <stdlib.h>
 #include <math.h> // for abs
 
+
+const char symbol_string[]  = "ld.cCtTsSiIpPhH+xra";
+const char symbol_string1[] = "cCtTsSiIpPhH";       
+const char symbol_string2[] = "+xra";               
+const char color_string[]   = "kaswrylqbfmogtnpx";  
+
+
 void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
    {
      int locale = 0;
@@ -49,7 +56,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
    unsigned int i1_str, i2_str, size;
    const char *string;
    char *pchar, character;
-   extern char color_string[];   /* color-specification characters "kaswrylqbfmogtnpx" */
+
    const char *error_str[] =
       { "Missing file_name data.",
         "Missing file_format data.",
