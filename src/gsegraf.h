@@ -145,6 +145,8 @@ struct plot_parameters
 
   int    *nlinebreak;
   int nlinebreaks;
+
+  double binmin, binmax, histmin, histmax;
 };
 
 struct gse_ctx
@@ -230,8 +232,6 @@ double font_size_date_time,
   char *xlabel, *ylabel, *zlabel;
   
   char date_time[21];
-
-  double binmin, binmax, histmin, histmax;
 
   char *font_name;
 

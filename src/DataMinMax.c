@@ -102,17 +102,17 @@ void DataMinMax (struct gse_ctx *context)
          Histogram(context, iplot, ihist);
          context->flag_hist = 0;
 
-         if ( context->binmin < xmin )
-            xmin = context->binmin;
+         if ( context->plot_parameters[iplot-1].binmin < xmin )
+            xmin = context->plot_parameters[iplot-1].binmin;
 
-         if ( context->binmax > xmax )
-            xmax = context->binmax;
+         if ( context->plot_parameters[iplot-1].binmax > xmax )
+            xmax = context->plot_parameters[iplot-1].binmax;
 
-         if ( context->histmin < ymin )
-            ymin = context->histmin;
+         if ( context->plot_parameters[iplot-1].histmin < ymin )
+            ymin = context->plot_parameters[iplot-1].histmin;
 
-         if ( context->histmax > ymax )
-            ymax = context->histmax;
+         if ( context->plot_parameters[iplot-1].histmax > ymax )
+            ymax = context->plot_parameters[iplot-1].histmax;
 
          index = index + context->plot_parameters[ipoints + ihist -1].ndata;
          }
