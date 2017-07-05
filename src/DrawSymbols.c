@@ -738,8 +738,6 @@ void DrawColorPlot (struct gse_ctx *context, double x1, double y1, double x2, do
                        { -1.9407e-02,  3.8980e-17, -1.9407e-02 } },
           xi[61], yi[13], zi[61][13], zinterp, zmin, zmax, zscale, fraction;
    GdkPixbuf *pixbuf;
-   GnomeCanvasItem *pixbuf_item;
-
 
    /* Normalize values of x and y */
    for ( i=1; i<=11; i++ )
@@ -778,16 +776,13 @@ void DrawColorPlot (struct gse_ctx *context, double x1, double y1, double x2, do
          put_pixel(pixbuf, i-1, 13-j, color);
          }
 
+   
+   gse_cairo_render_pixbuf (context->cr, pixbuf, 
+			   (x1 + x2)/2.0,
+			   (y1 + y2)/2.0,
+			   GTK_ANCHOR_CENTER);
 
-   /* Draw pixbuf on canvas */
-   pixbuf_item = gnome_canvas_item_new (context->group,
-                                       GNOME_TYPE_CANVAS_PIXBUF,
-                                       "pixbuf", pixbuf,
-                                       "x", (x1 + x2)/2.0,
-                                       "y", (y1 + y2)/2.0,
-                                       "anchor", GTK_ANCHOR_CENTER,
-                                       NULL);
-
+			   
    g_object_unref(pixbuf);
    }
 
