@@ -66,19 +66,28 @@
 #include <stdlib.h> // for malloc
 #include <string.h>
 
-void *xmalloc ( size_t size )
-   {
-   void *ptr;
-
-   ptr = malloc(size);
-   if ( ptr == NULL )
-      {
+void *
+xmalloc ( size_t size )
+{
+  void *ptr = malloc(size);
+  if ( ptr == NULL )
+    {
       fprintf(stderr, "\ngsegraf out of memory.\n\n");
       exit (1);
-      }
+    }
 
-   return ptr;
-   }
+  return ptr;
+}
+
+void *
+xzalloc (size_t size)
+{
+  void *ptr = xmalloc (size);
+
+  memset (ptr, 0, size);
+  
+  return ptr;
+}
 
 
 double min ( int n, double *x )

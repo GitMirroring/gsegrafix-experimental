@@ -308,8 +308,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
    parser->formats             = xmalloc(nformats_total*sizeof(char));
    parser->formats_mod         = xmalloc(nformats_total*sizeof(char));
 
-   context->plot_parameters  = xmalloc (nplots * sizeof (*context->plot_parameters));
-   memset (context->plot_parameters, 0, nplots * sizeof (*context->plot_parameters));
+   context->plot_parameters  = xzalloc (nplots * sizeof (*context->plot_parameters));
 
    memset(parser->filenames,   0, nfilenames_total*sizeof(char));
    memset(parser->formats,     0, nformats_total*sizeof(char));

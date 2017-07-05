@@ -25,6 +25,7 @@
 struct gse_ctx;
 
 void *   xmalloc ( size_t size );
+void *   xzalloc (size_t size);
 double   min ( int n, double *x );
 double   max ( int n, double *x );
 int      roundint ( double  x );

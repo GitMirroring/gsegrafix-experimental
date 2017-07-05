@@ -36,8 +36,7 @@ gse_context_create ()
   unsigned int size;
   time_t time_current;
 
-  struct gse_ctx *context = xmalloc (sizeof *context);
-  memset (context, 0, sizeof *context);
+  struct gse_ctx *context = xzalloc (sizeof *context);
 
   context->domain = g_quark_from_string ("GSE");
    

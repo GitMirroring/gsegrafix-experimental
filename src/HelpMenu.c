@@ -113,8 +113,7 @@ void HelpCallback ( GtkEntry *entry_box )
                                                  NULL)) !=  NULL )
          {
          size = strlen(filename) + 8;
-         url = xmalloc(size*sizeof(char));
-         memset(url, 0, size*sizeof(char));
+         url = xzalloc(size*sizeof(char));
          sprintf(url, "%s%s", "file://", filename);
          gnome_url_show(url, NULL);
          free(url);
@@ -125,8 +124,7 @@ void HelpCallback ( GtkEntry *entry_box )
          fclose(fptr);
          path_help = g_get_current_dir();
          size = strlen(path_help) + 24;
-         url = xmalloc(size*sizeof(char));
-         memset(url, 0, size*sizeof(char));
+         url = xzalloc(size*sizeof(char));
          sprintf(url, "%s%s%s", "file://", path_help, "/gsegrafix.xhtml");
          gnome_url_show(url, NULL);
          free(url);
