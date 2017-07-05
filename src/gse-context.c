@@ -244,4 +244,6 @@ gse_context_destroy (struct gse_ctx *context)
    pango_font_description_free(context->font_tick_labels);
    pango_font_description_free(context->font_axis_labels);
    pango_font_description_free(context->font_title);
+
+   free (context);
 }
