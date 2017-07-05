@@ -204,7 +204,6 @@ double font_size_date_time,
     width_axis2_tick_labels,
     width_axis3_tick_labels;
 
-
   /* Declare plot-parameter variables and pointers */
   int maxline;
   int axis_limits[6],
@@ -218,14 +217,15 @@ double font_size_date_time,
   char *line, *string_get, *p_param_file;
 
   struct plot_parameters *plot_parameters;
-  
-  double *xmesh,     *ymesh, *zmesh;
-  int    *nxmesh,    *nymesh;
-  int    *nxcontour, *nycontour;
-  int    *nxcolor,   *nycolor;
 
-  double       *xcolor, *ycolor, *zcolor;
-  double       *xcontour, *ycontour, *zcontour;
+  int      *nxmesh,    *nymesh;
+  double   *xmesh,     *ymesh, *zmesh;
+  
+  int      *nxcolor,   *nycolor;
+  double   *xcolor, *ycolor, *zcolor;
+
+  int      *nxcontour, *nycontour;
+  double   *xcontour, *ycontour, *zcontour;
 
   struct datum *data;
   
@@ -238,7 +238,6 @@ double font_size_date_time,
   char *background_image_file;
 
   char *title;
-
 
   void     ( *symbol_func1[12] ) (struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba,
                                  unsigned int size );
