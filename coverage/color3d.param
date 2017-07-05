@@ -23,6 +23,11 @@ ylabel                  "y axis"
 zlabel                  "z axis"
 title                   "z = sin(r)/r"
 
+legend_string           "sin(x)/x"
+legend_string           "data"
+legend_coords_rel       0.05 0.95
+legend_anchor           "northwest"
+
 text_string             "r = sqrt(x\xC2\xB2 + y\xC2\xB2)"
 text_coords_rel         1.10 0.50
 text_anchor             "west"
