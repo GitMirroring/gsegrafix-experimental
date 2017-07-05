@@ -236,36 +236,36 @@ I think this section is a mistake. A 2D contour plot cannot have a Z label!
    dy1 = 0.0;
    dy2 = 0.0;
 
-   if ( xmin >= context->xcontour[xindex] )
+   if ( xmin >= context->contour.x[xindex] )
       x1 = xmin;
    else
       {
-      x1 = context->xcontour[xindex];
-      dx1 = context->xcontour[xindex] - xmin;
+      x1 = context->contour.x[xindex];
+      dx1 = context->contour.x[xindex] - xmin;
       }
 
-   if ( xmax <= context->xcontour[xindex+nx-1] )
+   if ( xmax <= context->contour.x[xindex+nx-1] )
       x2 = xmax;
    else
       {
-      x2 = context->xcontour[xindex+nx-1];
-      dx2 = xmax - context->xcontour[xindex+nx-1];
+      x2 = context->contour.x[xindex+nx-1];
+      dx2 = xmax - context->contour.x[xindex+nx-1];
       }
 
-   if ( ymin >= context->ycontour[yindex] )
+   if ( ymin >= context->contour.y[yindex] )
       y1 = ymin;
    else
       {
-      y1 = context->ycontour[yindex];
-      dy1 = context->ycontour[yindex] - ymin;
+      y1 = context->contour.y[yindex];
+      dy1 = context->contour.y[yindex] - ymin;
       }
 
-   if ( ymax <= context->ycontour[yindex+ny-1] )
+   if ( ymax <= context->contour.y[yindex+ny-1] )
       y2 = ymax;
    else
       {
-      y2 = context->ycontour[yindex+ny-1];
-      dy2 = ymax - context->ycontour[yindex+ny-1];
+      y2 = context->contour.y[yindex+ny-1];
+      dy2 = ymax - context->contour.y[yindex+ny-1];
       }
 
    width  = roundint(x2_box - x1_box + 1.0 - (dx1 + dx2)*xscale);
@@ -290,7 +290,7 @@ I think this section is a mistake. A 2D contour plot cannot have a Z label!
    /* Get interpolated values of z (bilinear interpolation) */
    for ( i=1; i<=width; i++ )
       for ( j=1; j<=height; j++ )
-         interp2(nx, ny, 1, &context->xcontour[xindex], &context->ycontour[yindex], &context->zcontour[zindex],
+         interp2(nx, ny, 1, &context->contour.x[xindex], &context->contour.y[yindex], &context->contour.z[zindex],
                  &xi[i-1], &yi[j-1], &zi[height*(i-1)+(j-1)]);
 
 

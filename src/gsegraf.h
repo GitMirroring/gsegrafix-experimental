@@ -120,6 +120,17 @@ struct datum
   double x, y, z;
 };
 
+
+struct data3d
+{
+  int      *nx;
+  int      *ny;
+  double   *x;
+  double   *y;
+  double   *z;
+};
+
+
 struct plot_parameters
 {
   unsigned int stylesizes;
@@ -218,14 +229,10 @@ double font_size_date_time,
 
   struct plot_parameters *plot_parameters;
 
-  int      *nxmesh,    *nymesh;
-  double   *xmesh,     *ymesh, *zmesh;
-  
-  int      *nxcolor,   *nycolor;
-  double   *xcolor, *ycolor, *zcolor;
 
-  int      *nxcontour, *nycontour;
-  double   *xcontour, *ycontour, *zcontour;
+  struct data3d mesh;
+  struct data3d color;
+  struct data3d contour;
 
   struct datum *data;
   

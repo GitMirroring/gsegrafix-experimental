@@ -111,28 +111,28 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int xindex, int yindex, in
 
    /* Find data indices in range */
    for ( i=1; i<=nx; i++ )
-      if ( xmin <= context->xcolor[xindex+i-1] )
+      if ( xmin <= context->color.x[xindex+i-1] )
          {
          i11 = i;
          break;
          }
 
    for ( i=nx; i>=1; i-- )
-      if ( context->xcolor[xindex+i-1] <= xmax )
+      if ( context->color.x[xindex+i-1] <= xmax )
          {
          i22 = i;
          break;
          }
 
    for ( j=1; j<=ny; j++ )
-      if ( ymin <= context->ycolor[yindex+j-1] )
+      if ( ymin <= context->color.y[yindex+j-1] )
          {
          j11 = j;
          break;
          }
 
    for ( j=ny; j>=1; j-- )
-      if ( context->ycolor[yindex+j-1] <= ymax )
+      if ( context->color.y[yindex+j-1] <= ymax )
          {
          j22 = j;
          break;
@@ -148,27 +148,27 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int xindex, int yindex, in
    yi = xmalloc(ny_interp*sizeof(double));
    zi = xmalloc(nx_interp*ny_interp*sizeof(double));
 
-   xi[0] = context->xcolor[xindex+i11-1];
+   xi[0] = context->color.x[xindex+i11-1];
    for ( i=i11; i<i22; i++ )
       {
-      dx = (context->xcolor[xindex+i] - context->xcolor[xindex+i-1])/context->plot_parameters[iplot-1].ninterp;
+      dx = (context->color.x[xindex+i] - context->color.x[xindex+i-1])/context->plot_parameters[iplot-1].ninterp;
       for ( k=1; k<=context->plot_parameters[iplot-1].ninterp; k++ )
-         xi[context->plot_parameters[iplot-1].ninterp*(i-i11)+k] = context->xcolor[xindex+i-1] + k*dx;
+         xi[context->plot_parameters[iplot-1].ninterp*(i-i11)+k] = context->color.x[xindex+i-1] + k*dx;
       }
 
-   yi[0] = context->ycolor[yindex+j11-1];
+   yi[0] = context->color.y[yindex+j11-1];
    for ( j=j11; j<j22; j++ )
       {
-      dy = (context->ycolor[yindex+j] - context->ycolor[yindex+j-1])/context->plot_parameters[iplot-1].ninterp;
+      dy = (context->color.y[yindex+j] - context->color.y[yindex+j-1])/context->plot_parameters[iplot-1].ninterp;
       for ( k=0; k<context->plot_parameters[iplot-1].ninterp; k++ )
-         yi[context->plot_parameters[iplot-1].ninterp*(j-j11)+k] = context->ycolor[yindex+j-1] + k*dy;
+         yi[context->plot_parameters[iplot-1].ninterp*(j-j11)+k] = context->color.y[yindex+j-1] + k*dy;
       }
 
 
    /* Get interpolated values of z (bilinear interpolation) */
    for ( i=1; i<=nx_interp; i++ )
       for ( j=1; j<=ny_interp; j++ )
-         interp2(nx, ny, 1, &context->xcolor[xindex], &context->ycolor[yindex], &context->zcolor[zindex],
+         interp2(nx, ny, 1, &context->color.x[xindex], &context->color.y[yindex], &context->color.z[zindex],
                  &xi[i-1], &yi[j-1], &zi[ny_interp*(i-1)+(j-1)]);
 
 

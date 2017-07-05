@@ -567,7 +567,7 @@ ViewLabelCallback (struct gse_ctx *context, int inc)
 
 
    /* Initialize pointers */
-   context->zcontour_data = NULL;
+   context->contour.z_data = NULL;
    context->contour_label = NULL;
 
 
@@ -617,16 +617,16 @@ ViewLabelCallback (struct gse_ctx *context, int inc)
       xindex = xindex + nx;
       yindex = yindex + ny;
       zindex = zindex + nx*ny;
-      nx = context->nxcontour[i-1];
-      ny = context->nycontour[i-1];
+      nx = context->contour.nx[i-1];
+      ny = context->contour.ny[i-1];
       }
 
 
    /* Get data minimum and maximum values */
-   xdata_min = context->xcontour[xindex];
-   xdata_max = context->xcontour[xindex+nx-1];
-   ydata_min = context->ycontour[yindex];
-   ydata_max = context->ycontour[yindex+ny-1];
+   xdata_min = context->contour.x[xindex];
+   xdata_max = context->contour.x[xindex+nx-1];
+   ydata_min = context->contour.y[yindex];
+   ydata_max = context->contour.y[yindex+ny-1];
 
 
    /* Get mouse coordinates */
@@ -639,8 +639,8 @@ ViewLabelCallback (struct gse_ctx *context, int inc)
 
 
    /* Interpolate z-axis data */
-   interp2(nx, ny, 1, &context->xcontour[xindex], &context->ycontour[yindex], &context->zcontour[zindex], &x, &y, &z);
-   context->zcontour_data = &z;
+   interp2(nx, ny, 1, &context->contour.x[xindex], &context->contour.y[yindex], &context->contour.z[zindex], &x, &y, &z);
+   context->contour.z_data = &z;
 
 
    /* Get number of contour lines */
@@ -926,13 +926,13 @@ ViewCoordsDisplayCallback (struct gse_ctx *context, int inc )
             xindex = xindex + nx;
             yindex = yindex + ny;
             zindex = zindex + nx*ny;
-            nx = context->nxcolor[i-1];
-            ny = context->nycolor[i-1];
+            nx = context->color.nx[i-1];
+            ny = context->color.ny[i-1];
             }
-         if ( context->xcolor[xindex] <= x && x <= context->xcolor[xindex+nx-1] &&
-              context->ycolor[yindex] <= y && y <= context->ycolor[yindex+ny-1] )
+         if ( context->color.x[xindex] <= x && x <= context->color.x[xindex+nx-1] &&
+              context->color.y[yindex] <= y && y <= context->color.y[yindex+ny-1] )
             {
-            interp2(nx, ny, 1, &context->xcolor[xindex], &context->ycolor[yindex], &context->zcolor[zindex], &x, &y, &z);
+            interp2(nx, ny, 1, &context->color.x[xindex], &context->color.y[yindex], &context->color.z[zindex], &x, &y, &z);
             context->z_coords_data = &z;
             }
          else
@@ -954,13 +954,13 @@ ViewCoordsDisplayCallback (struct gse_ctx *context, int inc )
             xindex = xindex + nx;
             yindex = yindex + ny;
             zindex = zindex + nx*ny;
-            nx = context->nxcontour[i-1];
-            ny = context->nycontour[i-1];
+            nx = context->contour.nx[i-1];
+            ny = context->contour.ny[i-1];
             }
-         if ( context->xcontour[xindex] <= x && x <= context->xcontour[xindex+nx-1] &&
-              context->ycontour[yindex] <= y && y <= context->ycontour[yindex+ny-1] )
+         if ( context->contour.x[xindex] <= x && x <= context->contour.x[xindex+nx-1] &&
+              context->contour.y[yindex] <= y && y <= context->contour.y[yindex+ny-1] )
             {
-            interp2(nx, ny, 1, &context->xcontour[xindex], &context->ycontour[yindex], &context->zcontour[zindex], &x, &y, &z);
+            interp2(nx, ny, 1, &context->contour.x[xindex], &context->contour.y[yindex], &context->contour.z[zindex], &x, &y, &z);
             context->z_coords_data = &z;
             }
          else

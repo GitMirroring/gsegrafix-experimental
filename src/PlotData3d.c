@@ -80,8 +80,8 @@ void PlotData3d (struct gse_ctx *context)
          imesh++;
 
          /* Plot 3d mesh data */
-         nx = context->nxmesh[imesh-1];
-         ny = context->nymesh[imesh-1];
+         nx = context->mesh.nx[imesh-1];
+         ny = context->mesh.ny[imesh-1];
          MeshPlot3d(context, iplot, imesh, xindex_mesh, yindex_mesh, zindex_mesh, nx, ny);
 
          /* Increment indices */
@@ -96,8 +96,8 @@ void PlotData3d (struct gse_ctx *context)
          icontour++;
 
          /* Plot 3d contour data */
-         nx = context->nxcontour[icontour-1];
-         ny = context->nycontour[icontour-1];
+         nx = context->contour.nx[icontour-1];
+         ny = context->contour.ny[icontour-1];
          ContourPlot3d(context, iplot, icontour, xindex_contour, yindex_contour, zindex_contour, nx, ny);
 
          /* Increment indices */
@@ -113,8 +113,8 @@ void PlotData3d (struct gse_ctx *context)
          icolor++;
 
          /* Plot 3d color data */
-         nx = context->nxcolor[icolor-1];
-         ny = context->nycolor[icolor-1];
+         nx = context->color.nx[icolor-1];
+         ny = context->color.ny[icolor-1];
          ColorPlot3d(context, iplot, xindex_color, yindex_color, zindex_color, nx, ny);
 
          /* Increment indices */

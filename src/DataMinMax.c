@@ -121,28 +121,28 @@ void DataMinMax (struct gse_ctx *context)
          {
          icontour++;
 
-         nx = context->nxcontour[icontour-1];
-         ny = context->nycontour[icontour-1];
+         nx = context->contour.nx[icontour-1];
+         ny = context->contour.ny[icontour-1];
 
-         if ( context->xcontour[xindex_contour] < xmin )
-            xmin = context->xcontour[xindex_contour];
+         if ( context->contour.x[xindex_contour] < xmin )
+            xmin = context->contour.x[xindex_contour];
 
-         if ( context->xcontour[xindex_contour+nx-1] > xmax )
-            xmax = context->xcontour[xindex_contour+nx-1];
+         if ( context->contour.x[xindex_contour+nx-1] > xmax )
+            xmax = context->contour.x[xindex_contour+nx-1];
 
-         if ( context->ycontour[yindex_contour] < ymin )
-            ymin = context->ycontour[yindex_contour];
+         if ( context->contour.y[yindex_contour] < ymin )
+            ymin = context->contour.y[yindex_contour];
 
-         if ( context->ycontour[yindex_contour+ny-1] > ymax )
-            ymax = context->ycontour[yindex_contour+ny-1];
+         if ( context->contour.y[yindex_contour+ny-1] > ymax )
+            ymax = context->contour.y[yindex_contour+ny-1];
 
          for ( i=1; i<=nx; i++ )
             for ( j=1; j<=ny; j++ )
                {
-               if ( context->zcontour[zindex_contour+ny*(i-1)+j-1] < zmin )
-                  zmin = context->zcontour[zindex_contour+ny*(i-1)+j-1];
-               if ( context->zcontour[zindex_contour+ny*(i-1)+j-1] > zmax )
-                  zmax = context->zcontour[zindex_contour+ny*(i-1)+j-1];
+               if ( context->contour.z[zindex_contour+ny*(i-1)+j-1] < zmin )
+                  zmin = context->contour.z[zindex_contour+ny*(i-1)+j-1];
+               if ( context->contour.z[zindex_contour+ny*(i-1)+j-1] > zmax )
+                  zmax = context->contour.z[zindex_contour+ny*(i-1)+j-1];
                }
 
          xindex_contour = xindex_contour + nx;
@@ -154,28 +154,28 @@ void DataMinMax (struct gse_ctx *context)
          {
          icolor++;
 
-         nx = context->nxcolor[icolor-1];
-         ny = context->nycolor[icolor-1];
+         nx = context->color.nx[icolor-1];
+         ny = context->color.ny[icolor-1];
 
-         if ( context->xcolor[xindex_color] < xmin )
-            xmin = context->xcolor[xindex_color];
+         if ( context->color.x[xindex_color] < xmin )
+            xmin = context->color.x[xindex_color];
 
-         if ( context->xcolor[xindex_color+nx-1] > xmax )
-            xmax = context->xcolor[xindex_color+nx-1];
+         if ( context->color.x[xindex_color+nx-1] > xmax )
+            xmax = context->color.x[xindex_color+nx-1];
 
-         if ( context->ycolor[yindex_color] < ymin )
-            ymin = context->ycolor[yindex_color];
+         if ( context->color.y[yindex_color] < ymin )
+            ymin = context->color.y[yindex_color];
 
-         if ( context->ycolor[yindex_color+ny-1] > ymax )
-            ymax = context->ycolor[yindex_color+ny-1];
+         if ( context->color.y[yindex_color+ny-1] > ymax )
+            ymax = context->color.y[yindex_color+ny-1];
 
          for ( i=1; i<=nx; i++ )
             for ( j=1; j<=ny; j++ )
                {
-               if ( context->zcolor[zindex_color+ny*(i-1)+j-1] < zmin )
-                  zmin = context->zcolor[zindex_color+ny*(i-1)+j-1];
-               if ( context->zcolor[zindex_color+ny*(i-1)+j-1] > zmax )
-                  zmax = context->zcolor[zindex_color+ny*(i-1)+j-1];
+               if ( context->color.z[zindex_color+ny*(i-1)+j-1] < zmin )
+                  zmin = context->color.z[zindex_color+ny*(i-1)+j-1];
+               if ( context->color.z[zindex_color+ny*(i-1)+j-1] > zmax )
+                  zmax = context->color.z[zindex_color+ny*(i-1)+j-1];
                }
 
          xindex_color = xindex_color + nx;

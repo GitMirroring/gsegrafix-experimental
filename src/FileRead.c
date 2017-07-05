@@ -178,11 +178,11 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 
    /* Allocate memory for contour-plot data arrays */
    if ( icontour > 0 )
-      if ( (context->nxcontour = xmalloc(icontour*sizeof(int))) == NULL ||
-           (context->nycontour = xmalloc(icontour*sizeof(int))) == NULL ||
-           (context->xcontour = xmalloc(npts_total_xcontour*sizeof(double))) == NULL ||
-           (context->ycontour = xmalloc(npts_total_ycontour*sizeof(double))) == NULL ||
-           (context->zcontour = xmalloc(npts_total_zcontour*sizeof(double))) == NULL )
+      if ( (context->contour.nx = xmalloc(icontour*sizeof(int))) == NULL ||
+           (context->contour.ny = xmalloc(icontour*sizeof(int))) == NULL ||
+           (context->contour.x = xmalloc(npts_total_xcontour*sizeof(double))) == NULL ||
+           (context->contour.y = xmalloc(npts_total_ycontour*sizeof(double))) == NULL ||
+           (context->contour.z = xmalloc(npts_total_zcontour*sizeof(double))) == NULL )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[3]);
          longjmp (context->finish, 1);
@@ -191,11 +191,11 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 
    /* Allocate memory for color-plot data arrays */
    if ( icolor > 0 )
-      if ( (context->nxcolor = xmalloc(icolor*sizeof(int))) == NULL ||
-           (context->nycolor = xmalloc(icolor*sizeof(int))) == NULL ||
-           (context->xcolor = xmalloc(npts_total_xcolor*sizeof(double))) == NULL ||
-           (context->ycolor = xmalloc(npts_total_ycolor*sizeof(double))) == NULL ||
-           (context->zcolor = xmalloc(npts_total_zcolor*sizeof(double))) == NULL )
+      if ( (context->color.nx = xmalloc(icolor*sizeof(int))) == NULL ||
+           (context->color.ny = xmalloc(icolor*sizeof(int))) == NULL ||
+           (context->color.x = xmalloc(npts_total_xcolor*sizeof(double))) == NULL ||
+           (context->color.y = xmalloc(npts_total_ycolor*sizeof(double))) == NULL ||
+           (context->color.z = xmalloc(npts_total_zcolor*sizeof(double))) == NULL )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[3]);
          longjmp (context->finish, 1);
@@ -301,23 +301,23 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
          else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 )
             {
             icontour++;
-            if ( fscanf(fptr, "%d %d", &context->nxcontour[icontour-1], &context->nycontour[icontour-1]) != 2 )
+            if ( fscanf(fptr, "%d %d", &context->contour.nx[icontour-1], &context->contour.ny[icontour-1]) != 2 )
                {
                g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                longjmp (context->finish, 1);
                }
-            nx = context->nxcontour[icontour-1];
-            ny = context->nycontour[icontour-1];
+            nx = context->contour.nx[icontour-1];
+            ny = context->contour.ny[icontour-1];
 
             for ( i=1; i<=nx; i++ )
-               if ( fscanf(fptr, "%lf", &context->xcontour[xindex_contour+i-1]) != 1 )
+               if ( fscanf(fptr, "%lf", &context->contour.x[xindex_contour+i-1]) != 1 )
                   {
                   g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                   longjmp (context->finish, 1);
                   }
 
             for ( j=1; j<=ny; j++ )
-               if ( fscanf(fptr, "%lf", &context->ycontour[yindex_contour+j-1]) != 1 )
+               if ( fscanf(fptr, "%lf", &context->contour.y[yindex_contour+j-1]) != 1 )
                   {
                   g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                   longjmp (context->finish, 1);
@@ -325,7 +325,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 
             for ( i=1; i<=nx; i++ )
                for ( j=1; j<=ny; j++ )
-                  if ( fscanf(fptr, "%lf", &context->zcontour[zindex_contour+ny*(i-1)+j-1]) != 1 )
+                  if ( fscanf(fptr, "%lf", &context->contour.z[zindex_contour+ny*(i-1)+j-1]) != 1 )
                      {
                      g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                      longjmp (context->finish, 1);
@@ -339,23 +339,23 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
          else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10)  == 0 )
             {
             icolor++;
-            if ( fscanf(fptr, "%d %d", &context->nxcolor[icolor-1], &context->nycolor[icolor-1]) != 2 )
+            if ( fscanf(fptr, "%d %d", &context->color.nx[icolor-1], &context->color.ny[icolor-1]) != 2 )
                {
                g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
                longjmp (context->finish, 1);
                }
-            nx = context->nxcolor[icolor-1];
-            ny = context->nycolor[icolor-1];
+            nx = context->color.nx[icolor-1];
+            ny = context->color.ny[icolor-1];
 
             for ( i=1; i<=nx; i++ )
-               if ( fscanf(fptr, "%lf", &context->xcolor[xindex_color+i-1]) != 1 )
+               if ( fscanf(fptr, "%lf", &context->color.x[xindex_color+i-1]) != 1 )
                   {
                   g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
                   longjmp (context->finish, 1);
                   }
 
             for ( j=1; j<=ny; j++ )
-               if ( fscanf(fptr, "%lf", &context->ycolor[yindex_color+j-1]) != 1 )
+               if ( fscanf(fptr, "%lf", &context->color.y[yindex_color+j-1]) != 1 )
                   {
                   g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
                   longjmp (context->finish, 1);
@@ -363,7 +363,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 
             for ( i=1; i<=nx; i++ )
                for ( j=1; j<=ny; j++ )
-                  if ( fscanf(fptr, "%lf", &context->zcolor[zindex_color+ny*(i-1)+j-1]) != 1 )
+                  if ( fscanf(fptr, "%lf", &context->color.z[zindex_color+ny*(i-1)+j-1]) != 1 )
                      {
                      g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
                      longjmp (context->finish, 1);

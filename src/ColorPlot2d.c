@@ -201,36 +201,36 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
    dy1 = 0.0;
    dy2 = 0.0;
 
-   if ( xmin >= context->xcolor[xindex] )
+   if ( xmin >= context->color.x[xindex] )
       x1 = xmin;
    else
       {
-      x1 = context->xcolor[xindex];
-      dx1 = context->xcolor[xindex] - xmin;
+      x1 = context->color.x[xindex];
+      dx1 = context->color.x[xindex] - xmin;
       }
 
-   if ( xmax <= context->xcolor[xindex+nx-1] )
+   if ( xmax <= context->color.x[xindex+nx-1] )
       x2 = xmax;
    else
       {
-      x2 = context->xcolor[xindex+nx-1];
-      dx2 = xmax - context->xcolor[xindex+nx-1];
+      x2 = context->color.x[xindex+nx-1];
+      dx2 = xmax - context->color.x[xindex+nx-1];
       }
 
-   if ( ymin >= context->ycolor[yindex] )
+   if ( ymin >= context->color.y[yindex] )
       y1 = ymin;
    else
       {
-      y1 = context->ycolor[yindex];
-      dy1 = context->ycolor[yindex] - ymin;
+      y1 = context->color.y[yindex];
+      dy1 = context->color.y[yindex] - ymin;
       }
 
-   if ( ymax <= context->ycolor[yindex+ny-1] )
+   if ( ymax <= context->color.y[yindex+ny-1] )
       y2 = ymax;
    else
       {
-      y2 = context->ycolor[yindex+ny-1];
-      dy2 = ymax - context->ycolor[yindex+ny-1];
+      y2 = context->color.y[yindex+ny-1];
+      dy2 = ymax - context->color.y[yindex+ny-1];
       }
 
    width  = roundint(x2_box - x1_box - (dx1 + dx2)*xscale);
@@ -256,7 +256,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
    if ( context->plot_parameters[iplot-1].styleflags == 8 )
       for ( i=1; i<=width; i++ )
          for ( j=1; j<=height; j++ )
-            interp2(nx, ny, 1, &context->xcolor[xindex], &context->ycolor[yindex], &context->zcolor[zindex],
+            interp2(nx, ny, 1, &context->color.x[xindex], &context->color.y[yindex], &context->color.z[zindex],
                     &xi[i-1], &yi[j-1], &zi[height*(i-1)+(j-1)]);
 
 
@@ -264,33 +264,33 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
    else if ( context->plot_parameters[iplot-1].styleflags == 9 )
       for ( i=1; i<=width; i++ )
          {
-         if ( xi[i-1] <= context->xcolor[xindex] )
+         if ( xi[i-1] <= context->color.x[xindex] )
             i1 = 0;
-         else if ( xi[i-1] >= context->xcolor[xindex+nx-1] )
+         else if ( xi[i-1] >= context->color.x[xindex+nx-1] )
             i1 = nx - 2;
          else
-            i1 = find_indices(0, nx-1, &context->xcolor[xindex], xi[i-1]);
+            i1 = find_indices(0, nx-1, &context->color.x[xindex], xi[i-1]);
 
          for ( j=1; j<=height; j++ )
             {
-            if ( yi[j-1] <= context->ycolor[yindex] )
+            if ( yi[j-1] <= context->color.y[yindex] )
                j1 = 0;
-            else if ( yi[j-1] >= context->ycolor[yindex+ny-1] )
+            else if ( yi[j-1] >= context->color.y[yindex+ny-1] )
                j1 = ny - 2;
             else
-               j1 = find_indices(0, ny-1, &context->ycolor[yindex], yi[j-1]);
+               j1 = find_indices(0, ny-1, &context->color.y[yindex], yi[j-1]);
 
-            if ( fabs(xi[i-1] - context->xcolor[xindex+i1]) < fabs(xi[i-1] - context->xcolor[xindex+i1+1]) )
+            if ( fabs(xi[i-1] - context->color.x[xindex+i1]) < fabs(xi[i-1] - context->color.x[xindex+i1+1]) )
                in = i1;
             else
                in = i1 + 1;
 
-            if ( fabs(yi[j-1] - context->ycolor[yindex+j1]) < fabs(yi[j-1] - context->ycolor[yindex+j1+1]) )
+            if ( fabs(yi[j-1] - context->color.y[yindex+j1]) < fabs(yi[j-1] - context->color.y[yindex+j1+1]) )
                jn = j1;
             else
                jn = j1 + 1;
 
-            zi[height*(i-1)+(j-1)] = context->zcolor[zindex+ny*in+jn];
+            zi[height*(i-1)+(j-1)] = context->color.z[zindex+ny*in+jn];
             }
          }
 

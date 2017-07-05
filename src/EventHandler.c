@@ -291,9 +291,9 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
             /* Write values to plot window */
             ViewLabelCallback(context, 0);
             memset(string, 0, sizeof(string));
-            if ( context->zcontour_data != NULL )
+            if ( context->contour.z_data != NULL )
                snprintf(string, sizeof(string), "contour plot %d\nz = %g",
-                        context->icontour_plots, *context->zcontour_data);
+                        context->icontour_plots, *context->contour.z_data);
             else
                snprintf(string, sizeof(string), "contour plot %d",
                         context->icontour_plots);

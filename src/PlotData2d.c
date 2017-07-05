@@ -245,8 +245,8 @@ void PlotData2d (struct gse_ctx *context)
       else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 )
          {
          icontour++;
-         nxcontourplot = context->nxcontour[icontour-1];
-         nycontourplot = context->nycontour[icontour-1];
+         nxcontourplot = context->contour.nx[icontour-1];
+         nycontourplot = context->contour.ny[icontour-1];
          ContourPlot2d(context, iplot, icontour, xindex_contour, yindex_contour, zindex_contour, nxcontourplot, nycontourplot);
          xindex_contour = xindex_contour + nxcontourplot;
          yindex_contour = yindex_contour + nycontourplot;
@@ -257,8 +257,8 @@ void PlotData2d (struct gse_ctx *context)
       else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10)  == 0 )
          {
          icolor++;
-         nxcolorplot = context->nxcolor[icolor-1];
-         nycolorplot = context->nycolor[icolor-1];
+         nxcolorplot = context->color.nx[icolor-1];
+         nycolorplot = context->color.ny[icolor-1];
          ColorPlot2d(context, iplot, icolor, xindex_color, yindex_color, zindex_color, nxcolorplot, nycolorplot);
          xindex_color = xindex_color + nxcolorplot;
          yindex_color = yindex_color + nycolorplot;
