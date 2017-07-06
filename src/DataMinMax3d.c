@@ -34,7 +34,7 @@ void DataMinMax3d (struct gse_ctx *context)
    {
    /* Declare variables */
    int i, j, iplot, nplots,
-       npts, nx, ny, index, ipoints,
+       nx, ny, index, 
        imesh, xindex_mesh, yindex_mesh, zindex_mesh,
        icontour, xindex_contour, yindex_contour, zindex_contour,
        icolor, xindex_color, yindex_color, zindex_color,
@@ -65,7 +65,6 @@ void DataMinMax3d (struct gse_ctx *context)
    xindex_color = 0;
    yindex_color = 0;
    zindex_color = 0;
-   ipoints = 0;
    imesh = 0;
    icontour = 0;
    icolor = 0;
@@ -75,9 +74,7 @@ void DataMinMax3d (struct gse_ctx *context)
 
       if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
          {
-         ipoints++;
-         npts = context->plot_parameters[ipoints-1].ndata;
-         for ( i=1; i<=npts; i++ )
+         for ( i=1; i<=the_plot->ndata; i++ )
             {
             if ( context->data[index+i-1].x < xmin )
                xmin = context->data[index+i-1].x;
@@ -98,7 +95,7 @@ void DataMinMax3d (struct gse_ctx *context)
                zmax = context->data[index+i-1].z;
             }
 
-         index = index + context->plot_parameters[ipoints-1].ndata;
+         index = index + the_plot->ndata;
          }
 
       else if ( strncmp (the_plot->plot_types, "mesh", 10) == 0 )
