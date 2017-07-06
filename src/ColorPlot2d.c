@@ -160,7 +160,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
 						      y1_bar - (context->ticklabels.zvalues[i-1] - zmin)*zscale,
 						      GTK_ANCHOR_WEST,
 						      context->canvas_fg_color,
-						      context->font_tick_labels,
+						      context->font_tick_labels, 0,
 						      &x1, &y1, &x2, &y2);
 
 		  

@@ -258,7 +258,7 @@ void PolarPlot (struct gse_ctx *context)
 
 	 gse_cairo_render_text_with_extents (context->cr, string, x, y, anchor,
 					     context->canvas_fg_color,
-					     context->font_tick_labels,
+					     context->font_tick_labels, 0,
 					     &x1, &y1, &x2, &y2);
 
          if ( i == 1 )
@@ -503,7 +503,7 @@ void PolarPlot (struct gse_ctx *context)
             snprintf(string, sizeof(string), "%g", context->ticklabels.yvalues[i-1]);
 
 	 gse_cairo_render_text_with_extents (context->cr, string, x - 10.0, y, GTK_ANCHOR_EAST,
-				context->canvas_fg_color, context->font_tick_labels,
+					     context->canvas_fg_color, context->font_tick_labels, 0,
 				&xtext1, &ytext1, &xtext2, &ytext2);
 
          fill_color = context->canvas_bg_color - 0xFF + 0xC0;

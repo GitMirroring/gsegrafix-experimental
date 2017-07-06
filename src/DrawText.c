@@ -245,7 +245,7 @@ DrawText (struct gse_ctx *context)
 
 	    gse_cairo_render_text_with_extents (context->cr, text_str, xanchor, yanchor,
 				   text_anchor, context->canvas_fg_color,
-						context->font_text,
+						context->font_text, 0,
 						&x1, &y1, &x2, &y2);
 
             /* Draw text background rectangles */

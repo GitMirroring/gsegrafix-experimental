@@ -74,7 +74,7 @@ double DrawTickLabels (struct gse_ctx *context, char *axis_type,
 					     ytick + yoffset,
 					     anchor,
 					     context->canvas_fg_color,
-					     context->font_tick_labels,
+					     context->font_tick_labels, 0,
 					     &x1, &y1, &x2, &y2);
 	 
          if (x2 - x1 > width_tick_labels)
@@ -116,7 +116,7 @@ double DrawTickLabels (struct gse_ctx *context, char *axis_type,
 					     ytick + yoffset,
 					     anchor,
 					     context->canvas_fg_color,
-					     context->font_tick_labels,
+					     context->font_tick_labels, 0,
 					     &x1, &y1, &x2, &y2);
 					     
 	 

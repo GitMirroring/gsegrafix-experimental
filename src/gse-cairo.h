@@ -31,6 +31,7 @@ void gse_cairo_render_text_with_extents (cairo_t *cr, const char *text, int x, i
 					 GtkAnchorType anchor,
 					 guint32 color,
 					 const PangoFontDescription *font_desc,
+					 gdouble angle,
 					 double *x1, double *y1, double *x2, double *y2);
 
 void gse_cairo_render_text (cairo_t *cr, const char *text, int x, int y,

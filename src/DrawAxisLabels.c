@@ -84,14 +84,12 @@ void DrawAxisLabels (struct gse_ctx *context)
       y = (y1_box + y2_box)/2.0;
 
 
-      cairo_save (context->cr);
-      cairo_translate (context->cr, x, y);
-      cairo_rotate (context->cr, -M_PI / 2.0);
-      gse_cairo_render_text (context->cr, context->ylabel, 0, 0,
+      gse_cairo_render_text_with_extents (context->cr, context->ylabel, x, y,
 			     GTK_ANCHOR_WEST,
 			     context->canvas_fg_color,
-			     context->font_axis_labels);
-      cairo_restore (context->cr);
+			     context->font_axis_labels,
+					  -M_PI / 2.0, 0,0,0,0
+			     );
       }
 
 
