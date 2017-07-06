@@ -64,8 +64,8 @@ void PolarPlot (struct gse_ctx *context)
 
 
    /* Specify plot-circle location and radius */
-   window_width  = context->window_data.width;
-   window_height = context->window_data.height;
+   window_width  = context->window_width;
+   window_height = context->window_height;
    xorigin = 0.375*window_width;
    yorigin = 0.500*window_height;
    if ( window_width >= window_height )

@@ -45,9 +45,9 @@ void DrawDateTime (struct gse_ctx *context)
 
    /* Specify window minimum and maximum values */
    x1 = 0;
-   x2 = context->window_data.width;
+   x2 = context->window_width;
    y1 = 0;
-   y2 = context->window_data.height;
+   y2 = context->window_height;
 
 
    /* Define anchor and text position */

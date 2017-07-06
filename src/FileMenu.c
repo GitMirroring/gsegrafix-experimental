@@ -274,8 +274,8 @@ PrintCalculate ( GnomePrintJob *job, GnomePrintContext *context, GdkPixbuf *pixb
 
 
    /* Get image size */
-   width_image  = (double) a_context->window_data.width;
-   height_image = (double) a_context->window_data.height - (double) gse_user_interface.height_menu_bar;
+   width_image  = (double) a_context->window_width;
+   height_image = (double) a_context->window_height - (double) gse_user_interface.height_menu_bar;
    ratio_image = height_image/width_image;
 
 

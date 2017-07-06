@@ -527,7 +527,7 @@ background_legend (struct gse_ctx *context, char *legend_str, double height_line
 
 
    /* Get lengths of text lines and draw text background */
-   x = context->window_data.width/2.0;
+   x = context->window_width/2.0;
    y = 10.0;
    i = 0;
    i1 = 0;

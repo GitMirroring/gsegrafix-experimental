@@ -40,8 +40,8 @@ on_configure (GtkWidget *w, GdkEventConfigure *e, gpointer ud)
 {
   struct gse_ctx *context = ud;
 
-  context->window_data.width = e->width;
-  context->window_data.height = e->height;
+  context->window_width = e->width;
+  context->window_height = e->height;
   
   return TRUE;
 }

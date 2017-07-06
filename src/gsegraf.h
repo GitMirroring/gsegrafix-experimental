@@ -56,13 +56,6 @@ typedef enum
   GSE_ANCHOR_EAST,
 } GseAnchorType;
 
-/* Define structures */
-typedef struct
-   {
-     int width, height;
-} window_data_type;
-
-
 typedef struct
    {
    double xmin, xmax, ymin, ymax;
@@ -151,7 +144,6 @@ struct plot_parameters
   char stemflags[4];
   char plot_types[10];
 
-
   int    *nlinebreak;
   int nlinebreaks;
 
@@ -165,9 +157,11 @@ struct gse_ctx
   jmp_buf finish;
 
   cairo_t *cr;
+
+  int window_height;
+  int window_width;
   
   /* Declare structure pointers */
-  window_data_type   window_data;
   plot_param_type    plot_param;
   plot_box_data_type plot_box_data;
   ticklabels_type    ticklabels;

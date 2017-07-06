@@ -69,12 +69,12 @@ DrawBackgroundImage (struct gse_ctx *context)
 
    else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
       {
-      xcenter = 0.375*context->window_data.width;
-      ycenter = 0.500*context->window_data.height;
-      if ( context->window_data.width >= context->window_data.height )
-         radius  = 0.375*context->window_data.height;
+      xcenter = 0.375*context->window_width;
+      ycenter = 0.500*context->window_height;
+      if ( context->window_width >= context->window_height )
+         radius  = 0.375*context->window_height;
       else
-         radius  = 0.375*context->window_data.width;
+         radius  = 0.375*context->window_width;
       width_plot = roundint(2.0*radius);
       height_plot = width_plot;
       ratio_plot = 1.0;

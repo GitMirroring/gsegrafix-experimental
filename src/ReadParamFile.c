@@ -990,7 +990,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 
       else if ( strncmp(context->line, "window_size", 11) == 0 )
          {
-         if ( sscanf(&context->line[11], "%d %d", &context->window_data.width, &context->window_data.height ) != 2 )
+         if ( sscanf(&context->line[11], "%d %d", &context->window_width, &context->window_height ) != 2 )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[12]);
             longjmp (context->finish, 1);

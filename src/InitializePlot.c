@@ -99,8 +99,8 @@ void InitializePlot (struct gse_ctx *context)
 
 
    /* Calculate tick-mark and dashed-line variables */
-   window_width  = context->window_data.width;
-   window_height = context->window_data.height;
+   window_width  = context->window_width;
+   window_height = context->window_height;
    if ( window_width >= window_height )
       max_dimension = window_width;
    else
@@ -178,18 +178,18 @@ PlotBox (struct gse_ctx *context)
    /* Plot types: points, contour, and histogram */
    if ( flag == 0 )
       {
-      context->plot_box_data.xmin = 0.15625*context->window_data.width;
-      context->plot_box_data.xmax = 0.90625*context->window_data.width;
-      context->plot_box_data.ymin = 0.09375*context->window_data.height;
-      context->plot_box_data.ymax = 0.84375*context->window_data.height;
+      context->plot_box_data.xmin = 0.15625*context->window_width;
+      context->plot_box_data.xmax = 0.90625*context->window_width;
+      context->plot_box_data.ymin = 0.09375*context->window_height;
+      context->plot_box_data.ymax = 0.84375*context->window_height;
       }
 
    /* Plot types: points, contour, histogram, and color */
    else if ( flag == 1 )
       {
-      context->plot_box_data.xmin = 0.18750*context->window_data.width;
-      context->plot_box_data.xmax = 0.75000*context->window_data.width;
-      context->plot_box_data.ymin = 0.09375*context->window_data.height;
-      context->plot_box_data.ymax = 0.84375*context->window_data.height;
+      context->plot_box_data.xmin = 0.18750*context->window_width;
+      context->plot_box_data.xmax = 0.75000*context->window_width;
+      context->plot_box_data.ymin = 0.09375*context->window_height;
+      context->plot_box_data.ymax = 0.84375*context->window_height;
       }
    }

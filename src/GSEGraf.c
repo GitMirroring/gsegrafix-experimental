@@ -131,8 +131,8 @@ int main ( int argc, char *argv[] )
    window = g_object_new(GNOME_TYPE_APP,
                          "title", window_title,
                          "app-id", app_id,
-                         "default-width", context->window_data.width,
-                         "default-height", context->window_data.height,
+                         "default-width", context->window_width,
+                         "default-height", context->window_height,
                          NULL);
 
 
