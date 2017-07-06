@@ -279,7 +279,7 @@ DrawLineSegments3d (struct gse_ctx *context,
 		    double xscale, double yscale, double zscale, int linechar )
    {
    /* Declare variables */
-   int idraw, iseg, nseg, npts_seg, iseg1;
+   int idraw, iseg, npts_seg, iseg1;
    char linetype[7];
 
 
