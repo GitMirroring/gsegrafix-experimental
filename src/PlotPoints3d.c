@@ -300,20 +300,20 @@ DrawLineSegments3d (struct gse_ctx *context,
    const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
    int nseg = the_plot->nlinebreaks;
    for (iseg=1; iseg<=nseg; iseg++ )
-      {
-      if ( index < the_plot->nlinebreak[iseg-1] &&
-	   the_plot->nlinebreak[iseg-1] < index + npts )
+     {
+       int nlb = the_plot->nlinebreak[iseg-1];
+       if ( index < nlb && nlb < index + npts )
          {
-         idraw++;
-         npts_seg = the_plot->nlinebreak[iseg-1] - iseg1;
-         DrawLines3d(context, npts_seg,
-		     &context->data[iseg1],
-		     origin, Ryz,
-                     xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
-                     the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
-         iseg1 = the_plot->nlinebreak[iseg-1];
+	   idraw++;
+	   npts_seg = nlb - iseg1;
+	   DrawLines3d(context, npts_seg,
+		       &context->data[iseg1],
+		       origin, Ryz,
+		       xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
+		       the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
+	   iseg1 = nlb;
          }
-      }
+     }
 
 
    /* Draw last line segment */
