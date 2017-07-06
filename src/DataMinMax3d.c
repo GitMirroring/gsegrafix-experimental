@@ -71,12 +71,11 @@ void DataMinMax3d (struct gse_ctx *context)
    icolor = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-		   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
       if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
          {
          ipoints++;
-	 g_assert (ipoints == iplot);
          npts = context->plot_parameters[ipoints-1].ndata;
          for ( i=1; i<=npts; i++ )
             {
