@@ -51,6 +51,8 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
    GnomeCanvasItem *line, *text;
    GnomeCanvasPoints *points;
 
+   	   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+
 
    /* Get plot box minimum and maximum values */
    x1_box = context->plot_box_data.xmin;
@@ -96,7 +98,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
 
 
    /* Contour plot with variable-color contour lines */
-   if ( context->plot_parameters[iplot-1].styleflags == 7 )
+   if ( the_plot->styleflags == 7 )
       {
       /* Calculate contour-line colors */
       color0 = xmalloc(nc*sizeof(guint32));
@@ -300,10 +302,10 @@ I think this section is a mistake. A 2D contour plot cannot have a Z label!
 
 
    /* Contour plot with variable-color contour lines */
-   if ( context->plot_parameters[iplot-1].styleflags == 7 )
+   if ( the_plot->styleflags == 7 )
       {
       /* Draw contour lines */
-      linewidth = context->plot_parameters[iplot-1].stylesizes;
+      linewidth = the_plot->stylesizes;
       dr0 = (linewidth + 1.0)/2.0;
       for ( i=2; i<width; i++ )
          for ( j=height-1; j>1; j-- )
@@ -330,10 +332,10 @@ I think this section is a mistake. A 2D contour plot cannot have a Z label!
       }
 
    /* Contour plot with constant-color contour lines */
-   else if ( context->plot_parameters[iplot-1].styleflags == 1 || context->plot_parameters[iplot-1].styleflags == 3 )
+   else if ( the_plot->styleflags == 1 || the_plot->styleflags == 3 )
       {
       /* Draw contour lines */
-      linewidth = context->plot_parameters[iplot-1].stylesizes;
+      linewidth = the_plot->stylesizes;
       dr0 = (linewidth + 1.0)/2.0;
       for ( i=2; i<width; i++ )
          for ( j=height-1; j>1; j-- )
@@ -347,12 +349,12 @@ I think this section is a mistake. A 2D contour plot cannot have a Z label!
                dr = dz/grad;
                if ( dr <= dr0 - 1.0 )
                   {
-                  color = context->plot_parameters[iplot-1].stylecolor1;                           /* alpha = 0xFF */
+                  color = the_plot->stylecolor1;                           /* alpha = 0xFF */
                   put_pixel(pixbuf_contour, i-1, height-j, color);
                   }
                else if ( dr <= dr0 )
                   {
-                  color = context->plot_parameters[iplot-1].stylecolor1 - (1.0 - dr0 + dr)*0xFF;   /* alpha = (dr0 - dr)*0xFF */
+                  color = the_plot->stylecolor1 - (1.0 - dr0 + dr)*0xFF;   /* alpha = (dr0 - dr)*0xFF */
                   put_pixel(pixbuf_contour, i-1, height-j, color);
                   }
                }

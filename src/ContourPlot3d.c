@@ -99,34 +99,36 @@ void ContourPlot3d (struct gse_ctx *context, int iplot, int icontour, int xindex
       }
 
 
+   	   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+
    /* Get fill colors */
-   if ( context->plot_parameters[iplot-1].styleflags == 2 )
+   if ( the_plot->styleflags == 2 )
       {
-      if ( (pchar = strchr(color_string, context->plot_parameters[iplot-1].stylechar1)) != NULL )   /* get pointer to color character 1 */
+      if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )   /* get pointer to color character 1 */
          index = pchar - &color_string[0];                                 /* get index to color character 1   */
       fill_color[0] = context->color_rgba[index];
-      if ( (pchar = strchr(color_string, context->plot_parameters[iplot-1].stylechar2)) != NULL )   /* get pointer to color character 2 */
+      if ( (pchar = strchr(color_string, the_plot->stylechar2)) != NULL )   /* get pointer to color character 2 */
          index = pchar - &color_string[0];                                 /* get index to color character 2   */
       fill_color[1] = context->color_rgba[index];
       }
-   else if ( context->plot_parameters[iplot-1].styleflags == 4 )
+   else if ( the_plot->styleflags == 4 )
       {
-      if ( (pchar = strchr(color_string, context->plot_parameters[iplot-1].stylechar1)) != NULL )   /* get pointer to color character 1 */
+      if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )   /* get pointer to color character 1 */
          index = pchar - &color_string[0];                                 /* get index to color character 1   */
       fill_color[0] = context->color_rgba[index];
-      fill_color[1] = context->plot_parameters[iplot-1].stylecolor2;
+      fill_color[1] = the_plot->stylecolor2;
       }
-   else if ( context->plot_parameters[iplot-1].styleflags == 5 )
+   else if ( the_plot->styleflags == 5 )
       {
-      fill_color[0] = context->plot_parameters[iplot-1].stylecolor1;
-      if ( (pchar = strchr(color_string, context->plot_parameters[iplot-1].stylechar2)) != NULL )   /* get pointer to color character 2 */
+      fill_color[0] = the_plot->stylecolor1;
+      if ( (pchar = strchr(color_string, the_plot->stylechar2)) != NULL )   /* get pointer to color character 2 */
          index = pchar - &color_string[0];                                 /* get index to color character 2   */
       fill_color[1] = context->color_rgba[index];
       }
-   else if ( context->plot_parameters[iplot-1].styleflags == 6 )
+   else if ( the_plot->styleflags == 6 )
       {
-      fill_color[0] = context->plot_parameters[iplot-1].stylecolor1;
-      fill_color[1] = context->plot_parameters[iplot-1].stylecolor2;
+      fill_color[0] = the_plot->stylecolor1;
+      fill_color[1] = the_plot->stylecolor2;
       }
 
 

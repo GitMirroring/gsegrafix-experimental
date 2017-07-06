@@ -47,6 +47,9 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int xindex, int yindex, in
    GdkPixbuf *pixbuf_color;
    GnomeCanvasItem *pixbuf_item;
 
+   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+	   
+
    /* Get plot box minimum and maximum values */
    x1_box = context->plot_box_data.xmin;
    x2_box = context->plot_box_data.xmax;
@@ -141,9 +144,9 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int xindex, int yindex, in
 
    /* Get interpolated values of x and y */
    nxdata = i22 - i11 + 1;
-   nx_interp = context->plot_parameters[iplot-1].ninterp*(nxdata - 1) + 1;
+   nx_interp = the_plot->ninterp*(nxdata - 1) + 1;
    nydata = j22 - j11 + 1;
-   ny_interp = context->plot_parameters[iplot-1].ninterp*(nydata - 1) + 1;
+   ny_interp = the_plot->ninterp*(nydata - 1) + 1;
    xi = xmalloc(nx_interp*sizeof(double));
    yi = xmalloc(ny_interp*sizeof(double));
    zi = xmalloc(nx_interp*ny_interp*sizeof(double));
@@ -151,17 +154,17 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int xindex, int yindex, in
    xi[0] = context->color.x[xindex+i11-1];
    for ( i=i11; i<i22; i++ )
       {
-      dx = (context->color.x[xindex+i] - context->color.x[xindex+i-1])/context->plot_parameters[iplot-1].ninterp;
-      for ( k=1; k<=context->plot_parameters[iplot-1].ninterp; k++ )
-         xi[context->plot_parameters[iplot-1].ninterp*(i-i11)+k] = context->color.x[xindex+i-1] + k*dx;
+      dx = (context->color.x[xindex+i] - context->color.x[xindex+i-1])/the_plot->ninterp;
+      for ( k=1; k<=the_plot->ninterp; k++ )
+         xi[the_plot->ninterp*(i-i11)+k] = context->color.x[xindex+i-1] + k*dx;
       }
 
    yi[0] = context->color.y[yindex+j11-1];
    for ( j=j11; j<j22; j++ )
       {
-      dy = (context->color.y[yindex+j] - context->color.y[yindex+j-1])/context->plot_parameters[iplot-1].ninterp;
-      for ( k=0; k<context->plot_parameters[iplot-1].ninterp; k++ )
-         yi[context->plot_parameters[iplot-1].ninterp*(j-j11)+k] = context->color.y[yindex+j-1] + k*dy;
+      dy = (context->color.y[yindex+j] - context->color.y[yindex+j-1])/the_plot->ninterp;
+      for ( k=0; k<the_plot->ninterp; k++ )
+         yi[the_plot->ninterp*(j-j11)+k] = context->color.y[yindex+j-1] + k*dy;
       }
 
 
@@ -202,7 +205,7 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int xindex, int yindex, in
             index_zi = ny_interp*(i-1)+(j-1);
             fraction = (zi[index_zi] - zmin)*zscale2;
             if ( 0.0 <= fraction && fraction <= 1.0  )
-	      colors[index_colors] = interp_color_1(context, fraction) - 0xFF + context->plot_parameters[iplot-1].alphacolor;
+	      colors[index_colors] = interp_color_1(context, fraction) - 0xFF + the_plot->alphacolor;
             }
 
    else if ( quadrant == 2 || quadrant == 3 )
@@ -225,7 +228,7 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int xindex, int yindex, in
             index_zi = ny_interp*(i-1)+(j-1);
             fraction = (zi[index_zi] - zmin)*zscale2;
             if ( 0.0 <= fraction && fraction <= 1.0  )
-	      colors[index_colors] = interp_color_1(context, fraction) - 0xFF + context->plot_parameters[iplot-1].alphacolor;
+	      colors[index_colors] = interp_color_1(context, fraction) - 0xFF + the_plot->alphacolor;
             }
 
 

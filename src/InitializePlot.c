@@ -165,10 +165,14 @@ PlotBox (struct gse_ctx *context)
    flag = 0;
    if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
       for ( iplot=1; iplot<=nplots; iplot++ )
-         if ( strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10) == 0 ||
-              (strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 &&
-               context->plot_parameters[iplot-1].styleflags == 7) )
+	{
+	   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+
+         if ( strncmp (the_plot->plot_types, "color", 10) == 0 ||
+              (strncmp (the_plot->plot_types, "contour", 10) == 0 &&
+               the_plot->styleflags == 7) )
             flag = 1;
+	}
 
 
    /* Plot types: points, contour, and histogram */

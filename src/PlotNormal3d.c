@@ -40,6 +40,9 @@ void PlotNormal3d (struct gse_ctx *context, int iplot, int imesh,
                     double *origin, double *Ryz, guint32 *fill_color,
                     double *xpoints, double *ypoints, double *zpoints )
    {
+     	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+
+
    /* Declare variables */
    int i, j, ifill;
    guint32 color_polygon;
@@ -78,11 +81,11 @@ void PlotNormal3d (struct gse_ctx *context, int iplot, int imesh,
 
 
    /* Draw polygon */
-   if ( strncmp (context->plot_parameters[iplot-1].plot_types, "mesh", 10) == 0 )
+   if ( strncmp (the_plot->plot_types, "mesh", 10) == 0 )
       {
 	g_assert (imesh == iplot); // I think this is always true
 
-      if ( context->plot_parameters[iplot-1].styleflags == 7 )
+      if ( the_plot->styleflags == 7 )
          {
          zmin_polygon = zmax;
          zmax_polygon = zmin;
@@ -100,7 +103,7 @@ void PlotNormal3d (struct gse_ctx *context, int iplot, int imesh,
 	   color_polygon = interp_color_1(context, fraction);
          else
 	   color_polygon = interp_color_2(context, fraction);
-         color_polygon = color_polygon - 0xFF + context->plot_parameters[iplot-1].alphacolor;
+         color_polygon = color_polygon - 0xFF + the_plot->alphacolor;
 	 gse_cairo_render_polygon (context->cr, points_polygon, 4,
 				   1,
 				   color_polygon,
@@ -119,7 +122,7 @@ void PlotNormal3d (struct gse_ctx *context, int iplot, int imesh,
          }
       }
 
-   else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 )
+   else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
       {
       if ( cross_prod >= 0.0 )
          ifill = 0;

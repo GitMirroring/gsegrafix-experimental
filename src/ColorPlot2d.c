@@ -51,6 +51,9 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
    GdkPixbuf *pixbuf_colorbar, *pixbuf_color;
    GnomeCanvasPoints *points;
 
+   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+
+
    /* Get plot box minimum and maximum values */
    x1_box = context->plot_box_data.xmin;
    x2_box = context->plot_box_data.xmax;
@@ -253,7 +256,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
 
 
    /* Get interpolated values of z (bilinear interpolation) */
-   if ( context->plot_parameters[iplot-1].styleflags == 8 )
+   if ( the_plot->styleflags == 8 )
       for ( i=1; i<=width; i++ )
          for ( j=1; j<=height; j++ )
             interp2(nx, ny, 1, &context->color.x[xindex], &context->color.y[yindex], &context->color.z[zindex],
@@ -261,7 +264,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
 
 
    /* Get interpolated values of z (nearest-neighbor interpolation) */
-   else if ( context->plot_parameters[iplot-1].styleflags == 9 )
+   else if ( the_plot->styleflags == 9 )
       for ( i=1; i<=width; i++ )
          {
          if ( xi[i-1] <= context->color.x[xindex] )
@@ -311,9 +314,9 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
             fraction = 0.0;
          else if ( fraction > 1.0 )
             fraction = 1.0;
-         if ( z < context->plot_parameters[iplot-1].zblack )
+         if ( z < the_plot->zblack )
             color = 0x000000FF;
-         else if ( z > context->plot_parameters[iplot-1].zwhite )
+         else if ( z > the_plot->zwhite )
             color = 0xFFFFFFFF;
          else
 	   color = interp_color_1(context, fraction);

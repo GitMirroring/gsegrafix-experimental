@@ -61,7 +61,8 @@ void PlotData3d (struct gse_ctx *context)
    zindex_color = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) == 0 )
+      const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+      if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
          {
          /* Increment plot counter */
          ipoints++;
@@ -74,7 +75,7 @@ void PlotData3d (struct gse_ctx *context)
          index = index + context->plot_parameters[ipoints-1].ndata;
          }
 
-      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "mesh", 10) == 0 )
+      else if ( strncmp (the_plot->plot_types, "mesh", 10) == 0 )
          {
          /* Increment plot counter */
          imesh++;
@@ -90,7 +91,7 @@ void PlotData3d (struct gse_ctx *context)
          zindex_mesh = zindex_mesh + nx*ny;
          }
 
-      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 )
+      else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
          {
          /* Increment plot counter */
          icontour++;
@@ -107,7 +108,7 @@ void PlotData3d (struct gse_ctx *context)
          }
 
 
-      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10) == 0 )
+      else if ( strncmp (the_plot->plot_types, "color", 10) == 0 )
          {
          /* Increment plot counter */
          icolor++;

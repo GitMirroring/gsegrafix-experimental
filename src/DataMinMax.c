@@ -72,7 +72,9 @@ void DataMinMax (struct gse_ctx *context)
    zindex_color = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) == 0 )
+		   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+
+      if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
          {
          ipoints++;
 	 g_assert (iplot == ipoints + ihist);
@@ -95,29 +97,29 @@ void DataMinMax (struct gse_ctx *context)
          index = index + context->plot_parameters[ipoints+ihist-1].ndata;
          }
 
-      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) == 0 )
+      else if ( strncmp (the_plot->plot_types, "histogram", 10) == 0 )
          {
          ihist++;
          context->flag_hist = 1;
          Histogram(context, iplot, ihist);
          context->flag_hist = 0;
 
-         if ( context->plot_parameters[iplot-1].binmin < xmin )
-            xmin = context->plot_parameters[iplot-1].binmin;
+         if ( the_plot->binmin < xmin )
+            xmin = the_plot->binmin;
 
-         if ( context->plot_parameters[iplot-1].binmax > xmax )
-            xmax = context->plot_parameters[iplot-1].binmax;
+         if ( the_plot->binmax > xmax )
+            xmax = the_plot->binmax;
 
-         if ( context->plot_parameters[iplot-1].histmin < ymin )
-            ymin = context->plot_parameters[iplot-1].histmin;
+         if ( the_plot->histmin < ymin )
+            ymin = the_plot->histmin;
 
-         if ( context->plot_parameters[iplot-1].histmax > ymax )
-            ymax = context->plot_parameters[iplot-1].histmax;
+         if ( the_plot->histmax > ymax )
+            ymax = the_plot->histmax;
 
          index = index + context->plot_parameters[ipoints + ihist -1].ndata;
          }
 
-      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 )
+      else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
          {
          icontour++;
 
@@ -150,7 +152,7 @@ void DataMinMax (struct gse_ctx *context)
          zindex_contour = zindex_contour + nx*ny;
          }
 
-      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10)  == 0 )
+      else if ( strncmp (the_plot->plot_types, "color", 10)  == 0 )
          {
          icolor++;
 

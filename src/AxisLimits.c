@@ -72,13 +72,16 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
    if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
       {
       for ( iplot=1; iplot<=nplots; iplot++ )
-         if ( (strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 ||
-               strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10)   == 0) &&
+	{
+	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+         if ( (strncmp (the_plot->plot_types, "contour", 10) == 0 ||
+               strncmp (the_plot->plot_types, "color", 10)   == 0) &&
               context->data_min_max.zmin >= context->data_min_max.zmax )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
             longjmp (context->finish, 1);;
             }
+	}
       }
 
    if ( strcmp(context->plot_param.axis_type, "3d") == 0 &&
@@ -101,13 +104,14 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
       {
       for ( iplot=1; iplot<=nplots; iplot++ )
          {
-         if ( strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10) == 0 )
+	   	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+         if ( strncmp (the_plot->plot_types, "color", 10) == 0 )
             flag1 = 1;
-         else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 &&
-                   context->plot_parameters[iplot-1].styleflags == 7 )
+         else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 &&
+                   the_plot->styleflags == 7 )
             flag1 = 1;
-         else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 &&
-                   (context->plot_parameters[iplot-1].styleflags == 1 || context->plot_parameters[iplot-1].styleflags == 3) )
+         else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 &&
+                   (the_plot->styleflags == 1 || the_plot->styleflags == 3) )
             flag2 = 1;
          }
 

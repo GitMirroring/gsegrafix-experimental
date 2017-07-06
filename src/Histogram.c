@@ -47,6 +47,8 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
           x1, y1, x2, y2, xline;
    GnomeCanvasPoints *points;
 
+   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+
 
    /* Calculate data index */
    index = 0;
@@ -57,7 +59,7 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
 
    /* Calculate data mean and standard deviation */
    sum = 0.0;
-   npts = context->plot_parameters[iplot-1].ndata;
+   npts = the_plot->ndata;
    for ( i=1; i<=npts; i++ )
       sum = sum + context->data[index+i-1].x;
    mean = sum/npts;
@@ -200,7 +202,7 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
       y1 = y2_box - (y1_bar - ymin)*yscale;
       y2 = y2_box - (y2_bar - ymin)*yscale;
 
-      if ( context->plot_parameters[iplot-1].stylechar1 == 'b' || context->plot_parameters[iplot-1].stylechar1 == 'B' )
+      if ( the_plot->stylechar1 == 'b' || the_plot->stylechar1 == 'B' )
          {
          /* Draw bars */
          x1_bar = context->plot_parameters[index_bin_refs].binmin + (i - 1.0)/(nbins - 1.0)*(context->plot_parameters[index_bin_refs].binmax - binwidth - context->plot_parameters[index_bin_refs].binmin);
@@ -216,10 +218,10 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
          x1 = x1_box + (x1_bar - xmin)*xscale;
          x2 = x1_box + (x2_bar - xmin)*xscale;
 
-         DrawBar(context, x1+1.0, y1, x2-1.0, y2, context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].outline_colors_rgba);
+         DrawBar(context, x1+1.0, y1, x2-1.0, y2, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba);
          DrawBar(context, x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, context->canvas_bg_color);
          }
-      else if ( context->plot_parameters[iplot-1].stylechar1 == 'l' )
+      else if ( the_plot->stylechar1 == 'l' )
          {
          /* Draw lines */
          xline = context->plot_parameters[index_bin_refs].binmin + (i - 1.0)/(nbins - 1.0)*(context->plot_parameters[index_bin_refs].binmax - binwidth - context->plot_parameters[index_bin_refs].binmin) + binwidth/2.0;
@@ -230,7 +232,7 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
             points->coords[2] = points->coords[0];
             points->coords[3] = y2;
             DrawLine(context, points, 2,
-		     context->plot_parameters[iplot-1].fill_colors_rgba, context->plot_parameters[iplot-1].stylesizes);
+		     the_plot->fill_colors_rgba, the_plot->stylesizes);
             }
          }
       }

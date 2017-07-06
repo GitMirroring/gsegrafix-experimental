@@ -75,6 +75,8 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
    icolor = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
+	struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+
 	FILE *fptr;
    
 	/* Open data file */
@@ -96,7 +98,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
            strcmp(context->plot_param.axis_type, "loglog")   == 0 ||
            strcmp(context->plot_param.axis_type, "polar")    == 0 )
          {
-         if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) == 0 )
+         if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
             {
             ipoints++;
             ndouble = 0;
@@ -112,7 +114,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
                   }
                else if ( nchar == 2 )
                   {
-		  context->plot_parameters[iplot-1].nlinebreaks++;
+		  the_plot->nlinebreaks++;
                   nchar = 0;
                   }
                }
@@ -122,7 +124,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
             npts_total = npts_total + npts;
             }
 
-         else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) == 0 )
+         else if ( strncmp (the_plot->plot_types, "histogram", 10) == 0 )
             {
             ihist++;
             while ( fscanf(fptr, &parser->formats[index_formats], &x) == 1 )
@@ -133,7 +135,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
             npts_total = npts_total + npts;
             }
 
-         else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 )
+         else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
             {
             icontour++;
             if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
@@ -146,7 +148,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
             npts_total_zcontour = npts_total_zcontour + nx*ny;
             }
 
-         else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10)  == 0 )
+         else if ( strncmp (the_plot->plot_types, "color", 10)  == 0 )
             {
             icolor++;
             if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
@@ -219,12 +221,14 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
+	struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+
 	int ichar = 0;
 	/* Open data file */
 	FILE *fptr = fopen( &parser->filenames[index_filenames], "r");
 
-	context->plot_parameters[iplot-1].nlinebreak =
-	  xmalloc (context->plot_parameters[iplot-1].nlinebreaks * sizeof (int));
+	the_plot->nlinebreak =
+	  xmalloc (the_plot->nlinebreaks * sizeof (int));
 	
       /* Read data file */
       if ( strcmp(context->plot_param.axis_type, "linear")   == 0 ||
@@ -233,13 +237,13 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
            strcmp(context->plot_param.axis_type, "loglog")   == 0 ||
            strcmp(context->plot_param.axis_type, "polar")    == 0 )
          {
-	   if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) == 0 )
+	   if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
 	     {
 	       ipoints++;
 	       g_assert (ipoints+ihist == iplot);
 
 	       //	       npts = context->plot_parameters[ipoints+ihist-1].ndata;
-	       npts = context->plot_parameters[iplot-1].ndata;
+	       npts = the_plot->ndata;
 	       nchar = 0;
 	       for ( i=1; i<=npts; i++ )
 		 {
@@ -250,7 +254,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 		     if ( ndouble != 2 && nchar == 2 )
 		       {
 			 ichar++;
-			 context->plot_parameters[iplot-1].nlinebreak[ichar-1] = index + i - 1;
+			 the_plot->nlinebreak[ichar-1] = index + i - 1;
 			 nchar = 0;
 			 i--;
 		       }
@@ -283,7 +287,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 	       index = index + context->plot_parameters[ipoints+ihist-1].ndata;
 	     }
 
-         else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) == 0 )
+         else if ( strncmp (the_plot->plot_types, "histogram", 10) == 0 )
             {
             ihist++;
             npts = context->plot_parameters[ipoints+ihist-1].ndata;
@@ -298,7 +302,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
             index = index + context->plot_parameters[ipoints+ihist-1].ndata;
             }
 
-         else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 )
+         else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
             {
             icontour++;
             if ( fscanf(fptr, "%d %d", &context->contour.nx[icontour-1], &context->contour.ny[icontour-1]) != 2 )
@@ -336,7 +340,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
             zindex_contour = zindex_contour + nx*ny;
             }
 
-         else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10)  == 0 )
+         else if ( strncmp (the_plot->plot_types, "color", 10)  == 0 )
             {
             icolor++;
             if ( fscanf(fptr, "%d %d", &context->color.nx[icolor-1], &context->color.ny[icolor-1]) != 2 )

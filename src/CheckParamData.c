@@ -114,11 +114,14 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
    /* Check plot_type parameters */
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10)    != 0 &&
-           strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) != 0 &&
-           strncmp (context->plot_parameters[iplot-1].plot_types, "mesh", 10)      != 0 &&
-           strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10)   != 0 &&
-           strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10)     != 0 )
+	   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+
+
+      if ( strncmp (the_plot->plot_types, "points", 10)    != 0 &&
+           strncmp (the_plot->plot_types, "histogram", 10) != 0 &&
+           strncmp (the_plot->plot_types, "mesh", 10)      != 0 &&
+           strncmp (the_plot->plot_types, "contour", 10)   != 0 &&
+           strncmp (the_plot->plot_types, "color", 10)     != 0 )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[2]);
          longjmp (context->finish, 1);
@@ -129,49 +132,51 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
    /* Check compatibility of axis_type and plot_type parameters */
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
+		   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+
       if ( strcmp(context->plot_param.axis_type, "linear") == 0 &&
-           strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10)    != 0 &&
-           strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) != 0 &&
-           strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10)   != 0 &&
-           strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10)     != 0 )
+           strncmp (the_plot->plot_types, "points", 10)    != 0 &&
+           strncmp (the_plot->plot_types, "histogram", 10) != 0 &&
+           strncmp (the_plot->plot_types, "contour", 10)   != 0 &&
+           strncmp (the_plot->plot_types, "color", 10)     != 0 )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[3]);
          longjmp (context->finish, 1);
          }
 
       else if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 &&
-                strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) != 0 )
+                strncmp (the_plot->plot_types, "points", 10) != 0 )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[4]);
          longjmp (context->finish, 1);
          }
 
       else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 &&
-                strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) != 0 )
+                strncmp (the_plot->plot_types, "points", 10) != 0 )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[5]);
          longjmp (context->finish, 1);
          }
 
       else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 &&
-                strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) != 0 )
+                strncmp (the_plot->plot_types, "points", 10) != 0 )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[6]);
          longjmp (context->finish, 1);
          }
 
       else if ( strcmp(context->plot_param.axis_type, "polar") == 0 &&
-                strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) != 0 )
+                strncmp (the_plot->plot_types, "points", 10) != 0 )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[7]);
          longjmp (context->finish, 1);
          }
 
       else if ( strcmp(context->plot_param.axis_type, "3d") == 0 &&
-                strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10)  != 0 &&
-                strncmp (context->plot_parameters[iplot-1].plot_types, "mesh", 10)    != 0 &&
-                strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) != 0 &&
-                strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10)   != 0 )
+                strncmp (the_plot->plot_types, "points", 10)  != 0 &&
+                strncmp (the_plot->plot_types, "mesh", 10)    != 0 &&
+                strncmp (the_plot->plot_types, "contour", 10) != 0 &&
+                strncmp (the_plot->plot_types, "color", 10)   != 0 )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[8]);
          longjmp (context->finish, 1);
@@ -182,79 +187,81 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
    /* Check compatibility of plot_type and plot_style parameters */
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) == 0 )
+		   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+
+      if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
          {
-         if ( context->plot_parameters[iplot-1].styleflags != 2 &&
-              context->plot_parameters[iplot-1].styleflags != 4 )
+         if ( the_plot->styleflags != 2 &&
+              the_plot->styleflags != 4 )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
             }
          }
 
-      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) == 0 )
+      else if ( strncmp (the_plot->plot_types, "histogram", 10) == 0 )
          {
-         if ( context->plot_parameters[iplot-1].styleflags != 2 &&
-              context->plot_parameters[iplot-1].styleflags != 4 )
+         if ( the_plot->styleflags != 2 &&
+              the_plot->styleflags != 4 )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
             }
          }
 
-      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 &&
+      else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 &&
                 strcmp(context->plot_param.axis_type, "linear") == 0 )
          {
-         if ( context->plot_parameters[iplot-1].styleflags != 1 &&
-              context->plot_parameters[iplot-1].styleflags != 3 &&
-              context->plot_parameters[iplot-1].styleflags != 7 )
+         if ( the_plot->styleflags != 1 &&
+              the_plot->styleflags != 3 &&
+              the_plot->styleflags != 7 )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
             }
          }
 
-      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10) == 0 &&
+      else if ( strncmp (the_plot->plot_types, "color", 10) == 0 &&
                 strcmp(context->plot_param.axis_type, "linear") == 0 )
          {
-         if ( context->plot_parameters[iplot-1].styleflags != 8 &&
-              context->plot_parameters[iplot-1].styleflags != 9 )
+         if ( the_plot->styleflags != 8 &&
+              the_plot->styleflags != 9 )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
             }
          }
 
-      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "mesh", 10) == 0 )
+      else if ( strncmp (the_plot->plot_types, "mesh", 10) == 0 )
          {
-         if ( context->plot_parameters[iplot-1].styleflags != 2 &&
-              context->plot_parameters[iplot-1].styleflags != 4 &&
-              context->plot_parameters[iplot-1].styleflags != 5 &&
-              context->plot_parameters[iplot-1].styleflags != 6 &&
-              context->plot_parameters[iplot-1].styleflags != 7 )
+         if ( the_plot->styleflags != 2 &&
+              the_plot->styleflags != 4 &&
+              the_plot->styleflags != 5 &&
+              the_plot->styleflags != 6 &&
+              the_plot->styleflags != 7 )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
             }
          }
 
-      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 &&
+      else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 &&
                 strcmp(context->plot_param.axis_type, "3d") == 0 )
          {
-         if ( context->plot_parameters[iplot-1].styleflags != 2 &&
-              context->plot_parameters[iplot-1].styleflags != 4 &&
-              context->plot_parameters[iplot-1].styleflags != 5 &&
-              context->plot_parameters[iplot-1].styleflags != 6 )
+         if ( the_plot->styleflags != 2 &&
+              the_plot->styleflags != 4 &&
+              the_plot->styleflags != 5 &&
+              the_plot->styleflags != 6 )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
             }
          }
 
-      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "color", 10) == 0 &&
+      else if ( strncmp (the_plot->plot_types, "color", 10) == 0 &&
                 strcmp(context->plot_param.axis_type, "3d") == 0 )
          {
-         if ( context->plot_parameters[iplot-1].styleflags != 7 )
+         if ( the_plot->styleflags != 7 )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
@@ -267,9 +274,11 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
    index_filenames = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) == 0 )
+		   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+
+      if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
          {
-         if ( (pchar = strchr(symbol_string, context->plot_parameters[iplot-1].stylechar1)) == NULL )
+         if ( (pchar = strchr(symbol_string, the_plot->stylechar1)) == NULL )
             {
             size = strlen("Invalid or missing plot symbol for file:\n") + strlen(&parser->filenames[index_filenames]);
             string = xmalloc(size + 1);
@@ -280,9 +289,9 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
             }
          }
 
-      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) == 0 )
+      else if ( strncmp (the_plot->plot_types, "histogram", 10) == 0 )
          {
-         if ( (pchar = strchr("lbB", context->plot_parameters[iplot-1].stylechar1)) == NULL )
+         if ( (pchar = strchr("lbB", the_plot->stylechar1)) == NULL )
             {
             size = strlen("Invalid or missing plot symbol for file:\n") + strlen(&parser->filenames[index_filenames]);
             string = xmalloc(size + 1);
@@ -293,12 +302,12 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
             }
          }
 
-      else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "mesh", 10) == 0 )
+      else if ( strncmp (the_plot->plot_types, "mesh", 10) == 0 )
          {
-         if ( context->plot_parameters[iplot-1].styleflags ==  2 ||
-              context->plot_parameters[iplot-1].styleflags ==  4 )
+         if ( the_plot->styleflags ==  2 ||
+              the_plot->styleflags ==  4 )
             {
-            if ( (pchar = strchr(color_string, context->plot_parameters[iplot-1].stylechar1)) == NULL )
+            if ( (pchar = strchr(color_string, the_plot->stylechar1)) == NULL )
                {
                size = strlen("Invalid or missing plot color for file:\n") + strlen(&parser->filenames[index_filenames]);
                string = xmalloc(size + 1);
@@ -311,12 +320,12 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
          }
 
       else if ( strcmp(context->plot_param.axis_type, "3d") == 0 &&
-                strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10) == 0 )
+                strncmp (the_plot->plot_types, "contour", 10) == 0 )
          {
-         if ( context->plot_parameters[iplot-1].styleflags ==  2 ||
-              context->plot_parameters[iplot-1].styleflags ==  4 )
+         if ( the_plot->styleflags ==  2 ||
+              the_plot->styleflags ==  4 )
             {
-            if ( (pchar = strchr(color_string, context->plot_parameters[iplot-1].stylechar1)) == NULL )
+            if ( (pchar = strchr(color_string, the_plot->stylechar1)) == NULL )
                {
                size = strlen("Invalid or missing plot color for file:\n") + strlen(&parser->filenames[index_filenames]);
                string = xmalloc(size + 1);
@@ -337,14 +346,16 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
    index_filenames = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10)    == 0 ||
-           strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) == 0 ||
-           strncmp (context->plot_parameters[iplot-1].plot_types, "mesh", 10)      == 0 ||
-           strncmp (context->plot_parameters[iplot-1].plot_types, "contour", 10)   == 0 )
+		   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+
+      if ( strncmp (the_plot->plot_types, "points", 10)    == 0 ||
+           strncmp (the_plot->plot_types, "histogram", 10) == 0 ||
+           strncmp (the_plot->plot_types, "mesh", 10)      == 0 ||
+           strncmp (the_plot->plot_types, "contour", 10)   == 0 )
          {
-         if ( context->plot_parameters[iplot-1].styleflags ==  2 ||
-              context->plot_parameters[iplot-1].styleflags ==  5 )
-            if ( (pchar = strchr(color_string, context->plot_parameters[iplot-1].stylechar2)) == NULL )
+         if ( the_plot->styleflags ==  2 ||
+              the_plot->styleflags ==  5 )
+            if ( (pchar = strchr(color_string, the_plot->stylechar2)) == NULL )
                {
                size = strlen("Invalid or missing plot color for file:\n") + strlen(&parser->filenames[index_filenames]);
                string = xmalloc(size + 1);
@@ -520,8 +531,10 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
    iformat = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10)    == 0 ||
-           strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) == 0 )
+		   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+
+      if ( strncmp (the_plot->plot_types, "points", 10)    == 0 ||
+           strncmp (the_plot->plot_types, "histogram", 10) == 0 )
          {
          iformat++;
 
@@ -542,7 +555,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
             i = i + pchar - &parser->formats[index_formats+i] + j + 3;
             }
 
-         if ( strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) == 0 )
+         if ( strncmp (the_plot->plot_types, "histogram", 10) == 0 )
             {
             if ( icount != 1 )
                {
@@ -550,7 +563,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
                longjmp (context->finish, 1);
                }
             }
-         else if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10) == 0 )
+         else if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
             {
             if ( strcmp(context->plot_param.axis_type, "linear")    == 0 ||
                  strcmp(context->plot_param.axis_type, "semilogx")  == 0 ||
@@ -585,8 +598,10 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
    iformat = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-      if ( strncmp (context->plot_parameters[iplot-1].plot_types, "points", 10)    == 0 ||
-           strncmp (context->plot_parameters[iplot-1].plot_types, "histogram", 10) == 0 )
+		   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+
+      if ( strncmp (the_plot->plot_types, "points", 10)    == 0 ||
+           strncmp (the_plot->plot_types, "histogram", 10) == 0 )
          {
          iformat++;
 
