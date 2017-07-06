@@ -42,24 +42,24 @@ gse_cairo_set_source_rgba (cairo_t *cr, guint32 color)
 }
 
 static void
-get_shift_for_anchor (GtkAnchorType anchor, double width, double height,
+get_shift_for_anchor (GseAnchorType anchor, double width, double height,
      double *xshift, double *yshift)
 {
   switch (anchor)
     {
-    case GTK_ANCHOR_WEST:
-    case GTK_ANCHOR_NORTH_WEST:
-    case GTK_ANCHOR_SOUTH_WEST:
+    case GSE_ANCHOR_WEST:
+    case GSE_ANCHOR_NORTH_WEST:
+    case GSE_ANCHOR_SOUTH_WEST:
       *xshift = 0;
       break;
-    case GTK_ANCHOR_NORTH:
-    case GTK_ANCHOR_SOUTH:
-    case GTK_ANCHOR_CENTER:
+    case GSE_ANCHOR_NORTH:
+    case GSE_ANCHOR_SOUTH:
+    case GSE_ANCHOR_CENTER:
 	*xshift = -width / 2.0;
       break;
-    case GTK_ANCHOR_EAST:
-    case GTK_ANCHOR_NORTH_EAST:
-    case GTK_ANCHOR_SOUTH_EAST:
+    case GSE_ANCHOR_EAST:
+    case GSE_ANCHOR_NORTH_EAST:
+    case GSE_ANCHOR_SOUTH_EAST:
       *xshift = -width;
       break;
     default:
@@ -69,19 +69,19 @@ get_shift_for_anchor (GtkAnchorType anchor, double width, double height,
 
   switch (anchor)
     {
-    case GTK_ANCHOR_NORTH_EAST:
-    case GTK_ANCHOR_NORTH:
-    case GTK_ANCHOR_NORTH_WEST:
+    case GSE_ANCHOR_NORTH_EAST:
+    case GSE_ANCHOR_NORTH:
+    case GSE_ANCHOR_NORTH_WEST:
       *yshift = 0;
       break;
-    case GTK_ANCHOR_EAST:
-    case GTK_ANCHOR_WEST:
-    case GTK_ANCHOR_CENTER:
+    case GSE_ANCHOR_EAST:
+    case GSE_ANCHOR_WEST:
+    case GSE_ANCHOR_CENTER:
       *yshift = -height / 2.0;
       break;
-    case GTK_ANCHOR_SOUTH:
-    case GTK_ANCHOR_SOUTH_EAST:
-    case GTK_ANCHOR_SOUTH_WEST:
+    case GSE_ANCHOR_SOUTH:
+    case GSE_ANCHOR_SOUTH_EAST:
+    case GSE_ANCHOR_SOUTH_WEST:
       *yshift = -height;
       break;
     default:
@@ -92,7 +92,7 @@ get_shift_for_anchor (GtkAnchorType anchor, double width, double height,
 
 void
 gse_cairo_render_pixbuf (cairo_t *cr, GdkPixbuf *pixbuf,
-			 double x, double y, GtkAnchorType anchor)
+			 double x, double y, GseAnchorType anchor)
 {
   double xshift = 0, yshift = 0;
   get_shift_for_anchor (anchor, gdk_pixbuf_get_width (pixbuf),
@@ -108,7 +108,7 @@ gse_cairo_render_pixbuf (cairo_t *cr, GdkPixbuf *pixbuf,
 
 void
 gse_cairo_render_text_with_extents (cairo_t *cr, const char *text, int x, int y,
-				    GtkAnchorType anchor,
+				    GseAnchorType anchor,
 				    guint32 color,
 				    const PangoFontDescription *font_desc,
 				    gdouble angle,
@@ -168,7 +168,7 @@ gse_cairo_render_text_with_extents (cairo_t *cr, const char *text, int x, int y,
 
 void
 gse_cairo_render_text (cairo_t *cr, const char *text, int x, int y,
-		       GtkAnchorType anchor,
+		       GseAnchorType anchor,
 		       guint32 color,
 		       const PangoFontDescription *font_desc)
 {

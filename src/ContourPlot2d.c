@@ -186,7 +186,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
                                                   "text", string,
                                                   "x", x2_bar + 8.0 + context->tick_major + 8.0,
                                                   "y", y1_bar - (context->ticklabels.zvalues[i-1] - zmin)*zscale,
-                                                  "anchor", GTK_ANCHOR_WEST,
+                                                  "anchor", GSE_ANCHOR_WEST,
                                                   "font-desc", context->font_tick_labels,
                                                   "fill_color_rgba", context->canvas_fg_color,
                                                   NULL);
@@ -213,7 +213,7 @@ I think this section is a mistake. A 2D contour plot cannot have a Z label!
                                              "pixbuf", context->pixbuf_zlabel,
                                              "x", 0.0,
                                              "y", 0.0,
-                                             "anchor", GTK_ANCHOR_NORTH,
+                                             "anchor", GSE_ANCHOR_NORTH,
                                              NULL);
 
          /* Rotate and translate zlabel pixbuf canvas item */
@@ -367,7 +367,7 @@ I think this section is a mistake. A 2D contour plot cannot have a Z label!
    y = y2_box - dy1*yscale;
 
    gse_cairo_render_pixbuf (context->cr, pixbuf_contour, x, y,
-			    GTK_ANCHOR_SOUTH_WEST);
+			    GSE_ANCHOR_SOUTH_WEST);
    
    
    g_object_unref(pixbuf_contour);

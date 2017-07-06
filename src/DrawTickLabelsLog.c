@@ -66,7 +66,7 @@ void DrawTickLabelsLog (struct gse_ctx *context)
                      x1_box, y2_box, x2_box, y2_box,
                      context->ticklabels.nxvalues, &context->ticklabels.xvalues[0],
                      context->ticklabels.xoffset1, context->ticklabels.xoffset2,
-                     0.0, 8.0, GTK_ANCHOR_NORTH);
+                     0.0, 8.0, GSE_ANCHOR_NORTH);
       }
 
 
@@ -80,7 +80,7 @@ void DrawTickLabelsLog (struct gse_ctx *context)
                                           x1_box, y2_box, x1_box, y1_box,
                                           context->ticklabels.nyvalues, &context->ticklabels.yvalues[0],
                                           context->ticklabels.yoffset1, context->ticklabels.yoffset2,
-                                          -8.0, 0.0, GTK_ANCHOR_EAST);
+                                          -8.0, 0.0, GSE_ANCHOR_EAST);
       }
 
    return;

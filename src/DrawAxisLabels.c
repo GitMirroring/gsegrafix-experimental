@@ -66,7 +66,7 @@ void DrawAxisLabels (struct gse_ctx *context)
          y = y2_box + 8.0;
       gse_cairo_render_text (context->cr, context->xlabel,
 			     x, y,
-			     GTK_ANCHOR_NORTH,
+			     GSE_ANCHOR_NORTH,
 			     context->canvas_fg_color,
 			     context->font_axis_labels);
       }
@@ -85,7 +85,7 @@ void DrawAxisLabels (struct gse_ctx *context)
 
 
       gse_cairo_render_text_with_extents (context->cr, context->ylabel, x, y,
-			     GTK_ANCHOR_WEST,
+			     GSE_ANCHOR_WEST,
 			     context->canvas_fg_color,
 			     context->font_axis_labels,
 					  -M_PI / 2.0, 0,0,0,0
@@ -100,7 +100,7 @@ void DrawAxisLabels (struct gse_ctx *context)
       y = y1_box - 8.0;
       gse_cairo_render_text (context->cr, context->title,
 			     x, y,
-			     GTK_ANCHOR_SOUTH,
+			     GSE_ANCHOR_SOUTH,
 			     context->canvas_fg_color,
 			     context->font_title);
       }

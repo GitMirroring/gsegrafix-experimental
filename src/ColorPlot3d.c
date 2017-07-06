@@ -259,7 +259,7 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int xindex, int yindex, in
    gse_cairo_render_pixbuf (context->cr, pixbuf_color,
 			    (x1_box + x2_box)/2.0,
 			    (y1_box + y2_box)/2.0,
-			    GTK_ANCHOR_CENTER);
+			    GSE_ANCHOR_CENTER);
 
 
    g_object_unref(pixbuf_color);

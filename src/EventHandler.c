@@ -165,7 +165,7 @@ EventHandler (GtkWidget *window, GdkEvent *event, struct gse_ctx *context)
                                                "text", label,
                                                "x", context->xmouse,
                                                "y", context->ymouse,
-                                               "anchor", GTK_ANCHOR_CENTER,
+                                               "anchor", GSE_ANCHOR_CENTER,
                                                "justification", GTK_JUSTIFY_CENTER,
                                                "font-desc", context->font_text,
                                                "fill_color_rgba", context->canvas_fg_color,

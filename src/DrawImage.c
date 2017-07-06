@@ -151,23 +151,23 @@ void DrawImage (struct gse_ctx *context)
 
          /* Define image anchor */
          if ( strcmp(anchor, "center") == 0 )
-            image_anchor = GTK_ANCHOR_CENTER;
+            image_anchor = GSE_ANCHOR_CENTER;
          else if ( strcmp(anchor, "north") == 0 )
-            image_anchor = GTK_ANCHOR_NORTH;
+            image_anchor = GSE_ANCHOR_NORTH;
          else if ( strcmp(anchor, "northeast") == 0 )
-            image_anchor = GTK_ANCHOR_NORTH_EAST;
+            image_anchor = GSE_ANCHOR_NORTH_EAST;
          else if ( strcmp(anchor, "east") == 0 )
-            image_anchor = GTK_ANCHOR_EAST;
+            image_anchor = GSE_ANCHOR_EAST;
          else if ( strcmp(anchor, "southeast") == 0 )
-            image_anchor = GTK_ANCHOR_SOUTH_EAST;
+            image_anchor = GSE_ANCHOR_SOUTH_EAST;
          else if ( strcmp(anchor, "south") == 0 )
-            image_anchor = GTK_ANCHOR_SOUTH;
+            image_anchor = GSE_ANCHOR_SOUTH;
          else if (strcmp(anchor, "southwest") == 0 )
-            image_anchor = GTK_ANCHOR_SOUTH_WEST;
+            image_anchor = GSE_ANCHOR_SOUTH_WEST;
          else if ( strcmp(anchor, "west") == 0 )
-            image_anchor = GTK_ANCHOR_WEST;
+            image_anchor = GSE_ANCHOR_WEST;
          else if ( strcmp(anchor, "northwest") == 0 )
-            image_anchor = GTK_ANCHOR_NORTH_WEST;
+            image_anchor = GSE_ANCHOR_NORTH_WEST;
          else
             {
             size = strlen("Invalid image anchor for image file:\n") +

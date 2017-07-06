@@ -202,63 +202,63 @@ void DrawLegend (struct gse_ctx *context)
    height_legend = height_text;
    if ( strcmp(anchor, "center") == 0 )
       {
-      anchor_text = GTK_ANCHOR_CENTER;
+      anchor_text = GSE_ANCHOR_CENTER;
       dx_text = (width_legend - width_text)/2.0;
       dx_symbol = -width_legend/2.0;
       dy_symbol = -height_legend/2.0;
       }
    else if ( strcmp(anchor, "north") == 0 )
       {
-      anchor_text = GTK_ANCHOR_NORTH;
+      anchor_text = GSE_ANCHOR_NORTH;
       dx_text = (width_legend - width_text)/2.0;
       dx_symbol = -width_legend/2.0;
       dy_symbol = 0.0;
       }
    else if ( strcmp(anchor, "northeast") == 0 )
       {
-      anchor_text = GTK_ANCHOR_NORTH_EAST;
+      anchor_text = GSE_ANCHOR_NORTH_EAST;
       dx_text = 0.0;
       dx_symbol = -width_legend;
       dy_symbol = 0.0;
       }
    else if ( strcmp(anchor, "east") == 0 )
       {
-      anchor_text = GTK_ANCHOR_EAST;
+      anchor_text = GSE_ANCHOR_EAST;
       dx_text = 0.0;
       dx_symbol = -width_legend;
       dy_symbol = -height_legend/2.0;
       }
    else if ( strcmp(anchor, "southeast") == 0 )
       {
-      anchor_text = GTK_ANCHOR_SOUTH_EAST;
+      anchor_text = GSE_ANCHOR_SOUTH_EAST;
       dx_text = 0.0;
       dx_symbol = -width_legend;
       dy_symbol = -height_legend;
       }
    else if ( strcmp(anchor, "south") == 0 )
       {
-      anchor_text = GTK_ANCHOR_SOUTH;
+      anchor_text = GSE_ANCHOR_SOUTH;
       dx_text = (width_legend - width_text)/2.0;
       dx_symbol = -width_legend/2.0;
       dy_symbol = -height_legend;
       }
    else if ( strcmp(anchor, "southwest") == 0 )
       {
-      anchor_text = GTK_ANCHOR_SOUTH_WEST;
+      anchor_text = GSE_ANCHOR_SOUTH_WEST;
       dx_text = width_legend - width_text;
       dx_symbol = 0.0;
       dy_symbol = -height_legend;
       }
    else if ( strcmp(anchor, "west") == 0 )
       {
-      anchor_text = GTK_ANCHOR_WEST;
+      anchor_text = GSE_ANCHOR_WEST;
       dx_text = width_legend - width_text;
       dx_symbol = 0.0;
       dy_symbol = -height_legend/2.0;
       }
    else if ( strcmp(anchor, "northwest") == 0 )
       {
-      anchor_text = GTK_ANCHOR_NORTH_WEST;
+      anchor_text = GSE_ANCHOR_NORTH_WEST;
       dx_text = width_legend - width_text;
       dx_symbol = 0.0;
       dy_symbol = 0.0;
@@ -546,7 +546,7 @@ background_legend (struct gse_ctx *context, char *legend_str, double height_line
                                          "text", &legend_str[i1],
                                          "x", x,
                                          "y", y,
-                                         "anchor", GTK_ANCHOR_NORTH,
+                                         "anchor", GSE_ANCHOR_NORTH,
                                          "font-desc", context->font_legend,
                                          "fill_color_rgba", 0xFFFFFF00,
                                          NULL);

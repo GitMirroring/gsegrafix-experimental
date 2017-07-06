@@ -53,37 +53,37 @@ void DrawDateTime (struct gse_ctx *context)
    /* Define anchor and text position */
    if ( strcmp(context->plot_param.date_time_anchor, "north") == 0 )
       {
-      anchor = GTK_ANCHOR_NORTH;
+      anchor = GSE_ANCHOR_NORTH;
       xposition = (x1 + x2)/2.0;
       yposition = y1 + 2.0;
       }
    else if ( strcmp(context->plot_param.date_time_anchor, "northeast") == 0 )
       {
-      anchor = GTK_ANCHOR_NORTH_EAST;
+      anchor = GSE_ANCHOR_NORTH_EAST;
       xposition = x2 - 2.0;
       yposition = y1 + 2.0;
       }
    else if ( strcmp(context->plot_param.date_time_anchor, "southeast") == 0 )
       {
-      anchor = GTK_ANCHOR_SOUTH_EAST;
+      anchor = GSE_ANCHOR_SOUTH_EAST;
       xposition = x2 - 2.0;
       yposition = y2 - 2.0;
       }
    else if ( strcmp(context->plot_param.date_time_anchor, "south") == 0 )
       {
-      anchor = GTK_ANCHOR_SOUTH;
+      anchor = GSE_ANCHOR_SOUTH;
       xposition = (x1 + x2)/2.0;
       yposition = y2 - 2.0;
       }
    else if ( strcmp(context->plot_param.date_time_anchor, "southwest") == 0 )
       {
-      anchor = GTK_ANCHOR_SOUTH_WEST;
+      anchor = GSE_ANCHOR_SOUTH_WEST;
       xposition = x1 + 2.0;
       yposition = y2 - 2.0;
       }
    else if ( strcmp(context->plot_param.date_time_anchor, "northwest") == 0 )
       {
-      anchor = GTK_ANCHOR_NORTH_WEST;
+      anchor = GSE_ANCHOR_NORTH_WEST;
       xposition = x1 + 2.0;
       yposition = y1 + 2.0;
       }

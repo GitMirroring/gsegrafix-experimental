@@ -42,21 +42,19 @@ extern const char symbol_string1[] ;
 extern const char symbol_string2[] ;
 extern const char color_string[]   ;
 
-#ifndef __GTK_ENUMS_H__
 /* Anchor types */
 typedef enum
 {
-  GTK_ANCHOR_CENTER,
-  GTK_ANCHOR_NORTH,
-  GTK_ANCHOR_NORTH_WEST,
-  GTK_ANCHOR_NORTH_EAST,
-  GTK_ANCHOR_SOUTH,
-  GTK_ANCHOR_SOUTH_WEST,
-  GTK_ANCHOR_SOUTH_EAST,
-  GTK_ANCHOR_WEST,
-  GTK_ANCHOR_EAST,
-} GtkAnchorType;
-#endif
+  GSE_ANCHOR_CENTER,
+  GSE_ANCHOR_NORTH,
+  GSE_ANCHOR_NORTH_WEST,
+  GSE_ANCHOR_NORTH_EAST,
+  GSE_ANCHOR_SOUTH,
+  GSE_ANCHOR_SOUTH_WEST,
+  GSE_ANCHOR_SOUTH_EAST,
+  GSE_ANCHOR_WEST,
+  GSE_ANCHOR_EAST,
+} GseAnchorType;
 
 /* Define structures */
 typedef struct

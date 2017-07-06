@@ -182,23 +182,23 @@ DrawText (struct gse_ctx *context)
 
          /* Define text anchor */
          if ( strcmp(anchor, "center") == 0 )
-            text_anchor = GTK_ANCHOR_CENTER;
+            text_anchor = GSE_ANCHOR_CENTER;
          else if ( strcmp(anchor, "north") == 0 )
-            text_anchor = GTK_ANCHOR_NORTH;
+            text_anchor = GSE_ANCHOR_NORTH;
          else if ( strcmp(anchor, "northeast") == 0 )
-            text_anchor = GTK_ANCHOR_NORTH_EAST;
+            text_anchor = GSE_ANCHOR_NORTH_EAST;
          else if ( strcmp(anchor, "east") == 0 )
-            text_anchor = GTK_ANCHOR_EAST;
+            text_anchor = GSE_ANCHOR_EAST;
          else if ( strcmp(anchor, "southeast") == 0 )
-            text_anchor = GTK_ANCHOR_SOUTH_EAST;
+            text_anchor = GSE_ANCHOR_SOUTH_EAST;
          else if ( strcmp(anchor, "south") == 0 )
-            text_anchor = GTK_ANCHOR_SOUTH;
+            text_anchor = GSE_ANCHOR_SOUTH;
          else if (strcmp(anchor, "southwest") == 0 )
-            text_anchor = GTK_ANCHOR_SOUTH_WEST;
+            text_anchor = GSE_ANCHOR_SOUTH_WEST;
          else if ( strcmp(anchor, "west") == 0 )
-            text_anchor = GTK_ANCHOR_WEST;
+            text_anchor = GSE_ANCHOR_WEST;
          else if ( strcmp(anchor, "northwest") == 0 )
-            text_anchor = GTK_ANCHOR_NORTH_WEST;
+            text_anchor = GSE_ANCHOR_NORTH_WEST;
          else
             {
             size = strlen("Invalid text anchor for text:\n") +
@@ -302,7 +302,7 @@ background_text (struct gse_ctx *context, char *text_str, double height_lines, d
                                          "text", &text_str[i1],
                                          "x", x,
                                          "y", y,
-                                         "anchor", GTK_ANCHOR_NORTH,
+                                         "anchor", GSE_ANCHOR_NORTH,
                                          "font-desc", context->font_text,
                                          "fill_color_rgba", 0xFFFFFF00,
                                          NULL);

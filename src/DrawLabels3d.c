@@ -152,7 +152,7 @@ void DrawLabels3d (struct gse_ctx *context)
              + (8.0 + context->font_size_tick_labels + 8.0)*sin(phi)*cos(theta);
                       
       gse_cairo_render_text (context->cr, label, x, y,
-			     GTK_ANCHOR_NORTH_WEST,
+			     GSE_ANCHOR_NORTH_WEST,
 			     context->canvas_fg_color,
 			     context->font_axis_labels);
       }
@@ -180,7 +180,7 @@ void DrawLabels3d (struct gse_ctx *context)
              + (8.0 + context->font_size_tick_labels + 8.0)*cos(phi)*cos(theta);
 
       gse_cairo_render_text (context->cr, label, x, y,
-			     GTK_ANCHOR_NORTH_EAST,
+			     GSE_ANCHOR_NORTH_EAST,
 			     context->canvas_fg_color,
 			     context->font_axis_labels);
       }
@@ -201,7 +201,7 @@ void DrawLabels3d (struct gse_ctx *context)
       cairo_translate (context->cr, x, y);
       cairo_rotate (context->cr, -M_PI / 2.0);
       gse_cairo_render_text (context->cr, context->zlabel, 0, 0,
-			     GTK_ANCHOR_EAST,
+			     GSE_ANCHOR_EAST,
 			     context->canvas_fg_color,
 			     context->font_axis_labels);
       cairo_restore (context->cr);
@@ -216,7 +216,7 @@ void DrawLabels3d (struct gse_ctx *context)
 
 
       gse_cairo_render_text (context->cr, context->title, x, y,
-			     GTK_ANCHOR_SOUTH,
+			     GSE_ANCHOR_SOUTH,
 			     context->canvas_fg_color,
 			     context->font_title);
       }

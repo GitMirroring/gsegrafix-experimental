@@ -28,14 +28,14 @@
 void gse_cairo_set_source_rgba (cairo_t *cr, guint32 color);
 
 void gse_cairo_render_text_with_extents (cairo_t *cr, const char *text, int x, int y,
-					 GtkAnchorType anchor,
+					 GseAnchorType anchor,
 					 guint32 color,
 					 const PangoFontDescription *font_desc,
 					 gdouble angle,
 					 double *x1, double *y1, double *x2, double *y2);
 
 void gse_cairo_render_text (cairo_t *cr, const char *text, int x, int y,
-			    GtkAnchorType anchor,
+			    GseAnchorType anchor,
 			    guint32 color,
 			    const PangoFontDescription *font_desc);
 
@@ -45,7 +45,7 @@ void gse_cairo_render_circle (cairo_t *cr,
 			      guint32 outline_color, guint32 fill_color);
 
 void gse_cairo_render_pixbuf (cairo_t *cr, GdkPixbuf *pixbuf,
-			 double x, double y, GtkAnchorType anchor);
+			 double x, double y, GseAnchorType anchor);
 
 
 void gse_cairo_render_ellipse (cairo_t *cr, double x, double y, double width, double height,

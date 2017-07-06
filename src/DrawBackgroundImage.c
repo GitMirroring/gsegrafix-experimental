@@ -239,7 +239,7 @@ DrawBackgroundImage (struct gse_ctx *context)
       }
 
    gse_cairo_render_pixbuf (context->cr, image, xcenter, ycenter,
-			    GTK_ANCHOR_CENTER);
+			    GSE_ANCHOR_CENTER);
    
    if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
      {

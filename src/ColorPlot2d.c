@@ -109,7 +109,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
             }
 
 	 gse_cairo_render_pixbuf (context->cr, pixbuf_colorbar,
-				  x1_bar, y1_bar, GTK_ANCHOR_SOUTH_WEST);
+				  x1_bar, y1_bar, GSE_ANCHOR_SOUTH_WEST);
 
          g_object_unref(pixbuf_colorbar);
          }
@@ -158,7 +158,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
 		  gse_cairo_render_text_with_extents (context->cr, string,
 						      x2_bar + 8.0 + context->tick_major + 8.0,
 						      y1_bar - (context->ticklabels.zvalues[i-1] - zmin)*zscale,
-						      GTK_ANCHOR_WEST,
+						      GSE_ANCHOR_WEST,
 						      context->canvas_fg_color,
 						      context->font_tick_labels, 0,
 						      &x1, &y1, &x2, &y2);
@@ -191,7 +191,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
       cairo_translate (context->cr, x, y);
       cairo_rotate (context->cr, -M_PI / 2.0);
       gse_cairo_render_text (context->cr, context->zlabel, 0, 0,
-			     GTK_ANCHOR_WEST,
+			     GSE_ANCHOR_WEST,
 			     context->canvas_fg_color,
 			     context->font_axis_labels);
       cairo_restore (context->cr);
@@ -327,7 +327,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
    gse_cairo_render_pixbuf (context->cr, pixbuf_color,
 		     (x1_box + x2_box + (dx1 - dx2)*xscale)/2.0,
 		     (y2_box + y1_box + (dy2 - dy1)*yscale)/2.0,
-		     GTK_ANCHOR_CENTER);
+		     GSE_ANCHOR_CENTER);
 		     
    
    g_object_unref(pixbuf_color);

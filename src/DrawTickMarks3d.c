@@ -155,7 +155,7 @@ void DrawTickMarks3d (struct gse_ctx *context)
                                    x1, y1, x2, y2,
                                    nticks, tickvalues, offset1, offset2,
                                    -context->tick_major*cos(angle), context->tick_major*sin(angle),
-                                   GTK_ANCHOR_NORTH_WEST);
+                                   GSE_ANCHOR_NORTH_WEST);
 
          }
 
@@ -258,7 +258,7 @@ void DrawTickMarks3d (struct gse_ctx *context)
                                    x1, y1, x2, y2,
                                    nticks, tickvalues, offset1, offset2,
                                    -context->tick_major*cos(angle), context->tick_major*sin(angle),
-                                   GTK_ANCHOR_NORTH_EAST);
+                                   GSE_ANCHOR_NORTH_EAST);
 
          }
 
@@ -314,7 +314,7 @@ void DrawTickMarks3d (struct gse_ctx *context)
                                    x1, y1, x2, y2,
                                    context->ticklabels.nzvalues, &context->ticklabels.zvalues[0],
                                    context->ticklabels.zoffset1, context->ticklabels.zoffset2,
-                                   -context->tick_major, 0.0, GTK_ANCHOR_EAST);
+                                   -context->tick_major, 0.0, GSE_ANCHOR_EAST);
 
          }
 

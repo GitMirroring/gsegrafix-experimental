@@ -780,7 +780,7 @@ void DrawColorPlot (struct gse_ctx *context, double x1, double y1, double x2, do
    gse_cairo_render_pixbuf (context->cr, pixbuf, 
 			   (x1 + x2)/2.0,
 			   (y1 + y2)/2.0,
-			   GTK_ANCHOR_CENTER);
+			   GSE_ANCHOR_CENTER);
 
 			   
    g_object_unref(pixbuf);

@@ -240,21 +240,21 @@ void PolarPlot (struct gse_ctx *context)
          snprintf(string, sizeof(string), "%d", (i - 1)*30);
 
          if ( i == 1 )
-            anchor = GTK_ANCHOR_WEST;
+            anchor = GSE_ANCHOR_WEST;
          else if ( i == 2  || i == 3 )
-            anchor = GTK_ANCHOR_SOUTH_WEST;
+            anchor = GSE_ANCHOR_SOUTH_WEST;
          else if ( i == 4 )
-            anchor = GTK_ANCHOR_SOUTH;
+            anchor = GSE_ANCHOR_SOUTH;
          else if ( i == 5  || i == 6 )
-            anchor = GTK_ANCHOR_SOUTH_EAST;
+            anchor = GSE_ANCHOR_SOUTH_EAST;
          else if ( i == 7 )
-            anchor = GTK_ANCHOR_EAST;
+            anchor = GSE_ANCHOR_EAST;
          else if ( i == 8  || i == 9 )
-            anchor = GTK_ANCHOR_NORTH_EAST;
+            anchor = GSE_ANCHOR_NORTH_EAST;
          else if ( i == 10 )
-            anchor = GTK_ANCHOR_NORTH;
+            anchor = GSE_ANCHOR_NORTH;
          else if ( i == 11  || i == 12 )
-            anchor = GTK_ANCHOR_NORTH_WEST;
+            anchor = GSE_ANCHOR_NORTH_WEST;
 
 	 gse_cairo_render_text_with_extents (context->cr, string, x, y, anchor,
 					     context->canvas_fg_color,
@@ -311,7 +311,7 @@ void PolarPlot (struct gse_ctx *context)
 
       x = xorigin + radius + 28.0 + width_xtick_label;
       y = yorigin;
-      gse_cairo_render_text (context->cr, context->xlabel, x, y, GTK_ANCHOR_WEST,
+      gse_cairo_render_text (context->cr, context->xlabel, x, y, GSE_ANCHOR_WEST,
 			     context->canvas_fg_color,
 			     context->font_axis_labels);
 
@@ -338,7 +338,7 @@ void PolarPlot (struct gse_ctx *context)
       theta = 45.0*deg2rad;
       x = xorigin + (radius + 70.0)*cos(theta);
       y = yorigin - (radius + 70.0)*sin(theta);
-      gse_cairo_render_text (context->cr, context->ylabel, x, y, GTK_ANCHOR_WEST,
+      gse_cairo_render_text (context->cr, context->ylabel, x, y, GSE_ANCHOR_WEST,
 			     context->canvas_fg_color, context->font_axis_labels);
       }
 
@@ -353,7 +353,7 @@ void PolarPlot (struct gse_ctx *context)
          y = yorigin - radius - 8.0 - context->font_size_tick_labels - 8.0;
       else
          y = yorigin - radius - 8.0;
-      gse_cairo_render_text (context->cr, context->title, x, y, GTK_ANCHOR_SOUTH,
+      gse_cairo_render_text (context->cr, context->title, x, y, GSE_ANCHOR_SOUTH,
 			     context->canvas_fg_color, context->font_title);
       }
 
@@ -494,7 +494,7 @@ void PolarPlot (struct gse_ctx *context)
          else
             snprintf(string, sizeof(string), "%g", context->ticklabels.yvalues[i-1]);
 
-	 gse_cairo_render_text_with_extents (context->cr, string, x - 10.0, y, GTK_ANCHOR_EAST,
+	 gse_cairo_render_text_with_extents (context->cr, string, x - 10.0, y, GSE_ANCHOR_EAST,
 					     context->canvas_fg_color, context->font_tick_labels, 0,
 				&xtext1, &ytext1, &xtext2, &ytext2);
 
