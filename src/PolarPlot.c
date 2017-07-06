@@ -330,16 +330,8 @@ void PolarPlot (struct gse_ctx *context)
          points->coords[2] = xorigin + (radius + 60.0)*cos(theta);
          points->coords[3] = yorigin - (radius + 60.0)*sin(theta);
 
-         gnome_canvas_item_new(context->group,
-                               GNOME_TYPE_CANVAS_LINE,
-                               "points", points,
-                               "fill_color_rgba", context->canvas_fg_color,
-                               "width_pixels", 1,
-                               "last_arrowhead", TRUE,
-                               "arrow_shape_a", 10.0,
-                               "arrow_shape_b", 12.0,
-                               "arrow_shape_c", 4.0,
-                               NULL);
+	 gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
+	 
          gnome_canvas_points_unref(points);
          }
 
