@@ -17,6 +17,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include <config.h>
 #include <gtk/gtk.h>
 #include <cairo.h>
 #include "gse-context.h"
@@ -33,8 +34,6 @@ struct gse_ui gse_user_interface;
 
 char *filename;
 
-gboolean test_mode;
-
 gboolean
 on_configure (GtkWidget *w, GdkEventConfigure *e, gpointer ud)
 {
@@ -46,6 +45,8 @@ on_configure (GtkWidget *w, GdkEventConfigure *e, gpointer ud)
   return TRUE;
 }
 
+static gboolean version = FALSE;
+static gboolean test_mode = FALSE;
 
 gboolean
 draw (GtkWidget *w, cairo_t *cr, gpointer ud)
@@ -63,24 +64,35 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
   return FALSE;
 }
 
-
+static GOptionEntry entries[] =
+{
+  { "test", 't', 0, G_OPTION_ARG_NONE, &test_mode, "Show a single frame and exit", NULL },
+  { "version", 'v', 0, G_OPTION_ARG_NONE, &version, "Show version and exit", NULL },
+  { NULL }
+};
 
 int
 main (int argc, char **argv)
 {
-  if (argc < 2)
+  GError *error = NULL;
+  GOptionContext *optctx = g_option_context_new ("- test gsegrafix library");
+  g_option_context_add_main_entries (optctx, entries, NULL);
+  if (!g_option_context_parse (optctx, &argc, &argv, &error))
     {
-      printf ("Usage: nsa [-t] <paramfile>\n");
+      g_print ("option parsing failed: %s\n", error->message);
       return 1;
     }
 
-  gtk_init (&argc, &argv);
+  if (version)
+    {
+      g_print ("Version: %s\n", PACKAGE_VERSION);
+      return 0;
+    }
 
-  if (0 == g_strcmp0 ("-t", argv[1]))
-    test_mode = TRUE;
-  
   filename = argv[argc - 1];
 
+  gtk_init (&argc, &argv);
+  
   GtkWidget *window = gtk_window_new (GTK_WINDOW_TOPLEVEL);
   g_signal_connect (window, "destroy", G_CALLBACK (gtk_main_quit), NULL);
     

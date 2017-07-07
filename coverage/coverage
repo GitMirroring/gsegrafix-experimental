@@ -75,7 +75,7 @@ if test $manual = yes; then
 fi    
 
 for p in coverage/*.param; do 
-    src/nsa $opts $p ;
+    ./nsa $opts $p ;
     if test $? -ne 0; then echo failed to run $p; exit 1; fi ;
 done    
 
@@ -87,7 +87,7 @@ function file_coverage ()
     file=$(basename $1)
 
     mkdir -p $tempdir/$dir
-    (cd $dir ; gcov $file) > $tempdir/$1
+    gcov $1 > $tempdir/$1
     executed=$(awk -F : '/^Lines/{print $2}' $tempdir/$1 | awk '{print $1}')
     echo $1 $executed
 }

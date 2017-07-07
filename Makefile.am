@@ -23,7 +23,8 @@
 ##
 ################################################################################
 
-SUBDIRS = src
+AUTOMAKE_OPTIONS = std-options subdir-objects
+
 
 DOC_FILES = \
    AUTHORS \
@@ -121,3 +122,5 @@ EXTRA_DIST = \
    help_files \
    figures
 
+
+include $(top_srcdir)/src/makefile.mk
