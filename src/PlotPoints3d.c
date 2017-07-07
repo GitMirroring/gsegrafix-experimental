@@ -40,7 +40,7 @@ static void DrawLineSegments3d (struct gse_ctx *context,
 				double xscale, double yscale, double zscale, int linechar );
 
 
-void PlotPoints3d (struct gse_ctx *context, int iplot, int index, int npts )
+void PlotPoints3d (struct gse_ctx *context, int iplot, int index)
    {
    /* Declare variables */
      int i, j, ifunc, nxvalues, nyvalues, nzvalues;
@@ -50,6 +50,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot, int index, int npts )
    GnomeCanvasPoints *points;
 
    const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+   int npts = the_plot->ndata;
 
    /* Specify view angles */
    phi = context->plot_param_3d.phi;       /* view-direction azimuth (deg) from x axis in x-y plane */
