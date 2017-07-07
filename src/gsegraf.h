@@ -84,15 +84,35 @@ typedef struct
 
 
 typedef struct
-   {
-   int nxvalues, nyvalues, nzvalues,
-       nxvalues_ref, nyvalues_ref, nzvalues_ref;
-   double xvalues[11], yvalues[11], zvalues[11],
-          xoffset1, xoffset2, yoffset1, yoffset2, zoffset1, zoffset2,
-          xvalues_ref[11], yvalues_ref[11], zvalues_ref[11],
-          xoffset1_ref, xoffset2_ref, yoffset1_ref, yoffset2_ref,
-          zoffset1_ref, zoffset2_ref;
-   } ticklabels_type;
+{
+  int nxvalues;
+  int nxvalues_ref;
+  double xvalues[11];
+  double xoffset1;
+  double xoffset2;
+  double xvalues_ref[11];
+  double xoffset1_ref;
+  double xoffset2_ref;
+  
+  int nyvalues;
+  int nyvalues_ref;
+  double yvalues[11];
+  double yoffset1;
+  double yoffset2;
+  double yvalues_ref[11];
+  double yoffset1_ref;
+  double yoffset2_ref;
+  
+  int nzvalues;
+  int nzvalues_ref;
+  double zvalues[11];
+  double zoffset1;
+  double zoffset2;
+  double zvalues_ref[11];
+  double zoffset1_ref;
+  double zoffset2_ref;
+}
+ticklabels_type;
 
 
 typedef struct
