@@ -113,7 +113,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
             }
          index_formats = index_formats + parser->nformats[ipoints-1];
          npts = i;
-         context->plot_parameters[ipoints-1].ndata = npts;
+	 the_plot->ndata = npts;
          npts_total = npts_total + npts;
          }
 
@@ -246,7 +246,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
       if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
          {
          ipoints++;
-         npts = context->plot_parameters[ipoints-1].ndata;
+	 npts = the_plot->ndata;
          nchar = 0;
          for ( i=1; i<=npts; i++ )
 	   {

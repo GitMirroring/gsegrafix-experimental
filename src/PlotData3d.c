@@ -68,7 +68,7 @@ void PlotData3d (struct gse_ctx *context)
          ipoints++;
 
          /* Plot 3d line data */
-         npts = context->plot_parameters[ipoints-1].ndata;
+	 npts = the_plot->ndata;
          PlotPoints3d(context, iplot, index, npts);
 
          /* Increment index */
