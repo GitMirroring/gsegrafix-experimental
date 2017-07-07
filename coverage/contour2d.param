@@ -6,6 +6,11 @@ axis_type               "linear"
 
 axis_limits             -3 3 -2.25 2.25 0 4
 
+image_filename          "coverage/small.png"
+image_coords_abs        -3.0 2
+image_anchor            "northeast"
+
+
 contours                9
 
 minor_ticks             "on"

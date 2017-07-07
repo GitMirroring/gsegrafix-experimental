@@ -9,7 +9,7 @@ axis_limits             * * -40 0
 
 minor_ticks             "on"
 
-background_image        "coverage/gnu.png" fill
+background_image        "coverage/small.png" fill
 
 grid                    ls
 
