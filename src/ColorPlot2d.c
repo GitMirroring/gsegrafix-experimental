@@ -62,21 +62,21 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
 
 
    /* Get minimum and maximum axis values */
-   nxvalues = context->ticklabels.nxvalues;
-   nyvalues = context->ticklabels.nyvalues;
-   nzvalues = context->ticklabels.nzvalues;
-   xmin = context->ticklabels.xvalues[0];
-   xmax = context->ticklabels.xvalues[nxvalues-1];
-   ymin = context->ticklabels.yvalues[0];
-   ymax = context->ticklabels.yvalues[nyvalues-1];
-   zmin = context->ticklabels.zvalues[0];
-   zmax = context->ticklabels.zvalues[nzvalues-1];
-   xmin = xmin - context->ticklabels.xoffset1;
-   xmax = xmax + context->ticklabels.xoffset2;
-   ymin = ymin - context->ticklabels.yoffset1;
-   ymax = ymax + context->ticklabels.yoffset2;
-   zmin = zmin - context->ticklabels.zoffset1;
-   zmax = zmax + context->ticklabels.zoffset2;
+   nxvalues = context->xtick_labels.nvalues;
+   nyvalues = context->ytick_labels.nvalues;
+   nzvalues = context->ztick_labels.nvalues;
+   xmin = context->xtick_labels.values[0];
+   xmax = context->xtick_labels.values[nxvalues-1];
+   ymin = context->ytick_labels.values[0];
+   ymax = context->ytick_labels.values[nyvalues-1];
+   zmin = context->ztick_labels.values[0];
+   zmax = context->ztick_labels.values[nzvalues-1];
+   xmin = xmin - context->xtick_labels.offset1;
+   xmax = xmax + context->xtick_labels.offset2;
+   ymin = ymin - context->ytick_labels.offset1;
+   ymax = ymax + context->ytick_labels.offset2;
+   zmin = zmin - context->ztick_labels.offset1;
+   zmax = zmax + context->ztick_labels.offset2;
 
 
    /* Calculate axis scale factors */
@@ -138,8 +138,8 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
             {
 	      DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                           x2_bar + 8.0 + context->tick_major, y1_bar, x2_bar + 8.0 + context->tick_major, y2_bar,
-                          context->ticklabels.nzvalues, &context->ticklabels.zvalues[0],
-                          context->ticklabels.zoffset1, context->ticklabels.zoffset2,
+                          context->ztick_labels.nvalues, &context->ztick_labels.values[0],
+                          context->ztick_labels.offset1, context->ztick_labels.offset2,
                           180*deg2rad);
 
             if ( strcmp(context->plot_param.z_tick_labels, "on") == 0 )
@@ -150,14 +150,14 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
                for ( i=1; i<=nzvalues; i++ )
                   {
                   memset(string, 0, sizeof(string));
-                  if ( fabs(context->ticklabels.zvalues[i-1]) < 0.01*dz )
+                  if ( fabs(context->ztick_labels.values[i-1]) < 0.01*dz )
                      snprintf(string, sizeof(string), "%1.0f", 0.0);
                   else
-                     snprintf(string, sizeof(string), "%g", context->ticklabels.zvalues[i-1]);
+                     snprintf(string, sizeof(string), "%g", context->ztick_labels.values[i-1]);
 
 		  gse_cairo_render_text_with_extents (context->cr, string,
 						      x2_bar + 8.0 + context->tick_major + 8.0,
-						      y1_bar - (context->ticklabels.zvalues[i-1] - zmin)*zscale,
+						      y1_bar - (context->ztick_labels.values[i-1] - zmin)*zscale,
 						      GSE_ANCHOR_WEST,
 						      context->canvas_fg_color,
 						      context->font_tick_labels, 0,

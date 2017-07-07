@@ -103,21 +103,21 @@ void AutoScale (struct gse_ctx *context, int naxes, int nincmax )
       nticks = n2 - n1 + 1;
       if ( iaxis == 1 )
          {
-         context->ticklabels.nxvalues = nticks;
+         context->xtick_labels.nvalues = nticks;
          for ( i=1; i<=nticks; i++ )
-            context->ticklabels.xvalues[i-1] = axismin + (i - 1)*((axismax - axismin)/(nticks - 1));
+            context->xtick_labels.values[i-1] = axismin + (i - 1)*((axismax - axismin)/(nticks - 1));
          }
       else if ( iaxis == 2 )
          {
-         context->ticklabels.nyvalues = nticks;
+         context->ytick_labels.nvalues = nticks;
          for ( i=1; i<=nticks; i++ )
-            context->ticklabels.yvalues[i-1] = axismin + (i - 1)*((axismax - axismin)/(nticks - 1));
+            context->ytick_labels.values[i-1] = axismin + (i - 1)*((axismax - axismin)/(nticks - 1));
          }
       else if ( iaxis == 3 )
          {
-         context->ticklabels.nzvalues = nticks;
+         context->ztick_labels.nvalues = nticks;
          for ( i=1; i<=nticks; i++ )
-            context->ticklabels.zvalues[i-1] = axismin + (i - 1)*((axismax - axismin)/(nticks - 1));
+            context->ztick_labels.values[i-1] = axismin + (i - 1)*((axismax - axismin)/(nticks - 1));
          }
       }
 

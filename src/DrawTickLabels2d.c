@@ -64,8 +64,8 @@ void DrawTickLabels2d (struct gse_ctx *context)
       {
 	DrawTickLabels(context, "linear",
                      x1_box, y2_box, x2_box, y2_box,
-                     context->ticklabels.nxvalues, &context->ticklabels.xvalues[0],
-                     context->ticklabels.xoffset1, context->ticklabels.xoffset2,
+                     context->xtick_labels.nvalues, &context->xtick_labels.values[0],
+                     context->xtick_labels.offset1, context->xtick_labels.offset2,
                      0.0, 8.0, GSE_ANCHOR_NORTH);
       }
 
@@ -78,8 +78,8 @@ void DrawTickLabels2d (struct gse_ctx *context)
       {
 	context->width_ytick_labels = DrawTickLabels (context, "linear",
                                           x1_box, y2_box, x1_box, y1_box,
-                                          context->ticklabels.nyvalues, &context->ticklabels.yvalues[0],
-                                          context->ticklabels.yoffset1, context->ticklabels.yoffset2,
+                                          context->ytick_labels.nvalues, &context->ytick_labels.values[0],
+                                          context->ytick_labels.offset1, context->ytick_labels.offset2,
                                           -8.0, 0.0,
 						     GSE_ANCHOR_EAST);
       }

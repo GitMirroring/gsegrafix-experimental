@@ -82,12 +82,12 @@ void PolarPlot (struct gse_ctx *context)
 
 
    /* Specify axis minimum and maximum values */
-   nyvalues = context->ticklabels.nyvalues;
+   nyvalues = context->ytick_labels.nvalues;
    nrvalues = nyvalues;
-   rmin = context->ticklabels.yvalues[0];
-   rmax = context->ticklabels.yvalues[nyvalues-1];
-   rmin = rmin - context->ticklabels.yoffset1;
-   rmax = rmax + context->ticklabels.yoffset2;
+   rmin = context->ytick_labels.values[0];
+   rmax = context->ytick_labels.values[nyvalues-1];
+   rmin = rmin - context->ytick_labels.offset1;
+   rmax = rmax + context->ytick_labels.offset2;
    rscale = radius/(rmax - rmin);
 
 
@@ -124,10 +124,10 @@ void PolarPlot (struct gse_ctx *context)
          {
          for ( i=1; i<=nrvalues; i++ )
             {
-            x1 = xorigin - (context->ticklabels.yvalues[i-1] - rmin)*rscale;
-            x2 = xorigin + (context->ticklabels.yvalues[i-1] - rmin)*rscale;
-            y1 = yorigin - (context->ticklabels.yvalues[i-1] - rmin)*rscale;
-            y2 = yorigin + (context->ticklabels.yvalues[i-1] - rmin)*rscale;
+            x1 = xorigin - (context->ytick_labels.values[i-1] - rmin)*rscale;
+            x2 = xorigin + (context->ytick_labels.values[i-1] - rmin)*rscale;
+            y1 = yorigin - (context->ytick_labels.values[i-1] - rmin)*rscale;
+            y2 = yorigin + (context->ytick_labels.values[i-1] - rmin)*rscale;
 
             if ( context->gridchar1 == 'l' )
 	      {
@@ -141,12 +141,12 @@ void PolarPlot (struct gse_ctx *context)
 	      }
             else if ( context->gridchar1 == 'd' )
                {
-               radius_grid = (context->ticklabels.yvalues[i-1] - rmin)*rscale;
+               radius_grid = (context->ytick_labels.values[i-1] - rmin)*rscale;
                DrawDashedCircle(context, xorigin, yorigin, radius_grid, context->gridcolor);
                }
             else if ( context->gridchar1 == '.' )
                {
-               radius_grid = (context->ticklabels.yvalues[i-1] - rmin)*rscale;
+               radius_grid = (context->ytick_labels.values[i-1] - rmin)*rscale;
                DrawDottedCircle(context, xorigin, yorigin, radius_grid, context->gridcolor);
                }
             }
@@ -203,8 +203,8 @@ void PolarPlot (struct gse_ctx *context)
 
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 1,
                     xorigin, yorigin, xorigin + radius*cos(45.0*deg2rad), yorigin - radius*sin(theta),
-                    context->ticklabels.nyvalues, &context->ticklabels.yvalues[0],
-                    context->ticklabels.yoffset1, context->ticklabels.yoffset2,
+                    context->ytick_labels.nvalues, &context->ytick_labels.values[0],
+                    context->ytick_labels.offset1, context->ytick_labels.offset2,
                     135.0*deg2rad);
 
       gnome_canvas_points_unref(points);
@@ -485,14 +485,14 @@ void PolarPlot (struct gse_ctx *context)
       for ( i=1; i<=nrvalues; i++ )
          {
          theta = 45.0*deg2rad;
-         x = xorigin + (context->ticklabels.yvalues[i-1] - rmin)*rscale*cos(theta);
-         y = yorigin - (context->ticklabels.yvalues[i-1] - rmin)*rscale*sin(theta);
+         x = xorigin + (context->ytick_labels.values[i-1] - rmin)*rscale*cos(theta);
+         y = yorigin - (context->ytick_labels.values[i-1] - rmin)*rscale*sin(theta);
 
          memset(string, 0, sizeof(string));
-         if ( fabs(context->ticklabels.yvalues[i-1]) < 0.01*dr )
+         if ( fabs(context->ytick_labels.values[i-1]) < 0.01*dr )
             snprintf(string, sizeof(string), "%1.0f", 0.0);
          else
-            snprintf(string, sizeof(string), "%g", context->ticklabels.yvalues[i-1]);
+            snprintf(string, sizeof(string), "%g", context->ytick_labels.values[i-1]);
 
 	 gse_cairo_render_text_with_extents (context->cr, string, x - 10.0, y, GSE_ANCHOR_EAST,
 					     context->canvas_fg_color, context->font_tick_labels, 0,

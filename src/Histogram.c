@@ -156,16 +156,16 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
 
 
    /* Specify axis minimum and maximum values */
-   nx = context->ticklabels.nxvalues;
-   ny = context->ticklabels.nyvalues;
-   xmin = context->ticklabels.xvalues[0];
-   xmax = context->ticklabels.xvalues[nx-1];
-   ymin = context->ticklabels.yvalues[0];
-   ymax = context->ticklabels.yvalues[ny-1];
-   xmin = xmin - context->ticklabels.xoffset1;
-   xmax = xmax + context->ticklabels.xoffset2;
-   ymin = ymin - context->ticklabels.yoffset1;
-   ymax = ymax + context->ticklabels.yoffset2;
+   nx = context->xtick_labels.nvalues;
+   ny = context->ytick_labels.nvalues;
+   xmin = context->xtick_labels.values[0];
+   xmax = context->xtick_labels.values[nx-1];
+   ymin = context->ytick_labels.values[0];
+   ymax = context->ytick_labels.values[ny-1];
+   xmin = xmin - context->xtick_labels.offset1;
+   xmax = xmax + context->xtick_labels.offset2;
+   ymin = ymin - context->ytick_labels.offset1;
+   ymax = ymax + context->ytick_labels.offset2;
 
 
    /* Get plot box minimum and maximum values */

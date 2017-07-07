@@ -71,82 +71,82 @@ void PlotLines (struct gse_ctx *context)
    /* Get minimum and maximum axis values */
    if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
       {
-      nx = context->ticklabels.nxvalues;
-      xmin = context->ticklabels.xvalues[0];
-      xmax = context->ticklabels.xvalues[nx-1];
-      xmin = xmin - context->ticklabels.xoffset1;
-      xmax = xmax + context->ticklabels.xoffset2;
-      ny = context->ticklabels.nyvalues;
-      ymin = context->ticklabels.yvalues[0];
-      ymax = context->ticklabels.yvalues[ny-1];
-      ymin = ymin - context->ticklabels.yoffset1;
-      ymax = ymax + context->ticklabels.yoffset2;
+      nx = context->xtick_labels.nvalues;
+      xmin = context->xtick_labels.values[0];
+      xmax = context->xtick_labels.values[nx-1];
+      xmin = xmin - context->xtick_labels.offset1;
+      xmax = xmax + context->xtick_labels.offset2;
+      ny = context->ytick_labels.nvalues;
+      ymin = context->ytick_labels.values[0];
+      ymax = context->ytick_labels.values[ny-1];
+      ymin = ymin - context->ytick_labels.offset1;
+      ymax = ymax + context->ytick_labels.offset2;
       }
 
    else if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
       {
-      nx = context->ticklabels.nxvalues;
-      xmin = floor(context->ticklabels.xvalues[0]);
-      xmax = ceil(context->ticklabels.xvalues[nx-1]);
+      nx = context->xtick_labels.nvalues;
+      xmin = floor(context->xtick_labels.values[0]);
+      xmax = ceil(context->xtick_labels.values[nx-1]);
       nx = roundint(xmax - xmin + 1.0);
-      ny = context->ticklabels.nyvalues;
-      ymin = context->ticklabels.yvalues[0];
-      ymax = context->ticklabels.yvalues[ny-1];
-      ymin = ymin - context->ticklabels.yoffset1;
-      ymax = ymax + context->ticklabels.yoffset2;
+      ny = context->ytick_labels.nvalues;
+      ymin = context->ytick_labels.values[0];
+      ymax = context->ytick_labels.values[ny-1];
+      ymin = ymin - context->ytick_labels.offset1;
+      ymax = ymax + context->ytick_labels.offset2;
       }
 
    else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
       {
-      nx = context->ticklabels.nxvalues;
-      xmin = context->ticklabels.xvalues[0];
-      xmax = context->ticklabels.xvalues[nx-1];
-      xmin = xmin - context->ticklabels.xoffset1;
-      xmax = xmax + context->ticklabels.xoffset2;
-      ny = context->ticklabels.nyvalues;
-      ymin = floor(context->ticklabels.yvalues[0]);
-      ymax = ceil(context->ticklabels.yvalues[ny-1]);
+      nx = context->xtick_labels.nvalues;
+      xmin = context->xtick_labels.values[0];
+      xmax = context->xtick_labels.values[nx-1];
+      xmin = xmin - context->xtick_labels.offset1;
+      xmax = xmax + context->xtick_labels.offset2;
+      ny = context->ytick_labels.nvalues;
+      ymin = floor(context->ytick_labels.values[0]);
+      ymax = ceil(context->ytick_labels.values[ny-1]);
       ny = roundint(ymax - ymin + 1.0);
       }
 
    else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
       {
-      nx = context->ticklabels.nxvalues;
-      xmin = floor(context->ticklabels.xvalues[0]);
-      xmax = ceil(context->ticklabels.xvalues[nx-1]);
+      nx = context->xtick_labels.nvalues;
+      xmin = floor(context->xtick_labels.values[0]);
+      xmax = ceil(context->xtick_labels.values[nx-1]);
       nx = roundint(xmax - xmin + 1.0);
-      ny = context->ticklabels.nyvalues;
-      ymin = floor(context->ticklabels.yvalues[0]);
-      ymax = ceil(context->ticklabels.yvalues[ny-1]);
+      ny = context->ytick_labels.nvalues;
+      ymin = floor(context->ytick_labels.values[0]);
+      ymax = ceil(context->ytick_labels.values[ny-1]);
       ny = roundint(ymax - ymin + 1.0);
       }
 
    else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
       {
-      ny = context->ticklabels.nyvalues;
-      rmin = context->ticklabels.yvalues[0];
-      rmax = context->ticklabels.yvalues[ny-1];
-      rmin = rmin - context->ticklabels.yoffset1;
-      rmax = rmax + context->ticklabels.yoffset2;
+      ny = context->ytick_labels.nvalues;
+      rmin = context->ytick_labels.values[0];
+      rmax = context->ytick_labels.values[ny-1];
+      rmin = rmin - context->ytick_labels.offset1;
+      rmax = rmax + context->ytick_labels.offset2;
       }
 
    else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
       {
-      nx = context->ticklabels.nxvalues;
-      ny = context->ticklabels.nyvalues;
-      nz = context->ticklabels.nzvalues;
-      xmin = context->ticklabels.xvalues[0];
-      xmax = context->ticklabels.xvalues[nx-1];
-      ymin = context->ticklabels.yvalues[0];
-      ymax = context->ticklabels.yvalues[ny-1];
-      zmin = context->ticklabels.zvalues[0];
-      zmax = context->ticklabels.zvalues[nz-1];
-      xmin = xmin - context->ticklabels.xoffset1;
-      xmax = xmax + context->ticklabels.xoffset2;
-      ymin = ymin - context->ticklabels.yoffset1;
-      ymax = ymax + context->ticklabels.yoffset2;
-      zmin = zmin - context->ticklabels.zoffset1;
-      zmax = zmax + context->ticklabels.zoffset2;
+      nx = context->xtick_labels.nvalues;
+      ny = context->ytick_labels.nvalues;
+      nz = context->ztick_labels.nvalues;
+      xmin = context->xtick_labels.values[0];
+      xmax = context->xtick_labels.values[nx-1];
+      ymin = context->ytick_labels.values[0];
+      ymax = context->ytick_labels.values[ny-1];
+      zmin = context->ztick_labels.values[0];
+      zmax = context->ztick_labels.values[nz-1];
+      xmin = xmin - context->xtick_labels.offset1;
+      xmax = xmax + context->xtick_labels.offset2;
+      ymin = ymin - context->ytick_labels.offset1;
+      ymax = ymax + context->ytick_labels.offset2;
+      zmin = zmin - context->ztick_labels.offset1;
+      zmax = zmax + context->ztick_labels.offset2;
       }
 
 

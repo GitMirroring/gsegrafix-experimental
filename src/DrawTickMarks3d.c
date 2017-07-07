@@ -71,21 +71,21 @@ void DrawTickMarks3d (struct gse_ctx *context)
 
 
    /* Get minimum and maximum axis values */
-   nxticks = context->ticklabels.nxvalues;
-   nyticks = context->ticklabels.nyvalues;
-   nzticks = context->ticklabels.nzvalues;
-   xmin = context->ticklabels.xvalues[0];
-   xmax = context->ticklabels.xvalues[nxticks-1];
-   ymin = context->ticklabels.yvalues[0];
-   ymax = context->ticklabels.yvalues[nyticks-1];
-   zmin = context->ticklabels.zvalues[0];
-   zmax = context->ticklabels.zvalues[nzticks-1];
-   xmin = xmin - context->ticklabels.xoffset1;
-   xmax = xmax + context->ticklabels.xoffset2;
-   ymin = ymin - context->ticklabels.yoffset1;
-   ymax = ymax + context->ticklabels.yoffset2;
-   zmin = zmin - context->ticklabels.zoffset1;
-   zmax = zmax + context->ticklabels.zoffset2;
+   nxticks = context->xtick_labels.nvalues;
+   nyticks = context->ytick_labels.nvalues;
+   nzticks = context->ztick_labels.nvalues;
+   xmin = context->xtick_labels.values[0];
+   xmax = context->xtick_labels.values[nxticks-1];
+   ymin = context->ytick_labels.values[0];
+   ymax = context->ytick_labels.values[nyticks-1];
+   zmin = context->ztick_labels.values[0];
+   zmax = context->ztick_labels.values[nzticks-1];
+   xmin = xmin - context->xtick_labels.offset1;
+   xmax = xmax + context->xtick_labels.offset2;
+   ymin = ymin - context->ytick_labels.offset1;
+   ymax = ymax + context->ytick_labels.offset2;
+   zmin = zmin - context->ztick_labels.offset1;
+   zmax = zmax + context->ztick_labels.offset2;
 
 
    /* Axis 1 tick-mark parameters */
@@ -96,9 +96,9 @@ void DrawTickMarks3d (struct gse_ctx *context)
       x2 = origin[1] + axis1[1] + axis2[1];
       y2 = origin[2] - axis1[2] - axis2[2];
       nticks = nxticks;
-      tickvalues = &context->ticklabels.xvalues[0];
-      offset1 = context->ticklabels.xoffset1;
-      offset2 = context->ticklabels.xoffset2;
+      tickvalues = &context->xtick_labels.values[0];
+      offset1 = context->xtick_labels.offset1;
+      offset2 = context->xtick_labels.offset2;
       }
 
    else if ( quadrant == 2 )
@@ -108,9 +108,9 @@ void DrawTickMarks3d (struct gse_ctx *context)
       x2 = origin[1] + axis1[1] + axis2[1];
       y2 = origin[2] - axis1[2] - axis2[2];
       nticks = nyticks;
-      tickvalues = &context->ticklabels.yvalues[0];
-      offset1 = context->ticklabels.yoffset1;
-      offset2 = context->ticklabels.yoffset2;
+      tickvalues = &context->ytick_labels.values[0];
+      offset1 = context->ytick_labels.offset1;
+      offset2 = context->ytick_labels.offset2;
       }
 
    else if ( quadrant == 3 )
@@ -120,9 +120,9 @@ void DrawTickMarks3d (struct gse_ctx *context)
       x2 = origin[1] + axis2[1];
       y2 = origin[2] - axis2[2];
       nticks = nxticks;
-      tickvalues = &context->ticklabels.xvalues[0];
-      offset1 = context->ticklabels.xoffset1;
-      offset2 = context->ticklabels.xoffset2;
+      tickvalues = &context->xtick_labels.values[0];
+      offset1 = context->xtick_labels.offset1;
+      offset2 = context->xtick_labels.offset2;
       }
 
    else if ( quadrant == 4 )
@@ -132,9 +132,9 @@ void DrawTickMarks3d (struct gse_ctx *context)
       x2 = origin[1] + axis2[1];
       y2 = origin[2] - axis2[2];
       nticks = nyticks;
-      tickvalues = &context->ticklabels.yvalues[0];
-      offset1 = context->ticklabels.yoffset1;
-      offset2 = context->ticklabels.yoffset2;
+      tickvalues = &context->ytick_labels.values[0];
+      offset1 = context->ytick_labels.offset1;
+      offset2 = context->ytick_labels.offset2;
       }
 
 
@@ -199,9 +199,9 @@ void DrawTickMarks3d (struct gse_ctx *context)
       x2 = origin[1] + axis1[1] + axis2[1];
       y2 = origin[2] - axis1[2] - axis2[2];
       nticks = nyticks;
-      tickvalues = &context->ticklabels.yvalues[0];
-      offset1 = context->ticklabels.yoffset1;
-      offset2 = context->ticklabels.yoffset2;
+      tickvalues = &context->ytick_labels.values[0];
+      offset1 = context->ytick_labels.offset1;
+      offset2 = context->ytick_labels.offset2;
       }
 
    else if ( quadrant == 2 )
@@ -211,9 +211,9 @@ void DrawTickMarks3d (struct gse_ctx *context)
       x2 = origin[1] + axis1[1];
       y2 = origin[2] - axis1[2];
       nticks = nxticks;
-      tickvalues = &context->ticklabels.xvalues[0];
-      offset1 = context->ticklabels.xoffset1;
-      offset2 = context->ticklabels.xoffset2;
+      tickvalues = &context->xtick_labels.values[0];
+      offset1 = context->xtick_labels.offset1;
+      offset2 = context->xtick_labels.offset2;
       }
 
    else if ( quadrant == 3 )
@@ -223,9 +223,9 @@ void DrawTickMarks3d (struct gse_ctx *context)
       x2 = origin[1] + axis1[1];
       y2 = origin[2] - axis1[2];
       nticks = nyticks;
-      tickvalues = &context->ticklabels.yvalues[0];
-      offset1 = context->ticklabels.yoffset1;
-      offset2 = context->ticklabels.yoffset2;
+      tickvalues = &context->ytick_labels.values[0];
+      offset1 = context->ytick_labels.offset1;
+      offset2 = context->ytick_labels.offset2;
       }
 
    else if ( quadrant == 4 )
@@ -235,9 +235,9 @@ void DrawTickMarks3d (struct gse_ctx *context)
       x2 = origin[1] + axis1[1] + axis2[1];
       y2 = origin[2] - axis1[2] - axis2[2];
       nticks = nxticks;
-      tickvalues = &context->ticklabels.xvalues[0];
-      offset1 = context->ticklabels.xoffset1;
-      offset2 = context->ticklabels.xoffset2;
+      tickvalues = &context->xtick_labels.values[0];
+      offset1 = context->xtick_labels.offset1;
+      offset2 = context->xtick_labels.offset2;
       }
 
 
@@ -304,16 +304,16 @@ void DrawTickMarks3d (struct gse_ctx *context)
       angle = atan2(axis1[2], axis1[1]) - M_PI;
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                     x1, y1, x2, y2,
-                    context->ticklabels.nzvalues, &context->ticklabels.zvalues[0],
-                    context->ticklabels.zoffset1, context->ticklabels.zoffset2,
+                    context->ztick_labels.nvalues, &context->ztick_labels.values[0],
+                    context->ztick_labels.offset1, context->ztick_labels.offset2,
                     angle);
 
       if ( strcmp(context->plot_param.z_tick_labels, "on") == 0 )
          {
 	   context->width_axis3_tick_labels = DrawTickLabels(context, "linear",
                                    x1, y1, x2, y2,
-                                   context->ticklabels.nzvalues, &context->ticklabels.zvalues[0],
-                                   context->ticklabels.zoffset1, context->ticklabels.zoffset2,
+                                   context->ztick_labels.nvalues, &context->ztick_labels.values[0],
+                                   context->ztick_labels.offset1, context->ztick_labels.offset2,
                                    -context->tick_major, 0.0, GSE_ANCHOR_EAST);
 
          }
@@ -325,8 +325,8 @@ void DrawTickMarks3d (struct gse_ctx *context)
       angle = atan2(axis1[2], axis1[1]);
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                     x1, y1, x2, y2,
-                    context->ticklabels.nzvalues, &context->ticklabels.zvalues[0],
-                    context->ticklabels.zoffset1, context->ticklabels.zoffset2,
+                    context->ztick_labels.nvalues, &context->ztick_labels.values[0],
+                    context->ztick_labels.offset1, context->ztick_labels.offset2,
                     angle);
 
       x1 = origin[1];
@@ -336,8 +336,8 @@ void DrawTickMarks3d (struct gse_ctx *context)
       angle = atan2(axis2[2], axis2[1]);
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                     x1, y1, x2, y2,
-                    context->ticklabels.nzvalues, &context->ticklabels.zvalues[0],
-                    context->ticklabels.zoffset1, context->ticklabels.zoffset2,
+                    context->ztick_labels.nvalues, &context->ztick_labels.values[0],
+                    context->ztick_labels.offset1, context->ztick_labels.offset2,
                     angle);
 
       x1 = origin[1] + axis2[1];
@@ -347,8 +347,8 @@ void DrawTickMarks3d (struct gse_ctx *context)
       angle = atan2(axis2[2], axis2[1]) - M_PI;
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                     x1, y1, x2, y2,
-                    context->ticklabels.nzvalues, &context->ticklabels.zvalues[0],
-                    context->ticklabels.zoffset1, context->ticklabels.zoffset2,
+                    context->ztick_labels.nvalues, &context->ztick_labels.values[0],
+                    context->ztick_labels.offset1, context->ztick_labels.offset2,
                     angle);
       }
 

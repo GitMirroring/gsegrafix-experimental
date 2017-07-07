@@ -83,44 +83,24 @@ typedef struct
    } data_min_max_type;
 
 
-typedef struct
+struct tick_labels
 {
-  int nxvalues;
-  int nxvalues_ref;
-  double xvalues[11];
-  double xoffset1;
-  double xoffset2;
-  double xvalues_ref[11];
-  double xoffset1_ref;
-  double xoffset2_ref;
-  
-  int nyvalues;
-  int nyvalues_ref;
-  double yvalues[11];
-  double yoffset1;
-  double yoffset2;
-  double yvalues_ref[11];
-  double yoffset1_ref;
-  double yoffset2_ref;
-  
-  int nzvalues;
-  int nzvalues_ref;
-  double zvalues[11];
-  double zoffset1;
-  double zoffset2;
-  double zvalues_ref[11];
-  double zoffset1_ref;
-  double zoffset2_ref;
-}
-ticklabels_type;
-
+  int nvalues;
+  int nvalues_ref;
+  double values[11];
+  double offset1;
+  double offset2;
+  double values_ref[11];
+  double offset1_ref;
+  double offset2_ref;
+};
 
 typedef struct
    {
    int quadrant;
-   double phi, theta, phi_ref, theta_ref, axis_length, plot_width, plot_height,
-          origin[3], axis1[3], axis2[3], axis3[3], Ryz[9];
-   } plot_param_3d_type;
+     double phi, theta, phi_ref, theta_ref, axis_length, plot_width, plot_height,
+       origin[3], axis1[3], axis2[3], axis3[3], Ryz[9];
+} plot_param_3d_type;
 
 
 
@@ -184,7 +164,11 @@ struct gse_ctx
   /* Declare structure pointers */
   plot_param_type    plot_param;
   plot_box_data_type plot_box_data;
-  ticklabels_type    ticklabels;
+
+  struct tick_labels xtick_labels;
+  struct tick_labels ytick_labels;
+  struct tick_labels ztick_labels;
+  
   data_min_max_type  data_min_max;
   plot_param_3d_type plot_param_3d;
 

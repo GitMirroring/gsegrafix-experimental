@@ -82,16 +82,16 @@ void PlotRectangles (struct gse_ctx *context)
    /* Get minimum and maximum axis values */
    if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
       {
-      nx = context->ticklabels.nxvalues;
-      xmin = context->ticklabels.xvalues[0];
-      xmax = context->ticklabels.xvalues[nx-1];
-      ny = context->ticklabels.nyvalues;
-      ymin = context->ticklabels.yvalues[0];
-      ymax = context->ticklabels.yvalues[ny-1];
-      xmin = xmin - context->ticklabels.xoffset1;
-      xmax = xmax + context->ticklabels.xoffset2;
-      ymin = ymin - context->ticklabels.yoffset1;
-      ymax = ymax + context->ticklabels.yoffset2;
+      nx = context->xtick_labels.nvalues;
+      xmin = context->xtick_labels.values[0];
+      xmax = context->xtick_labels.values[nx-1];
+      ny = context->ytick_labels.nvalues;
+      ymin = context->ytick_labels.values[0];
+      ymax = context->ytick_labels.values[ny-1];
+      xmin = xmin - context->xtick_labels.offset1;
+      xmax = xmax + context->xtick_labels.offset2;
+      ymin = ymin - context->ytick_labels.offset1;
+      ymax = ymax + context->ytick_labels.offset2;
       }
 
 

@@ -63,24 +63,24 @@ void ZoomOut (struct gse_ctx *context)
         strcmp(context->plot_param.axis_type, "loglog")   == 0 )
       {
       /* Get tick-mark reference values */
-      nx = context->ticklabels.nxvalues_ref;
-      ny = context->ticklabels.nyvalues_ref;
-      nz = context->ticklabels.nzvalues_ref;
-      context->ticklabels.nxvalues = nx;
-      context->ticklabels.nyvalues = ny;
-      context->ticklabels.nzvalues = nz;
+      nx = context->xtick_labels.nvalues_ref;
+      ny = context->ytick_labels.nvalues_ref;
+      nz = context->ztick_labels.nvalues_ref;
+      context->xtick_labels.nvalues = nx;
+      context->ytick_labels.nvalues = ny;
+      context->ztick_labels.nvalues = nz;
       for ( i=1; i<=nx; i++ )
-         context->ticklabels.xvalues[i-1] = context->ticklabels.xvalues_ref[i-1];
+         context->xtick_labels.values[i-1] = context->xtick_labels.values_ref[i-1];
       for ( i=1; i<=ny; i++ )
-         context->ticklabels.yvalues[i-1] = context->ticklabels.yvalues_ref[i-1];
+         context->ytick_labels.values[i-1] = context->ytick_labels.values_ref[i-1];
       for ( i=1; i<=nz; i++ )
-         context->ticklabels.zvalues[i-1] = context->ticklabels.zvalues_ref[i-1];
-      context->ticklabels.xoffset1 = context->ticklabels.xoffset1_ref;
-      context->ticklabels.xoffset2 = context->ticklabels.xoffset2_ref;
-      context->ticklabels.yoffset1 = context->ticklabels.yoffset1_ref;
-      context->ticklabels.yoffset2 = context->ticklabels.yoffset2_ref;
-      context->ticklabels.zoffset1 = context->ticklabels.zoffset1_ref;
-      context->ticklabels.zoffset2 = context->ticklabels.zoffset2_ref;
+         context->ztick_labels.values[i-1] = context->ztick_labels.values_ref[i-1];
+      context->xtick_labels.offset1 = context->xtick_labels.offset1_ref;
+      context->xtick_labels.offset2 = context->xtick_labels.offset2_ref;
+      context->ytick_labels.offset1 = context->ytick_labels.offset1_ref;
+      context->ytick_labels.offset2 = context->ytick_labels.offset2_ref;
+      context->ztick_labels.offset1 = context->ztick_labels.offset1_ref;
+      context->ztick_labels.offset2 = context->ztick_labels.offset2_ref;
 
       /* Draw plot */
       DrawCartesian (context);
@@ -89,12 +89,12 @@ void ZoomOut (struct gse_ctx *context)
    else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
       {
       /* Get tick-mark reference values */
-      ny = context->ticklabels.nyvalues_ref;
-      context->ticklabels.nyvalues = ny;
+      ny = context->ytick_labels.nvalues_ref;
+      context->ytick_labels.nvalues = ny;
       for ( i=1; i<=ny; i++ )
-         context->ticklabels.yvalues[i-1] = context->ticklabels.yvalues_ref[i-1];
-      context->ticklabels.yoffset1 = context->ticklabels.yoffset1_ref;
-      context->ticklabels.yoffset2 = context->ticklabels.yoffset2_ref;
+         context->ytick_labels.values[i-1] = context->ytick_labels.values_ref[i-1];
+      context->ytick_labels.offset1 = context->ytick_labels.offset1_ref;
+      context->ytick_labels.offset2 = context->ytick_labels.offset2_ref;
 
       DrawPolar (context);
       }
@@ -102,24 +102,24 @@ void ZoomOut (struct gse_ctx *context)
    else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
       {
       /* Get tick-mark reference values */
-      nx = context->ticklabels.nxvalues_ref;
-      ny = context->ticklabels.nyvalues_ref;
-      nz = context->ticklabels.nzvalues_ref;
-      context->ticklabels.nxvalues = nx;
-      context->ticklabels.nyvalues = ny;
-      context->ticklabels.nzvalues = nz;
+      nx = context->xtick_labels.nvalues_ref;
+      ny = context->ytick_labels.nvalues_ref;
+      nz = context->ztick_labels.nvalues_ref;
+      context->xtick_labels.nvalues = nx;
+      context->ytick_labels.nvalues = ny;
+      context->ztick_labels.nvalues = nz;
       for ( i=1; i<=nx; i++ )
-         context->ticklabels.xvalues[i-1] = context->ticklabels.xvalues_ref[i-1];
+         context->xtick_labels.values[i-1] = context->xtick_labels.values_ref[i-1];
       for ( i=1; i<=ny; i++ )
-         context->ticklabels.yvalues[i-1] = context->ticklabels.yvalues_ref[i-1];
+         context->ytick_labels.values[i-1] = context->ytick_labels.values_ref[i-1];
       for ( i=1; i<=nz; i++ )
-         context->ticklabels.zvalues[i-1] = context->ticklabels.zvalues_ref[i-1];
-      context->ticklabels.xoffset1 = context->ticklabels.xoffset1_ref;
-      context->ticklabels.xoffset2 = context->ticklabels.xoffset2_ref;
-      context->ticklabels.yoffset1 = context->ticklabels.yoffset1_ref;
-      context->ticklabels.yoffset2 = context->ticklabels.yoffset2_ref;
-      context->ticklabels.zoffset1 = context->ticklabels.zoffset1_ref;
-      context->ticklabels.zoffset2 = context->ticklabels.zoffset2_ref;
+         context->ztick_labels.values[i-1] = context->ztick_labels.values_ref[i-1];
+      context->xtick_labels.offset1 = context->xtick_labels.offset1_ref;
+      context->xtick_labels.offset2 = context->xtick_labels.offset2_ref;
+      context->ytick_labels.offset1 = context->ytick_labels.offset1_ref;
+      context->ytick_labels.offset2 = context->ytick_labels.offset2_ref;
+      context->ztick_labels.offset1 = context->ztick_labels.offset1_ref;
+      context->ztick_labels.offset2 = context->ztick_labels.offset2_ref;
 
       /* Get view-angle reference values */
       context->plot_param_3d.phi   = context->plot_param_3d.phi_ref;
