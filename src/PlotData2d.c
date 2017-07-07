@@ -143,7 +143,7 @@ void PlotData2d (struct gse_ctx *context)
       if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
          {
          ipoints++;
-         npts = context->plot_parameters[ipoints+ihist-1].ndata;
+         npts = the_plot->ndata;
 
          /* Draw stem lines */
          if ( strncmp (the_plot->stemflags,  "on", 9) == 0 ||

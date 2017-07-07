@@ -77,7 +77,6 @@ void DataMinMax (struct gse_ctx *context)
       if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
          {
          ipoints++;
-	 g_assert (iplot == ipoints + ihist);
          npts = context->plot_parameters[ipoints + ihist -1].ndata;
          for ( i=1; i<=npts; i++ )
             {

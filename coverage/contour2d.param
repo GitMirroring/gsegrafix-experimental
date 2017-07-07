@@ -2,6 +2,13 @@ file_name               "coverage/logz.txt"
 plot_type               "contour"
 plot_style              k
 
+
+file_name               "coverage/squares.txt"
+file_format             "%lf %lf"
+plot_type               "points"
+plot_style              .g
+
+
 axis_type               "linear"
 
 axis_limits             -3 3 -2.25 2.25 0 4
@@ -9,6 +16,7 @@ axis_limits             -3 3 -2.25 2.25 0 4
 image_filename          "coverage/small.png"
 image_coords_abs        -3.0 2
 image_anchor            "northeast"
+
 
 
 contours                9
