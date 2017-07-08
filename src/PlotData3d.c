@@ -38,7 +38,7 @@ void PlotData3d (struct gse_ctx *context)
    {
    /* Declare variables */
      int iplot, nplots, ipoints, imesh, icontour, icolor,
-       nx, ny, index, xindex_mesh, yindex_mesh, zindex_mesh,
+       nx, ny, xindex_mesh, yindex_mesh, zindex_mesh,
        xindex_contour, yindex_contour, zindex_contour,
        xindex_color, yindex_color, zindex_color;
 
@@ -49,7 +49,6 @@ void PlotData3d (struct gse_ctx *context)
    imesh = 0;
    icontour = 0;
    icolor = 0;
-   index = 0;
    xindex_mesh = 0;
    yindex_mesh = 0;
    zindex_mesh = 0;
@@ -68,10 +67,7 @@ void PlotData3d (struct gse_ctx *context)
          ipoints++;
 
          /* Plot 3d line data */
-         PlotPoints3d(context, iplot, index);
-
-         /* Increment index */
-         index = index + context->plot_parameters[ipoints-1].ndata;
+         PlotPoints3d(context, iplot);
          }
 
       else if ( strncmp (the_plot->plot_types, "mesh", 10) == 0 )

@@ -35,12 +35,12 @@
 #include <string.h>
 
 static void DrawLineSegments3d (struct gse_ctx *context,
-				int iplot, int index, int npts, double *origin, double *Ryz,
+				int iplot, int npts, double *origin, double *Ryz,
                           double xmin, double xmax, double ymin, double ymax, double zmin, double zmax,
 				double xscale, double yscale, double zscale, int linechar );
 
 
-void PlotPoints3d (struct gse_ctx *context, int iplot, int index)
+void PlotPoints3d (struct gse_ctx *context, int iplot)
    {
    /* Declare variables */
      int i, j, ifunc, nxvalues, nyvalues, nzvalues;
@@ -203,21 +203,21 @@ void PlotPoints3d (struct gse_ctx *context, int iplot, int index)
 
    /* Draw lines */
    if ( the_plot->stylechar1 == 'l' )
-     DrawLineSegments3d(context, iplot, index, npts, &origin[0], &Ryz[0],
+     DrawLineSegments3d(context, iplot, npts, &origin[0], &Ryz[0],
                          xmin, xmax, ymin, ymax, zmin, zmax,
                          xscale, yscale, zscale, 'l');
 
 
    /* Draw dashed lines */
    else if ( the_plot->stylechar1 == 'd' )
-     DrawLineSegments3d(context, iplot, index, npts, &origin[0], &Ryz[0],
+     DrawLineSegments3d(context, iplot, npts, &origin[0], &Ryz[0],
                          xmin, xmax, ymin, ymax, zmin, zmax,
                          xscale, yscale, zscale, 'd');
 
 
    /* Draw dotted lines */
    else if ( the_plot->stylechar1 == '.' )
-     DrawLineSegments3d(context, iplot, index, npts, &origin[0], &Ryz[0],
+     DrawLineSegments3d(context, iplot, npts, &origin[0], &Ryz[0],
                          xmin, xmax, ymin, ymax, zmin, zmax,
                          xscale, yscale, zscale, '.');
 
@@ -276,7 +276,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot, int index)
 
 static void
 DrawLineSegments3d (struct gse_ctx *context,
-		    int iplot, int index, int npts, double *origin, double *Ryz,
+		    int iplot, int npts, double *origin, double *Ryz,
 		    double xmin, double xmax, double ymin, double ymax, double zmin, double zmax,
 		    double xscale, double yscale, double zscale, int linechar )
    {
@@ -297,35 +297,32 @@ DrawLineSegments3d (struct gse_ctx *context,
 
    /* Draw all line segments except last */
    idraw = 0;
-   iseg1 = index;
+   iseg1 = 0;
    const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
    int nseg = the_plot->nlinebreaks;
    for (iseg=1; iseg<=nseg; iseg++ )
      {
        int nlb = the_plot->nlinebreak[iseg-1];
-       if ( index < nlb && nlb < index + npts )
-         {
-	   idraw++;
-	   npts_seg = nlb - iseg1;
-	   DrawLines3d(context, npts_seg,
-		       &the_plot->samples[iseg1 - index],
-		       origin, Ryz,
-		       xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
-		       the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
-	   iseg1 = nlb;
-         }
+       idraw++;
+       npts_seg = nlb - iseg1;
+       DrawLines3d(context, npts_seg,
+		   &the_plot->samples[iseg1],
+		   origin, Ryz,
+		   xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
+		   the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
+       iseg1 = nlb;
      }
 
 
    /* Draw last line segment */
    if ( idraw > 0 )
       {
-      npts_seg = index + npts - iseg1;
-      DrawLines3d(context, npts_seg,
-		  &the_plot->samples[iseg1 - index],
-		  origin, Ryz,
-                  xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
-                  the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
+	npts_seg = npts - iseg1;
+	DrawLines3d(context, npts_seg,
+		    &the_plot->samples[iseg1],
+		    origin, Ryz,
+		    xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
+		    the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
       }
 
    /* Draw continuous line */
