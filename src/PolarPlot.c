@@ -591,7 +591,8 @@ void DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int index, int n
    }
 
 
-void DrawDashedCircle (struct gse_ctx *context, double xorigin, double yorigin, double radius, guint32 fill_color_rgba)
+static void
+DrawDashedCircle (struct gse_ctx *context, double xorigin, double yorigin, double radius, guint32 fill_color_rgba)
    {
    /* Declare variables */
    int i, j, ndashes;
@@ -635,7 +636,8 @@ void DrawDashedCircle (struct gse_ctx *context, double xorigin, double yorigin, 
    }
 
 
-void DrawDottedCircle (struct gse_ctx *context, double xorigin, double yorigin, double radius, guint32 fill_color_rgba)
+static void
+DrawDottedCircle (struct gse_ctx *context, double xorigin, double yorigin, double radius, guint32 fill_color_rgba)
    {
    /* Declare variables */
    int i, npoints, ndots;
