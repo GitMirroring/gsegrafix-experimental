@@ -44,7 +44,7 @@ static void     DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int i
                                  double rscale, int linechar );
 
 
-static void     DrawDashedCircle (struct gse_ctx *context, double xorigin, double yorigin, double radius, guint32 fill_color_rgba );
+static void     DrawDashedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgba );
 static void     DrawDottedCircle (struct gse_ctx *context, double xorigin, double yorigin, double radius, guint32 fill_color_rgba );
 
 
@@ -142,7 +142,10 @@ void PolarPlot (struct gse_ctx *context)
             else if ( context->gridchar1 == 'd' )
                {
                radius_grid = (context->ytick_labels.values[i-1] - rmin)*rscale;
-               DrawDashedCircle(context, xorigin, yorigin, radius_grid, context->gridcolor);
+	       cairo_save (context->cr);
+	       cairo_translate (context->cr, xorigin, yorigin);
+               DrawDashedCircle(context, radius_grid, context->gridcolor);
+	       cairo_restore (context->cr);
                }
             else if ( context->gridchar1 == '.' )
                {
@@ -592,48 +595,39 @@ void DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int index, int n
 
 
 static void
-DrawDashedCircle (struct gse_ctx *context, double xorigin, double yorigin, double radius, guint32 fill_color_rgba)
-   {
-   /* Declare variables */
-   int i, j, ndashes;
-   double theta1, theta2, dtheta1, dtheta2;
-   GnomeCanvasPoints *points;
+DrawDashedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgba)
+{
+  /* Declare variables */
+  int i, j;
 
+  /* Check radius */
+  if ( radius == 0.0 )
+    return;
+  
+  /* Draw dashed circle */
+  int ndashes = roundint(2.0*M_PI*radius/(context->dash + context->space_dash));
+  double dtheta1 = 2.0*M_PI/ndashes;
+  double dtheta2 = 0.5*M_PI*context->dash/(ndashes*(context->dash + context->space_dash));
 
-   /* Check radius */
-   if ( radius == 0.0 )
-      return;
+  GnomeCanvasPoints *points = gnome_canvas_points_new(5);
 
-
-   /* Draw dashed circle */
-   ndashes = roundint(2.0*M_PI*radius/(context->dash + context->space_dash));
-   dtheta1 = 2.0*M_PI/ndashes;
-   dtheta2 = 0.5*M_PI*context->dash/(ndashes*(context->dash + context->space_dash));
-
-   points = gnome_canvas_points_new(5);
-
-   for ( i=1; i<=ndashes; i++ )
-      {
-      theta1 = (i - 1)*dtheta1;
-      points->coords[0] = xorigin + radius*cos(theta1);
-      points->coords[1] = yorigin - radius*sin(theta1);
+  for ( i=1; i<=ndashes; i++ )
+    {
+      double theta1 = (i - 1)*dtheta1;
+      points->coords[0] = radius*cos(theta1);
+      points->coords[1] = -radius*sin(theta1);
       for ( j=1; j<=4; j++ )
-         {
-         theta2 = theta1 + j*dtheta2;
-         points->coords[2*j]   = xorigin + radius*cos(theta2);
-         points->coords[2*j+1] = yorigin - radius*sin(theta2);
-         }
+	{
+	  double theta2 = theta1 + j*dtheta2;
+	  points->coords[2*j]   = radius*cos(theta2);
+	  points->coords[2*j+1] = -radius*sin(theta2);
+	}
 
-      gnome_canvas_item_new(context->group,
-                            GNOME_TYPE_CANVAS_LINE,
-                            "points", points,
-                            "fill_color_rgba", fill_color_rgba,
-                            "width_pixels", 1,
-                            NULL);
-      }
+      gse_cairo_render_line (context->cr, points, 5, 1, fill_color_rgba);
+    }
 
-   gnome_canvas_points_unref(points);
-   }
+  gnome_canvas_points_unref(points);
+}
 
 
 static void
