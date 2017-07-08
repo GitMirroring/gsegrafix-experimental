@@ -263,7 +263,6 @@ void PolarPlot (struct gse_ctx *context)
 
          if ( i == 1 )
             {
-	      //	      gnome_canvas_item_get_bounds (text, 
 	      width_xtick_label = x2 - x1;
             }
          }
@@ -272,73 +271,87 @@ void PolarPlot (struct gse_ctx *context)
 
    /* Draw theta-axis label */
    if ( context->xlabel != NULL )
-      {
-      if ( strcmp(context->plot_param.plot_box, "on") == 0 )
+     {
+       if ( strcmp(context->plot_param.plot_box, "on") == 0 )
          {
-         points = gnome_canvas_points_new(2);
-	 double theta_max = 45.0/(radius + 20.0 + width_xtick_label);
+	   double label_offset = 20.0;
+	   double theta_max = 45.0/(radius + label_offset + width_xtick_label);
 
-	 {
-	   cairo_t *cr = context->cr;
-	   cairo_new_path (cr);
-	   cairo_set_line_width (cr, 1);
-	   cairo_arc (cr,  xorigin, yorigin, radius + 20.0, -theta_max, 0);
-	   gse_cairo_set_source_rgba (cr, context->canvas_fg_color);
-	   cairo_stroke (cr);
-	 }
+	   {
+	     /* Draw the arrowhead */
+	     cairo_save (context->cr);
+	     cairo_translate (context->cr, xorigin, yorigin);
 
-         theta = 0.9*theta_max;
-         points->coords[0] = xorigin + (radius + 8.0 + width_xtick_label + 10.0)*cos(theta);
-         points->coords[1] = yorigin - (radius + 8.0 + width_xtick_label + 10.0)*sin(theta);
-         theta = theta_max;
-         points->coords[2] = xorigin + (radius + 8.0 + width_xtick_label + 10.0)*cos(theta);
-         points->coords[3] = yorigin - (radius + 8.0 + width_xtick_label + 10.0)*sin(theta);
+	     cairo_translate (context->cr, 
+			      +(radius + label_offset) * cos (theta_max),
+			      -(radius + label_offset) * sin (theta_max));
 
-         gnome_canvas_item_new(context->group,
-                               GNOME_TYPE_CANVAS_LINE,
-                               "points", points,
-                               "fill_color_rgba", context->canvas_fg_color,
-                               "width_pixels", 1,
-                               "last_arrowhead", TRUE,
-                               "arrow_shape_a", 10.0,
-                               "arrow_shape_b", 12.0,
-                               "arrow_shape_c", 4.0,
-                               NULL);
-         gnome_canvas_points_unref(points);
+	     cairo_rotate (context->cr,  -theta_max);
+
+	     gse_cairo_render_arrowhead (context->cr, 25.0,
+					 context->canvas_fg_color);
+	     cairo_restore (context->cr);
+	   }
+	 
+	   {
+	     /* Draw the arc */
+	     cairo_new_path (context->cr);
+	     cairo_set_line_width (context->cr, 1);
+	     cairo_arc (context->cr,  xorigin, yorigin, radius + label_offset, -theta_max, 0);
+	     gse_cairo_set_source_rgba (context->cr, context->canvas_fg_color);
+	     cairo_stroke (context->cr);
+	   }
          }
 
-      x = xorigin + radius + 28.0 + width_xtick_label;
-      y = yorigin;
-      gse_cairo_render_text (context->cr, context->xlabel, x, y, GSE_ANCHOR_WEST,
-			     context->canvas_fg_color,
-			     context->font_axis_labels);
-
-      }
+       x = xorigin + radius + 28.0 + width_xtick_label;
+       y = yorigin;
+       gse_cairo_render_text (context->cr, context->xlabel, x, y, GSE_ANCHOR_WEST,
+			      context->canvas_fg_color,
+			      context->font_axis_labels);
+     }
 
 
    /* Draw r-axis label */
    if ( context->ylabel != NULL )
-      {
-      if ( strcmp(context->plot_param.plot_box, "on") == 0 )
+     {
+       theta = 45.0*deg2rad;
+       if ( strcmp(context->plot_param.plot_box, "on") == 0 )
          {
-         points = gnome_canvas_points_new(2);
-         theta = 45.0*deg2rad;
-         points->coords[0] = xorigin + (radius + 15.0)*cos(theta);
-         points->coords[1] = yorigin - (radius + 15.0)*sin(theta);
-         points->coords[2] = xorigin + (radius + 60.0)*cos(theta);
-         points->coords[3] = yorigin - (radius + 60.0)*sin(theta);
+	   {
+	     /* Draw the arrowhead */
+	     cairo_save (context->cr);
+	     cairo_translate (context->cr, xorigin, yorigin);
 
-	 gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
+	     cairo_translate (context->cr,
+			      + (radius + 60.0)*cos(theta),
+			      - (radius + 60.0)*sin(theta));
+
+	     cairo_rotate (context->cr, theta);
+	     
+	     gse_cairo_render_arrowhead (context->cr, 25.0,
+					 context->canvas_fg_color);
+	     cairo_restore (context->cr);
+	   }
+	   
+	   {
+	     GnomeCanvasPoints *points = gnome_canvas_points_new(2);
+
+	     points->coords[0] = xorigin + (radius + 15.0)*cos(theta);
+	     points->coords[1] = yorigin - (radius + 15.0)*sin(theta);
+	     points->coords[2] = xorigin + (radius + 60.0)*cos(theta);
+	     points->coords[3] = yorigin - (radius + 60.0)*sin(theta);
+
+	     gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
 	 
-         gnome_canvas_points_unref(points);
+	     gnome_canvas_points_unref(points);
+	   }
          }
 
-      theta = 45.0*deg2rad;
-      x = xorigin + (radius + 70.0)*cos(theta);
-      y = yorigin - (radius + 70.0)*sin(theta);
-      gse_cairo_render_text (context->cr, context->ylabel, x, y, GSE_ANCHOR_WEST,
-			     context->canvas_fg_color, context->font_axis_labels);
-      }
+       x = xorigin + (radius + 70.0)*cos(theta);
+       y = yorigin - (radius + 70.0)*sin(theta);
+       gse_cairo_render_text (context->cr, context->ylabel, x, y, GSE_ANCHOR_WEST,
+			      context->canvas_fg_color, context->font_axis_labels);
+     }
 
 
    /* Draw plot title */

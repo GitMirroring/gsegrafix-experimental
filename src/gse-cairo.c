@@ -305,3 +305,27 @@ gse_cairo_render_rectangle (cairo_t *cr, double x, double y,
   cairo_set_line_width (cr, linewidth);
   cairo_stroke (cr);
 }
+
+void
+gse_cairo_render_arrowhead (cairo_t *cr, double size,
+			  guint32 fill_color)
+{
+  GnomeCanvasPoints *points = gnome_canvas_points_new(4);
+
+  double height = size / 2.0;
+  double width  = size / 4.0;
+  points->coords[0] = 0.0;
+  points->coords[1] = 0.0;
+  points->coords[2] = -width;
+  points->coords[3] = height;
+  points->coords[4] = 0.0;
+  points->coords[5] = height * 0.66;
+  points->coords[6] = width;
+  points->coords[7] = height;
+
+  gse_cairo_render_polygon (cr, points, 4, 1,
+			    0xFFFFFF00,
+			    fill_color);
+
+  gnome_canvas_points_unref (points);
+}

@@ -68,5 +68,7 @@ void gse_cairo_render_polygon (cairo_t *cr, GnomeCanvasPoints *points, int n_poi
 			       guint32 outline_color, guint32 fill_color);
 
 
+void gse_cairo_render_arrowhead (cairo_t *cr, double size,  guint32 fill_color);
+
 
 #endif
