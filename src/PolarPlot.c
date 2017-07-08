@@ -276,18 +276,16 @@ void PolarPlot (struct gse_ctx *context)
       if ( strcmp(context->plot_param.plot_box, "on") == 0 )
          {
          points = gnome_canvas_points_new(2);
-         for ( i=1; i<=9; i++ )
-            {
-            theta_max = 45.0/(radius + 20.0 + width_xtick_label);
-            theta = (i - 1)*theta_max/10.0;
-            points->coords[0] = xorigin + (radius + 8.0 + width_xtick_label + 10.0)*cos(theta);
-            points->coords[1] = yorigin - (radius + 8.0 + width_xtick_label + 10.0)*sin(theta);
-            theta = i*theta_max/10.0;
-            points->coords[2] = xorigin + (radius + 8.0 + width_xtick_label + 10.0)*cos(theta);
-            points->coords[3] = yorigin - (radius + 8.0 + width_xtick_label + 10.0)*sin(theta);
+	 double theta_max = 45.0/(radius + 20.0 + width_xtick_label);
 
-	    gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
-            }
+	 {
+	   cairo_t *cr = context->cr;
+	   cairo_new_path (cr);
+	   cairo_set_line_width (cr, 1);
+	   cairo_arc (cr,  xorigin, yorigin, radius + 20.0, -theta_max, 0);
+	   gse_cairo_set_source_rgba (cr, context->canvas_fg_color);
+	   cairo_stroke (cr);
+	 }
 
          theta = 0.9*theta_max;
          points->coords[0] = xorigin + (radius + 8.0 + width_xtick_label + 10.0)*cos(theta);
