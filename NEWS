@@ -1,3 +1,20 @@
+This is an experimental fork of version 1.0.7 of the GNU program gsegrafix written
+by Spencer A. Buckner.  His original can be found at
+http://www.gnu.org/software/gsegrafix
+
+
+1.0.7.1:
+
+* The program no longer uses libgnome or libgnome-ui or gnome_canvas.  All rendering
+  is done using cairo <http://cairographics.org>
+
+* There is no requirement to have imagemagick installed.
+
+* It uses Gtk+-3 rather  than Gtk+-2.
+
+
+Spencer's original NEWS file follows:
+
 NEWS
 
 ===============

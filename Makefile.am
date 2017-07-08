@@ -23,7 +23,7 @@
 ##
 ################################################################################
 
-AUTOMAKE_OPTIONS = std-options subdir-objects
+AUTOMAKE_OPTIONS = std-options subdir-objects check-news
 
 
 DOC_FILES = \
