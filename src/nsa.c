@@ -22,17 +22,10 @@
 #include <cairo.h>
 #include "gse-context.h"
 
-
 #include "gsegraf.h"
 
 #include "InitializePlot.h"
 #include "DrawGraph.h"
-
-#include "gse-ui.h"
-
-struct gse_ui gse_user_interface;
-
-char *filename;
 
 gboolean
 on_configure (GtkWidget *w, GdkEventConfigure *e, gpointer ud)
@@ -54,7 +47,6 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
   struct gse_ctx *context = ud;
 
   context->cr = cr;
-
 
   DrawGraph(context);
 
@@ -82,6 +74,7 @@ main (int argc, char **argv)
       g_print ("option parsing failed: %s\n", error->message);
       return 1;
     }
+  g_option_context_free (optctx);
 
   if (version)
     {
@@ -89,7 +82,7 @@ main (int argc, char **argv)
       return 0;
     }
 
-  filename = argv[argc - 1];
+  char *filename = argv[argc - 1];
 
   gtk_init (&argc, &argv);
   

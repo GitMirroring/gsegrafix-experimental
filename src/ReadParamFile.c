@@ -32,7 +32,6 @@
 #include <locale.h>
 #include <math.h>
 #include "gsegraf.h"
-#include "gse-ui.h"
 
 #include <string.h>
 #include <stdlib.h>
@@ -972,9 +971,8 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
          size = strlen(&context->line[10]);
          if ( (string = get_string (context, &context->line[10], &i1_str, &i2_str, &size, 0)) != NULL )
             {
-            gse_user_interface.save_filename = xmalloc(size + 1);
-            strcpy(gse_user_interface.save_filename, string);
-            gse_user_interface.close_flag = 1;
+	      parser->save_filename  = strdup (string);
+	      parser->close_after_save = true;
             }
          }
 
@@ -983,8 +981,8 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
          size = strlen(&context->line[4]);
          if ( (string = get_string (context, &context->line[4], &i1_str, &i2_str, &size, 0)) != NULL )
             {
-            gse_user_interface.save_filename = xmalloc(size + 1);
-            strcpy(gse_user_interface.save_filename, string);
+	      parser->save_filename  = strdup (string);
+	      parser->close_after_save = false;
             }
          }
 
