@@ -45,7 +45,7 @@ static void     DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int i
 
 
 static void     DrawDashedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgba );
-static void     DrawDottedCircle (struct gse_ctx *context, double xorigin, double yorigin, double radius, guint32 fill_color_rgba );
+static void     DrawDottedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgba );
 
 
 void PolarPlot (struct gse_ctx *context)
@@ -122,37 +122,40 @@ void PolarPlot (struct gse_ctx *context)
       /* Draw constant-r grid lines */
       if ( strcmp(context->plot_param.y_tick_marks, "on") == 0 )
          {
-         for ( i=1; i<=nrvalues; i++ )
-            {
-            x1 = xorigin - (context->ytick_labels.values[i-1] - rmin)*rscale;
-            x2 = xorigin + (context->ytick_labels.values[i-1] - rmin)*rscale;
-            y1 = yorigin - (context->ytick_labels.values[i-1] - rmin)*rscale;
-            y2 = yorigin + (context->ytick_labels.values[i-1] - rmin)*rscale;
+	   for ( i=1; i<=nrvalues; i++ )
+	     {
+	       double x1 = - (context->ytick_labels.values[i-1] - rmin) * rscale;
+	       double x2 =   (context->ytick_labels.values[i-1] - rmin) * rscale;
+	       double y1 = - (context->ytick_labels.values[i-1] - rmin) * rscale;
+	       double y2 =   (context->ytick_labels.values[i-1] - rmin) * rscale;
 
-            if ( context->gridchar1 == 'l' )
-	      {
-	       gse_cairo_render_ellipse (context->cr,
-					 x1, y1,
-					 x2 - x1,
-					 y2 - y1,
-					 1,
-					 context->gridcolor,
-					 0xFFFFFF00);
-	      }
-            else if ( context->gridchar1 == 'd' )
-               {
-               radius_grid = (context->ytick_labels.values[i-1] - rmin)*rscale;
 	       cairo_save (context->cr);
+
 	       cairo_translate (context->cr, xorigin, yorigin);
-               DrawDashedCircle(context, radius_grid, context->gridcolor);
-	       cairo_restore (context->cr);
-               }
-            else if ( context->gridchar1 == '.' )
-               {
-               radius_grid = (context->ytick_labels.values[i-1] - rmin)*rscale;
-               DrawDottedCircle(context, xorigin, yorigin, radius_grid, context->gridcolor);
-               }
-            }
+	       
+	       if ( context->gridchar1 == 'l' )
+		 {
+		   gse_cairo_render_ellipse (context->cr,
+					     x1, y1,
+					     x2 - x1,
+					     y2 - y1,
+					     1,
+					     context->gridcolor,
+					     0xFFFFFF00);
+		 }
+	       else if ( context->gridchar1 == 'd' )
+		 {
+		   radius_grid = (context->ytick_labels.values[i-1] - rmin)*rscale;
+		   DrawDashedCircle(context, radius_grid, context->gridcolor);
+
+		 }
+	       else if ( context->gridchar1 == '.' )
+		 {
+		   radius_grid = (context->ytick_labels.values[i-1] - rmin)*rscale;
+		   DrawDottedCircle(context, radius_grid, context->gridcolor);
+		 }
+	       cairo_restore (context->cr);	    
+	     }
          }
       }
 
@@ -631,7 +634,7 @@ DrawDashedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgb
 
 
 static void
-DrawDottedCircle (struct gse_ctx *context, double xorigin, double yorigin, double radius, guint32 fill_color_rgba)
+DrawDottedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgba)
    {
    /* Declare variables */
    int i, npoints, ndots;
@@ -664,7 +667,7 @@ DrawDottedCircle (struct gse_ctx *context, double xorigin, double yorigin, doubl
       {
       length_interp = length[0] + (i - 1)*inc_calc;
       interp1(npoints, 1, length, theta, &length_interp, &theta_interp);
-      DrawCircle(context, xorigin+radius*cos(theta_interp), yorigin-radius*sin(theta_interp),
+      DrawCircle(context, radius*cos(theta_interp), radius*sin(theta_interp),
                  fill_color_rgba, fill_color_rgba, 1);
       }
    }

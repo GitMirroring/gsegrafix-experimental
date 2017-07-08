@@ -11,7 +11,7 @@ minor_ticks             "on"
 
 background_image        "coverage/small.png" fill
 
-grid                    ls
+grid                    .s
 
 xlabel                  "\xCE\xB8 (deg)"
 ylabel                  "gain (dB)"
