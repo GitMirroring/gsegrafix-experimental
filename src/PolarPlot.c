@@ -56,7 +56,7 @@ void PolarPlot (struct gse_ctx *context)
    guint32 fill_color, outline_color;
    double rmin, rmax, xorigin, yorigin, radius, radius_grid, rscale,
           x, y, x1, y1, x2, y2, xtext1, xtext2, ytext1, ytext2,
-          theta, theta_max, theta_minor, r, r1, dr, width_xtick_label;
+          theta, theta_minor, r, r1, dr, width_xtick_label;
    char string[21], *pchar;
 
    GnomeCanvasPoints *points;
