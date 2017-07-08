@@ -127,12 +127,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
                points->coords[1] = y1_bar + (i - 1.0)*(y2_bar - y1_bar)/(nc - 1.0);
                points->coords[2] = x2_bar;
                points->coords[3] = points->coords[1];
-               line = gnome_canvas_item_new(context->group,
-                                            GNOME_TYPE_CANVAS_LINE,
-                                            "points", points,
-                                            "fill_color_rgba", color0[i-1],
-                                            "width_pixels", 2,
-                                            NULL);
+	       gse_cairo_render_line (context->cr, points, 2, 2, color0[i-1]);
                }
             gnome_canvas_points_unref(points);
             }
@@ -151,12 +146,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
             points->coords[5] = y2_bar;
             points->coords[6] = x2_bar + 8.0;
             points->coords[7] = y2_bar;
-            line = gnome_canvas_item_new(context->group,
-                                         GNOME_TYPE_CANVAS_LINE,
-                                         "points", points,
-                                         "fill_color_rgba", context->canvas_fg_color,
-                                         "width_pixels", 2,
-                                         NULL);
+	    gse_cairo_render_line (context->cr, points, 4, 2, context->canvas_fg_color);
             gnome_canvas_points_unref(points);
 
             /* Draw tick marks and tick-mark labels */
@@ -180,18 +170,15 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
                         snprintf(string, sizeof(string), "%1.0f", 0.0);
                      else
                         snprintf(string, sizeof(string), "%g", context->ztick_labels.values[i-1]);
-
-                     text = gnome_canvas_item_new(context->group,
-                                                  GNOME_TYPE_CANVAS_TEXT,
-                                                  "text", string,
-                                                  "x", x2_bar + 8.0 + context->tick_major + 8.0,
-                                                  "y", y1_bar - (context->ztick_labels.values[i-1] - zmin)*zscale,
-                                                  "anchor", GSE_ANCHOR_WEST,
-                                                  "font-desc", context->font_tick_labels,
-                                                  "fill_color_rgba", context->canvas_fg_color,
-                                                  NULL);
-
-                     gnome_canvas_item_get_bounds(text, &x1, &y1, &x2, &y2);
+		     
+		     gse_cairo_render_text_with_extents (context->cr, string, 
+							 x2_bar + 8.0 + context->tick_major + 8.0,
+							 y1_bar - (context->ztick_labels.values[i-1] - zmin)*zscale,
+							 GSE_ANCHOR_WEST,
+							 context->canvas_fg_color,
+							 context->font_tick_labels,
+							 0,
+							 &x1, &y1, &x2, &y2);
                      if ( x2 - x1 > width_ztick_labels )
                         width_ztick_labels = x2 - x1;
                      }

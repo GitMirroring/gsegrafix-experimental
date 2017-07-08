@@ -1,6 +1,6 @@
 file_name               "coverage/logz.txt"
 plot_type               "contour"
-plot_style              "auto" 0xC0
+plot_style              "auto"
 
 
 file_name               "coverage/squares.txt"
