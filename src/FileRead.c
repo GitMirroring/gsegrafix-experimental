@@ -168,16 +168,6 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
       }
 
 
-   /* Allocate memory for points- and histogram-data arrays */
-   if (
-	(context->data = xmalloc(npts_total * sizeof(*context->data))) == NULL
-	)
-      {
-      g_set_error_literal (&context->err, context->domain, 0, error_str[2]);
-      longjmp (context->finish, 1);
-      }
-
-
    /* Allocate memory for contour-plot data arrays */
    if ( icontour > 0 )
       if ( (context->contour.nx = xmalloc(icontour*sizeof(int))) == NULL ||
@@ -229,6 +219,10 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 
 	the_plot->nlinebreak =
 	  xmalloc (the_plot->nlinebreaks * sizeof (int));
+
+	the_plot->samples =
+	  xmalloc (the_plot->ndata * sizeof (*the_plot->samples));
+
 	
       /* Read data file */
       if ( strcmp(context->plot_param.axis_type, "linear")   == 0 ||
@@ -240,22 +234,27 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 	   if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
 	     {
 	       ipoints++;
-	       //	       npts = context->plot_parameters[ipoints+ihist-1].ndata;
 	       npts = the_plot->ndata;
 	       nchar = 0;
 	       for ( i=1; i<=npts; i++ )
 		 {
-		   if ( (ndouble = fscanf(fptr, &parser->formats[index_formats],
-					  &context->data[index+i-1].x,
-					  &context->data[index+i-1].y)) == 2 ||
-			(nchar = fscanf(fptr, &parser->formats_mod[index_formats], &ast1, &ast2)) == 2 )
-		     if ( ndouble != 2 && nchar == 2 )
-		       {
-			 ichar++;
-			 the_plot->nlinebreak[ichar-1] = index + i - 1;
-			 nchar = 0;
-			 i--;
-		       }
+		   int ndouble = fscanf (fptr, &parser->formats[index_formats],
+					 &the_plot->samples[i-1].x,
+					 &the_plot->samples[i-1].y);
+
+		   if (ndouble != 2)
+		     {
+		       int nchar = fscanf (fptr,
+					   &parser->formats_mod[index_formats],
+					   &ast1, &ast2);
+
+		       if (nchar == 2)
+			 {
+			   ichar++;
+			   the_plot->nlinebreak[ichar-1] = index + i - 1;
+			   i--;
+			 }
+		     }
 		 }
 
 	       {
@@ -264,20 +263,20 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 		      strcmp(context->plot_param.axis_type, "loglog")   == 0 )
 		   for ( i=1; i<=npts; i++ )
 		     {
-		       if ( context->data[index+i-1].x != 0.0 )
-			 context->data[index+i-1].x = log10(fabs(context->data[index+i-1].x));
+		       if ( the_plot->samples[i-1].x != 0.0 )
+			 the_plot->samples[i-1].x = log10(fabs(the_plot->samples[i-1].x));
 		       else
-			 context->data[index+i-1].x = log10(DBL_MIN);
+			 the_plot->samples[i-1].x = log10(DBL_MIN);
 		     }
 
 		 if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
 		      strcmp(context->plot_param.axis_type, "loglog")   == 0 )
 		   for ( i=1; i<=npts; i++ )
 		     {
-		       if ( context->data[index+i-1].y != 0.0 )
-			 context->data[index+i-1].y = log10(fabs(context->data[index+i-1].y));
+		       if ( the_plot->samples[i-1].y != 0.0 )
+			 the_plot->samples[i-1].y = log10(fabs(the_plot->samples[i-1].y));
 		       else
-			 context->data[index+i-1].y = log10(DBL_MIN);
+			 the_plot->samples[i-1].y = log10(DBL_MIN);
 		     }
 	       }
 
@@ -288,14 +287,15 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
          else if ( strncmp (the_plot->plot_types, "histogram", 10) == 0 )
             {
             ihist++;
-            npts = context->plot_parameters[ipoints+ihist-1].ndata;
+	    npts = the_plot->ndata;
             for ( i=1; i<=npts; i++ )
                {
-		 fscanf(fptr, &parser->formats[index_formats], &context->data[index+i-1].x);
-		 context->data[index+i-1].y = 0.0;
+		 fscanf(fptr, &parser->formats[index_formats],
+			&the_plot->samples[i-1].x);
+		 the_plot->samples[i-1].y = 0.0;
                }
 
-	    qsort(&context->data[index], npts, sizeof(*context->data), compare_datum_by_x);
+	    qsort(the_plot->samples, npts, sizeof(*the_plot->samples), compare_datum_by_x);
             index_formats = index_formats + parser->nformats[ipoints+ihist-1];
             index = index + context->plot_parameters[ipoints+ihist-1].ndata;
             }

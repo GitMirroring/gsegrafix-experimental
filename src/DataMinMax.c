@@ -80,17 +80,17 @@ void DataMinMax (struct gse_ctx *context)
          npts = context->plot_parameters[ipoints + ihist -1].ndata;
          for ( i=1; i<=npts; i++ )
             {
-            if ( context->data[index+i-1].x < xmin )
-               xmin = context->data[index+i-1].x;
+            if ( the_plot->samples[i-1].x < xmin )
+               xmin = the_plot->samples[i-1].x;
 
-            if ( context->data[index+i-1].x > xmax )
-               xmax = context->data[index+i-1].x;
+            if ( the_plot->samples[i-1].x > xmax )
+               xmax = the_plot->samples[i-1].x;
 
-            if ( context->data[index+i-1].y < ymin )
-               ymin = context->data[index+i-1].y;
+            if ( the_plot->samples[i-1].y < ymin )
+               ymin = the_plot->samples[i-1].y;
 
-            if ( context->data[index+i-1].y > ymax )
-               ymax = context->data[index+i-1].y;
+            if ( the_plot->samples[i-1].y > ymax )
+               ymax = the_plot->samples[i-1].y;
             }
 
          index = index + context->plot_parameters[ipoints+ihist-1].ndata;

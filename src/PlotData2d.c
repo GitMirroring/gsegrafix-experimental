@@ -167,16 +167,16 @@ void PlotData2d (struct gse_ctx *context)
             points->coords[1] = y;
 
             for ( i=1; i<=npts; i++ )
-               if ( xmin <= context->data[index+i-1].x && context->data[index+i-1].x <= xmax &&
-                    ymin <= context->data[index+i-1].y && context->data[index+i-1].y <= ymax )
+               if ( xmin <= the_plot->samples[i-1].x && the_plot->samples[i-1].x <= xmax &&
+                    ymin <= the_plot->samples[i-1].y && the_plot->samples[i-1].y <= ymax )
                   {
                   /* Calculate x coordinate of stem point 1 */
-                  x = x1_box + (context->data[index+i-1].x - xmin)*xscale;
+                  x = x1_box + (the_plot->samples[i-1].x - xmin)*xscale;
                   points->coords[0] = x;
 
                   /* Calculate x and y coordinates of stem point 2 */
-                  x = x1_box + (context->data[index+i-1].x - xmin)*xscale;
-                  y = y2_box - (context->data[index+i-1].y - ymin)*yscale;
+                  x = x1_box + (the_plot->samples[i-1].x - xmin)*xscale;
+                  y = y2_box - (the_plot->samples[i-1].y - ymin)*yscale;
                   points->coords[2] = x;
                   points->coords[3] = y;
 
@@ -210,11 +210,11 @@ void PlotData2d (struct gse_ctx *context)
             {
             ifunc = pchar - symbol_string1;
             for ( i=1; i<=npts; i++ )
-               if ( xmin <= context->data[index+i-1].x && context->data[index+i-1].x <= xmax &&
-                    ymin <= context->data[index+i-1].y && context->data[index+i-1].y <= ymax )
+               if ( xmin <= the_plot->samples[i-1].x && the_plot->samples[i-1].x <= xmax &&
+                    ymin <= the_plot->samples[i-1].y && the_plot->samples[i-1].y <= ymax )
                   {
-                  x = x1_box + (context->data[index+i-1].x - xmin)*xscale;
-                  y = y2_box - (context->data[index+i-1].y - ymin)*yscale;
+                  x = x1_box + (the_plot->samples[i-1].x - xmin)*xscale;
+                  y = y2_box - (the_plot->samples[i-1].y - ymin)*yscale;
                   context->symbol_func1[ifunc](context, x, y, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba,
                                       the_plot->stylesizes);
                   }
@@ -226,11 +226,11 @@ void PlotData2d (struct gse_ctx *context)
             {
             ifunc = pchar - symbol_string2;
             for ( i=1; i<=npts; i++ )
-               if ( xmin <= context->data[index+i-1].x && context->data[index+i-1].x <= xmax &&
-                    ymin <= context->data[index+i-1].y && context->data[index+i-1].y <= ymax )
+               if ( xmin <= the_plot->samples[i-1].x && the_plot->samples[i-1].x <= xmax &&
+                    ymin <= the_plot->samples[i-1].y && the_plot->samples[i-1].y <= ymax )
                   {
-                  x = x1_box + (context->data[index+i-1].x - xmin)*xscale;
-                  y = y2_box - (context->data[index+i-1].y - ymin)*yscale;
+                  x = x1_box + (the_plot->samples[i-1].x - xmin)*xscale;
+                  y = y2_box - (the_plot->samples[i-1].y - ymin)*yscale;
                   context->symbol_func2[ifunc](context, x, y, the_plot->fill_colors_rgba, the_plot->stylesizes);
                   }
             }
@@ -308,7 +308,7 @@ static void DrawLineSegments (struct gse_ctx *context, int iplot, int index, int
          idraw++;
          npts_seg = the_plot->nlinebreak[iseg-1] - iseg1;
          DrawLines2d(context, npts_seg,
-		     &context->data[iseg1],
+		     &the_plot->samples[iseg1 - index],
 		     xmin, xmax, ymin, ymax,
                      xscale, yscale, the_plot->fill_colors_rgba, the_plot->stylesizes,
                      linetype);
@@ -322,7 +322,7 @@ static void DrawLineSegments (struct gse_ctx *context, int iplot, int index, int
       {
       npts_seg = index + npts - iseg1;
       DrawLines2d(context, npts_seg,
-		  &context->data[iseg1],
+		  &the_plot->samples[iseg1 - index],
 		  xmin, xmax, ymin, ymax,
                   xscale, yscale, the_plot->fill_colors_rgba, the_plot->stylesizes,
                   linetype);
@@ -331,7 +331,7 @@ static void DrawLineSegments (struct gse_ctx *context, int iplot, int index, int
    /* Draw continuous line */
    else
      DrawLines2d(context, npts,
-		 &context->data[index],
+		 the_plot->samples,
 		 xmin, xmax, ymin, ymax,
 		 xscale, yscale, the_plot->fill_colors_rgba, the_plot->stylesizes,
 		 linetype);

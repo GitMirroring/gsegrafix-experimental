@@ -163,16 +163,6 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
       }
 
 
-   /* Allocate memory for points-data arrays */
-   if ( ipoints > 0 )
-     if ((context->data = xmalloc (npts_total * sizeof (*context->data))) == NULL
-	   )
-         {
-         g_set_error_literal (&context->err, context->domain, 0, error_str[2]);
-         longjmp (context->finish, 1);
-         }
-
-
    /* Allocate memory for mesh-data arrays */
    if ( imesh > 0 )
       if ( (context->mesh.nx = xmalloc(imesh*sizeof(int))) == NULL ||
@@ -238,6 +228,8 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
 	
 	the_plot->nlinebreak =
 	  xmalloc (the_plot->nlinebreaks * sizeof (int));
+
+	the_plot->samples = xmalloc (sizeof (*the_plot->samples) * the_plot->ndata);
 	
       /* Open data file */
       fptr = fopen( &parser->filenames[index_filenames], "r");
@@ -247,20 +239,22 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
          {
          ipoints++;
 	 npts = the_plot->ndata;
-         nchar = 0;
          for ( i=1; i<=npts; i++ )
 	   {
-	     if ( (ndouble = fscanf(fptr, &parser->formats[index_formats],
-				    &context->data[index+i-1].x,
-				    &context->data[index+i-1].y,
-				    &context->data[index+i-1].z)) == 3 ||
-		  (nchar = fscanf(fptr, &parser->formats_mod[index_formats], &ast1, &ast2, &ast3)) == 3 )
+	     int ndouble = fscanf(fptr, &parser->formats[index_formats],
+				  &the_plot->samples[i-1].x,
+				  &the_plot->samples[i-1].y,
+				  &the_plot->samples[i-1].z);
+
+	     if (ndouble != 3)
 	       {
-		 if ( ndouble != 3 && nchar == 3 )
+		 int nchar = fscanf(fptr, &parser->formats_mod[index_formats],
+				    &ast1, &ast2, &ast3);
+		 
+		 if (nchar == 3)
 		   {
 		     ichar++;
 		     the_plot->nlinebreak[ichar-1] = index + i - 1;
-		     nchar = 0;
 		     i--;
 		   }
 	       }
@@ -268,7 +262,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
          index_formats = index_formats + parser->nformats[ipoints-1];
          index = index + context->plot_parameters[ipoints-1].ndata;
          }
-
+      
       else if ( strncmp (the_plot->plot_types, "mesh", 10) == 0 )
          {
          imesh++;

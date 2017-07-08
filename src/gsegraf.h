@@ -148,6 +148,7 @@ struct plot_parameters
   int nlinebreaks;
 
   double binmin, binmax, histmin, histmax;
+  struct datum *samples;
 };
 
 struct gse_ctx
@@ -230,8 +231,6 @@ double font_size_date_time,
   struct data3d color;
   struct data3d contour;
 
-  struct datum *data;
-  
   char *xlabel, *ylabel, *zlabel;
   
   char date_time[21];
