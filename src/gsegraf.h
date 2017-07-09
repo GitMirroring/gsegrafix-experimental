@@ -89,11 +89,6 @@ struct tick_labels
   double values[11];
   double offset1;
   double offset2;
-
-  int nvalues_ref;
-  double values_ref[11];
-  double offset1_ref;
-  double offset2_ref;
 };
 
 typedef struct
@@ -170,6 +165,11 @@ struct gse_ctx
   struct tick_labels xtick_labels;
   struct tick_labels ytick_labels;
   struct tick_labels ztick_labels;
+
+  struct tick_labels xtick_labels_ref;
+  struct tick_labels ytick_labels_ref;
+  struct tick_labels ztick_labels_ref;
+
   
   data_min_max_type  data_min_max;
   plot_param_3d_type plot_param_3d;

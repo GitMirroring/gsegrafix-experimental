@@ -245,25 +245,10 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
    /* Save tick-mark reference data */
    if ( flag_ref == 1 )
       {
-      nx = context->xtick_labels.nvalues;
-      ny = context->ytick_labels.nvalues;
-      nz = context->ztick_labels.nvalues;
-      context->xtick_labels.nvalues_ref = nx;
-      context->ytick_labels.nvalues_ref = ny;
-      context->ztick_labels.nvalues_ref = nz;
-      for ( i=1; i<=nx; i++ )
-         context->xtick_labels.values_ref[i-1] = context->xtick_labels.values[i-1];
-      for ( i=1; i<=ny; i++ )
-         context->ytick_labels.values_ref[i-1] = context->ytick_labels.values[i-1];
-      for ( i=1; i<=nz; i++ )
-         context->ztick_labels.values_ref[i-1] = context->ztick_labels.values[i-1];
-      context->xtick_labels.offset1_ref = context->xtick_labels.offset1;
-      context->xtick_labels.offset2_ref = context->xtick_labels.offset2;
-      context->ytick_labels.offset1_ref = context->ytick_labels.offset1;
-      context->ytick_labels.offset2_ref = context->ytick_labels.offset2;
-      context->ztick_labels.offset1_ref = context->ztick_labels.offset1;
-      context->ztick_labels.offset2_ref = context->ztick_labels.offset2;
-
+      context->xtick_labels_ref = context->xtick_labels;
+      context->ytick_labels_ref = context->ytick_labels;
+      context->ztick_labels_ref = context->ztick_labels;
+      
       context->plot_param_3d.phi_ref   = context->plot_param_3d.phi;
       context->plot_param_3d.theta_ref = context->plot_param_3d.theta;
       }
