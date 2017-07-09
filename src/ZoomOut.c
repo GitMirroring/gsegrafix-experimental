@@ -81,9 +81,6 @@ void ZoomOut (struct gse_ctx *context)
       context->ytick_labels.offset2 = context->ytick_labels.offset2_ref;
       context->ztick_labels.offset1 = context->ztick_labels.offset1_ref;
       context->ztick_labels.offset2 = context->ztick_labels.offset2_ref;
-
-      /* Draw plot */
-      DrawCartesian (context);
       }
 
    else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
@@ -95,8 +92,6 @@ void ZoomOut (struct gse_ctx *context)
          context->ytick_labels.values[i-1] = context->ytick_labels.values_ref[i-1];
       context->ytick_labels.offset1 = context->ytick_labels.offset1_ref;
       context->ytick_labels.offset2 = context->ytick_labels.offset2_ref;
-
-      DrawPolar (context);
       }
 
    else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
@@ -124,10 +119,5 @@ void ZoomOut (struct gse_ctx *context)
       /* Get view-angle reference values */
       context->plot_param_3d.phi   = context->plot_param_3d.phi_ref;
       context->plot_param_3d.theta = context->plot_param_3d.theta_ref;
-
-      /* Draw plot */
-      DrawCartesian3d (context);
       }
-
-   return;
    }

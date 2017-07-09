@@ -160,7 +160,5 @@ void ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double
 	if ( strcmp(context->plot_param.axis_type, "linear") == 0 &&
 	     strcmp(context->plot_param.axis_scale, "equal") == 0 )
 	  AxesEqual(context, 0);
-	
-	DrawCartesian (context);
       }
    }
