@@ -26,6 +26,10 @@
 
 #include "InitializePlot.h"
 #include "DrawGraph.h"
+#include "ZoomIn.h"
+#include "ZoomOut.h"
+
+#include <string.h>
 
 gboolean
 on_configure (GtkWidget *w, GdkEventConfigure *e, gpointer ud)
@@ -46,12 +50,45 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
 {
   struct gse_ctx *context = ud;
 
+
+  GdkRGBA *color;
+  GtkStyleContext *sc = gtk_widget_get_style_context (w);
+  gtk_style_context_get (sc,
+			 GTK_STATE_FLAG_SELECTED,
+			 "background-color",
+			 &color, NULL);
+
+  GtkCssProvider *cp = gtk_css_provider_new ();
+  gchar *css = g_strdup_printf ("* {background-color: rgba(%d, %d, %d, 0.25);}",
+				(int) (100.0 * color->red),
+				(int) (100.0 * color->green),
+				(int) (100.0 * color->blue));
+
+  gtk_css_provider_load_from_data (cp, css, strlen (css), 0);
+
+  gtk_style_context_add_provider (sc, GTK_STYLE_PROVIDER (cp),
+				  GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+
   context->cr = cr;
 
-  DrawGraph(context);
+  DrawGraph (context);
 
+  cairo_rectangle_t *zoom = g_object_get_data (G_OBJECT (w), "zoom-area");
+
+  if (zoom)
+  {
+    gtk_render_background (sc, cr,
+		     zoom->x, zoom->y, zoom->width, zoom->height);
+  }
+  
   if (test_mode)
     gtk_main_quit ();
+
+
+  gtk_style_context_remove_provider (sc, GTK_STYLE_PROVIDER (cp));
+  g_free (css);
+  g_object_unref (cp);
+  gdk_rgba_free (color);
   
   return FALSE;
 }
@@ -62,6 +99,65 @@ static GOptionEntry entries[] =
   { "version", 'v', 0, G_OPTION_ARG_NONE, &version, "Show version and exit", NULL },
   { NULL }
 };
+
+
+void
+du (GtkGestureDrag *gest, gdouble offsetx, gdouble offsety, gpointer ud)
+{
+  GtkWidget *drawing_area = GTK_WIDGET (ud);
+
+  gdouble startx, starty;
+  gtk_gesture_drag_get_start_point (gest, &startx, &starty);
+
+  cairo_rectangle_t *zoom = g_malloc (sizeof (*zoom));
+  zoom->x = startx;
+  zoom->y = starty;
+  zoom->width = offsetx;
+  zoom->height = offsety;
+
+  if (offsetx < 0)
+    {
+      zoom->width = -offsetx;
+      zoom->x += offsetx;
+    }
+
+  if (offsety < 0)
+    {
+      zoom->height = -offsety;
+      zoom->y += offsety;
+    }
+
+  g_object_set_data (G_OBJECT (drawing_area), "zoom-area", zoom);
+  gtk_widget_queue_draw (drawing_area);
+}
+
+void
+de (GtkGestureDrag *gest, gdouble offsetx, gdouble offsety, gpointer ud)
+{
+  GtkWidget *drawing_area = GTK_WIDGET (ud);
+  struct gse_ctx *context = g_object_get_data (G_OBJECT (drawing_area), "context");
+  gdouble startx, starty;
+  gtk_gesture_drag_get_start_point (gest, &startx, &starty);
+
+  g_free (g_object_get_data (G_OBJECT (drawing_area), "zoom-area"));
+  g_object_set_data (G_OBJECT (drawing_area), "zoom-area", NULL);
+
+  ZoomIn (context, startx, starty, startx + offsetx, starty + offsety);
+  gtk_widget_queue_draw (drawing_area);
+}
+
+gboolean
+released (GtkWidget *drawing_area, GdkEventButton *event, gpointer ud)
+{
+  struct gse_ctx *context = g_object_get_data (G_OBJECT (drawing_area), "context");
+  if (event->button != 3)
+    return FALSE;
+  ZoomOut (context);
+  gtk_widget_queue_draw (drawing_area);
+
+  return FALSE;
+}
+
 
 int
 main (int argc, char **argv)
@@ -93,17 +189,26 @@ main (int argc, char **argv)
 
   gtk_container_add (GTK_CONTAINER (window), drawing_area);
 
+  
   struct gse_ctx *context = gse_context_create ();
 
   context->p_param_file = filename;
 
   InitializePlot(context);
+
+  g_object_set_data (G_OBJECT (drawing_area), "context", context);
+
+  GtkGesture *drag = gtk_gesture_drag_new (drawing_area);
+  g_signal_connect (drag, "drag-update", G_CALLBACK (du), drawing_area);
+  g_signal_connect (drag, "drag-end", G_CALLBACK (de), drawing_area);
+
+  g_signal_connect (drawing_area, "button-release-event",
+		    G_CALLBACK (released), NULL);
   
   g_signal_connect (drawing_area, "draw", G_CALLBACK (draw), context);
   g_signal_connect (drawing_area, "configure-event",
 		    G_CALLBACK (on_configure), context);
 
-  
   gtk_widget_show_all (window);
   
   gtk_main ();
