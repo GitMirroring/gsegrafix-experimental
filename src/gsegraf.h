@@ -86,10 +86,11 @@ typedef struct
 struct tick_labels
 {
   int nvalues;
-  int nvalues_ref;
   double values[11];
   double offset1;
   double offset2;
+
+  int nvalues_ref;
   double values_ref[11];
   double offset1_ref;
   double offset2_ref;
