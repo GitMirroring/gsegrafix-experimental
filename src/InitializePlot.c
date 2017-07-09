@@ -39,6 +39,7 @@
 #include "DataMinMax.h"
 #include "DataMinMax3d.h"
 #include "AxisLimits.h"
+#include "AxesEqual.h"
 #include "Misc.h"
 
 
@@ -46,6 +47,9 @@
 #include "gsegraf.h"
 
 #include <string.h>
+
+static void PlotBox (struct gse_ctx *context);
+
 
 void InitializePlot (struct gse_ctx *context)
    {
@@ -149,11 +153,17 @@ void InitializePlot (struct gse_ctx *context)
       AxisLimits(context, 1);
       }
 
-   return;
+   /* Specify plot-box coordinates */
+   PlotBox(context);
+   
+   /* Adjust axes */
+   if ( strcmp(context->plot_param.axis_type, "linear") == 0 &&
+	strcmp(context->plot_param.axis_scale, "equal") == 0 )
+     AxesEqual(context, 1);
    }
 
 
-void
+static void
 PlotBox (struct gse_ctx *context)
    {
    /* Declare variables */
