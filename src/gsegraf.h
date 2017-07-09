@@ -215,8 +215,9 @@ double font_size_date_time,
 
   /* Declare plot-parameter variables and pointers */
   int maxline;
-  int axis_limits[6],
-    minor_ticks_flag, ncontours;
+  gboolean axis_limits[6];
+  int minor_ticks_flag;
+  int ncontours;
   int background_image_style;
 
   char gridchar1, gridchar2;

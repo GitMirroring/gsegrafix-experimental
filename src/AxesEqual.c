@@ -82,8 +82,8 @@ void AxesEqual (struct gse_ctx *context, int flag_ref )
       xmid = (xdata_min + xdata_max)/2.0;
       x1 = xmid - 0.5*(ydata_max - ydata_min)/ratio;
       x2 = xmid + 0.5*(ydata_max - ydata_min)/ratio;
-      context->axis_limits[0] = 1;
-      context->axis_limits[1] = 1;
+      context->axis_limits[0] = TRUE;
+      context->axis_limits[1] = TRUE;
       context->plot_param.axis_limits[0] = x1;
       context->plot_param.axis_limits[1] = x2;
       AxisLimits(context, 0);
@@ -99,8 +99,8 @@ void AxesEqual (struct gse_ctx *context, int flag_ref )
    ymid = (ydata_min + ydata_max)/2.0;
    y1 = ymid - ratio*(xmax - xmin)/2.0;
    y2 = ymid + ratio*(xmax - xmin)/2.0;
-   context->axis_limits[2] = 1;
-   context->axis_limits[3] = 1;
+   context->axis_limits[2] = TRUE;
+   context->axis_limits[3] = TRUE;
    context->plot_param.axis_limits[2] = y1;
    context->plot_param.axis_limits[3] = y2;
 

@@ -719,7 +719,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                i++;
 
             if ( sscanf(&context->line[i], "%lf", &context->plot_param.axis_limits[j-1]) == 1 )
-               context->axis_limits[j-1] = 1;
+               context->axis_limits[j-1] = TRUE;
             else if ( sscanf(&context->line[i], " %c", &character ) == 1 )
                {
                if ( character == '#' )
@@ -1120,7 +1120,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
    if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
       {
       for ( i=1; i<=2; i++ )
-         if ( context->axis_limits[i-1] == 1 )
+         if ( context->axis_limits[i-1])
             {
             if ( context->plot_param.axis_limits[i-1] <= 0.0 )
                {
@@ -1134,7 +1134,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
    else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
       {
       for ( i=3; i<=4; i++ )
-         if ( context->axis_limits[i-1] == 1 )
+         if ( context->axis_limits[i-1])
             {
             if ( context->plot_param.axis_limits[i-1] <= 0.0 )
                {
@@ -1148,7 +1148,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
    else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
       {
       for ( i=1; i<=4; i++ )
-         if ( context->axis_limits[i-1] == 1 )
+         if ( context->axis_limits[i-1])
             {
             if ( context->plot_param.axis_limits[i-1] <= 0.0 )
                {

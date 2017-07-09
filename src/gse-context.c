@@ -99,7 +99,7 @@ gse_context_create ()
   context->data_min_max.zmax = 1.0;
 
   for ( i=1; i<=6; i++ )
-    context->axis_limits[i-1] = 0;
+    context->axis_limits[i-1] = FALSE;
 
   context->plot_param_3d.phi   = 30.0;
   context->plot_param_3d.theta = 30.0;

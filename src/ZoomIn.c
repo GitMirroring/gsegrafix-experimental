@@ -143,9 +143,9 @@ void ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double
 
    /* Turn axis limits off */
    for ( i=1; i<=4; i++ )
-      context->axis_limits[i-1] = 0;
+      context->axis_limits[i-1] = FALSE;
    for ( i=5; i<=6; i++ )
-      context->axis_limits[i-1] = 1;
+      context->axis_limits[i-1] = TRUE;
    context->plot_param.axis_limits[4] = zmin;
    context->plot_param.axis_limits[5] = zmax;
 
