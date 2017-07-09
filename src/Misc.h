@@ -42,3 +42,19 @@ char *   get_string (struct gse_ctx *context, char *string, unsigned int *i1_str
                       unsigned int *size, int flag );
 void     put_pixel ( GdkPixbuf *pixbuf, int i, int j, guint32 color );
 
+
+
+static inline void
+maximize (double *target, double ref)
+{
+  if (*target < ref)
+    *target = ref;
+}
+
+
+static inline void
+minimize (double *target, double ref)
+{
+  if (*target > ref)
+    *target = ref;
+}

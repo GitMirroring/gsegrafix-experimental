@@ -642,3 +642,6 @@ void put_pixel ( GdkPixbuf *pixbuf, int i, int j, guint32 color )
    return;
    }
 
+
+
+

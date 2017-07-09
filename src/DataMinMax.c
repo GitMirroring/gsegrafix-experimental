@@ -32,6 +32,8 @@
 
 #include <string.h> // for strncmp
 
+#include "Misc.h"
+
 void DataMinMax (struct gse_ctx *context)
    {
    /* Declare variables */
@@ -72,7 +74,7 @@ void DataMinMax (struct gse_ctx *context)
    zindex_color = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-		   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
       if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
          {
@@ -80,17 +82,11 @@ void DataMinMax (struct gse_ctx *context)
          npts = context->plot_parameters[ipoints + ihist -1].ndata;
          for ( i=1; i<=npts; i++ )
             {
-            if ( the_plot->samples[i-1].x < xmin )
-               xmin = the_plot->samples[i-1].x;
+	      minimize (&xmin, the_plot->samples[i-1].x);
+	      maximize (&xmax, the_plot->samples[i-1].x);
 
-            if ( the_plot->samples[i-1].x > xmax )
-               xmax = the_plot->samples[i-1].x;
-
-            if ( the_plot->samples[i-1].y < ymin )
-               ymin = the_plot->samples[i-1].y;
-
-            if ( the_plot->samples[i-1].y > ymax )
-               ymax = the_plot->samples[i-1].y;
+	      minimize (&ymin, the_plot->samples[i-1].y);
+	      maximize (&ymax, the_plot->samples[i-1].y);
             }
 
          index = index + context->plot_parameters[ipoints+ihist-1].ndata;
@@ -103,17 +99,11 @@ void DataMinMax (struct gse_ctx *context)
          Histogram(context, iplot, ihist);
          context->flag_hist = 0;
 
-         if ( the_plot->binmin < xmin )
-            xmin = the_plot->binmin;
+	 minimize (&xmin, the_plot->binmin);
+	 maximize (&xmax, the_plot->binmax);
 
-         if ( the_plot->binmax > xmax )
-            xmax = the_plot->binmax;
-
-         if ( the_plot->histmin < ymin )
-            ymin = the_plot->histmin;
-
-         if ( the_plot->histmax > ymax )
-            ymax = the_plot->histmax;
+	 minimize (&ymin, the_plot->histmin);
+	 maximize (&ymax, the_plot->histmax);
 
          index = index + context->plot_parameters[ipoints + ihist -1].ndata;
          }
@@ -125,25 +115,17 @@ void DataMinMax (struct gse_ctx *context)
          nx = context->contour.nx[icontour-1];
          ny = context->contour.ny[icontour-1];
 
-         if ( context->contour.x[xindex_contour] < xmin )
-            xmin = context->contour.x[xindex_contour];
+	 minimize (&xmin, context->contour.x[xindex_contour]);
+	 maximize (&xmax, context->contour.x[xindex_contour+nx-1]);
 
-         if ( context->contour.x[xindex_contour+nx-1] > xmax )
-            xmax = context->contour.x[xindex_contour+nx-1];
-
-         if ( context->contour.y[yindex_contour] < ymin )
-            ymin = context->contour.y[yindex_contour];
-
-         if ( context->contour.y[yindex_contour+ny-1] > ymax )
-            ymax = context->contour.y[yindex_contour+ny-1];
+	 minimize (&ymin, context->contour.y[yindex_contour]);
+	 maximize (&ymax, context->contour.y[yindex_contour+ny-1]);
 
          for ( i=1; i<=nx; i++ )
             for ( j=1; j<=ny; j++ )
                {
-               if ( context->contour.z[zindex_contour+ny*(i-1)+j-1] < zmin )
-                  zmin = context->contour.z[zindex_contour+ny*(i-1)+j-1];
-               if ( context->contour.z[zindex_contour+ny*(i-1)+j-1] > zmax )
-                  zmax = context->contour.z[zindex_contour+ny*(i-1)+j-1];
+		 minimize (&zmin, context->contour.z[zindex_contour+ny*(i-1)+j-1]);
+		 maximize (&zmax, context->contour.z[zindex_contour+ny*(i-1)+j-1]);
                }
 
          xindex_contour = xindex_contour + nx;
@@ -158,25 +140,17 @@ void DataMinMax (struct gse_ctx *context)
          nx = context->color.nx[icolor-1];
          ny = context->color.ny[icolor-1];
 
-         if ( context->color.x[xindex_color] < xmin )
-            xmin = context->color.x[xindex_color];
+	 minimize (&xmin, context->color.x[xindex_color]);
+	 maximize (&xmax, context->color.x[xindex_color+nx-1]);
 
-         if ( context->color.x[xindex_color+nx-1] > xmax )
-            xmax = context->color.x[xindex_color+nx-1];
-
-         if ( context->color.y[yindex_color] < ymin )
-            ymin = context->color.y[yindex_color];
-
-         if ( context->color.y[yindex_color+ny-1] > ymax )
-            ymax = context->color.y[yindex_color+ny-1];
+	 minimize (&ymin, context->color.y[yindex_color]);
+	 maximize (&ymax, context->color.y[yindex_color+ny-1]);
 
          for ( i=1; i<=nx; i++ )
             for ( j=1; j<=ny; j++ )
                {
-               if ( context->color.z[zindex_color+ny*(i-1)+j-1] < zmin )
-                  zmin = context->color.z[zindex_color+ny*(i-1)+j-1];
-               if ( context->color.z[zindex_color+ny*(i-1)+j-1] > zmax )
-                  zmax = context->color.z[zindex_color+ny*(i-1)+j-1];
+		 minimize (&zmin, context->color.z[zindex_color+ny*(i-1)+j-1]);
+		 maximize (&zmax, context->color.z[zindex_color+ny*(i-1)+j-1]);
                }
 
          xindex_color = xindex_color + nx;
@@ -222,29 +196,15 @@ void DataMinMax (struct gse_ctx *context)
                line_coords[i-1] = line_coords[i-1]*deg2rad;
 
          /* Modify axis minimum and maximum values */
-         if ( line_coords[0] < xmin )
-            xmin = line_coords[0];
+	   minimize (&xmin, line_coords[0]);
+	   maximize (&xmax, line_coords[0]);
+	   minimize (&xmin, line_coords[2]);
+	   maximize (&xmax, line_coords[2]);
 
-         if ( line_coords[0] > xmax )
-            xmax = line_coords[0];
-
-         if ( line_coords[2] < xmin )
-            xmin = line_coords[2];
-
-         if ( line_coords[2] > xmax )
-            xmax = line_coords[2];
-
-         if ( line_coords[1] < ymin )
-            ymin = line_coords[1];
-
-         if ( line_coords[1] > ymax )
-            ymax = line_coords[1];
-
-         if ( line_coords[3] < ymin )
-            ymin = line_coords[3];
-
-         if ( line_coords[3] > ymax )
-            ymax = line_coords[3];
+	   minimize (&ymin, line_coords[1]);
+	   maximize (&ymax, line_coords[1]);
+	   minimize (&ymin, line_coords[3]);
+	   maximize (&ymax, line_coords[3]);
          }
 
       else if ( strncmp(context->line, "#####", 5) == 0 )
@@ -287,17 +247,10 @@ void DataMinMax (struct gse_ctx *context)
             symbol_coords[0] = symbol_coords[0]*deg2rad;
 
          /* Modify axis minimum and maximum values */
-         if ( symbol_coords[0] < xmin )
-            xmin = symbol_coords[0];
-
-         if ( symbol_coords[0] > xmax )
-            xmax = symbol_coords[0];
-
-         if ( symbol_coords[1] < ymin )
-            ymin = symbol_coords[1];
-
-         if ( symbol_coords[1] > ymax )
-            ymax = symbol_coords[1];
+	 minimize (&xmin, symbol_coords[0]);
+	 maximize (&xmax, symbol_coords[0]);
+	 minimize (&ymin, symbol_coords[1]);
+	 maximize (&ymax, symbol_coords[1]);
          }
 
       else if ( strncmp(context->line, "#####", 5) == 0 )

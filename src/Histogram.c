@@ -194,10 +194,8 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
 
       if ( y1_bar >= ymax || y2_bar <= ymin )
          continue;
-      if ( y1_bar < ymin )
-          y1_bar = ymin;
-      if ( y2_bar > ymax )
-          y2_bar = ymax;
+      minimize (&ymin, y1_bar);
+      maximize (&ymax, y2_bar);
 
       y1 = y2_box - (y1_bar - ymin)*yscale;
       y2 = y2_box - (y2_bar - ymin)*yscale;
@@ -210,10 +208,8 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
 
          if ( x1_bar >= xmax || x2_bar <= xmin )
             continue;
-         if ( x1_bar < xmin )
-             x1_bar = xmin;
-         if ( x2_bar > xmax )
-             x2_bar = xmax;
+	 minimize (&xmin, x1_bar);
+	 maximize (&xmax, x2_bar);
 
          x1 = x1_box + (x1_bar - xmin)*xscale;
          x2 = x1_box + (x2_bar - xmin)*xscale;
