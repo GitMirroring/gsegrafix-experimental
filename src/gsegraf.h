@@ -144,6 +144,8 @@ struct plot_parameters
   int nlinebreaks;
 
   double binmin, binmax, histmin, histmax;
+  double *yhist;
+  int nbins;
   struct datum *samples;
 };
 
@@ -182,7 +184,7 @@ struct gse_ctx
 
   /* Declare axis_type flags */
   int flag_linear, flag_logx, flag_logy, flag_loglog, flag_polar, flag_3d,
-    flag_2d, flag_2d_rect, flag_hist;
+    flag_2d, flag_2d_rect;
 
   /* Declare color variables and pointers for colors specified by color characters */
   guint32 color_rgba[17];

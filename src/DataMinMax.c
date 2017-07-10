@@ -93,9 +93,7 @@ void DataMinMax (struct gse_ctx *context)
       else if ( strncmp (the_plot->plot_types, "histogram", 10) == 0 )
          {
          ihist++;
-         context->flag_hist = 1;
-         Histogram(context, iplot);
-         context->flag_hist = 0;
+         HistogramCalculate(context, iplot);
 
 	 minimize (&xmin, the_plot->binmin);
 	 maximize (&xmax, the_plot->binmax);
