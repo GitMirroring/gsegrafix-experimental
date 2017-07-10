@@ -36,9 +36,12 @@
 struct _GseApp
 {
   GtkApplication parent_instance;
+  GtkWidget *window;
+  GtkWidget *drawing_area;
   char *filename;
   GSimpleAction *about_action;
   GSimpleAction *quit_action;
+  GSimpleAction *open_action;
   GSimpleAction *coords_action;
   struct gse_ctx *context;
 };
@@ -61,6 +64,7 @@ gse_app_init (GseApp *app)
   app->context = NULL;
   app->about_action = g_simple_action_new ("about", NULL);
   app->quit_action = g_simple_action_new ("quit", NULL);
+  app->open_action = g_simple_action_new ("open", NULL);
   app->coords_action =
     g_simple_action_new_stateful ("coords",
 				  NULL,
@@ -121,6 +125,7 @@ create_menu ()
   g_menu_append (help, _("_About"), "win.about");
 
   GMenu *file = g_menu_new ();
+  g_menu_append (file, _("_Open"), "win.open");
   g_menu_append (file, _("_Quit"), "win.quit");
 
   g_menu_append_submenu (menu, _("_File"), G_MENU_MODEL (file));
@@ -268,30 +273,63 @@ on_about (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 			 NULL);
 }
 
+
+static void
+on_open (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
+{
+  GseApp *gse = GSE_APP (user_data);
+  GtkWidget *dialog = gtk_file_chooser_dialog_new (_("Open Parameter File"),
+						   GTK_WINDOW (gse->window),
+						   GTK_FILE_CHOOSER_ACTION_OPEN,
+						   _("Cancel"), GTK_RESPONSE_CANCEL,
+						   _("Open"), GTK_RESPONSE_ACCEPT,
+						   NULL);
+  if (GTK_RESPONSE_ACCEPT == gtk_dialog_run (GTK_DIALOG (dialog)))
+    {
+      gchar *filename = gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (dialog));
+      g_print ("Filename is %s\n", filename);
+
+      if (filename)
+	{
+	  //	  gse_context_destroy (gse->context);
+	  gse->context = gse_context_create ();
+	  gse->context->p_param_file = filename;
+	  InitializePlot(gse->context);
+	  gtk_widget_queue_draw (gse->drawing_area);
+	}
+    }
+
+  gtk_widget_destroy (dialog);
+}
+
+
 static void
 gse_app_activate (GApplication *app)
 {
   GseApp *gse = GSE_APP (app);
 
   g_signal_connect (gse->about_action, "activate", G_CALLBACK (on_about), NULL);
+  g_signal_connect (gse->open_action, "activate", G_CALLBACK (on_open), gse);
+
   g_signal_connect_swapped (gse->quit_action, "activate", G_CALLBACK (g_application_quit), app);
 
-  GtkWidget *window = gtk_application_window_new (GTK_APPLICATION (app));
+  gse->window = gtk_application_window_new (GTK_APPLICATION (app));
 
-  g_action_map_add_action (G_ACTION_MAP (window), G_ACTION (gse->about_action));
-  g_action_map_add_action (G_ACTION_MAP (window), G_ACTION (gse->quit_action));
-  g_action_map_add_action (G_ACTION_MAP (window), G_ACTION (gse->coords_action));
+  g_action_map_add_action (G_ACTION_MAP (gse->window), G_ACTION (gse->about_action));
+  g_action_map_add_action (G_ACTION_MAP (gse->window), G_ACTION (gse->quit_action));
+  g_action_map_add_action (G_ACTION_MAP (gse->window), G_ACTION (gse->coords_action));
+  g_action_map_add_action (G_ACTION_MAP (gse->window), G_ACTION (gse->open_action));
   
-  g_signal_connect_swapped (window, "destroy", G_CALLBACK (g_application_quit), app);
+  g_signal_connect_swapped (gse->window, "destroy", G_CALLBACK (g_application_quit), app);
 
   GtkWidget *vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 5);
   GtkWidget *menu_bar = gtk_menu_bar_new_from_model (G_MENU_MODEL (create_menu ()));
-  GtkWidget *drawing_area = gtk_drawing_area_new ();
+  gse->drawing_area = gtk_drawing_area_new ();
 
   gtk_box_pack_start (GTK_BOX (vbox), menu_bar, FALSE, FALSE, 5);
-  gtk_box_pack_start (GTK_BOX (vbox), drawing_area, TRUE, TRUE, 5);
+  gtk_box_pack_start (GTK_BOX (vbox), gse->drawing_area, TRUE, TRUE, 5);
 
-  gtk_container_add (GTK_CONTAINER (window), vbox);
+  gtk_container_add (GTK_CONTAINER (gse->window), vbox);
 
   if (gse->filename)
     {
@@ -300,20 +338,20 @@ gse_app_activate (GApplication *app)
       InitializePlot(gse->context);
     }
 
-  g_object_set_data (G_OBJECT (drawing_area), "context", gse->context);
+  g_object_set_data (G_OBJECT (gse->drawing_area), "context", gse->context);
 
-  GtkGesture *drag = gtk_gesture_drag_new (drawing_area);
-  g_signal_connect (drag, "drag-update", G_CALLBACK (du), drawing_area);
-  g_signal_connect (drag, "drag-end", G_CALLBACK (de), drawing_area);
+  GtkGesture *drag = gtk_gesture_drag_new (gse->drawing_area);
+  g_signal_connect (drag, "drag-update", G_CALLBACK (du), gse->drawing_area);
+  g_signal_connect (drag, "drag-end", G_CALLBACK (de), gse->drawing_area);
 
-  g_signal_connect (drawing_area, "button-release-event",
+  g_signal_connect (gse->drawing_area, "button-release-event",
 		    G_CALLBACK (released), NULL);
   
-  g_signal_connect (drawing_area, "draw", G_CALLBACK (draw), gse);
-  g_signal_connect (drawing_area, "configure-event",
+  g_signal_connect (gse->drawing_area, "draw", G_CALLBACK (draw), gse);
+  g_signal_connect (gse->drawing_area, "configure-event",
 		    G_CALLBACK (on_configure), gse->context);
 
-  gtk_widget_show_all (window);
+  gtk_widget_show_all (gse->window);
 }
 
 
