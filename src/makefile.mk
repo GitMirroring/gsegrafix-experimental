@@ -24,7 +24,9 @@
 ##
 ################################################################################
 
-bin_PROGRAMS = nsa
+noinst_PROGRAMS = nsa
+
+bin_PROGRAMS = gse
 
 
 noinst_LIBRARIES = libgsegrafix.a
@@ -151,7 +153,6 @@ src/gsegraf.h
 
 
 # New simple application
-
 nsa_LDADD = libgsegrafix.a
 
 nsa_CFLAGS = $(GTK_CFLAGS) \
@@ -160,3 +161,14 @@ nsa_CFLAGS = $(GTK_CFLAGS) \
 nsa_LDFLAGS = $(GTK_LIBS) -lm 
 
 nsa_SOURCES = src/nsa.c
+
+
+# Complicated Interactive Application
+gse_LDADD = libgsegrafix.a
+
+gse_CFLAGS = $(GTK_CFLAGS) \
+	-I $(top_srcdir)/src
+
+gse_LDFLAGS = $(GTK_LIBS) -lm 
+
+gse_SOURCES = src/gse.c
