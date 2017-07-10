@@ -61,7 +61,7 @@ void PlotData3d (struct gse_ctx *context)
          /* Plot 3d mesh data */
 	 nx = the_plot->samples3d.nx;
 	 ny = the_plot->samples3d.ny;
-         MeshPlot3d(context, iplot, imesh, nx, ny);
+         MeshPlot3d(context, iplot, nx, ny);
          }
 
       else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )

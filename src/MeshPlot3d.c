@@ -32,7 +32,7 @@
 
 #include <string.h>
 
-void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int nx, int ny )
+void MeshPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
    {
      const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
    /* Declare variables */
