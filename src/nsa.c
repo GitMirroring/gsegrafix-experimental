@@ -158,6 +158,63 @@ released (GtkWidget *drawing_area, GdkEventButton *event, gpointer ud)
   return FALSE;
 }
 
+static void
+on_open (GApplication *app,
+	 GFile **      files,
+	 gint          n_files,
+	 gchar        *hint,
+	 char **filename)
+{
+  *filename = g_file_get_path (files[0]);
+  g_application_activate (app);
+}
+
+static void
+on_activate (GApplication *app, char **filename)
+{
+  GtkWidget *window = gtk_application_window_new (GTK_APPLICATION (app));
+  g_signal_connect (window, "destroy", G_CALLBACK (gtk_main_quit), NULL);
+
+  GtkWidget *vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 5);
+  GtkWidget *menu_bar = gtk_menu_bar_new ();
+  GtkWidget *drawing_area = gtk_drawing_area_new ();
+
+  gtk_box_pack_start (GTK_BOX (vbox), menu_bar, FALSE, FALSE, 5);
+  gtk_box_pack_start (GTK_BOX (vbox), drawing_area, TRUE, TRUE, 5);
+
+  gtk_container_add (GTK_CONTAINER (window), vbox);
+
+  if (*filename ==NULL)
+    {
+      g_print ("No parameter file given\n");
+      g_application_quit (app);
+      return;
+    }
+  
+  struct gse_ctx *context = gse_context_create ();
+  context->p_param_file = *filename;
+  InitializePlot(context);
+
+  g_object_set_data (G_OBJECT (drawing_area), "context", context);
+
+  GtkGesture *drag = gtk_gesture_drag_new (drawing_area);
+  g_signal_connect (drag, "drag-update", G_CALLBACK (du), drawing_area);
+  g_signal_connect (drag, "drag-end", G_CALLBACK (de), drawing_area);
+
+  g_signal_connect (drawing_area, "button-release-event",
+		    G_CALLBACK (released), NULL);
+  
+  g_signal_connect (drawing_area, "draw", G_CALLBACK (draw), context);
+  g_signal_connect (drawing_area, "configure-event",
+		    G_CALLBACK (on_configure), context);
+
+  gtk_widget_show_all (window);
+
+  gtk_main ();
+  
+  gse_context_destroy (context);
+}
+
 
 int
 main (int argc, char **argv)
@@ -178,45 +235,14 @@ main (int argc, char **argv)
       return 0;
     }
 
-  char *filename = argv[argc - 1];
+  GtkApplication *app = gtk_application_new ("gnu.gsegrafix",
+					     G_APPLICATION_HANDLES_OPEN);
+  char *filename = NULL;
+  g_signal_connect (app, "open", G_CALLBACK (on_open), &filename);
+  g_signal_connect (app, "activate", G_CALLBACK (on_activate), &filename);
 
-  gtk_init (&argc, &argv);
-  
-  GtkWidget *window = gtk_window_new (GTK_WINDOW_TOPLEVEL);
-  g_signal_connect (window, "destroy", G_CALLBACK (gtk_main_quit), NULL);
-
-  GtkWidget *vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 5);
-  GtkWidget *menu_bar = gtk_menu_bar_new ();
-  GtkWidget *drawing_area = gtk_drawing_area_new ();
-
-  gtk_box_pack_start (GTK_BOX (vbox), menu_bar, FALSE, FALSE, 5);
-  gtk_box_pack_start (GTK_BOX (vbox), drawing_area, TRUE, TRUE, 5);
-
-  gtk_container_add (GTK_CONTAINER (window), vbox);
-
-  
-  struct gse_ctx *context = gse_context_create ();
-  context->p_param_file = filename;
-  InitializePlot(context);
-
-  g_object_set_data (G_OBJECT (drawing_area), "context", context);
-
-  GtkGesture *drag = gtk_gesture_drag_new (drawing_area);
-  g_signal_connect (drag, "drag-update", G_CALLBACK (du), drawing_area);
-  g_signal_connect (drag, "drag-end", G_CALLBACK (de), drawing_area);
-
-  g_signal_connect (drawing_area, "button-release-event",
-		    G_CALLBACK (released), NULL);
-  
-  g_signal_connect (drawing_area, "draw", G_CALLBACK (draw), context);
-  g_signal_connect (drawing_area, "configure-event",
-		    G_CALLBACK (on_configure), context);
-
-  gtk_widget_show_all (window);
-  
-  gtk_main ();
-
-  gse_context_destroy (context);
-  
-  return 0;
+  g_application_run (G_APPLICATION (app), argc, argv);
+  g_free (filename);
+  g_object_unref (app);
 }
+
