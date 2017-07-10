@@ -184,16 +184,19 @@ main (int argc, char **argv)
   
   GtkWidget *window = gtk_window_new (GTK_WINDOW_TOPLEVEL);
   g_signal_connect (window, "destroy", G_CALLBACK (gtk_main_quit), NULL);
-    
+
+  GtkWidget *vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 5);
+  GtkWidget *menu_bar = gtk_menu_bar_new ();
   GtkWidget *drawing_area = gtk_drawing_area_new ();
 
-  gtk_container_add (GTK_CONTAINER (window), drawing_area);
+  gtk_box_pack_start (GTK_BOX (vbox), menu_bar, FALSE, FALSE, 5);
+  gtk_box_pack_start (GTK_BOX (vbox), drawing_area, TRUE, TRUE, 5);
+
+  gtk_container_add (GTK_CONTAINER (window), vbox);
 
   
   struct gse_ctx *context = gse_context_create ();
-
   context->p_param_file = filename;
-
   InitializePlot(context);
 
   g_object_set_data (G_OBJECT (drawing_area), "context", context);
