@@ -225,36 +225,36 @@ I think this section is a mistake. A 2D contour plot cannot have a Z label!
    dy1 = 0.0;
    dy2 = 0.0;
 
-   if ( xmin >= the_plot->contour_data.x[0] )
+   if ( xmin >= the_plot->samples3d.x[0] )
       x1 = xmin;
    else
       {
-      x1 = the_plot->contour_data.x[0];
-      dx1 = the_plot->contour_data.x[0] - xmin;
+      x1 = the_plot->samples3d.x[0];
+      dx1 = the_plot->samples3d.x[0] - xmin;
       }
 
-   if ( xmax <= the_plot->contour_data.x[nx-1] )
+   if ( xmax <= the_plot->samples3d.x[nx-1] )
       x2 = xmax;
    else
       {
-      x2 = the_plot->contour_data.x[nx-1];
-      dx2 = xmax - the_plot->contour_data.x[nx-1];
+      x2 = the_plot->samples3d.x[nx-1];
+      dx2 = xmax - the_plot->samples3d.x[nx-1];
       }
 
-   if ( ymin >= the_plot->contour_data.y[0] )
+   if ( ymin >= the_plot->samples3d.y[0] )
       y1 = ymin;
    else
       {
-      y1 = the_plot->contour_data.y[0];
-      dy1 = the_plot->contour_data.y[0] - ymin;
+      y1 = the_plot->samples3d.y[0];
+      dy1 = the_plot->samples3d.y[0] - ymin;
       }
 
-   if ( ymax <= the_plot->contour_data.y[ny-1] )
+   if ( ymax <= the_plot->samples3d.y[ny-1] )
       y2 = ymax;
    else
       {
-      y2 = the_plot->contour_data.y[ny-1];
-      dy2 = ymax - the_plot->contour_data.y[ny-1];
+      y2 = the_plot->samples3d.y[ny-1];
+      dy2 = ymax - the_plot->samples3d.y[ny-1];
       }
 
    width  = roundint(x2_box - x1_box + 1.0 - (dx1 + dx2)*xscale);
@@ -280,7 +280,7 @@ I think this section is a mistake. A 2D contour plot cannot have a Z label!
    for ( i=1; i<=width; i++ )
       for ( j=1; j<=height; j++ )
          interp2(nx, ny, 1,
-		 &the_plot->contour_data.x[0], &the_plot->contour_data.y[0], &the_plot->contour_data.z[0],
+		 &the_plot->samples3d.x[0], &the_plot->samples3d.y[0], &the_plot->samples3d.z[0],
                  &xi[i-1], &yi[j-1], &zi[height*(i-1)+(j-1)]);
 
 

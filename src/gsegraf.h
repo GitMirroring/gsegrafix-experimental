@@ -155,7 +155,7 @@ struct plot_parameters
   double *yhist;
   int nbins;
   struct datum *samples;
-  struct samples3d contour_data;
+  struct samples3d samples3d;
 };
 
 struct gse_ctx

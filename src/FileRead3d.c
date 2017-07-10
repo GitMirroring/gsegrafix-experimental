@@ -288,11 +288,11 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
             longjmp (context->finish, 1);
             }
 	 
-	 the_plot->contour_data.nx = nx;
-	 the_plot->contour_data.ny = ny;
-	 the_plot->contour_data.x = xmalloc (nx * sizeof (double));
-	 the_plot->contour_data.y = xmalloc (ny * sizeof (double));
-	 the_plot->contour_data.z = xmalloc (ny * nx * sizeof (double));
+	 the_plot->samples3d.nx = nx;
+	 the_plot->samples3d.ny = ny;
+	 the_plot->samples3d.x = xmalloc (nx * sizeof (double));
+	 the_plot->samples3d.y = xmalloc (ny * sizeof (double));
+	 the_plot->samples3d.z = xmalloc (ny * nx * sizeof (double));
 
          for ( i=1; i<=nx; i++ )
 	   {
@@ -302,7 +302,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
 		 g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
 		 longjmp (context->finish, 1);
                }
-	     the_plot->contour_data.x[i-1] = x;
+	     the_plot->samples3d.x[i-1] = x;
 	   }
 
          for ( j=1; j<=ny; j++ )
@@ -313,7 +313,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
 		g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
 		longjmp (context->finish, 1);
 	      }
-	    the_plot->contour_data.y [j-1] = y;
+	    the_plot->samples3d.y [j-1] = y;
 	   }
 
          for ( i=1; i<=nx; i++ )
@@ -325,7 +325,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
 		    g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
 		    longjmp (context->finish, 1);
                   }
-	       the_plot->contour_data.z[ny*(i-1)+j-1] = z;
+	       the_plot->samples3d.z[ny*(i-1)+j-1] = z;
 	      }
 
          xindex_contour = xindex_contour + nx;

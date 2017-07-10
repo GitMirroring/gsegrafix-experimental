@@ -121,19 +121,19 @@ void DataMinMax3d (struct gse_ctx *context)
          {
          icontour++;
 
-	 nx = the_plot->contour_data.nx;
-	 minimize (&xmin, the_plot->contour_data.x[0]);
-	 maximize (&xmax, the_plot->contour_data.x[0+nx-1]);
+	 nx = the_plot->samples3d.nx;
+	 minimize (&xmin, the_plot->samples3d.x[0]);
+	 maximize (&xmax, the_plot->samples3d.x[0+nx-1]);
 
-	 ny = the_plot->contour_data.ny;
-	 minimize (&ymin, the_plot->contour_data.y[0]);
-	 maximize (&ymax, the_plot->contour_data.y[0+ny-1]);
+	 ny = the_plot->samples3d.ny;
+	 minimize (&ymin, the_plot->samples3d.y[0]);
+	 maximize (&ymax, the_plot->samples3d.y[0+ny-1]);
 
          for ( i=1; i<=nx; i++ )
             for ( j=1; j<=ny; j++ )
                {
-                 minimize (&zmin, the_plot->contour_data.z[0+ny*(i-1)+j-1]);
-                 maximize (&zmax, the_plot->contour_data.z[0+ny*(i-1)+j-1]);
+                 minimize (&zmin, the_plot->samples3d.z[0+ny*(i-1)+j-1]);
+                 maximize (&zmax, the_plot->samples3d.z[0+ny*(i-1)+j-1]);
                }
 
          xindex_contour = xindex_contour + nx;
