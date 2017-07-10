@@ -42,5 +42,8 @@ struct data_parser
 };
 
 void     InitializePlot (struct gse_ctx *);
+void PlotBox (struct gse_ctx *context);
+
+
 
 

@@ -47,6 +47,7 @@
 #include "DrawText.h"
 #include "DrawImage.h"
 #include "DrawDateTime.h"
+#include "InitializePlot.h"
 
 #include <string.h> // for strcmp
 
@@ -115,6 +116,7 @@ DrawGraph (struct gse_ctx *context)
         strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
         strcmp(context->plot_param.axis_type, "loglog")   == 0 )
       {
+	PlotBox (context);
       /* Draw Plot */
       DrawCartesian (context);
       }

@@ -48,9 +48,6 @@
 
 #include <string.h>
 
-static void PlotBox (struct gse_ctx *context);
-
-
 void InitializePlot (struct gse_ctx *context)
    {
    /* Declare variables */
@@ -163,7 +160,7 @@ void InitializePlot (struct gse_ctx *context)
    }
 
 
-static void
+void
 PlotBox (struct gse_ctx *context)
    {
    /* Declare variables */
