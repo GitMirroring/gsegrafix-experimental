@@ -72,7 +72,7 @@ void PlotData3d (struct gse_ctx *context)
          /* Plot 3d contour data */
 	 nx = the_plot->samples3d.nx;
 	 ny = the_plot->samples3d.ny;
-         ContourPlot3d(context, iplot, icontour, nx, ny);
+         ContourPlot3d(context, iplot, nx, ny);
          }
 
 

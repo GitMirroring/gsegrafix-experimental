@@ -34,7 +34,7 @@
 #include "gsegraf.h"
 
 
-void ContourPlot3d (struct gse_ctx *context, int iplot, int icontour, int nx, int ny )
+void ContourPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
    {
    /* Declare variables */
    int i, j, nxvalues, nyvalues, nzvalues;
@@ -171,7 +171,7 @@ void ContourPlot3d (struct gse_ctx *context, int iplot, int icontour, int nx, in
 		       PlotNormal3d(context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
                                   &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
-		       DrawContours3d(context, icontour, &xpoints[0], &ypoints[0], &zpoints[0]);
+		       DrawContours3d(context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
                      }
 
                   /* Not all z coordinates within range */
@@ -180,7 +180,7 @@ void ContourPlot3d (struct gse_ctx *context, int iplot, int icontour, int nx, in
 		       PlotInterp3d(context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
                                   &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
-                     DrawContours3d(context, icontour, &xpoints[0], &ypoints[0], &zpoints[0]);
+                     DrawContours3d(context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
                      }
                   }
                }
@@ -226,7 +226,7 @@ void ContourPlot3d (struct gse_ctx *context, int iplot, int icontour, int nx, in
 		       PlotNormal3d(context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
                                   &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
-		       DrawContours3d(context, icontour, &xpoints[0], &ypoints[0], &zpoints[0]);
+		       DrawContours3d(context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
                      }
 
                   /* Not all z coordinates within range */
@@ -235,7 +235,7 @@ void ContourPlot3d (struct gse_ctx *context, int iplot, int icontour, int nx, in
 		       PlotInterp3d(context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
                                   &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
-                     DrawContours3d(context, icontour, &xpoints[0], &ypoints[0], &zpoints[0]);
+                     DrawContours3d(context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
                      }
                   }
                }
@@ -281,7 +281,7 @@ void ContourPlot3d (struct gse_ctx *context, int iplot, int icontour, int nx, in
 		       PlotNormal3d(context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
                                   &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
-		       DrawContours3d(context, icontour, &xpoints[0], &ypoints[0], &zpoints[0]);
+		       DrawContours3d(context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
                      }
 
                   /* Not all z coordinates within range */
@@ -290,7 +290,7 @@ void ContourPlot3d (struct gse_ctx *context, int iplot, int icontour, int nx, in
 		       PlotInterp3d(context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
                                   &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
-                     DrawContours3d(context, icontour, &xpoints[0], &ypoints[0], &zpoints[0]);
+                     DrawContours3d(context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
                      }
                   }
                }
@@ -336,7 +336,7 @@ void ContourPlot3d (struct gse_ctx *context, int iplot, int icontour, int nx, in
 		       PlotNormal3d(context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
                                   &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
-		       DrawContours3d(context, icontour, &xpoints[0], &ypoints[0], &zpoints[0]);
+		       DrawContours3d(context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
                      }
 
                   /* Not all z coordinates within range */
@@ -345,7 +345,7 @@ void ContourPlot3d (struct gse_ctx *context, int iplot, int icontour, int nx, in
 		       PlotInterp3d(context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
                                   &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
-                     DrawContours3d(context, icontour, &xpoints[0], &ypoints[0], &zpoints[0]);
+		       DrawContours3d(context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
                      }
                   }
                }
