@@ -37,7 +37,7 @@
 void Histogram (struct gse_ctx *context, int iplot, int ihist )
    {
    /* Declare variables */
-   int i, j, index, npts, nx, ny, n1, n2, nbins, index_bin_refs;
+   int i, j, npts, nx, ny, n1, n2, nbins, index_bin_refs;
    double data_min, data_max,
           sum, sumsq, mean, q[5],
           binwidth, bin1, bin2,
@@ -47,15 +47,7 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
           x1, y1, x2, y2, xline;
    GnomeCanvasPoints *points;
 
-   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-
-
-   /* Calculate data index */
-   index = 0;
-   if ( iplot > 1 )
-      for ( i=1; i<iplot; i++ )
-         index = index + context->plot_parameters[i-1].ndata;
-
+   struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
    /* Calculate data mean and standard deviation */
    sum = 0.0;
@@ -81,43 +73,43 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
 
 
    /* Estimate optimal histogram bin width */
-   if ( context->plot_parameters[ihist-1].bin_widths <= 0.0 )
+   if ( the_plot->bin_widths <= 0.0 )
       {
       /* binwidth = 3.49*std/pow((double) npts, 1.0/3.0); */   /* Scott */
       binwidth = 2.0*(q[3] - q[1])/pow((double) npts, 1.0/3.0);   /* Freedman, Diaconis */
-      context->plot_parameters[ihist-1].bin_widths = binwidth;
+      the_plot->bin_widths = binwidth;
       }
    else
-      binwidth = context->plot_parameters[ihist-1].bin_widths;
+      binwidth = the_plot->bin_widths;
 
 
    /* Calculate number of bins, context->binmin, and context->binmax */
    index_bin_refs = (ihist - 1)*9;
-   if ( strncmp (context->plot_parameters[index_bin_refs].bin_refs, "mean", 9) == 0 )
+   if ( strncmp (the_plot->bin_refs, "mean", 9) == 0 )
       {
       n1 = ceil(((mean - binwidth/2.0) - data_min)/binwidth);
       n2 = ceil((data_max - (mean + binwidth/2.0))/binwidth);
       nbins = n1 + n2 + 1;
-      context->plot_parameters[index_bin_refs].binmin = (mean - binwidth/2.0) - n1*binwidth;
-      context->plot_parameters[index_bin_refs].binmax = (mean + binwidth/2.0) + n2*binwidth;
+      the_plot->binmin = (mean - binwidth/2.0) - n1*binwidth;
+      the_plot->binmax = (mean + binwidth/2.0) + n2*binwidth;
       }
-   else if ( strncmp (context->plot_parameters[index_bin_refs].bin_refs, "zero", 9) == 0 )
+   else if ( strncmp (the_plot->bin_refs, "zero", 9) == 0 )
       {
       if ( data_max > 0 )
          {
          nbins = ceil(data_max/binwidth);
-         context->plot_parameters[index_bin_refs].binmin = 0.0;
-         context->plot_parameters[index_bin_refs].binmax = nbins*binwidth;
+         the_plot->binmin = 0.0;
+         the_plot->binmax = nbins*binwidth;
          }
       else
          return;
       }
-   else if ( strncmp (context->plot_parameters[index_bin_refs].bin_refs, "integers", 9) == 0 )
+   else if ( strncmp (the_plot->bin_refs, "integers", 9) == 0 )
       {
       binwidth = 1.0;
       nbins = roundint(data_max) - roundint(data_min) + 1.0;
-      context->plot_parameters[index_bin_refs].binmin = (double) roundint(data_min) - 0.5;
-      context->plot_parameters[index_bin_refs].binmax = (double) roundint(data_max) + 0.5;
+      the_plot->binmin = (double) roundint(data_min) - 0.5;
+      the_plot->binmax = (double) roundint(data_max) + 0.5;
       }
 
 
@@ -128,7 +120,7 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
    j = 1;
    for ( i=1; i<=nbins; i++ )
       {
-      bin1 = context->plot_parameters[index_bin_refs].binmin + (i - 1.0)/(nbins - 1.0)*(context->plot_parameters[index_bin_refs].binmax - context->plot_parameters[index_bin_refs].binmin - binwidth);
+      bin1 = the_plot->binmin + (i - 1.0)/(nbins - 1.0)*(the_plot->binmax - the_plot->binmin - binwidth);
       bin2 = bin1 + binwidth;
       while ( (j <= npts) && (bin1 <= the_plot->samples[j-1].x) && (the_plot->samples[j-1].x < bin2) )
          {
@@ -139,14 +131,14 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
    if ( the_plot->samples[npts-1].x == bin2 )
       yhist[nbins-1] = yhist[nbins-1] + 1.0;
 
-   context->plot_parameters[index_bin_refs].histmin = 0.0;
+   the_plot->histmin = 0.0;
 
-   if ( strncmp(context->plot_parameters[ihist-1].bin_values, "number", 9) == 0 )
-      context->plot_parameters[index_bin_refs].histmax = max(nbins, yhist);
-   else if ( strncmp(context->plot_parameters[ihist-1].bin_values, "fraction", 9) == 0 )
-     context->plot_parameters[index_bin_refs].histmax = max(nbins, yhist)/npts;
-   else if ( strncmp(context->plot_parameters[ihist-1].bin_values, "percent", 9) == 0 )
-      context->plot_parameters[index_bin_refs].histmax = 100.0*max(nbins, yhist)/npts;
+   if ( strncmp(the_plot->bin_values, "number", 9) == 0 )
+      the_plot->histmax = max(nbins, yhist);
+   else if ( strncmp(the_plot->bin_values, "fraction", 9) == 0 )
+     the_plot->histmax = max(nbins, yhist)/npts;
+   else if ( strncmp(the_plot->bin_values, "percent", 9) == 0 )
+      the_plot->histmax = 100.0*max(nbins, yhist)/npts;
 
    if ( context->flag_hist == 1 )
       {
@@ -185,11 +177,11 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
    for ( i=1; i<=nbins; i++ )
       {
       y1_bar = 0.0;
-      if ( strncmp(context->plot_parameters[ihist-1].bin_values, "number", 9) == 0 )
+      if ( strncmp(the_plot->bin_values, "number", 9) == 0 )
          y2_bar = yhist[i-1];
-      else if ( strncmp(context->plot_parameters[ihist-1].bin_values, "fraction", 9) == 0 )
+      else if ( strncmp(the_plot->bin_values, "fraction", 9) == 0 )
          y2_bar = yhist[i-1]/npts;
-      else if ( strncmp(context->plot_parameters[ihist-1].bin_values, "percent", 9) == 0 )
+      else if ( strncmp(the_plot->bin_values, "percent", 9) == 0 )
          y2_bar = 100.0*yhist[i-1]/npts;
 
       if ( y1_bar >= ymax || y2_bar <= ymin )
@@ -203,7 +195,7 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
       if ( the_plot->stylechar1 == 'b' || the_plot->stylechar1 == 'B' )
          {
          /* Draw bars */
-         x1_bar = context->plot_parameters[index_bin_refs].binmin + (i - 1.0)/(nbins - 1.0)*(context->plot_parameters[index_bin_refs].binmax - binwidth - context->plot_parameters[index_bin_refs].binmin);
+         x1_bar = the_plot->binmin + (i - 1.0)/(nbins - 1.0)*(the_plot->binmax - binwidth - the_plot->binmin);
          x2_bar = x1_bar + binwidth;
 
          if ( x1_bar >= xmax || x2_bar <= xmin )
@@ -220,7 +212,7 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
       else if ( the_plot->stylechar1 == 'l' )
          {
          /* Draw lines */
-         xline = context->plot_parameters[index_bin_refs].binmin + (i - 1.0)/(nbins - 1.0)*(context->plot_parameters[index_bin_refs].binmax - binwidth - context->plot_parameters[index_bin_refs].binmin) + binwidth/2.0;
+         xline = the_plot->binmin + (i - 1.0)/(nbins - 1.0)*(the_plot->binmax - binwidth - the_plot->binmin) + binwidth/2.0;
          if ( xmin < xline && xline < xmax )
             {
             points->coords[0] = x1_box + (xline - xmin)*xscale;
