@@ -34,7 +34,7 @@
 #include <string.h>
 #include <stdlib.h>
 
-void Histogram (struct gse_ctx *context, int iplot, int ihist )
+void Histogram (struct gse_ctx *context, int iplot)
    {
    /* Declare variables */
      int i, j, npts, nx, ny, n1, n2, nbins;
