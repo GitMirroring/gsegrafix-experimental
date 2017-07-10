@@ -31,6 +31,18 @@
 
 #include <string.h>
 
+#define _(X) X
+
+GMenu *
+create_menu ()
+{
+  GMenu *menu = g_menu_new ();
+  GMenu *help = g_menu_new ();
+  g_menu_append (help, _("About"), "win.about");
+  g_menu_append_submenu (menu, _("Help"), G_MENU_MODEL (help));
+  return menu;
+}
+
 gboolean
 on_configure (GtkWidget *w, GdkEventConfigure *e, gpointer ud)
 {
@@ -169,14 +181,33 @@ on_open (GApplication *app,
   g_application_activate (app);
 }
 
+
+static void
+on_about (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
+{
+  GtkWidget *dialog = gtk_about_dialog_new ();
+  gtk_show_about_dialog (GTK_WINDOW (dialog),
+			 "comments", _("This is not the official GseGrafix package"),
+			 "version", PACKAGE_VERSION,
+			 "license-type", GTK_LICENSE_GPL_3_0,
+			 NULL);
+}
+
 static void
 on_activate (GApplication *app, char **filename)
 {
+  GSimpleAction *sa = g_simple_action_new ("about", NULL);
+  g_signal_connect (sa, "activate", G_CALLBACK (on_about), NULL);
+  
+  
   GtkWidget *window = gtk_application_window_new (GTK_APPLICATION (app));
+
+  g_action_map_add_action (G_ACTION_MAP (window), G_ACTION (sa));
+  
   g_signal_connect (window, "destroy", G_CALLBACK (gtk_main_quit), NULL);
 
   GtkWidget *vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 5);
-  GtkWidget *menu_bar = gtk_menu_bar_new ();
+  GtkWidget *menu_bar = gtk_menu_bar_new_from_model (G_MENU_MODEL (create_menu ()));
   GtkWidget *drawing_area = gtk_drawing_area_new ();
 
   gtk_box_pack_start (GTK_BOX (vbox), menu_bar, FALSE, FALSE, 5);
