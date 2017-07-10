@@ -37,6 +37,9 @@ GMenu *
 create_menu ()
 {
   GMenu *menu = g_menu_new ();
+  GMenu *view = g_menu_new ();
+  g_menu_append (view, _("Display Coordinates"), "win.coords");
+
   GMenu *help = g_menu_new ();
   g_menu_append (help, _("About"), "win.about");
 
@@ -44,6 +47,7 @@ create_menu ()
   g_menu_append (file, _("Quit"), "win.quit");
 
   g_menu_append_submenu (menu, _("File"), G_MENU_MODEL (file));
+  g_menu_append_submenu (menu, _("View"), G_MENU_MODEL (view));
   g_menu_append_submenu (menu, _("Help"), G_MENU_MODEL (help));
   
   return menu;
@@ -66,7 +70,6 @@ gboolean
 draw (GtkWidget *w, cairo_t *cr, gpointer ud)
 {
   struct gse_ctx *context = ud;
-
 
   GdkRGBA *color;
   GtkStyleContext *sc = gtk_widget_get_style_context (w);
@@ -202,11 +205,15 @@ on_activate (GApplication *app, char **filename)
   
   GSimpleAction *quit_action = g_simple_action_new ("quit", NULL);
   g_signal_connect_swapped (quit_action, "activate", G_CALLBACK (g_application_quit), app);
+
+  GSimpleAction *coords_action =
+    g_simple_action_new_stateful ("coords", NULL, g_variant_new_boolean (FALSE));
   
   GtkWidget *window = gtk_application_window_new (GTK_APPLICATION (app));
 
   g_action_map_add_action (G_ACTION_MAP (window), G_ACTION (about_action));
   g_action_map_add_action (G_ACTION_MAP (window), G_ACTION (quit_action));
+  g_action_map_add_action (G_ACTION_MAP (window), G_ACTION (coords_action));
   
   g_signal_connect_swapped (window, "destroy", G_CALLBACK (g_application_quit), app);
 
@@ -219,7 +226,7 @@ on_activate (GApplication *app, char **filename)
 
   gtk_container_add (GTK_CONTAINER (window), vbox);
 
-  if (*filename ==NULL)
+  if (*filename == NULL)
     {
       g_print ("No parameter file given\n");
       g_application_quit (app);
