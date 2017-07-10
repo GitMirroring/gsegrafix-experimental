@@ -39,7 +39,13 @@ create_menu ()
   GMenu *menu = g_menu_new ();
   GMenu *help = g_menu_new ();
   g_menu_append (help, _("About"), "win.about");
+
+  GMenu *file = g_menu_new ();
+  g_menu_append (file, _("Quit"), "win.quit");
+
+  g_menu_append_submenu (menu, _("File"), G_MENU_MODEL (file));
   g_menu_append_submenu (menu, _("Help"), G_MENU_MODEL (help));
+  
   return menu;
 }
 
@@ -193,18 +199,22 @@ on_about (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 			 NULL);
 }
 
+
 static void
 on_activate (GApplication *app, char **filename)
 {
-  GSimpleAction *sa = g_simple_action_new ("about", NULL);
-  g_signal_connect (sa, "activate", G_CALLBACK (on_about), NULL);
+  GSimpleAction *about_action = g_simple_action_new ("about", NULL);
+  g_signal_connect (about_action, "activate", G_CALLBACK (on_about), NULL);
   
+  GSimpleAction *quit_action = g_simple_action_new ("quit", NULL);
+  g_signal_connect_swapped (quit_action, "activate", G_CALLBACK (g_application_quit), app);
   
   GtkWidget *window = gtk_application_window_new (GTK_APPLICATION (app));
 
-  g_action_map_add_action (G_ACTION_MAP (window), G_ACTION (sa));
+  g_action_map_add_action (G_ACTION_MAP (window), G_ACTION (about_action));
+  g_action_map_add_action (G_ACTION_MAP (window), G_ACTION (quit_action));
   
-  g_signal_connect (window, "destroy", G_CALLBACK (gtk_main_quit), NULL);
+  g_signal_connect_swapped (window, "destroy", G_CALLBACK (g_application_quit), app);
 
   GtkWidget *vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 5);
   GtkWidget *menu_bar = gtk_menu_bar_new_from_model (G_MENU_MODEL (create_menu ()));
@@ -240,10 +250,6 @@ on_activate (GApplication *app, char **filename)
 		    G_CALLBACK (on_configure), context);
 
   gtk_widget_show_all (window);
-
-  gtk_main ();
-  
-  gse_context_destroy (context);
 }
 
 
@@ -272,8 +278,9 @@ main (int argc, char **argv)
   g_signal_connect (app, "open", G_CALLBACK (on_open), &filename);
   g_signal_connect (app, "activate", G_CALLBACK (on_activate), &filename);
 
-  g_application_run (G_APPLICATION (app), argc, argv);
+  int status = g_application_run (G_APPLICATION (app), argc, argv);
   g_free (filename);
   g_object_unref (app);
+  return status;
 }
 
