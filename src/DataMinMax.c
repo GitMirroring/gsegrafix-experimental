@@ -37,7 +37,7 @@
 void DataMinMax (struct gse_ctx *context)
    {
    /* Declare variables */
-     int i, j, iplot, nplots, npts, index,
+     int i, j, iplot, nplots, npts,
        ipoints, ihist, icontour, icolor,
        nx, ny, xindex_contour, yindex_contour, zindex_contour,
        xindex_color, yindex_color, zindex_color,
@@ -61,7 +61,6 @@ void DataMinMax (struct gse_ctx *context)
 
    /* Find minimum and maximum values of data files */
    nplots = context->plot_param.nplots;
-   index = 0;
    ipoints = 0;
    ihist = 0;
    icontour = 0;
@@ -89,7 +88,6 @@ void DataMinMax (struct gse_ctx *context)
 	      maximize (&ymax, the_plot->samples[i-1].y);
             }
 
-         index = index + context->plot_parameters[ipoints+ihist-1].ndata;
          }
 
       else if ( strncmp (the_plot->plot_types, "histogram", 10) == 0 )
@@ -105,7 +103,6 @@ void DataMinMax (struct gse_ctx *context)
 	 minimize (&ymin, the_plot->histmin);
 	 maximize (&ymax, the_plot->histmax);
 
-         index = index + context->plot_parameters[ipoints + ihist -1].ndata;
          }
 
       else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
