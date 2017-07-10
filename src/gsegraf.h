@@ -107,7 +107,7 @@ struct datum
   double x, y, z;
 };
 
-struct samples3d
+struct data3d
 {
   int nx;
   int ny;
@@ -115,16 +115,6 @@ struct samples3d
   double *y ; // An array of ny doubles
   double *z ; // An array of nx*ny doubles, indexed x,y order
 };
-
-struct data3d
-{
-  int      *nx;
-  int      *ny;
-  double   *x;
-  double   *y;
-  double   *z;
-};
-
 
 struct plot_parameters
 {
@@ -155,7 +145,7 @@ struct plot_parameters
   double *yhist;
   int nbins;
   struct datum *samples;
-  struct samples3d samples3d;
+  struct data3d samples3d;
 };
 
 struct gse_ctx
@@ -234,9 +224,6 @@ double font_size_date_time,
   char *line, *string_get, *p_param_file;
 
   struct plot_parameters *plot_parameters;
-
-
-  struct data3d mesh;
 
   char *xlabel, *ylabel, *zlabel;
   

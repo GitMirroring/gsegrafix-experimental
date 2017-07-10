@@ -134,10 +134,10 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
       {
       for ( i=1; i<nx; i++ )
          {
-         xpoints[0] = context->mesh.x[xindex+i-1];
-         xpoints[1] = context->mesh.x[xindex+i];
-         xpoints[2] = context->mesh.x[xindex+i];
-         xpoints[3] = context->mesh.x[xindex+i-1];
+         xpoints[0] = the_plot->samples3d.x[0+i-1];
+         xpoints[1] = the_plot->samples3d.x[0+i];
+         xpoints[2] = the_plot->samples3d.x[0+i];
+         xpoints[3] = the_plot->samples3d.x[0+i-1];
 
          /* All x coordinates within range */
          if ( (xmin <= xpoints[0] && xpoints[0] <= xmax) &&
@@ -145,19 +145,19 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
             {
             for ( j=1; j<ny; j++ )
                {
-               ypoints[0] = context->mesh.y[yindex+j-1];
-               ypoints[1] = context->mesh.y[yindex+j-1];
-               ypoints[2] = context->mesh.y[yindex+j];
-               ypoints[3] = context->mesh.y[yindex+j];
+               ypoints[0] = the_plot->samples3d.y[0+j-1];
+               ypoints[1] = the_plot->samples3d.y[0+j-1];
+               ypoints[2] = the_plot->samples3d.y[0+j];
+               ypoints[3] = the_plot->samples3d.y[0+j];
 
                /* All y coordinates within range */
                if ( (ymin <= ypoints[1] && ypoints[1] <= ymax) &&
                     (ymin <= ypoints[2] && ypoints[2] <= ymax) )
                   {
-                  zpoints[0] = context->mesh.z[zindex+ny*(i-1)+j-1];
-                  zpoints[1] = context->mesh.z[zindex+ny*i+j-1];
-                  zpoints[2] = context->mesh.z[zindex+ny*i+j];
-                  zpoints[3] = context->mesh.z[zindex+ny*(i-1)+j];
+                  zpoints[0] = the_plot->samples3d.z[0+ny*(i-1)+j-1];
+                  zpoints[1] = the_plot->samples3d.z[0+ny*i+j-1];
+                  zpoints[2] = the_plot->samples3d.z[0+ny*i+j];
+                  zpoints[3] = the_plot->samples3d.z[0+ny*(i-1)+j];
 
                   /* All z coordinates within range */
                   if ( (zmin <= zpoints[0] && zpoints[0] <= zmax) &&
@@ -183,10 +183,10 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
       {
       for ( i=nx-1; i>0; i-- )
          {
-         xpoints[0] = context->mesh.x[xindex+i-1];
-         xpoints[1] = context->mesh.x[xindex+i];
-         xpoints[2] = context->mesh.x[xindex+i];
-         xpoints[3] = context->mesh.x[xindex+i-1];
+         xpoints[0] = the_plot->samples3d.x[0+i-1];
+         xpoints[1] = the_plot->samples3d.x[0+i];
+         xpoints[2] = the_plot->samples3d.x[0+i];
+         xpoints[3] = the_plot->samples3d.x[0+i-1];
 
          /* All x coordinates within range */
          if ( (xmin <= xpoints[0] && xpoints[0] <= xmax) &&
@@ -194,19 +194,19 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
             {
             for ( j=1; j<ny; j++ )
                {
-               ypoints[0] = context->mesh.y[yindex+j-1];
-               ypoints[1] = context->mesh.y[yindex+j-1];
-               ypoints[2] = context->mesh.y[yindex+j];
-               ypoints[3] = context->mesh.y[yindex+j];
+               ypoints[0] = the_plot->samples3d.y[0+j-1];
+               ypoints[1] = the_plot->samples3d.y[0+j-1];
+               ypoints[2] = the_plot->samples3d.y[0+j];
+               ypoints[3] = the_plot->samples3d.y[0+j];
 
                /* All y coordinates within range */
                if ( (ymin <= ypoints[1] && ypoints[1] <= ymax) &&
                     (ymin <= ypoints[2] && ypoints[2] <= ymax) )
                   {
-                  zpoints[0] = context->mesh.z[zindex+ny*(i-1)+j-1];
-                  zpoints[1] = context->mesh.z[zindex+ny*i+j-1];
-                  zpoints[2] = context->mesh.z[zindex+ny*i+j];
-                  zpoints[3] = context->mesh.z[zindex+ny*(i-1)+j];
+                  zpoints[0] = the_plot->samples3d.z[0+ny*(i-1)+j-1];
+                  zpoints[1] = the_plot->samples3d.z[0+ny*i+j-1];
+                  zpoints[2] = the_plot->samples3d.z[0+ny*i+j];
+                  zpoints[3] = the_plot->samples3d.z[0+ny*(i-1)+j];
 
                   /* All z coordinates within range */
                   if ( (zmin <= zpoints[0] && zpoints[0] <= zmax) &&
@@ -232,10 +232,10 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
       {
       for ( i=nx-1; i>0; i-- )
          {
-         xpoints[0] = context->mesh.x[xindex+i-1];
-         xpoints[1] = context->mesh.x[xindex+i];
-         xpoints[2] = context->mesh.x[xindex+i];
-         xpoints[3] = context->mesh.x[xindex+i-1];
+         xpoints[0] = the_plot->samples3d.x[0+i-1];
+         xpoints[1] = the_plot->samples3d.x[0+i];
+         xpoints[2] = the_plot->samples3d.x[0+i];
+         xpoints[3] = the_plot->samples3d.x[0+i-1];
 
          /* All x coordinates within range */
          if ( (xmin <= xpoints[0] && xpoints[0] <= xmax) &&
@@ -243,19 +243,19 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
             {
             for ( j=ny-1; j>0; j-- )
                {
-               ypoints[0] = context->mesh.y[yindex+j-1];
-               ypoints[1] = context->mesh.y[yindex+j-1];
-               ypoints[2] = context->mesh.y[yindex+j];
-               ypoints[3] = context->mesh.y[yindex+j];
+               ypoints[0] = the_plot->samples3d.y[0+j-1];
+               ypoints[1] = the_plot->samples3d.y[0+j-1];
+               ypoints[2] = the_plot->samples3d.y[0+j];
+               ypoints[3] = the_plot->samples3d.y[0+j];
 
                /* All y coordinates within range */
                if ( (ymin <= ypoints[1] && ypoints[1] <= ymax) &&
                     (ymin <= ypoints[2] && ypoints[2] <= ymax) )
                   {
-                  zpoints[0] = context->mesh.z[zindex+ny*(i-1)+j-1];
-                  zpoints[1] = context->mesh.z[zindex+ny*i+j-1];
-                  zpoints[2] = context->mesh.z[zindex+ny*i+j];
-                  zpoints[3] = context->mesh.z[zindex+ny*(i-1)+j];
+                  zpoints[0] = the_plot->samples3d.z[0+ny*(i-1)+j-1];
+                  zpoints[1] = the_plot->samples3d.z[0+ny*i+j-1];
+                  zpoints[2] = the_plot->samples3d.z[0+ny*i+j];
+                  zpoints[3] = the_plot->samples3d.z[0+ny*(i-1)+j];
 
                   /* All z coordinates within range */
                   if ( (zmin <= zpoints[0] && zpoints[0] <= zmax) &&
@@ -281,10 +281,10 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
       {
       for ( i=1; i<nx; i++ )
          {
-         xpoints[0] = context->mesh.x[xindex+i-1];
-         xpoints[1] = context->mesh.x[xindex+i];
-         xpoints[2] = context->mesh.x[xindex+i];
-         xpoints[3] = context->mesh.x[xindex+i-1];
+         xpoints[0] = the_plot->samples3d.x[0+i-1];
+         xpoints[1] = the_plot->samples3d.x[0+i];
+         xpoints[2] = the_plot->samples3d.x[0+i];
+         xpoints[3] = the_plot->samples3d.x[0+i-1];
 
          /* All x coordinates within range */
          if ( (xmin <= xpoints[0] && xpoints[0] <= xmax) &&
@@ -292,19 +292,19 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
             {
             for ( j=ny-1; j>0; j-- )
                {
-               ypoints[0] = context->mesh.y[yindex+j-1];
-               ypoints[1] = context->mesh.y[yindex+j-1];
-               ypoints[2] = context->mesh.y[yindex+j];
-               ypoints[3] = context->mesh.y[yindex+j];
+               ypoints[0] = the_plot->samples3d.y[0+j-1];
+               ypoints[1] = the_plot->samples3d.y[0+j-1];
+               ypoints[2] = the_plot->samples3d.y[0+j];
+               ypoints[3] = the_plot->samples3d.y[0+j];
 
                /* All y coordinates within range */
                if ( (ymin <= ypoints[1] && ypoints[1] <= ymax) &&
                     (ymin <= ypoints[2] && ypoints[2] <= ymax) )
                   {
-                  zpoints[0] = context->mesh.z[zindex+ny*(i-1)+j-1];
-                  zpoints[1] = context->mesh.z[zindex+ny*i+j-1];
-                  zpoints[2] = context->mesh.z[zindex+ny*i+j];
-                  zpoints[3] = context->mesh.z[zindex+ny*(i-1)+j];
+                  zpoints[0] = the_plot->samples3d.z[0+ny*(i-1)+j-1];
+                  zpoints[1] = the_plot->samples3d.z[0+ny*i+j-1];
+                  zpoints[2] = the_plot->samples3d.z[0+ny*i+j];
+                  zpoints[3] = the_plot->samples3d.z[0+ny*(i-1)+j];
 
                   /* All z coordinates within range */
                   if ( (zmin <= zpoints[0] && zpoints[0] <= zmax) &&
@@ -325,6 +325,4 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int 
             }
          }
       }
-
-   return;
    }

@@ -72,8 +72,8 @@ void PlotData3d (struct gse_ctx *context)
          imesh++;
 
          /* Plot 3d mesh data */
-         nx = context->mesh.nx[imesh-1];
-         ny = context->mesh.ny[imesh-1];
+	 nx = the_plot->samples3d.nx;
+	 ny = the_plot->samples3d.ny;
          MeshPlot3d(context, iplot, imesh, xindex_mesh, yindex_mesh, zindex_mesh, nx, ny);
 
          /* Increment indices */
