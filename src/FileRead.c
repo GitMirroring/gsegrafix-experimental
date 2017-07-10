@@ -43,11 +43,10 @@ static int      compare_datum_by_x ( const void *p1, const void *p2 );
 void FileRead (struct gse_ctx *context, struct data_parser *parser)
    {
    /* Declare variables */
-   int i, j, iplot, ipoints, ihist, icontour, icolor, nplots, npts, npts_total,
-       npts_total_xcontour, npts_total_ycontour, npts_total_zcontour,
+   int i, j, iplot, ipoints, ihist, icolor, nplots, npts, npts_total,
        npts_total_xcolor, npts_total_ycolor, npts_total_zcolor,
        index_filenames, index_formats, index,
-       nx, ny, xindex_contour, yindex_contour, zindex_contour,
+       nx, ny, 
        xindex_color, yindex_color, zindex_color,
      ndouble, nchar;
    unsigned int size;
@@ -61,9 +60,6 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
    /* Get sizes of data files */
    nplots = context->plot_param.nplots;
    npts_total = 0;
-   npts_total_xcontour = 0;
-   npts_total_ycontour = 0;
-   npts_total_zcontour = 0;
    npts_total_xcolor = 0;
    npts_total_ycolor = 0;
    npts_total_zcolor = 0;
@@ -71,7 +67,6 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
    index_formats = 0;
    ipoints = 0;
    ihist = 0;
-   icontour = 0;
    icolor = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
@@ -137,16 +132,11 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 
          else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
             {
-            icontour++;
             if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
                {
                g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                longjmp (context->finish, 1);
                }
-            npts_total_xcontour = npts_total_xcontour + nx;
-            npts_total_ycontour = npts_total_ycontour + ny;
-            npts_total_zcontour = npts_total_zcontour + nx*ny;
-
 	    the_plot->contour_data.nx = nx;
 	    the_plot->contour_data.ny = ny;
 	    the_plot->contour_data.x = xmalloc (nx * sizeof (double));
@@ -191,15 +181,11 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
    index_filenames = 0;
    index_formats = 0;
    index = 0;
-   xindex_contour = 0;
-   yindex_contour = 0;
-   zindex_contour = 0;
    xindex_color = 0;
    yindex_color = 0;
    zindex_color = 0;
    ipoints = 0;
    ihist = 0;
-   icontour = 0;
    icolor = 0;
 
    for ( iplot=1; iplot<=nplots; iplot++ )
@@ -296,7 +282,6 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
          else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
             {
 	    int nx, ny;
-	      icontour++;
             if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
                {
                g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
@@ -338,10 +323,6 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
                      }
 		  the_plot->contour_data.z[ny*(i-1)+j-1] = z;
 		 }
-
-            xindex_contour = xindex_contour + nx;
-            yindex_contour = yindex_contour + ny;
-            zindex_contour = zindex_contour + nx*ny;
             }
 
          else if ( strncmp (the_plot->plot_types, "color", 10)  == 0 )
