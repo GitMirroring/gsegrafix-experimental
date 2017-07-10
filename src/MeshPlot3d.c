@@ -164,7 +164,7 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int nx, int ny )
                        (zmin <= zpoints[1] && zpoints[1] <= zmax) &&
                        (zmin <= zpoints[2] && zpoints[2] <= zmax) &&
                        (zmin <= zpoints[3] && zpoints[3] <= zmax) )
-		    PlotNormal3d(context, iplot, imesh, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+		    PlotNormal3d(context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
                                   &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
 
@@ -213,7 +213,7 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int nx, int ny )
                        (zmin <= zpoints[1] && zpoints[1] <= zmax) &&
                        (zmin <= zpoints[2] && zpoints[2] <= zmax) &&
                        (zmin <= zpoints[3] && zpoints[3] <= zmax) )
-		    PlotNormal3d(context, iplot, imesh, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+		    PlotNormal3d(context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
                                   &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
 
@@ -262,7 +262,7 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int nx, int ny )
                        (zmin <= zpoints[1] && zpoints[1] <= zmax) &&
                        (zmin <= zpoints[2] && zpoints[2] <= zmax) &&
                        (zmin <= zpoints[3] && zpoints[3] <= zmax) )
-		    PlotNormal3d(context, iplot, imesh, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+		    PlotNormal3d(context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
                                   &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
 
@@ -311,7 +311,7 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int nx, int ny )
                        (zmin <= zpoints[1] && zpoints[1] <= zmax) &&
                        (zmin <= zpoints[2] && zpoints[2] <= zmax) &&
                        (zmin <= zpoints[3] && zpoints[3] <= zmax) )
-		    PlotNormal3d(context, iplot, imesh, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+		    PlotNormal3d(context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
                                   &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
                                   &xpoints[0], &ypoints[0], &zpoints[0]);
 

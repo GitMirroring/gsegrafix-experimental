@@ -19,7 +19,7 @@
 */
 #include <glib.h>
 struct gse_ctx;
-void     PlotNormal3d (struct gse_ctx *, int iplot, int imesh,
+void     PlotNormal3d (struct gse_ctx *, int iplot,
                         double xmin, double ymin, double zmin, double zmax,
                         double xscale, double yscale, double zscale,
                         double *origin, double *Ryz, guint32 *fill_color,
