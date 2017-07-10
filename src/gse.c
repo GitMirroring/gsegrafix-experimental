@@ -257,10 +257,13 @@ released (GtkWidget *drawing_area, GdkEventButton *event, gpointer ud)
 static void
 on_about (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 {
+  char *authors[] = { "Spencer A. Buckner", "John Darrington"};
   GtkWidget *dialog = gtk_about_dialog_new ();
   gtk_show_about_dialog (GTK_WINDOW (dialog),
-			 "comments", _("This is not the official GseGrafix package"),
+			 "comments", _("This is an experimental fork of GNU GseGrafix."),
+			 "website", "http://sv.gnu.org/p/gsegrafix-experimental/",
 			 "version", PACKAGE_VERSION,
+			 "authors", authors,
 			 "license-type", GTK_LICENSE_GPL_3_0,
 			 NULL);
 }
