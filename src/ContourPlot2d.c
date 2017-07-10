@@ -51,7 +51,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
    GnomeCanvasItem *line, *text;
    GnomeCanvasPoints *points;
 
-   	   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
 
    /* Get plot box minimum and maximum values */
@@ -225,36 +225,36 @@ I think this section is a mistake. A 2D contour plot cannot have a Z label!
    dy1 = 0.0;
    dy2 = 0.0;
 
-   if ( xmin >= context->contour.x[xindex] )
+   if ( xmin >= the_plot->contour_data.x[0] )
       x1 = xmin;
    else
       {
-      x1 = context->contour.x[xindex];
-      dx1 = context->contour.x[xindex] - xmin;
+      x1 = the_plot->contour_data.x[0];
+      dx1 = the_plot->contour_data.x[0] - xmin;
       }
 
-   if ( xmax <= context->contour.x[xindex+nx-1] )
+   if ( xmax <= the_plot->contour_data.x[nx-1] )
       x2 = xmax;
    else
       {
-      x2 = context->contour.x[xindex+nx-1];
-      dx2 = xmax - context->contour.x[xindex+nx-1];
+      x2 = the_plot->contour_data.x[nx-1];
+      dx2 = xmax - the_plot->contour_data.x[nx-1];
       }
 
-   if ( ymin >= context->contour.y[yindex] )
+   if ( ymin >= the_plot->contour_data.y[0] )
       y1 = ymin;
    else
       {
-      y1 = context->contour.y[yindex];
-      dy1 = context->contour.y[yindex] - ymin;
+      y1 = the_plot->contour_data.y[0];
+      dy1 = the_plot->contour_data.y[0] - ymin;
       }
 
-   if ( ymax <= context->contour.y[yindex+ny-1] )
+   if ( ymax <= the_plot->contour_data.y[ny-1] )
       y2 = ymax;
    else
       {
-      y2 = context->contour.y[yindex+ny-1];
-      dy2 = ymax - context->contour.y[yindex+ny-1];
+      y2 = the_plot->contour_data.y[ny-1];
+      dy2 = ymax - the_plot->contour_data.y[ny-1];
       }
 
    width  = roundint(x2_box - x1_box + 1.0 - (dx1 + dx2)*xscale);
@@ -279,7 +279,8 @@ I think this section is a mistake. A 2D contour plot cannot have a Z label!
    /* Get interpolated values of z (bilinear interpolation) */
    for ( i=1; i<=width; i++ )
       for ( j=1; j<=height; j++ )
-         interp2(nx, ny, 1, &context->contour.x[xindex], &context->contour.y[yindex], &context->contour.z[zindex],
+         interp2(nx, ny, 1,
+		 &the_plot->contour_data.x[0], &the_plot->contour_data.y[0], &the_plot->contour_data.z[0],
                  &xi[i-1], &yi[j-1], &zi[height*(i-1)+(j-1)]);
 
 

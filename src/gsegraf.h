@@ -107,6 +107,14 @@ struct datum
   double x, y, z;
 };
 
+struct samples3d
+{
+  int nx;
+  int ny;
+  double *x ; // An array of nx doubles
+  double *y ; // An array of ny doubles
+  double *z ; // An array of nx*ny doubles, indexed x,y order
+};
 
 struct data3d
 {
@@ -147,6 +155,7 @@ struct plot_parameters
   double *yhist;
   int nbins;
   struct datum *samples;
+  struct samples3d contour_data;
 };
 
 struct gse_ctx
@@ -229,7 +238,6 @@ double font_size_date_time,
 
   struct data3d mesh;
   struct data3d color;
-  struct data3d contour;
 
   char *xlabel, *ylabel, *zlabel;
   

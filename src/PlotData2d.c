@@ -250,8 +250,9 @@ void PlotData2d (struct gse_ctx *context)
       else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
          {
          icontour++;
-         nxcontourplot = context->contour.nx[icontour-1];
-         nycontourplot = context->contour.ny[icontour-1];
+	 nxcontourplot = the_plot->contour_data.nx;
+         nycontourplot = the_plot->contour_data.ny;
+	 
          ContourPlot2d(context, iplot, icontour, xindex_contour, yindex_contour, zindex_contour, nxcontourplot, nycontourplot);
          xindex_contour = xindex_contour + nxcontourplot;
          yindex_contour = yindex_contour + nycontourplot;

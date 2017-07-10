@@ -107,20 +107,21 @@ void DataMinMax (struct gse_ctx *context)
          {
          icontour++;
 
-         nx = context->contour.nx[icontour-1];
-         ny = context->contour.ny[icontour-1];
+	 nx = the_plot->contour_data.nx;
+	 ny = the_plot->contour_data.ny;
 
-	 minimize (&xmin, context->contour.x[xindex_contour]);
-	 maximize (&xmax, context->contour.x[xindex_contour+nx-1]);
+	 
+	 minimize (&xmin, the_plot->contour_data.x[0]);
+	 maximize (&xmax, the_plot->contour_data.x[nx-1]);
 
-	 minimize (&ymin, context->contour.y[yindex_contour]);
-	 maximize (&ymax, context->contour.y[yindex_contour+ny-1]);
+	 minimize (&ymin, the_plot->contour_data.y[0]);
+	 maximize (&ymax, the_plot->contour_data.y[ny-1]);
 
          for ( i=1; i<=nx; i++ )
             for ( j=1; j<=ny; j++ )
                {
-		 minimize (&zmin, context->contour.z[zindex_contour+ny*(i-1)+j-1]);
-		 maximize (&zmax, context->contour.z[zindex_contour+ny*(i-1)+j-1]);
+		 minimize (&zmin, the_plot->contour_data.z[ny*(i-1)+j-1]);
+		 maximize (&zmax, the_plot->contour_data.z[ny*(i-1)+j-1]);
                }
 
          xindex_contour = xindex_contour + nx;

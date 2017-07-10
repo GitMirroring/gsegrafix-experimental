@@ -225,11 +225,6 @@ gse_context_destroy (struct gse_ctx *context)
    free(context->mesh.x);
    free(context->mesh.y);
    free(context->mesh.z);
-   free(context->contour.nx);
-   free(context->contour.ny);
-   free(context->contour.x);
-   free(context->contour.y);
-   free(context->contour.z);
    free(context->color.nx);
    free(context->color.ny);
    free(context->color.x);

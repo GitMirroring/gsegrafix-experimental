@@ -88,8 +88,8 @@ void PlotData3d (struct gse_ctx *context)
          icontour++;
 
          /* Plot 3d contour data */
-         nx = context->contour.nx[icontour-1];
-         ny = context->contour.ny[icontour-1];
+	 nx = the_plot->contour_data.nx;
+	 ny = the_plot->contour_data.ny;
          ContourPlot3d(context, iplot, icontour, xindex_contour, yindex_contour, zindex_contour, nx, ny);
 
          /* Increment indices */
@@ -115,6 +115,4 @@ void PlotData3d (struct gse_ctx *context)
          zindex_color = zindex_color + nx*ny;
          }
       }
-
-   return;
    }

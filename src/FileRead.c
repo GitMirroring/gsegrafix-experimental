@@ -146,6 +146,12 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
             npts_total_xcontour = npts_total_xcontour + nx;
             npts_total_ycontour = npts_total_ycontour + ny;
             npts_total_zcontour = npts_total_zcontour + nx*ny;
+
+	    the_plot->contour_data.nx = nx;
+	    the_plot->contour_data.ny = ny;
+	    the_plot->contour_data.x = xmalloc (nx * sizeof (double));
+	    the_plot->contour_data.y = xmalloc (ny * sizeof (double));
+	    the_plot->contour_data.z = xmalloc (ny * nx * sizeof (double));
             }
 
          else if ( strncmp (the_plot->plot_types, "color", 10)  == 0 )
@@ -166,19 +172,6 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
       fclose(fptr);
       index_filenames = index_filenames + parser->nfilenames[iplot-1];
       }
-
-
-   /* Allocate memory for contour-plot data arrays */
-   if ( icontour > 0 )
-      if ( (context->contour.nx = xmalloc(icontour*sizeof(int))) == NULL ||
-           (context->contour.ny = xmalloc(icontour*sizeof(int))) == NULL ||
-           (context->contour.x = xmalloc(npts_total_xcontour*sizeof(double))) == NULL ||
-           (context->contour.y = xmalloc(npts_total_ycontour*sizeof(double))) == NULL ||
-           (context->contour.z = xmalloc(npts_total_zcontour*sizeof(double))) == NULL )
-         {
-         g_set_error_literal (&context->err, context->domain, 0, error_str[3]);
-         longjmp (context->finish, 1);
-         }
 
 
    /* Allocate memory for color-plot data arrays */
@@ -302,36 +295,49 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 
          else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
             {
-            icontour++;
-            if ( fscanf(fptr, "%d %d", &context->contour.nx[icontour-1], &context->contour.ny[icontour-1]) != 2 )
+	    int nx, ny;
+	      icontour++;
+            if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
                {
                g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                longjmp (context->finish, 1);
                }
-            nx = context->contour.nx[icontour-1];
-            ny = context->contour.ny[icontour-1];
-
+	    g_assert (nx == the_plot->contour_data.nx);
+	    g_assert (ny == the_plot->contour_data.ny);
+	    
             for ( i=1; i<=nx; i++ )
-               if ( fscanf(fptr, "%lf", &context->contour.x[xindex_contour+i-1]) != 1 )
+	      {
+		double x;
+               if ( fscanf(fptr, "%lf", &x) != 1 )
                   {
                   g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                   longjmp (context->finish, 1);
                   }
+	       the_plot->contour_data.x[i-1] = x;
+	      }
 
             for ( j=1; j<=ny; j++ )
-               if ( fscanf(fptr, "%lf", &context->contour.y[yindex_contour+j-1]) != 1 )
+	      {
+		double y;
+               if ( fscanf(fptr, "%lf", &y) != 1 )
                   {
                   g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                   longjmp (context->finish, 1);
                   }
+	       the_plot->contour_data.y[j-1] = y;
+	      }
 
             for ( i=1; i<=nx; i++ )
                for ( j=1; j<=ny; j++ )
-                  if ( fscanf(fptr, "%lf", &context->contour.z[zindex_contour+ny*(i-1)+j-1]) != 1 )
+		 {
+		   double z;
+                  if ( fscanf(fptr, "%lf", &z) != 1 )
                      {
                      g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                      longjmp (context->finish, 1);
                      }
+		  the_plot->contour_data.z[ny*(i-1)+j-1] = z;
+		 }
 
             xindex_contour = xindex_contour + nx;
             yindex_contour = yindex_contour + ny;
