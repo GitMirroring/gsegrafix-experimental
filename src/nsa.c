@@ -61,7 +61,6 @@ on_configure (GtkWidget *w, GdkEventConfigure *e, gpointer ud)
 }
 
 static gboolean version = FALSE;
-static gboolean test_mode = FALSE;
 
 gboolean
 draw (GtkWidget *w, cairo_t *cr, gpointer ud)
@@ -99,10 +98,6 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
 		     zoom->x, zoom->y, zoom->width, zoom->height);
   }
   
-  if (test_mode)
-    gtk_main_quit ();
-
-
   gtk_style_context_remove_provider (sc, GTK_STYLE_PROVIDER (cp));
   g_free (css);
   g_object_unref (cp);
@@ -113,7 +108,6 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
 
 static GOptionEntry entries[] =
 {
-  { "test", 't', 0, G_OPTION_ARG_NONE, &test_mode, "Show a single frame and exit", NULL },
   { "version", 'v', 0, G_OPTION_ARG_NONE, &version, "Show version and exit", NULL },
   { NULL }
 };
