@@ -52,6 +52,10 @@ void InitializePlot (struct gse_ctx *context)
    {
    /* Declare variables */
    double window_width, window_height, max_dimension;
+  /* Declare axis_type flags */
+  int flag_linear, flag_logx, flag_logy, flag_loglog, flag_polar, flag_3d,
+    flag_2d, flag_2d_rect;
+
 
    struct data_parser data_parser;
 
@@ -64,39 +68,39 @@ void InitializePlot (struct gse_ctx *context)
 
 
    /* Set axis_type flags */
-   context->flag_linear = 0;
-   context->flag_logx = 0;
-   context->flag_logy = 0;
-   context->flag_loglog = 0;
-   context->flag_polar = 0;
-   context->flag_3d = 0;
-   context->flag_2d = 0;
-   context->flag_2d_rect = 0;
+   flag_linear = 0;
+   flag_logx = 0;
+   flag_logy = 0;
+   flag_loglog = 0;
+   flag_polar = 0;
+   flag_3d = 0;
+   flag_2d = 0;
+   flag_2d_rect = 0;
    if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
-      context->flag_linear = 1;
+      flag_linear = 1;
    else if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
-      context->flag_logx = 1;
+      flag_logx = 1;
    else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
-      context->flag_logy = 1;
+      flag_logy = 1;
    else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
-      context->flag_loglog = 1;
+      flag_loglog = 1;
    else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
-      context->flag_polar = 1;
+      flag_polar = 1;
    else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
-      context->flag_3d = 1;
+      flag_3d = 1;
 
-   if ( context->flag_linear == 1 ||
-        context->flag_logx   == 1 ||
-        context->flag_logy   == 1 ||
-        context->flag_loglog == 1 ||
-        context->flag_polar  == 1 )
-      context->flag_2d = 1;
+   if ( flag_linear == 1 ||
+        flag_logx   == 1 ||
+        flag_logy   == 1 ||
+        flag_loglog == 1 ||
+        flag_polar  == 1 )
+      flag_2d = 1;
 
-   if ( context->flag_linear == 1 ||
-        context->flag_logx   == 1 ||
-        context->flag_logy   == 1 ||
-        context->flag_loglog == 1 )
-      context->flag_2d_rect = 1;
+   if ( flag_linear == 1 ||
+        flag_logx   == 1 ||
+        flag_logy   == 1 ||
+        flag_loglog == 1 )
+      flag_2d_rect = 1;
 
 
    /* Calculate tick-mark and dashed-line variables */
@@ -114,7 +118,7 @@ void InitializePlot (struct gse_ctx *context)
 
 
    /* Analyze plot data */
-   if ( context->flag_2d_rect == 1 )
+   if ( flag_2d_rect == 1 )
       {
       /* Read plot data files */
 	FileRead(context, &data_parser);
@@ -126,7 +130,7 @@ void InitializePlot (struct gse_ctx *context)
       AxisLimits(context, 1);
       }
 
-   else if ( context->flag_polar == 1 )
+   else if ( flag_polar == 1 )
       {
       /* Read plot data files */
 	FileRead(context, &data_parser);
@@ -138,7 +142,7 @@ void InitializePlot (struct gse_ctx *context)
       AxisLimits(context, 1);
       }
 
-   else if ( context->flag_3d == 1 )
+   else if ( flag_3d == 1 )
       {
       /* Read plot data file */
 	FileRead3d(context, &data_parser);
