@@ -113,7 +113,6 @@ src/MeshPlot3d.c \
 src/MeshPlot3d.h \
 src/Misc.c \
 src/Misc.h \
-src/PlotBox.h \
 src/PlotData2d.c \
 src/PlotData2d.h \
 src/PlotData3d.c \
@@ -160,4 +159,4 @@ nsa_CFLAGS = $(GTK_CFLAGS) \
 
 nsa_LDFLAGS = $(GTK_LIBS) -lm 
 
-nsa_SOURCES = src/nsa.c src/gse-ui.h
+nsa_SOURCES = src/nsa.c
