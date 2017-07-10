@@ -33,7 +33,7 @@
 
 #include "gse-cairo.h"
 
-void  PlotInterp3d (struct gse_ctx *context, int iplot, int imesh,
+void  PlotInterp3d (struct gse_ctx *context, int iplot,
                      double xmin, double ymin, double zmin, double zmax,
                      double xscale, double yscale, double zscale,
                      double *origin, double *Ryz, guint32 *fill_color,
@@ -268,7 +268,6 @@ void  PlotInterp3d (struct gse_ctx *context, int iplot, int imesh,
    /* Draw polygon */
    if ( strncmp (the_plot->plot_types, "mesh", 10) == 0 )
       {
-	g_assert (imesh == iplot); // I think this is always true
       if ( the_plot->styleflags == 7 )
          {
          fraction = (zavg_polygon - zmin)/(zmax - zmin);
@@ -280,7 +279,7 @@ void  PlotInterp3d (struct gse_ctx *context, int iplot, int imesh,
 
 	 gse_cairo_render_polygon (context->cr, points_polygon, npolygon, 1,
 				   color_polygon,
-				   context->plot_parameters[imesh-1].meshcolors);
+				   the_plot->meshcolors);
          }
       else
          {
@@ -290,7 +289,7 @@ void  PlotInterp3d (struct gse_ctx *context, int iplot, int imesh,
             ifill = 1;
 	 gse_cairo_render_polygon (context->cr, points_polygon, npolygon, 1,
 				   fill_color[ifill],
-				   context->plot_parameters[imesh-1].meshcolors);
+				   the_plot->meshcolors);
          }
       }
 
