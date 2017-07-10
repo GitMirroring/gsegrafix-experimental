@@ -18,4 +18,4 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void     MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int xindex, int yindex, int zindex, int nx, int ny );
+void     MeshPlot3d (struct gse_ctx *context, int iplot, int imesh, int nx, int ny );

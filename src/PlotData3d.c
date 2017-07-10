@@ -38,25 +38,12 @@ void PlotData3d (struct gse_ctx *context)
    {
    /* Declare variables */
      int iplot, nplots, imesh, icontour, icolor,
-       nx, ny, xindex_mesh, yindex_mesh, zindex_mesh,
-       xindex_contour, yindex_contour, zindex_contour,
-       xindex_color, yindex_color, zindex_color;
-
-
+       nx, ny;
    /* Plot data */
    nplots = context->plot_param.nplots;
    imesh = 0;
    icontour = 0;
    icolor = 0;
-   xindex_mesh = 0;
-   yindex_mesh = 0;
-   zindex_mesh = 0;
-   xindex_contour = 0;
-   yindex_contour = 0;
-   zindex_contour = 0;
-   xindex_color = 0;
-   yindex_color = 0;
-   zindex_color = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
       const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
@@ -74,12 +61,7 @@ void PlotData3d (struct gse_ctx *context)
          /* Plot 3d mesh data */
 	 nx = the_plot->samples3d.nx;
 	 ny = the_plot->samples3d.ny;
-         MeshPlot3d(context, iplot, imesh, xindex_mesh, yindex_mesh, zindex_mesh, nx, ny);
-
-         /* Increment indices */
-         xindex_mesh = xindex_mesh + nx;
-         yindex_mesh = yindex_mesh + ny;
-         zindex_mesh = zindex_mesh + nx*ny;
+         MeshPlot3d(context, iplot, imesh, nx, ny);
          }
 
       else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
@@ -90,12 +72,7 @@ void PlotData3d (struct gse_ctx *context)
          /* Plot 3d contour data */
 	 nx = the_plot->samples3d.nx;
 	 ny = the_plot->samples3d.ny;
-         ContourPlot3d(context, iplot, icontour, xindex_contour, yindex_contour, zindex_contour, nx, ny);
-
-         /* Increment indices */
-         xindex_contour = xindex_contour + nx;
-         yindex_contour = yindex_contour + ny;
-         zindex_contour = zindex_contour + nx*ny;
+         ContourPlot3d(context, iplot, icontour, nx, ny);
          }
 
 
@@ -107,12 +84,7 @@ void PlotData3d (struct gse_ctx *context)
          /* Plot 3d color data */
 	 nx = the_plot->samples3d.nx;
 	 ny = the_plot->samples3d.ny;
-         ColorPlot3d(context, iplot, xindex_color, yindex_color, zindex_color, nx, ny);
-
-         /* Increment indices */
-         xindex_color = xindex_color + nx;
-         yindex_color = yindex_color + ny;
-         zindex_color = zindex_color + nx*ny;
+         ColorPlot3d(context, iplot, nx, ny);
          }
       }
    }

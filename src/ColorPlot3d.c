@@ -33,7 +33,7 @@
 
 #include "gse-cairo.h"
 
-void ColorPlot3d (struct gse_ctx *context, int iplot, int xindex, int yindex, int zindex, int nx, int ny )
+void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
    {
    /* Declare variables */
    int width, height, nxvalues, nyvalues, nzvalues, quadrant,
