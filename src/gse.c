@@ -33,6 +33,83 @@
 
 #define _(X) X
 
+struct _GseApp
+{
+  GtkApplication parent_instance;
+  char *filename;
+  GSimpleAction *about_action;
+  GSimpleAction *quit_action;
+  GSimpleAction *coords_action;
+  struct gse_ctx *context;
+};
+
+typedef struct _GseApp GseApp;
+  
+typedef GtkApplicationClass GseAppClass;
+
+
+G_DEFINE_TYPE (GseApp, gse_app, GTK_TYPE_APPLICATION)
+
+#define GSE_TYPE_APP            (gse_app_get_type ())
+
+#define GSE_APP(obj)            (G_TYPE_CHECK_INSTANCE_CAST ((obj), GSE_TYPE_APP, GseApp))
+
+
+static void
+gse_app_init (GseApp *app)
+{
+  app->context = NULL;
+  app->about_action = g_simple_action_new ("about", NULL);
+  app->quit_action = g_simple_action_new ("quit", NULL);
+  app->coords_action =
+    g_simple_action_new_stateful ("coords",
+				  NULL,
+				  g_variant_new_boolean (FALSE));
+}
+
+static void gse_app_activate (GApplication *app);
+
+static void
+gse_app_open (GApplication *app,
+	  GFile **      files,
+	  gint          n_files,
+	      const gchar        *hint)
+{
+  GseApp *gse = GSE_APP (app);
+  gse->filename = g_file_get_path (files[0]);
+  g_application_activate (G_APPLICATION (app));
+}
+
+
+static void
+gse_app_class_init (GseAppClass *class)
+{
+  GApplicationClass *application_class = G_APPLICATION_CLASS (class);
+  GObjectClass *object_class = G_OBJECT_CLASS (class);
+  
+  application_class->open = gse_app_open;
+  application_class->activate = gse_app_activate;
+}
+
+GseApp *
+gse_new (void)
+{
+  GseApp *gse;
+
+  g_set_application_name ("Gse");
+
+  gse = g_object_new (gse_app_get_type (),
+		      "application-id", "org.gnu.gse",
+		      "flags", G_APPLICATION_HANDLES_OPEN,
+		      NULL);
+
+  return gse;
+}
+
+
+
+
+
 GMenu *
 create_menu ()
 {
@@ -57,6 +134,8 @@ gboolean
 on_configure (GtkWidget *w, GdkEventConfigure *e, gpointer ud)
 {
   struct gse_ctx *context = ud;
+  if (context == NULL)
+    return TRUE;
 
   context->window_width = e->width;
   context->window_height = e->height;
@@ -69,7 +148,10 @@ static gboolean version = FALSE;
 gboolean
 draw (GtkWidget *w, cairo_t *cr, gpointer ud)
 {
-  struct gse_ctx *context = ud;
+  GseApp *gse = GSE_APP (ud);
+
+  if (gse->context == NULL)
+    return FALSE;
 
   GdkRGBA *color;
   GtkStyleContext *sc = gtk_widget_get_style_context (w);
@@ -89,9 +171,9 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
   gtk_style_context_add_provider (sc, GTK_STYLE_PROVIDER (cp),
 				  GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
 
-  context->cr = cr;
+  gse->context->cr = cr;
 
-  DrawGraph (context);
+  DrawGraph (gse->context);
 
   cairo_rectangle_t *zoom = g_object_get_data (G_OBJECT (w), "zoom-area");
 
@@ -114,7 +196,6 @@ static GOptionEntry entries[] =
   { "version", 'v', 0, G_OPTION_ARG_NONE, &version, "Show version and exit", NULL },
   { NULL }
 };
-
 
 void
 du (GtkGestureDrag *gest, gdouble offsetx, gdouble offsety, gpointer ud)
@@ -174,18 +255,6 @@ released (GtkWidget *drawing_area, GdkEventButton *event, gpointer ud)
 }
 
 static void
-on_open (GApplication *app,
-	 GFile **      files,
-	 gint          n_files,
-	 gchar        *hint,
-	 char **filename)
-{
-  *filename = g_file_get_path (files[0]);
-  g_application_activate (app);
-}
-
-
-static void
 on_about (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 {
   GtkWidget *dialog = gtk_about_dialog_new ();
@@ -196,24 +265,19 @@ on_about (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 			 NULL);
 }
 
-
 static void
-on_activate (GApplication *app, char **filename)
+gse_app_activate (GApplication *app)
 {
-  GSimpleAction *about_action = g_simple_action_new ("about", NULL);
-  g_signal_connect (about_action, "activate", G_CALLBACK (on_about), NULL);
-  
-  GSimpleAction *quit_action = g_simple_action_new ("quit", NULL);
-  g_signal_connect_swapped (quit_action, "activate", G_CALLBACK (g_application_quit), app);
+  GseApp *gse = GSE_APP (app);
 
-  GSimpleAction *coords_action =
-    g_simple_action_new_stateful ("coords", NULL, g_variant_new_boolean (FALSE));
-  
+  g_signal_connect (gse->about_action, "activate", G_CALLBACK (on_about), NULL);
+  g_signal_connect_swapped (gse->quit_action, "activate", G_CALLBACK (g_application_quit), app);
+
   GtkWidget *window = gtk_application_window_new (GTK_APPLICATION (app));
 
-  g_action_map_add_action (G_ACTION_MAP (window), G_ACTION (about_action));
-  g_action_map_add_action (G_ACTION_MAP (window), G_ACTION (quit_action));
-  g_action_map_add_action (G_ACTION_MAP (window), G_ACTION (coords_action));
+  g_action_map_add_action (G_ACTION_MAP (window), G_ACTION (gse->about_action));
+  g_action_map_add_action (G_ACTION_MAP (window), G_ACTION (gse->quit_action));
+  g_action_map_add_action (G_ACTION_MAP (window), G_ACTION (gse->coords_action));
   
   g_signal_connect_swapped (window, "destroy", G_CALLBACK (g_application_quit), app);
 
@@ -226,18 +290,14 @@ on_activate (GApplication *app, char **filename)
 
   gtk_container_add (GTK_CONTAINER (window), vbox);
 
-  if (*filename == NULL)
+  if (gse->filename)
     {
-      g_print ("No parameter file given\n");
-      g_application_quit (app);
-      return;
+      gse->context = gse_context_create ();
+      gse->context->p_param_file = gse->filename;
+      InitializePlot(gse->context);
     }
-  
-  struct gse_ctx *context = gse_context_create ();
-  context->p_param_file = *filename;
-  InitializePlot(context);
 
-  g_object_set_data (G_OBJECT (drawing_area), "context", context);
+  g_object_set_data (G_OBJECT (drawing_area), "context", gse->context);
 
   GtkGesture *drag = gtk_gesture_drag_new (drawing_area);
   g_signal_connect (drag, "drag-update", G_CALLBACK (du), drawing_area);
@@ -246,9 +306,9 @@ on_activate (GApplication *app, char **filename)
   g_signal_connect (drawing_area, "button-release-event",
 		    G_CALLBACK (released), NULL);
   
-  g_signal_connect (drawing_area, "draw", G_CALLBACK (draw), context);
+  g_signal_connect (drawing_area, "draw", G_CALLBACK (draw), gse);
   g_signal_connect (drawing_area, "configure-event",
-		    G_CALLBACK (on_configure), context);
+		    G_CALLBACK (on_configure), gse->context);
 
   gtk_widget_show_all (window);
 }
@@ -273,15 +333,8 @@ main (int argc, char **argv)
       return 0;
     }
 
-  GtkApplication *app = gtk_application_new ("gnu.gsegrafix",
-					     G_APPLICATION_HANDLES_OPEN);
-  char *filename = NULL;
-  g_signal_connect (app, "open", G_CALLBACK (on_open), &filename);
-  g_signal_connect (app, "activate", G_CALLBACK (on_activate), &filename);
-
+  GseApp *app = gse_new ();
   int status = g_application_run (G_APPLICATION (app), argc, argv);
-  g_free (filename);
   g_object_unref (app);
   return status;
 }
-
