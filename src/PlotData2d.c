@@ -263,8 +263,8 @@ void PlotData2d (struct gse_ctx *context)
       else if ( strncmp (the_plot->plot_types, "color", 10)  == 0 )
          {
          icolor++;
-         nxcolorplot = context->color.nx[icolor-1];
-         nycolorplot = context->color.ny[icolor-1];
+	 nxcolorplot = the_plot->contour_data.nx;
+         nycolorplot = the_plot->contour_data.ny;
          ColorPlot2d(context, iplot, icolor, xindex_color, yindex_color, zindex_color, nxcolorplot, nycolorplot);
          xindex_color = xindex_color + nxcolorplot;
          yindex_color = yindex_color + nycolorplot;

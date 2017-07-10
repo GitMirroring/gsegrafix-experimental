@@ -176,19 +176,6 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
          }
 
 
-   /* Allocate memory for color-data arrays */
-   if ( icolor > 0 )
-      if ( (context->color.nx = xmalloc(icolor*sizeof(int))) == NULL ||
-           (context->color.ny = xmalloc(icolor*sizeof(int))) == NULL ||
-           (context->color.x = xmalloc(npts_total_xcolor*sizeof(double))) == NULL ||
-           (context->color.y = xmalloc(npts_total_ycolor*sizeof(double))) == NULL ||
-           (context->color.z = xmalloc(npts_total_zcolor*sizeof(double))) == NULL )
-         {
-         g_set_error_literal (&context->err, context->domain, 0, error_str[2]);
-         longjmp (context->finish, 1);
-         }
-
-
    /* Read data files */
    index_filenames = 0;
    index_formats = 0;
@@ -288,8 +275,11 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
          zindex_mesh = zindex_mesh + nx*ny;
          }
 
-      else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
-         {
+      else if (
+	       ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
+	       ||
+	       ( strncmp (the_plot->plot_types, "color", 10) == 0 ))
+	{
          icontour++;
 	 int nx, ny;
          if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
@@ -341,47 +331,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
          xindex_contour = xindex_contour + nx;
          yindex_contour = yindex_contour + ny;
          zindex_contour = zindex_contour + nx*ny;
-         }
-
-
-      else if ( strncmp (the_plot->plot_types, "color", 10) == 0 )
-         {
-         icolor++;
-         if ( fscanf(fptr, "%d %d", &context->color.nx[icolor-1], &context->color.ny[icolor-1]) != 2 )
-            {
-            g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
-            longjmp (context->finish, 1);
-            }
-         nx = context->color.nx[icolor-1];
-         ny = context->color.ny[icolor-1];
-
-         for ( i=1; i<=nx; i++ )
-            if ( fscanf(fptr, "%lf", &context->color.x[xindex_color+i-1]) != 1 )
-               {
-               g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
-               longjmp (context->finish, 1);
-               }
-
-         for ( j=1; j<=ny; j++ )
-            if ( fscanf(fptr, "%lf", &context->color.y[yindex_color+j-1]) != 1 )
-               {
-               g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
-               longjmp (context->finish, 1);
-               }
-
-         for ( i=1; i<=nx; i++ )
-            for ( j=1; j<=ny; j++ )
-               if ( fscanf(fptr, "%lf", &context->color.z[zindex_color+ny*(i-1)+j-1]) != 1 )
-                  {
-                  g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
-                  longjmp (context->finish, 1);
-                  }
-
-         xindex_color = xindex_color + nx;
-         yindex_color = yindex_color + ny;
-         zindex_color = zindex_color + nx*ny;
-         }
-
+	}
 
       /* Increment indices */
       fclose(fptr);

@@ -237,7 +237,6 @@ double font_size_date_time,
 
 
   struct data3d mesh;
-  struct data3d color;
 
   char *xlabel, *ylabel, *zlabel;
   

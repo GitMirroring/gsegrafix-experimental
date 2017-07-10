@@ -113,7 +113,11 @@ void DataMinMax3d (struct gse_ctx *context)
          zindex_mesh = zindex_mesh + nx*ny;
          }
 
-      else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
+      else if (
+	       ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
+	       ||
+	       ( strncmp (the_plot->plot_types, "color", 10) == 0 )
+	       )
          {
          icontour++;
 
@@ -135,30 +139,6 @@ void DataMinMax3d (struct gse_ctx *context)
          xindex_contour = xindex_contour + nx;
          yindex_contour = yindex_contour + ny;
          zindex_contour = zindex_contour + nx*ny;
-         }
-
-      else if ( strncmp (the_plot->plot_types, "color", 10) == 0 )
-         {
-         icolor++;
-
-         nx = context->color.nx[icolor-1];
-	 minimize (&xmin, context->color.x[xindex_color]);
-	 maximize (&xmax, context->color.x[xindex_color+nx-1]);
-
-         ny = context->color.ny[icolor-1];
-	 minimize (&ymin, context->color.y[yindex_color]);
-	 maximize (&ymax, context->color.y[yindex_color+ny-1]);
-
-         for ( i=1; i<=nx; i++ )
-            for ( j=1; j<=ny; j++ )
-               {
-		 minimize (&zmin, context->color.z[zindex_color+ny*(i-1)+j-1]);
-		 maximize (&zmax, context->color.z[zindex_color+ny*(i-1)+j-1]);
-               }
-
-         xindex_color = xindex_color + nx;
-         yindex_color = yindex_color + ny;
-         zindex_color = zindex_color + nx*ny;
          }
       }
 

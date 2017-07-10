@@ -105,8 +105,8 @@ void PlotData3d (struct gse_ctx *context)
          icolor++;
 
          /* Plot 3d color data */
-         nx = context->color.nx[icolor-1];
-         ny = context->color.ny[icolor-1];
+	 nx = the_plot->contour_data.nx;
+	 ny = the_plot->contour_data.ny;
          ColorPlot3d(context, iplot, xindex_color, yindex_color, zindex_color, nx, ny);
 
          /* Increment indices */

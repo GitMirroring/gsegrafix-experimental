@@ -2,7 +2,7 @@
 *
 * ColorPlot2d.c
 *
-* Plots two-dimensional contour information as a function of color.
+* Plots two-dimensional contour_data information as a function of color.
 *
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
@@ -204,36 +204,36 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
    dy1 = 0.0;
    dy2 = 0.0;
 
-   if ( xmin >= context->color.x[xindex] )
+   if ( xmin >= the_plot->contour_data.x[0] )
       x1 = xmin;
    else
       {
-      x1 = context->color.x[xindex];
-      dx1 = context->color.x[xindex] - xmin;
+      x1 = the_plot->contour_data.x[0];
+      dx1 = the_plot->contour_data.x[0] - xmin;
       }
 
-   if ( xmax <= context->color.x[xindex+nx-1] )
+   if ( xmax <= the_plot->contour_data.x[0+nx-1] )
       x2 = xmax;
    else
       {
-      x2 = context->color.x[xindex+nx-1];
-      dx2 = xmax - context->color.x[xindex+nx-1];
+      x2 = the_plot->contour_data.x[0+nx-1];
+      dx2 = xmax - the_plot->contour_data.x[0+nx-1];
       }
 
-   if ( ymin >= context->color.y[yindex] )
+   if ( ymin >= the_plot->contour_data.y[0] )
       y1 = ymin;
    else
       {
-      y1 = context->color.y[yindex];
-      dy1 = context->color.y[yindex] - ymin;
+      y1 = the_plot->contour_data.y[0];
+      dy1 = the_plot->contour_data.y[0] - ymin;
       }
 
-   if ( ymax <= context->color.y[yindex+ny-1] )
+   if ( ymax <= the_plot->contour_data.y[0+ny-1] )
       y2 = ymax;
    else
       {
-      y2 = context->color.y[yindex+ny-1];
-      dy2 = ymax - context->color.y[yindex+ny-1];
+      y2 = the_plot->contour_data.y[0+ny-1];
+      dy2 = ymax - the_plot->contour_data.y[0+ny-1];
       }
 
    width  = roundint(x2_box - x1_box - (dx1 + dx2)*xscale);
@@ -259,7 +259,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
    if ( the_plot->styleflags == 8 )
       for ( i=1; i<=width; i++ )
          for ( j=1; j<=height; j++ )
-            interp2(nx, ny, 1, &context->color.x[xindex], &context->color.y[yindex], &context->color.z[zindex],
+            interp2(nx, ny, 1, &the_plot->contour_data.x[0], &the_plot->contour_data.y[0], &the_plot->contour_data.z[0],
                     &xi[i-1], &yi[j-1], &zi[height*(i-1)+(j-1)]);
 
 
@@ -267,33 +267,33 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
    else if ( the_plot->styleflags == 9 )
       for ( i=1; i<=width; i++ )
          {
-         if ( xi[i-1] <= context->color.x[xindex] )
+         if ( xi[i-1] <= the_plot->contour_data.x[0] )
             i1 = 0;
-         else if ( xi[i-1] >= context->color.x[xindex+nx-1] )
+         else if ( xi[i-1] >= the_plot->contour_data.x[0+nx-1] )
             i1 = nx - 2;
          else
-            i1 = find_indices(0, nx-1, &context->color.x[xindex], xi[i-1]);
+            i1 = find_indices(0, nx-1, &the_plot->contour_data.x[0], xi[i-1]);
 
          for ( j=1; j<=height; j++ )
             {
-            if ( yi[j-1] <= context->color.y[yindex] )
+            if ( yi[j-1] <= the_plot->contour_data.y[0] )
                j1 = 0;
-            else if ( yi[j-1] >= context->color.y[yindex+ny-1] )
+            else if ( yi[j-1] >= the_plot->contour_data.y[0+ny-1] )
                j1 = ny - 2;
             else
-               j1 = find_indices(0, ny-1, &context->color.y[yindex], yi[j-1]);
+               j1 = find_indices(0, ny-1, &the_plot->contour_data.y[0], yi[j-1]);
 
-            if ( fabs(xi[i-1] - context->color.x[xindex+i1]) < fabs(xi[i-1] - context->color.x[xindex+i1+1]) )
+            if ( fabs(xi[i-1] - the_plot->contour_data.x[0+i1]) < fabs(xi[i-1] - the_plot->contour_data.x[0+i1+1]) )
                in = i1;
             else
                in = i1 + 1;
 
-            if ( fabs(yi[j-1] - context->color.y[yindex+j1]) < fabs(yi[j-1] - context->color.y[yindex+j1+1]) )
+            if ( fabs(yi[j-1] - the_plot->contour_data.y[0+j1]) < fabs(yi[j-1] - the_plot->contour_data.y[0+j1+1]) )
                jn = j1;
             else
                jn = j1 + 1;
 
-            zi[height*(i-1)+(j-1)] = context->color.z[zindex+ny*in+jn];
+            zi[height*(i-1)+(j-1)] = the_plot->contour_data.z[0+ny*in+jn];
             }
          }
 

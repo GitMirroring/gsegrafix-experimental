@@ -225,11 +225,6 @@ gse_context_destroy (struct gse_ctx *context)
    free(context->mesh.x);
    free(context->mesh.y);
    free(context->mesh.z);
-   free(context->color.nx);
-   free(context->color.ny);
-   free(context->color.x);
-   free(context->color.y);
-   free(context->color.z);
    free(context->font_name);
 
    pango_font_description_free(context->font_date_time);
