@@ -115,17 +115,17 @@ create_menu ()
 {
   GMenu *menu = g_menu_new ();
   GMenu *view = g_menu_new ();
-  g_menu_append (view, _("Display Coordinates"), "win.coords");
+  g_menu_append (view, _("Display _Coordinates"), "win.coords");
 
   GMenu *help = g_menu_new ();
-  g_menu_append (help, _("About"), "win.about");
+  g_menu_append (help, _("_About"), "win.about");
 
   GMenu *file = g_menu_new ();
-  g_menu_append (file, _("Quit"), "win.quit");
+  g_menu_append (file, _("_Quit"), "win.quit");
 
-  g_menu_append_submenu (menu, _("File"), G_MENU_MODEL (file));
-  g_menu_append_submenu (menu, _("View"), G_MENU_MODEL (view));
-  g_menu_append_submenu (menu, _("Help"), G_MENU_MODEL (help));
+  g_menu_append_submenu (menu, _("_File"), G_MENU_MODEL (file));
+  g_menu_append_submenu (menu, _("_View"), G_MENU_MODEL (view));
+  g_menu_append_submenu (menu, _("_Help"), G_MENU_MODEL (help));
   
   return menu;
 }
