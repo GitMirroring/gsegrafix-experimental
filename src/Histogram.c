@@ -37,7 +37,7 @@
 void Histogram (struct gse_ctx *context, int iplot, int ihist )
    {
    /* Declare variables */
-   int i, j, npts, nx, ny, n1, n2, nbins, index_bin_refs;
+     int i, j, npts, nx, ny, n1, n2, nbins;
    double data_min, data_max,
           sum, sumsq, mean, q[5],
           binwidth, bin1, bin2,
@@ -84,7 +84,6 @@ void Histogram (struct gse_ctx *context, int iplot, int ihist )
 
 
    /* Calculate number of bins, context->binmin, and context->binmax */
-   index_bin_refs = (ihist - 1)*9;
    if ( strncmp (the_plot->bin_refs, "mean", 9) == 0 )
       {
       n1 = ceil(((mean - binwidth/2.0) - data_min)/binwidth);
