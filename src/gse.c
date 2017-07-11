@@ -315,8 +315,7 @@ on_open (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 	{
 	  if (gse->context)
 	    gse_context_destroy (gse->context);
-	  gse->context = gse_context_create ();
-	  gse->context->p_param_file = filename;
+	  gse->context = gse_context_create (filename);
 	  gse->context->window_height = gtk_widget_get_allocated_height (gse->drawing_area);
 	  gse->context->window_width = gtk_widget_get_allocated_width (gse->drawing_area);
 	  InitializePlot(gse->context);
@@ -359,8 +358,7 @@ gse_app_activate (GApplication *app)
 
   if (gse->filename)
     {
-      gse->context = gse_context_create ();
-      gse->context->p_param_file = gse->filename;
+      gse->context = gse_context_create (gse->filename);
       InitializePlot(gse->context);
     }
 

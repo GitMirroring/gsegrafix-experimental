@@ -29,7 +29,7 @@
 #include <stdlib.h>
 
 struct gse_ctx *
-gse_context_create ()
+gse_context_create (const char *param_file_name)
 {
   /* Declare variables */
   int i;
@@ -39,7 +39,9 @@ gse_context_create ()
   struct gse_ctx *context = xzalloc (sizeof *context);
 
   context->domain = g_quark_from_string ("GSE");
-   
+
+  context->p_param_file = param_file_name;
+  
   /* Define function arrays */
   context->symbol_func1[0]  = DrawCircle;
   context->symbol_func1[1]  = DrawCircle;

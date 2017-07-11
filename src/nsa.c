@@ -95,7 +95,7 @@ main (int argc, char **argv)
 
   gtk_container_add (GTK_CONTAINER (window), drawing_area);
 
-  struct gse_ctx *context = gse_context_create ();
+  struct gse_ctx *context = gse_context_create (filename);
 
   GError **err = &context->err;
   if (setjmp (context->finish))
@@ -103,9 +103,6 @@ main (int argc, char **argv)
       g_print ("%s\n", (*err)->message);
       return 1;
     }
-
-  context->p_param_file = filename;
-
   InitializePlot(context);
   
   g_signal_connect (drawing_area, "draw", G_CALLBACK (draw), context);
