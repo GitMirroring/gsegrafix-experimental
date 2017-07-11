@@ -5,6 +5,9 @@ http://www.gnu.org/software/gsegrafix
 
 1.0.7.1:
 
+* Two new programs are shipped: "gse" which is a fully featured interactive program.
+  and "nsa" which is a small, lightweight program intended mainly for testing.
+
 * The program no longer uses libgnome or libgnome-ui or gnome_canvas.  All rendering
   is done using cairo <http://cairographics.org>
 
