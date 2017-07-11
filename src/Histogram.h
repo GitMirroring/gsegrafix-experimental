@@ -18,4 +18,6 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void Histogram (struct gse_ctx *context, int iplot, int ihist );
+void HistogramCalculate (struct gse_ctx *context, int iplot);
+void PlotHistogram (struct gse_ctx *context, int iplot);
+

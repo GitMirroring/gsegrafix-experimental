@@ -31,7 +31,6 @@
 #include "DrawTickMarks3d.h"
 #include "DrawGrid3d.h"
 #include "Initialize3d.h"
-#include "PlotBox.h"
 #include "AxesEqual.h"
 #include "DrawBackgroundImage.h"
 #include "DrawGrid2d.h"
@@ -48,6 +47,7 @@
 #include "DrawText.h"
 #include "DrawImage.h"
 #include "DrawDateTime.h"
+#include "InitializePlot.h"
 
 #include <string.h> // for strcmp
 
@@ -91,39 +91,29 @@ DrawPolar (struct gse_ctx *context)
 void
 DrawCartesian3d (struct gse_ctx *context)
 {
-      Initialize3d(context);
-      DrawGrid3d(context);
-      DrawTickMarks3d(context);
-      DrawLabels3d(context);
-      PlotData3d(context);
-      PlotLines(context);
-      PlotSymbols(context);
-      DrawLegend(context);
-      DrawText(context);
-      DrawImage(context);
-      DrawDateTime(context);
+  Initialize3d(context);
+  DrawGrid3d(context);
+  DrawTickMarks3d(context);
+  DrawLabels3d(context);
+  PlotData3d(context);
+  PlotLines(context);
+  PlotSymbols(context);
+  DrawLegend(context);
+  DrawText(context);
+  DrawImage(context);
+  DrawDateTime(context);
 }
 
 void
 DrawGraph (struct gse_ctx *context)
    {
-     if (setjmp (context->finish))
-       return;
-     
    /* Draw graph */
    if ( strcmp(context->plot_param.axis_type, "linear")   == 0 ||
         strcmp(context->plot_param.axis_type, "semilogx") == 0 ||
         strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
         strcmp(context->plot_param.axis_type, "loglog")   == 0 )
       {
-      /* Specify plot-box coordinates */
-      PlotBox(context);
-
-      /* Adjust axes */
-      if ( strcmp(context->plot_param.axis_type, "linear") == 0 &&
-           strcmp(context->plot_param.axis_scale, "equal") == 0 )
-	AxesEqual(context, 1);
-
+	PlotBox (context);
       /* Draw Plot */
       DrawCartesian (context);
       }
@@ -136,7 +126,5 @@ DrawGraph (struct gse_ctx *context)
 	/* Draw Plot */
 	DrawCartesian3d (context);
       }
-
-   return;
    }
 

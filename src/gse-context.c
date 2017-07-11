@@ -29,7 +29,7 @@
 #include <stdlib.h>
 
 struct gse_ctx *
-gse_context_create ()
+gse_context_create (const char *param_file_name)
 {
   /* Declare variables */
   int i;
@@ -39,7 +39,9 @@ gse_context_create ()
   struct gse_ctx *context = xzalloc (sizeof *context);
 
   context->domain = g_quark_from_string ("GSE");
-   
+
+  context->p_param_file = param_file_name;
+  
   /* Define function arrays */
   context->symbol_func1[0]  = DrawCircle;
   context->symbol_func1[1]  = DrawCircle;
@@ -99,7 +101,7 @@ gse_context_create ()
   context->data_min_max.zmax = 1.0;
 
   for ( i=1; i<=6; i++ )
-    context->axis_limits[i-1] = 0;
+    context->axis_limits[i-1] = FALSE;
 
   context->plot_param_3d.phi   = 30.0;
   context->plot_param_3d.theta = 30.0;
@@ -220,22 +222,6 @@ gse_context_destroy (struct gse_ctx *context)
    free(context->title);
    free(context->background_image_file);
    free(context->plot_parameters);
-   free(context->data);
-   free(context->mesh.nx);
-   free(context->mesh.ny);
-   free(context->mesh.x);
-   free(context->mesh.y);
-   free(context->mesh.z);
-   free(context->contour.nx);
-   free(context->contour.ny);
-   free(context->contour.x);
-   free(context->contour.y);
-   free(context->contour.z);
-   free(context->color.nx);
-   free(context->color.ny);
-   free(context->color.x);
-   free(context->color.y);
-   free(context->color.z);
    free(context->font_name);
 
    pango_font_description_free(context->font_date_time);

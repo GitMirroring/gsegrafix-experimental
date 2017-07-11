@@ -86,13 +86,9 @@ typedef struct
 struct tick_labels
 {
   int nvalues;
-  int nvalues_ref;
   double values[11];
   double offset1;
   double offset2;
-  double values_ref[11];
-  double offset1_ref;
-  double offset2_ref;
 };
 
 typedef struct
@@ -111,16 +107,14 @@ struct datum
   double x, y, z;
 };
 
-
 struct data3d
 {
-  int      *nx;
-  int      *ny;
-  double   *x;
-  double   *y;
-  double   *z;
+  int nx;
+  int ny;
+  double *x ; // An array of nx doubles
+  double *y ; // An array of ny doubles
+  double *z ; // An array of nx*ny doubles, indexed x,y order
 };
-
 
 struct plot_parameters
 {
@@ -148,6 +142,10 @@ struct plot_parameters
   int nlinebreaks;
 
   double binmin, binmax, histmin, histmax;
+  double *yhist;
+  int nbins;
+  struct datum *samples;
+  struct data3d samples3d;
 };
 
 struct gse_ctx
@@ -168,6 +166,11 @@ struct gse_ctx
   struct tick_labels xtick_labels;
   struct tick_labels ytick_labels;
   struct tick_labels ztick_labels;
+
+  struct tick_labels xtick_labels_ref;
+  struct tick_labels ytick_labels_ref;
+  struct tick_labels ztick_labels_ref;
+
   
   data_min_max_type  data_min_max;
   plot_param_3d_type plot_param_3d;
@@ -177,10 +180,6 @@ struct gse_ctx
 
   /* Declare tick-mark and dashed-line variables */
   double tick_major, tick_minor, dash, space_dash, space_dot;
-
-  /* Declare axis_type flags */
-  int flag_linear, flag_logx, flag_logy, flag_loglog, flag_polar, flag_3d,
-    flag_2d, flag_2d_rect, flag_hist;
 
   /* Declare color variables and pointers for colors specified by color characters */
   guint32 color_rgba[17];
@@ -213,25 +212,20 @@ double font_size_date_time,
 
   /* Declare plot-parameter variables and pointers */
   int maxline;
-  int axis_limits[6],
-    minor_ticks_flag, ncontours;
+  gboolean axis_limits[6];
+  int minor_ticks_flag;
+  int ncontours;
   int background_image_style;
 
   char gridchar1, gridchar2;
 
   guint32 canvas_fg_color, canvas_bg_color, gridcolor;
 
-  char *line, *string_get, *p_param_file;
+  char *line, *string_get;
+  const char*p_param_file;
 
   struct plot_parameters *plot_parameters;
 
-
-  struct data3d mesh;
-  struct data3d color;
-  struct data3d contour;
-
-  struct datum *data;
-  
   char *xlabel, *ylabel, *zlabel;
   
   char date_time[21];

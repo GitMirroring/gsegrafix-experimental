@@ -24,7 +24,9 @@
 ##
 ################################################################################
 
-bin_PROGRAMS = nsa
+noinst_PROGRAMS = nsa
+
+bin_PROGRAMS = gse
 
 
 noinst_LIBRARIES = libgsegrafix.a
@@ -113,7 +115,6 @@ src/MeshPlot3d.c \
 src/MeshPlot3d.h \
 src/Misc.c \
 src/Misc.h \
-src/PlotBox.h \
 src/PlotData2d.c \
 src/PlotData2d.h \
 src/PlotData3d.c \
@@ -152,7 +153,6 @@ src/gsegraf.h
 
 
 # New simple application
-
 nsa_LDADD = libgsegrafix.a
 
 nsa_CFLAGS = $(GTK_CFLAGS) \
@@ -160,4 +160,15 @@ nsa_CFLAGS = $(GTK_CFLAGS) \
 
 nsa_LDFLAGS = $(GTK_LIBS) -lm 
 
-nsa_SOURCES = src/nsa.c src/gse-ui.h
+nsa_SOURCES = src/nsa.c
+
+
+# Complicated Interactive Application
+gse_LDADD = libgsegrafix.a
+
+gse_CFLAGS = $(GTK_CFLAGS) \
+	-I $(top_srcdir)/src
+
+gse_LDFLAGS = $(GTK_LIBS) -lm 
+
+gse_SOURCES = src/gse.c

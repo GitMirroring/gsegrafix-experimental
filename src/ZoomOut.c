@@ -62,72 +62,29 @@ void ZoomOut (struct gse_ctx *context)
         strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
         strcmp(context->plot_param.axis_type, "loglog")   == 0 )
       {
-      /* Get tick-mark reference values */
-      nx = context->xtick_labels.nvalues_ref;
-      ny = context->ytick_labels.nvalues_ref;
-      nz = context->ztick_labels.nvalues_ref;
-      context->xtick_labels.nvalues = nx;
-      context->ytick_labels.nvalues = ny;
-      context->ztick_labels.nvalues = nz;
-      for ( i=1; i<=nx; i++ )
-         context->xtick_labels.values[i-1] = context->xtick_labels.values_ref[i-1];
-      for ( i=1; i<=ny; i++ )
-         context->ytick_labels.values[i-1] = context->ytick_labels.values_ref[i-1];
-      for ( i=1; i<=nz; i++ )
-         context->ztick_labels.values[i-1] = context->ztick_labels.values_ref[i-1];
-      context->xtick_labels.offset1 = context->xtick_labels.offset1_ref;
-      context->xtick_labels.offset2 = context->xtick_labels.offset2_ref;
-      context->ytick_labels.offset1 = context->ytick_labels.offset1_ref;
-      context->ytick_labels.offset2 = context->ytick_labels.offset2_ref;
-      context->ztick_labels.offset1 = context->ztick_labels.offset1_ref;
-      context->ztick_labels.offset2 = context->ztick_labels.offset2_ref;
-
-      /* Draw plot */
-      DrawCartesian (context);
+	/* Get tick-mark reference values */
+	context->xtick_labels = context->xtick_labels_ref;
+	context->ytick_labels = context->ytick_labels_ref;
+	context->ztick_labels = context->ztick_labels_ref;
       }
 
    else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
       {
-      /* Get tick-mark reference values */
-      ny = context->ytick_labels.nvalues_ref;
-      context->ytick_labels.nvalues = ny;
-      for ( i=1; i<=ny; i++ )
-         context->ytick_labels.values[i-1] = context->ytick_labels.values_ref[i-1];
-      context->ytick_labels.offset1 = context->ytick_labels.offset1_ref;
-      context->ytick_labels.offset2 = context->ytick_labels.offset2_ref;
-
-      DrawPolar (context);
+	/* Get tick-mark reference values */
+	context->xtick_labels = context->xtick_labels_ref;
+	context->ytick_labels = context->ytick_labels_ref;
       }
 
    else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
       {
       /* Get tick-mark reference values */
-      nx = context->xtick_labels.nvalues_ref;
-      ny = context->ytick_labels.nvalues_ref;
-      nz = context->ztick_labels.nvalues_ref;
-      context->xtick_labels.nvalues = nx;
-      context->ytick_labels.nvalues = ny;
-      context->ztick_labels.nvalues = nz;
-      for ( i=1; i<=nx; i++ )
-         context->xtick_labels.values[i-1] = context->xtick_labels.values_ref[i-1];
-      for ( i=1; i<=ny; i++ )
-         context->ytick_labels.values[i-1] = context->ytick_labels.values_ref[i-1];
-      for ( i=1; i<=nz; i++ )
-         context->ztick_labels.values[i-1] = context->ztick_labels.values_ref[i-1];
-      context->xtick_labels.offset1 = context->xtick_labels.offset1_ref;
-      context->xtick_labels.offset2 = context->xtick_labels.offset2_ref;
-      context->ytick_labels.offset1 = context->ytick_labels.offset1_ref;
-      context->ytick_labels.offset2 = context->ytick_labels.offset2_ref;
-      context->ztick_labels.offset1 = context->ztick_labels.offset1_ref;
-      context->ztick_labels.offset2 = context->ztick_labels.offset2_ref;
-
-      /* Get view-angle reference values */
-      context->plot_param_3d.phi   = context->plot_param_3d.phi_ref;
-      context->plot_param_3d.theta = context->plot_param_3d.theta_ref;
-
-      /* Draw plot */
-      DrawCartesian3d (context);
+	context->xtick_labels = context->xtick_labels_ref;
+	context->ytick_labels = context->ytick_labels_ref;
+	context->ztick_labels = context->ztick_labels_ref;
+	
+	
+	/* Get view-angle reference values */
+	context->plot_param_3d.phi   = context->plot_param_3d.phi_ref;
+	context->plot_param_3d.theta = context->plot_param_3d.theta_ref;
       }
-
-   return;
    }

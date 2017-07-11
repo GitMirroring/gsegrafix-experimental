@@ -42,8 +42,9 @@ void DrawImage (struct gse_ctx *context)
    unsigned int i1_str, i2_str, size;
    double x1_box, x2_box, y1_box, y2_box, ximage, yimage, zimage, xanchor, yanchor,
           plot_coords[3], window_coords[2];
-   char *image_file=NULL, *string, anchor[10],
-        image_coords_flag[4];
+   char *image_file=NULL;
+   const char *string;
+   char anchor[10], image_coords_flag[4];
    GdkPixbuf *image;
    FILE *fptr, *fptr_image;
  
@@ -73,7 +74,7 @@ void DrawImage (struct gse_ctx *context)
             else
                {
                size = strlen("Cannot open image file:\n") + strlen(image_file);
-               string = xmalloc(size + 1);
+               char *string = xmalloc(size + 1);
                sprintf(string, "%s%s", "Cannot open image file:\n", image_file);
                g_set_error_literal (&context->err, context->domain, 0, string);
                free(string);
@@ -104,7 +105,7 @@ void DrawImage (struct gse_ctx *context)
                      {
                      size = strlen("Invalid or incomplete image coordinates for image file:\n") +
                             strlen(image_file);
-                     string = xmalloc(size + 1);
+                     char *string = xmalloc(size + 1);
                      sprintf(string, "%s%s",
                              "Invalid or incomplete image coordinates for image file:\n",
                              image_file);
@@ -125,7 +126,7 @@ void DrawImage (struct gse_ctx *context)
                      {
                      size = strlen("Image anchor not found for image file:\n") +
                                    strlen(image_file);
-                     string = xmalloc(size + 1);
+                     char *string = xmalloc(size + 1);
                      sprintf(string, "%s%s",
                              "Image anchor not found for image file:\n", image_file);
                      g_set_error_literal (&context->err, context->domain, 0, string);
@@ -139,7 +140,7 @@ void DrawImage (struct gse_ctx *context)
                   {
                   size = strlen("Image coordinates or image anchor not found for image file:\n") +
                                 strlen(image_file);
-                  string = xmalloc(size + 1);
+                  char * string = xmalloc(size + 1);
                   sprintf(string, "%s%s",
                           "Image coordinates or image anchor not found for image file:\n", image_file);
                   g_set_error_literal (&context->err, context->domain, 0, string);
@@ -172,7 +173,7 @@ void DrawImage (struct gse_ctx *context)
             {
             size = strlen("Invalid image anchor for image file:\n") +
                    strlen(image_file);
-            string = xmalloc(size + 1);
+            char *string = xmalloc(size + 1);
             sprintf(string, "%s%s",
                     "Invalid image anchor for image file:\n", image_file);
             g_set_error_literal (&context->err, context->domain, 0, string);

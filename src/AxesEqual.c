@@ -34,79 +34,66 @@
 #include <string.h> // for strcmp
 
 void AxesEqual (struct gse_ctx *context, int flag_ref )
-   {
-   /* Declare variables */
-   int nx, ny;
-   double x1_box, y1_box, x2_box, y2_box,
-          xmin, xmax, ymin, ymax, ratio,
-          xdata_min, xdata_max, ydata_min, ydata_max,
-          x1, y1, xmid, ymid, x2, y2;
+{
+  /* Return if equal axes not requested */
+  if ( strcmp(context->plot_param.axis_scale, "equal") != 0 )
+    return;
+
+  /* Get plot box minimum and maximum values */
+  double x1_box = context->plot_box_data.xmin;
+  double x2_box = context->plot_box_data.xmax;
+  double y1_box = context->plot_box_data.ymin;
+  double y2_box = context->plot_box_data.ymax;
 
 
-   /* Return if equal axes not requested */
-   if ( strcmp(context->plot_param.axis_scale, "equal") != 0 )
-      return;
+  /* Get initial tick-mark label values */
+  int nx = context->xtick_labels.nvalues;
+  int ny = context->ytick_labels.nvalues;
+  double xmin = context->xtick_labels.values[0];
+  double xmax = context->xtick_labels.values[nx-1];
+  double ymin = context->ytick_labels.values[0];
+  double ymax = context->ytick_labels.values[ny-1];
+  xmin -= context->xtick_labels.offset1;
+  xmax += context->xtick_labels.offset2;
+  ymin -= context->ytick_labels.offset1;
+  ymax += context->ytick_labels.offset2;
 
 
-   /* Get plot box minimum and maximum values */
-   x1_box = context->plot_box_data.xmin;
-   x2_box = context->plot_box_data.xmax;
-   y1_box = context->plot_box_data.ymin;
-   y2_box = context->plot_box_data.ymax;
+  /* Get data minimum and maximum values */
+  double xdata_min = context->data_min_max.xmin;
+  double xdata_max = context->data_min_max.xmax;
+  double ydata_min = context->data_min_max.ymin;
+  double ydata_max = context->data_min_max.ymax;
 
 
-   /* Get initial tick-mark label values */
-   nx = context->xtick_labels.nvalues;
-   ny = context->ytick_labels.nvalues;
-   xmin = context->xtick_labels.values[0];
-   xmax = context->xtick_labels.values[nx-1];
-   ymin = context->ytick_labels.values[0];
-   ymax = context->ytick_labels.values[ny-1];
-   xmin = xmin - context->xtick_labels.offset1;
-   xmax = xmax + context->xtick_labels.offset2;
-   ymin = ymin - context->ytick_labels.offset1;
-   ymax = ymax + context->ytick_labels.offset2;
-
-
-   /* Get data minimum and maximum values */
-   xdata_min = context->data_min_max.xmin;
-   xdata_max = context->data_min_max.xmax;
-   ydata_min = context->data_min_max.ymin;
-   ydata_max = context->data_min_max.ymax;
-
-
-   /* Expand x data range if necessary */
-   ratio = (y2_box - y1_box)/(x2_box - x1_box);
-   if ( ratio*(xmax - xmin) < (ymax - ymin) )
-      {
-      xmid = (xdata_min + xdata_max)/2.0;
-      x1 = xmid - 0.5*(ydata_max - ydata_min)/ratio;
-      x2 = xmid + 0.5*(ydata_max - ydata_min)/ratio;
-      context->axis_limits[0] = 1;
-      context->axis_limits[1] = 1;
+  /* Expand x data range if necessary */
+  double ratio = (y2_box - y1_box) / (x2_box - x1_box);
+  if ( ratio*(xmax - xmin) < (ymax - ymin) )
+    {
+      double xmid = (xdata_min + xdata_max)/2.0;
+      double x1 = xmid - 0.5*(ydata_max - ydata_min)/ratio;
+      double x2 = xmid + 0.5*(ydata_max - ydata_min)/ratio;
+      context->axis_limits[0] = TRUE;
+      context->axis_limits[1] = TRUE;
       context->plot_param.axis_limits[0] = x1;
       context->plot_param.axis_limits[1] = x2;
       AxisLimits(context, 0);
       nx = context->xtick_labels.nvalues;
       xmin = context->xtick_labels.values[0];
       xmax = context->xtick_labels.values[nx-1];
-      xmin = xmin - context->xtick_labels.offset1;
-      xmax = xmax + context->xtick_labels.offset2;
-      }
+      xmin -= context->xtick_labels.offset1;
+      xmax += context->xtick_labels.offset2;
+    }
 
+  /* Calculate new y-axis limits */
+  double ymid = (ydata_min + ydata_max)/2.0;
+  double y1 = ymid - ratio*(xmax - xmin)/2.0;
+  double y2 = ymid + ratio*(xmax - xmin)/2.0;
+  context->axis_limits[2] = TRUE;
+  context->axis_limits[3] = TRUE;
+  context->plot_param.axis_limits[2] = y1;
+  context->plot_param.axis_limits[3] = y2;
 
-   /* Calculate new y-axis limits */
-   ymid = (ydata_min + ydata_max)/2.0;
-   y1 = ymid - ratio*(xmax - xmin)/2.0;
-   y2 = ymid + ratio*(xmax - xmin)/2.0;
-   context->axis_limits[2] = 1;
-   context->axis_limits[3] = 1;
-   context->plot_param.axis_limits[2] = y1;
-   context->plot_param.axis_limits[3] = y2;
-
-
-   /* Calculate new tick-mark label values */
-   AxisLimits(context,flag_ref);
-
-   return;
-   }
+  /* Calculate new tick-mark label values */
+  AxisLimits(context,flag_ref);
+}

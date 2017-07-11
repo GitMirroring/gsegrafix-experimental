@@ -33,8 +33,11 @@
 #include <ctype.h>
 #include "gsegraf.h"
 
+#include <errno.h>
 #include <string.h>
 #include <stdlib.h> // for free
+
+#define _(X) X
 
 void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
    {
@@ -83,12 +86,12 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
       {
       if ( (fptr = fopen(&parser->filenames[index_filenames], "r")) == NULL )
          {
-         size = strlen("Cannot open data file:\n") + strlen(&parser->filenames[index_filenames]);
-         string = xmalloc(size + 1);
-         sprintf(string, "%s%s", "Cannot open data file:\n", &parser->filenames[index_filenames]);
-         g_set_error_literal (&context->err, context->domain, 0, string);
-         free(string);
-         longjmp (context->finish, 1);
+	   const char *why = strerror (errno);
+	   g_set_error (&context->err, context->domain, 0,
+			_("Cannot open data file \"%s\": %s"),
+			&parser->filenames[index_filenames],
+			why);
+	   longjmp (context->finish, 1);
          }
       else
          {

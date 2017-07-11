@@ -35,12 +35,12 @@
 #include <string.h>
 
 static void DrawLineSegments3d (struct gse_ctx *context,
-				int iplot, int index, int npts, double *origin, double *Ryz,
+				int iplot, int npts, double *origin, double *Ryz,
                           double xmin, double xmax, double ymin, double ymax, double zmin, double zmax,
 				double xscale, double yscale, double zscale, int linechar );
 
 
-void PlotPoints3d (struct gse_ctx *context, int iplot, int index)
+void PlotPoints3d (struct gse_ctx *context, int iplot)
    {
    /* Declare variables */
      int i, j, ifunc, nxvalues, nyvalues, nzvalues;
@@ -164,13 +164,13 @@ void PlotPoints3d (struct gse_ctx *context, int iplot, int index)
          }
 
       for ( i=1; i<=npts; i++ )
-         if ( xmin <= context->data[index+i-1].x && context->data[index+i-1].x <= xmax &&
-              ymin <= context->data[index+i-1].y && context->data[index+i-1].y <= ymax &&
-              zmin <= context->data[index+i-1].z && context->data[index+i-1].z <= zmax )
+         if ( xmin <= the_plot->samples[i-1].x && the_plot->samples[i-1].x <= xmax &&
+              ymin <= the_plot->samples[i-1].y && the_plot->samples[i-1].y <= ymax &&
+              zmin <= the_plot->samples[i-1].z && the_plot->samples[i-1].z <= zmax )
             {
             /* Calculate coordinates of stem point 1 */
-            rstem[0] = (context->data[index+i-1].x - xmin)*xscale;
-            rstem[1] = (context->data[index+i-1].y - ymin)*yscale;
+            rstem[0] = (the_plot->samples[i-1].x - xmin)*xscale;
+            rstem[1] = (the_plot->samples[i-1].y - ymin)*yscale;
 
             p = multiply_mv(Ryz, rstem);
             for ( j=1; j<=3; j++, p++ )
@@ -182,9 +182,9 @@ void PlotPoints3d (struct gse_ctx *context, int iplot, int index)
             points->coords[1] = y;
 
             /* Calculate coordinates of stem point 2 */
-            r[0] = (context->data[index+i-1].x - xmin)*xscale;
-            r[1] = (context->data[index+i-1].y - ymin)*yscale;
-            r[2] = (context->data[index+i-1].z - zmin)*zscale;
+            r[0] = (the_plot->samples[i-1].x - xmin)*xscale;
+            r[1] = (the_plot->samples[i-1].y - ymin)*yscale;
+            r[2] = (the_plot->samples[i-1].z - zmin)*zscale;
             p = multiply_mv(Ryz, r);
             for ( j=1; j<=3; j++, p++ )
                r[j-1] = *p;
@@ -203,21 +203,21 @@ void PlotPoints3d (struct gse_ctx *context, int iplot, int index)
 
    /* Draw lines */
    if ( the_plot->stylechar1 == 'l' )
-     DrawLineSegments3d(context, iplot, index, npts, &origin[0], &Ryz[0],
+     DrawLineSegments3d(context, iplot, npts, &origin[0], &Ryz[0],
                          xmin, xmax, ymin, ymax, zmin, zmax,
                          xscale, yscale, zscale, 'l');
 
 
    /* Draw dashed lines */
    else if ( the_plot->stylechar1 == 'd' )
-     DrawLineSegments3d(context, iplot, index, npts, &origin[0], &Ryz[0],
+     DrawLineSegments3d(context, iplot, npts, &origin[0], &Ryz[0],
                          xmin, xmax, ymin, ymax, zmin, zmax,
                          xscale, yscale, zscale, 'd');
 
 
    /* Draw dotted lines */
    else if ( the_plot->stylechar1 == '.' )
-     DrawLineSegments3d(context, iplot, index, npts, &origin[0], &Ryz[0],
+     DrawLineSegments3d(context, iplot, npts, &origin[0], &Ryz[0],
                          xmin, xmax, ymin, ymax, zmin, zmax,
                          xscale, yscale, zscale, '.');
 
@@ -227,13 +227,13 @@ void PlotPoints3d (struct gse_ctx *context, int iplot, int index)
       {
       ifunc = pchar - symbol_string1;
       for ( i=1; i<=npts; i++ )
-         if ( xmin <= context->data[index+i-1].x && context->data[index+i-1].x <= xmax &&
-              ymin <= context->data[index+i-1].y && context->data[index+i-1].y <= ymax &&
-              zmin <= context->data[index+i-1].z && context->data[index+i-1].z <= zmax )
+         if ( xmin <= the_plot->samples[i-1].x && the_plot->samples[i-1].x <= xmax &&
+              ymin <= the_plot->samples[i-1].y && the_plot->samples[i-1].y <= ymax &&
+              zmin <= the_plot->samples[i-1].z && the_plot->samples[i-1].z <= zmax )
             {
-            r[0] = (context->data[index+i-1].x - xmin)*xscale;
-            r[1] = (context->data[index+i-1].y - ymin)*yscale;
-            r[2] = (context->data[index+i-1].z - zmin)*zscale;
+            r[0] = (the_plot->samples[i-1].x - xmin)*xscale;
+            r[1] = (the_plot->samples[i-1].y - ymin)*yscale;
+            r[2] = (the_plot->samples[i-1].z - zmin)*zscale;
 
             p = multiply_mv(Ryz, r);
             for ( j=1; j<=3; j++, p++ )
@@ -252,13 +252,13 @@ void PlotPoints3d (struct gse_ctx *context, int iplot, int index)
       {
       ifunc = pchar - symbol_string2;
       for ( i=1; i<=npts; i++ )
-         if ( xmin <= context->data[index+i-1].x && context->data[index+i-1].x <= xmax &&
-              ymin <= context->data[index+i-1].y && context->data[index+i-1].y <= ymax &&
-              zmin <= context->data[index+i-1].z && context->data[index+i-1].z <= zmax )
+         if ( xmin <= the_plot->samples[i-1].x && the_plot->samples[i-1].x <= xmax &&
+              ymin <= the_plot->samples[i-1].y && the_plot->samples[i-1].y <= ymax &&
+              zmin <= the_plot->samples[i-1].z && the_plot->samples[i-1].z <= zmax )
             {
-            r[0] = (context->data[index+i-1].x - xmin)*xscale;
-            r[1] = (context->data[index+i-1].y - ymin)*yscale;
-            r[2] = (context->data[index+i-1].z - zmin)*zscale;
+            r[0] = (the_plot->samples[i-1].x - xmin)*xscale;
+            r[1] = (the_plot->samples[i-1].y - ymin)*yscale;
+            r[2] = (the_plot->samples[i-1].z - zmin)*zscale;
 
             p = multiply_mv(Ryz, r);
             for ( j=1; j<=3; j++, p++ )
@@ -276,7 +276,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot, int index)
 
 static void
 DrawLineSegments3d (struct gse_ctx *context,
-		    int iplot, int index, int npts, double *origin, double *Ryz,
+		    int iplot, int npts, double *origin, double *Ryz,
 		    double xmin, double xmax, double ymin, double ymax, double zmin, double zmax,
 		    double xscale, double yscale, double zscale, int linechar )
    {
@@ -297,41 +297,38 @@ DrawLineSegments3d (struct gse_ctx *context,
 
    /* Draw all line segments except last */
    idraw = 0;
-   iseg1 = index;
+   iseg1 = 0;
    const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
    int nseg = the_plot->nlinebreaks;
    for (iseg=1; iseg<=nseg; iseg++ )
      {
        int nlb = the_plot->nlinebreak[iseg-1];
-       if ( index < nlb && nlb < index + npts )
-         {
-	   idraw++;
-	   npts_seg = nlb - iseg1;
-	   DrawLines3d(context, npts_seg,
-		       &context->data[iseg1],
-		       origin, Ryz,
-		       xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
-		       the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
-	   iseg1 = nlb;
-         }
+       idraw++;
+       npts_seg = nlb - iseg1;
+       DrawLines3d(context, npts_seg,
+		   &the_plot->samples[iseg1],
+		   origin, Ryz,
+		   xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
+		   the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
+       iseg1 = nlb;
      }
 
 
    /* Draw last line segment */
    if ( idraw > 0 )
       {
-      npts_seg = index + npts - iseg1;
-      DrawLines3d(context, npts_seg,
-		  &context->data[iseg1],
-		  origin, Ryz,
-                  xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
-                  the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
+	npts_seg = npts - iseg1;
+	DrawLines3d(context, npts_seg,
+		    &the_plot->samples[iseg1],
+		    origin, Ryz,
+		    xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
+		    the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
       }
 
    /* Draw continuous line */
    else
      DrawLines3d(context, npts,
-		 &context->data[index],
+		 &the_plot->samples[0],
 		 origin, Ryz,
                   xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
                   the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);

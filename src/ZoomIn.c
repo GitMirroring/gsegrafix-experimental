@@ -49,8 +49,15 @@
 
 #include <string.h>
 
-void ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double x2_window, double y2_window )
+void
+ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double x2_window, double y2_window )
    {
+     if (x1_window == x2_window)
+       return;
+
+     if (y1_window == y2_window)
+       return;
+     
    /* Declare variables */
    int i, nxvalues, nyvalues, nzvalues;
    double x1_box, y1_box, x2_box, y2_box,
@@ -143,9 +150,9 @@ void ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double
 
    /* Turn axis limits off */
    for ( i=1; i<=4; i++ )
-      context->axis_limits[i-1] = 0;
+      context->axis_limits[i-1] = FALSE;
    for ( i=5; i<=6; i++ )
-      context->axis_limits[i-1] = 1;
+      context->axis_limits[i-1] = TRUE;
    context->plot_param.axis_limits[4] = zmin;
    context->plot_param.axis_limits[5] = zmax;
 
@@ -160,7 +167,5 @@ void ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double
 	if ( strcmp(context->plot_param.axis_type, "linear") == 0 &&
 	     strcmp(context->plot_param.axis_scale, "equal") == 0 )
 	  AxesEqual(context, 0);
-	
-	DrawCartesian (context);
       }
    }

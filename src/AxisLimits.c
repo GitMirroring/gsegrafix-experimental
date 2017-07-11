@@ -41,31 +41,31 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
 
 
    /* Get axis limits */
-   if ( context->axis_limits[0] == 1 )
+   if ( context->axis_limits[0])
       context->data_min_max.xmin = context->plot_param.axis_limits[0];
-   if ( context->axis_limits[1] == 1 )
+   if ( context->axis_limits[1])
       context->data_min_max.xmax = context->plot_param.axis_limits[1];
-   if ( context->axis_limits[2] == 1 )
+   if ( context->axis_limits[2])
       context->data_min_max.ymin = context->plot_param.axis_limits[2];
-   if ( context->axis_limits[3] == 1 )
+   if ( context->axis_limits[3])
       context->data_min_max.ymax = context->plot_param.axis_limits[3];
-   if ( context->axis_limits[4] == 1 )
+   if ( context->axis_limits[4])
       context->data_min_max.zmin = context->plot_param.axis_limits[4];
-   if ( context->axis_limits[5] == 1 )
+   if ( context->axis_limits[5])
       context->data_min_max.zmax = context->plot_param.axis_limits[5];
 
 
    /* Check axis limits */
-   if ( (strcmp(context->plot_param.axis_type, "linear")    == 0 ||
-         strcmp(context->plot_param.axis_type, "semilogx")  == 0 ||
-         strcmp(context->plot_param.axis_type, "semilogy")  == 0 ||
-         strcmp(context->plot_param.axis_type, "loglog")    == 0 ||
-         strcmp(context->plot_param.axis_type, "polar")     == 0) &&
-        (context->data_min_max.xmin >= context->data_min_max.xmax ||
-         context->data_min_max.ymin >= context->data_min_max.ymax) )
+   if (strcmp(context->plot_param.axis_type, "linear")    == 0 ||
+       strcmp(context->plot_param.axis_type, "semilogx")  == 0 ||
+       strcmp(context->plot_param.axis_type, "semilogy")  == 0 ||
+       strcmp(context->plot_param.axis_type, "loglog")    == 0 ||
+       strcmp(context->plot_param.axis_type, "polar")     == 0)
+     if (context->data_min_max.xmin >= context->data_min_max.xmax ||
+	 context->data_min_max.ymin >= context->data_min_max.ymax)
       {
-      g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
-      longjmp (context->finish, 1);;
+	g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
+	longjmp (context->finish, 1);;
       }
 
    nplots = context->plot_param.nplots;
@@ -149,7 +149,7 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
 
 
    /* Get new tick-mark label values*/
-   if ( context->axis_limits[0] == 1 &&
+   if ( context->axis_limits[0]&&
         strcmp(context->plot_param.axis_type, "semilogx") != 0 &&
         strcmp(context->plot_param.axis_type, "loglog")   != 0 )
       {
@@ -163,7 +163,7 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
          context->xtick_labels.offset1 = 0.0;
       }
 
-   if ( context->axis_limits[1] == 1 && 
+   if ( context->axis_limits[1]&& 
         strcmp(context->plot_param.axis_type, "semilogx") != 0 &&
         strcmp(context->plot_param.axis_type, "loglog")   != 0 )
       {
@@ -177,7 +177,7 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
          context->xtick_labels.offset2 = 0.0;
       }
 
-   if ( context->axis_limits[2] == 1 &&
+   if ( context->axis_limits[2]&&
         strcmp(context->plot_param.axis_type, "semilogy") != 0 &&
         strcmp(context->plot_param.axis_type, "loglog")   != 0 )
       {
@@ -191,7 +191,7 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
          context->ytick_labels.offset1 = 0.0;
       }
 
-   if ( context->axis_limits[3] == 1 &&
+   if ( context->axis_limits[3]&&
         strcmp(context->plot_param.axis_type, "semilogy") != 0 &&
         strcmp(context->plot_param.axis_type, "loglog")   != 0 )
       {
@@ -205,7 +205,7 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
          context->ytick_labels.offset2 = 0.0;
       }
 
-   if ( context->axis_limits[4] == 1 )
+   if ( context->axis_limits[4])
       {
       if ( context->plot_param.axis_limits[4] - z1 > epsz )
          {
@@ -217,7 +217,7 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
          context->ztick_labels.offset1 = 0.0;
       }
 
-   if ( context->axis_limits[5] == 1 )
+   if ( context->axis_limits[5])
       {
       if ( z2 - context->plot_param.axis_limits[5] > epsz )
          {
@@ -245,25 +245,10 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
    /* Save tick-mark reference data */
    if ( flag_ref == 1 )
       {
-      nx = context->xtick_labels.nvalues;
-      ny = context->ytick_labels.nvalues;
-      nz = context->ztick_labels.nvalues;
-      context->xtick_labels.nvalues_ref = nx;
-      context->ytick_labels.nvalues_ref = ny;
-      context->ztick_labels.nvalues_ref = nz;
-      for ( i=1; i<=nx; i++ )
-         context->xtick_labels.values_ref[i-1] = context->xtick_labels.values[i-1];
-      for ( i=1; i<=ny; i++ )
-         context->ytick_labels.values_ref[i-1] = context->ytick_labels.values[i-1];
-      for ( i=1; i<=nz; i++ )
-         context->ztick_labels.values_ref[i-1] = context->ztick_labels.values[i-1];
-      context->xtick_labels.offset1_ref = context->xtick_labels.offset1;
-      context->xtick_labels.offset2_ref = context->xtick_labels.offset2;
-      context->ytick_labels.offset1_ref = context->ytick_labels.offset1;
-      context->ytick_labels.offset2_ref = context->ytick_labels.offset2;
-      context->ztick_labels.offset1_ref = context->ztick_labels.offset1;
-      context->ztick_labels.offset2_ref = context->ztick_labels.offset2;
-
+      context->xtick_labels_ref = context->xtick_labels;
+      context->ytick_labels_ref = context->ytick_labels;
+      context->ztick_labels_ref = context->ztick_labels;
+      
       context->plot_param_3d.phi_ref   = context->plot_param_3d.phi;
       context->plot_param_3d.theta_ref = context->plot_param_3d.theta;
       }

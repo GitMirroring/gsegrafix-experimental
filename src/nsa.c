@@ -22,17 +22,10 @@
 #include <cairo.h>
 #include "gse-context.h"
 
-
 #include "gsegraf.h"
 
 #include "InitializePlot.h"
 #include "DrawGraph.h"
-
-#include "gse-ui.h"
-
-struct gse_ui gse_user_interface;
-
-char *filename;
 
 gboolean
 on_configure (GtkWidget *w, GdkEventConfigure *e, gpointer ud)
@@ -55,11 +48,12 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
 
   context->cr = cr;
 
-
   DrawGraph(context);
 
   if (test_mode)
-    gtk_main_quit ();
+    {
+      gtk_main_quit ();
+    }
   
   return FALSE;
 }
@@ -82,6 +76,7 @@ main (int argc, char **argv)
       g_print ("option parsing failed: %s\n", error->message);
       return 1;
     }
+  g_option_context_free (optctx);
 
   if (version)
     {
@@ -89,7 +84,7 @@ main (int argc, char **argv)
       return 0;
     }
 
-  filename = argv[argc - 1];
+  char *filename = argv[argc - 1];
 
   gtk_init (&argc, &argv);
   
@@ -100,10 +95,14 @@ main (int argc, char **argv)
 
   gtk_container_add (GTK_CONTAINER (window), drawing_area);
 
-  struct gse_ctx *context = gse_context_create ();
+  struct gse_ctx *context = gse_context_create (filename);
 
-  context->p_param_file = filename;
-
+  GError **err = &context->err;
+  if (setjmp (context->finish))
+    {
+      g_print ("%s\n", (*err)->message);
+      return 1;
+    }
   InitializePlot(context);
   
   g_signal_connect (drawing_area, "draw", G_CALLBACK (draw), context);

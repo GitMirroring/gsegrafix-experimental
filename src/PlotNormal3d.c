@@ -34,7 +34,7 @@
 
 #include "gse-cairo.h"
 
-void PlotNormal3d (struct gse_ctx *context, int iplot, int imesh,
+void PlotNormal3d (struct gse_ctx *context, int iplot, 
                     double xmin, double ymin, double zmin, double zmax,
                     double xscale, double yscale, double zscale,
                     double *origin, double *Ryz, guint32 *fill_color,
@@ -83,8 +83,6 @@ void PlotNormal3d (struct gse_ctx *context, int iplot, int imesh,
    /* Draw polygon */
    if ( strncmp (the_plot->plot_types, "mesh", 10) == 0 )
       {
-	g_assert (imesh == iplot); // I think this is always true
-
       if ( the_plot->styleflags == 7 )
          {
          zmin_polygon = zmax;
@@ -107,7 +105,7 @@ void PlotNormal3d (struct gse_ctx *context, int iplot, int imesh,
 	 gse_cairo_render_polygon (context->cr, points_polygon, 4,
 				   1,
 				   color_polygon,
-				   context->plot_parameters[imesh - 1].meshcolors);
+				   the_plot->meshcolors);
          }
       else
          {
@@ -118,7 +116,7 @@ void PlotNormal3d (struct gse_ctx *context, int iplot, int imesh,
 
 	 gse_cairo_render_polygon (context->cr, points_polygon, 4,
 				   1, fill_color[ifill],
-				   context->plot_parameters[imesh - 1].meshcolors);
+				   the_plot->meshcolors);
          }
       }
 

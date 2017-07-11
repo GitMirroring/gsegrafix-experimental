@@ -51,7 +51,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
    GnomeCanvasItem *line, *text;
    GnomeCanvasPoints *points;
 
-   	   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
 
    /* Get plot box minimum and maximum values */
@@ -127,12 +127,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
                points->coords[1] = y1_bar + (i - 1.0)*(y2_bar - y1_bar)/(nc - 1.0);
                points->coords[2] = x2_bar;
                points->coords[3] = points->coords[1];
-               line = gnome_canvas_item_new(context->group,
-                                            GNOME_TYPE_CANVAS_LINE,
-                                            "points", points,
-                                            "fill_color_rgba", color0[i-1],
-                                            "width_pixels", 2,
-                                            NULL);
+	       gse_cairo_render_line (context->cr, points, 2, 2, color0[i-1]);
                }
             gnome_canvas_points_unref(points);
             }
@@ -151,12 +146,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
             points->coords[5] = y2_bar;
             points->coords[6] = x2_bar + 8.0;
             points->coords[7] = y2_bar;
-            line = gnome_canvas_item_new(context->group,
-                                         GNOME_TYPE_CANVAS_LINE,
-                                         "points", points,
-                                         "fill_color_rgba", context->canvas_fg_color,
-                                         "width_pixels", 2,
-                                         NULL);
+	    gse_cairo_render_line (context->cr, points, 4, 2, context->canvas_fg_color);
             gnome_canvas_points_unref(points);
 
             /* Draw tick marks and tick-mark labels */
@@ -180,18 +170,15 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
                         snprintf(string, sizeof(string), "%1.0f", 0.0);
                      else
                         snprintf(string, sizeof(string), "%g", context->ztick_labels.values[i-1]);
-
-                     text = gnome_canvas_item_new(context->group,
-                                                  GNOME_TYPE_CANVAS_TEXT,
-                                                  "text", string,
-                                                  "x", x2_bar + 8.0 + context->tick_major + 8.0,
-                                                  "y", y1_bar - (context->ztick_labels.values[i-1] - zmin)*zscale,
-                                                  "anchor", GSE_ANCHOR_WEST,
-                                                  "font-desc", context->font_tick_labels,
-                                                  "fill_color_rgba", context->canvas_fg_color,
-                                                  NULL);
-
-                     gnome_canvas_item_get_bounds(text, &x1, &y1, &x2, &y2);
+		     
+		     gse_cairo_render_text_with_extents (context->cr, string, 
+							 x2_bar + 8.0 + context->tick_major + 8.0,
+							 y1_bar - (context->ztick_labels.values[i-1] - zmin)*zscale,
+							 GSE_ANCHOR_WEST,
+							 context->canvas_fg_color,
+							 context->font_tick_labels,
+							 0,
+							 &x1, &y1, &x2, &y2);
                      if ( x2 - x1 > width_ztick_labels )
                         width_ztick_labels = x2 - x1;
                      }
@@ -238,36 +225,36 @@ I think this section is a mistake. A 2D contour plot cannot have a Z label!
    dy1 = 0.0;
    dy2 = 0.0;
 
-   if ( xmin >= context->contour.x[xindex] )
+   if ( xmin >= the_plot->samples3d.x[0] )
       x1 = xmin;
    else
       {
-      x1 = context->contour.x[xindex];
-      dx1 = context->contour.x[xindex] - xmin;
+      x1 = the_plot->samples3d.x[0];
+      dx1 = the_plot->samples3d.x[0] - xmin;
       }
 
-   if ( xmax <= context->contour.x[xindex+nx-1] )
+   if ( xmax <= the_plot->samples3d.x[nx-1] )
       x2 = xmax;
    else
       {
-      x2 = context->contour.x[xindex+nx-1];
-      dx2 = xmax - context->contour.x[xindex+nx-1];
+      x2 = the_plot->samples3d.x[nx-1];
+      dx2 = xmax - the_plot->samples3d.x[nx-1];
       }
 
-   if ( ymin >= context->contour.y[yindex] )
+   if ( ymin >= the_plot->samples3d.y[0] )
       y1 = ymin;
    else
       {
-      y1 = context->contour.y[yindex];
-      dy1 = context->contour.y[yindex] - ymin;
+      y1 = the_plot->samples3d.y[0];
+      dy1 = the_plot->samples3d.y[0] - ymin;
       }
 
-   if ( ymax <= context->contour.y[yindex+ny-1] )
+   if ( ymax <= the_plot->samples3d.y[ny-1] )
       y2 = ymax;
    else
       {
-      y2 = context->contour.y[yindex+ny-1];
-      dy2 = ymax - context->contour.y[yindex+ny-1];
+      y2 = the_plot->samples3d.y[ny-1];
+      dy2 = ymax - the_plot->samples3d.y[ny-1];
       }
 
    width  = roundint(x2_box - x1_box + 1.0 - (dx1 + dx2)*xscale);
@@ -292,7 +279,8 @@ I think this section is a mistake. A 2D contour plot cannot have a Z label!
    /* Get interpolated values of z (bilinear interpolation) */
    for ( i=1; i<=width; i++ )
       for ( j=1; j<=height; j++ )
-         interp2(nx, ny, 1, &context->contour.x[xindex], &context->contour.y[yindex], &context->contour.z[zindex],
+         interp2(nx, ny, 1,
+		 &the_plot->samples3d.x[0], &the_plot->samples3d.y[0], &the_plot->samples3d.z[0],
                  &xi[i-1], &yi[j-1], &zi[height*(i-1)+(j-1)]);
 
 

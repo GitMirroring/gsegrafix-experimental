@@ -44,8 +44,8 @@ static void     DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int i
                                  double rscale, int linechar );
 
 
-static void     DrawDashedCircle (struct gse_ctx *context, double xorigin, double yorigin, double radius, guint32 fill_color_rgba );
-static void     DrawDottedCircle (struct gse_ctx *context, double xorigin, double yorigin, double radius, guint32 fill_color_rgba );
+static void     DrawDashedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgba );
+static void     DrawDottedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgba );
 
 
 void PolarPlot (struct gse_ctx *context)
@@ -56,7 +56,7 @@ void PolarPlot (struct gse_ctx *context)
    guint32 fill_color, outline_color;
    double rmin, rmax, xorigin, yorigin, radius, radius_grid, rscale,
           x, y, x1, y1, x2, y2, xtext1, xtext2, ytext1, ytext2,
-          theta, theta_max, theta_minor, r, r1, dr, width_xtick_label;
+          theta, theta_minor, r, r1, dr, width_xtick_label;
    char string[21], *pchar;
 
    GnomeCanvasPoints *points;
@@ -122,34 +122,40 @@ void PolarPlot (struct gse_ctx *context)
       /* Draw constant-r grid lines */
       if ( strcmp(context->plot_param.y_tick_marks, "on") == 0 )
          {
-         for ( i=1; i<=nrvalues; i++ )
-            {
-            x1 = xorigin - (context->ytick_labels.values[i-1] - rmin)*rscale;
-            x2 = xorigin + (context->ytick_labels.values[i-1] - rmin)*rscale;
-            y1 = yorigin - (context->ytick_labels.values[i-1] - rmin)*rscale;
-            y2 = yorigin + (context->ytick_labels.values[i-1] - rmin)*rscale;
+	   for ( i=1; i<=nrvalues; i++ )
+	     {
+	       double x1 = - (context->ytick_labels.values[i-1] - rmin) * rscale;
+	       double x2 =   (context->ytick_labels.values[i-1] - rmin) * rscale;
+	       double y1 = - (context->ytick_labels.values[i-1] - rmin) * rscale;
+	       double y2 =   (context->ytick_labels.values[i-1] - rmin) * rscale;
 
-            if ( context->gridchar1 == 'l' )
-	      {
-	       gse_cairo_render_ellipse (context->cr,
-					 x1, y1,
-					 x2 - x1,
-					 y2 - y1,
-					 1,
-					 context->gridcolor,
-					 0xFFFFFF00);
-	      }
-            else if ( context->gridchar1 == 'd' )
-               {
-               radius_grid = (context->ytick_labels.values[i-1] - rmin)*rscale;
-               DrawDashedCircle(context, xorigin, yorigin, radius_grid, context->gridcolor);
-               }
-            else if ( context->gridchar1 == '.' )
-               {
-               radius_grid = (context->ytick_labels.values[i-1] - rmin)*rscale;
-               DrawDottedCircle(context, xorigin, yorigin, radius_grid, context->gridcolor);
-               }
-            }
+	       cairo_save (context->cr);
+
+	       cairo_translate (context->cr, xorigin, yorigin);
+	       
+	       if ( context->gridchar1 == 'l' )
+		 {
+		   gse_cairo_render_ellipse (context->cr,
+					     x1, y1,
+					     x2 - x1,
+					     y2 - y1,
+					     1,
+					     context->gridcolor,
+					     0xFFFFFF00);
+		 }
+	       else if ( context->gridchar1 == 'd' )
+		 {
+		   radius_grid = (context->ytick_labels.values[i-1] - rmin)*rscale;
+		   DrawDashedCircle(context, radius_grid, context->gridcolor);
+
+		 }
+	       else if ( context->gridchar1 == '.' )
+		 {
+		   radius_grid = (context->ytick_labels.values[i-1] - rmin)*rscale;
+		   DrawDottedCircle(context, radius_grid, context->gridcolor);
+		 }
+	       cairo_restore (context->cr);	    
+	     }
          }
       }
 
@@ -263,7 +269,6 @@ void PolarPlot (struct gse_ctx *context)
 
          if ( i == 1 )
             {
-	      //	      gnome_canvas_item_get_bounds (text, 
 	      width_xtick_label = x2 - x1;
             }
          }
@@ -272,75 +277,87 @@ void PolarPlot (struct gse_ctx *context)
 
    /* Draw theta-axis label */
    if ( context->xlabel != NULL )
-      {
-      if ( strcmp(context->plot_param.plot_box, "on") == 0 )
+     {
+       if ( strcmp(context->plot_param.plot_box, "on") == 0 )
          {
-         points = gnome_canvas_points_new(2);
-         for ( i=1; i<=9; i++ )
-            {
-            theta_max = 45.0/(radius + 20.0 + width_xtick_label);
-            theta = (i - 1)*theta_max/10.0;
-            points->coords[0] = xorigin + (radius + 8.0 + width_xtick_label + 10.0)*cos(theta);
-            points->coords[1] = yorigin - (radius + 8.0 + width_xtick_label + 10.0)*sin(theta);
-            theta = i*theta_max/10.0;
-            points->coords[2] = xorigin + (radius + 8.0 + width_xtick_label + 10.0)*cos(theta);
-            points->coords[3] = yorigin - (radius + 8.0 + width_xtick_label + 10.0)*sin(theta);
+	   double label_offset = 20.0;
+	   double theta_max = 45.0/(radius + label_offset + width_xtick_label);
 
-	    gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
-            }
+	   {
+	     /* Draw the arrowhead */
+	     cairo_save (context->cr);
+	     cairo_translate (context->cr, xorigin, yorigin);
 
-         theta = 0.9*theta_max;
-         points->coords[0] = xorigin + (radius + 8.0 + width_xtick_label + 10.0)*cos(theta);
-         points->coords[1] = yorigin - (radius + 8.0 + width_xtick_label + 10.0)*sin(theta);
-         theta = theta_max;
-         points->coords[2] = xorigin + (radius + 8.0 + width_xtick_label + 10.0)*cos(theta);
-         points->coords[3] = yorigin - (radius + 8.0 + width_xtick_label + 10.0)*sin(theta);
+	     cairo_translate (context->cr, 
+			      +(radius + label_offset) * cos (theta_max),
+			      -(radius + label_offset) * sin (theta_max));
 
-         gnome_canvas_item_new(context->group,
-                               GNOME_TYPE_CANVAS_LINE,
-                               "points", points,
-                               "fill_color_rgba", context->canvas_fg_color,
-                               "width_pixels", 1,
-                               "last_arrowhead", TRUE,
-                               "arrow_shape_a", 10.0,
-                               "arrow_shape_b", 12.0,
-                               "arrow_shape_c", 4.0,
-                               NULL);
-         gnome_canvas_points_unref(points);
+	     cairo_rotate (context->cr,  -theta_max);
+
+	     gse_cairo_render_arrowhead (context->cr, 25.0,
+					 context->canvas_fg_color);
+	     cairo_restore (context->cr);
+	   }
+	 
+	   {
+	     /* Draw the arc */
+	     cairo_new_path (context->cr);
+	     cairo_set_line_width (context->cr, 1);
+	     cairo_arc (context->cr,  xorigin, yorigin, radius + label_offset, -theta_max, 0);
+	     gse_cairo_set_source_rgba (context->cr, context->canvas_fg_color);
+	     cairo_stroke (context->cr);
+	   }
          }
 
-      x = xorigin + radius + 28.0 + width_xtick_label;
-      y = yorigin;
-      gse_cairo_render_text (context->cr, context->xlabel, x, y, GSE_ANCHOR_WEST,
-			     context->canvas_fg_color,
-			     context->font_axis_labels);
-
-      }
+       x = xorigin + radius + 28.0 + width_xtick_label;
+       y = yorigin;
+       gse_cairo_render_text (context->cr, context->xlabel, x, y, GSE_ANCHOR_WEST,
+			      context->canvas_fg_color,
+			      context->font_axis_labels);
+     }
 
 
    /* Draw r-axis label */
    if ( context->ylabel != NULL )
-      {
-      if ( strcmp(context->plot_param.plot_box, "on") == 0 )
+     {
+       theta = 45.0*deg2rad;
+       if ( strcmp(context->plot_param.plot_box, "on") == 0 )
          {
-         points = gnome_canvas_points_new(2);
-         theta = 45.0*deg2rad;
-         points->coords[0] = xorigin + (radius + 15.0)*cos(theta);
-         points->coords[1] = yorigin - (radius + 15.0)*sin(theta);
-         points->coords[2] = xorigin + (radius + 60.0)*cos(theta);
-         points->coords[3] = yorigin - (radius + 60.0)*sin(theta);
+	   {
+	     /* Draw the arrowhead */
+	     cairo_save (context->cr);
+	     cairo_translate (context->cr, xorigin, yorigin);
 
-	 gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
+	     cairo_translate (context->cr,
+			      + (radius + 60.0)*cos(theta),
+			      - (radius + 60.0)*sin(theta));
+
+	     cairo_rotate (context->cr, theta);
+	     
+	     gse_cairo_render_arrowhead (context->cr, 25.0,
+					 context->canvas_fg_color);
+	     cairo_restore (context->cr);
+	   }
+	   
+	   {
+	     GnomeCanvasPoints *points = gnome_canvas_points_new(2);
+
+	     points->coords[0] = xorigin + (radius + 15.0)*cos(theta);
+	     points->coords[1] = yorigin - (radius + 15.0)*sin(theta);
+	     points->coords[2] = xorigin + (radius + 60.0)*cos(theta);
+	     points->coords[3] = yorigin - (radius + 60.0)*sin(theta);
+
+	     gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
 	 
-         gnome_canvas_points_unref(points);
+	     gnome_canvas_points_unref(points);
+	   }
          }
 
-      theta = 45.0*deg2rad;
-      x = xorigin + (radius + 70.0)*cos(theta);
-      y = yorigin - (radius + 70.0)*sin(theta);
-      gse_cairo_render_text (context->cr, context->ylabel, x, y, GSE_ANCHOR_WEST,
-			     context->canvas_fg_color, context->font_axis_labels);
-      }
+       x = xorigin + (radius + 70.0)*cos(theta);
+       y = yorigin - (radius + 70.0)*sin(theta);
+       gse_cairo_render_text (context->cr, context->ylabel, x, y, GSE_ANCHOR_WEST,
+			      context->canvas_fg_color, context->font_axis_labels);
+     }
 
 
    /* Draw plot title */
@@ -389,8 +406,8 @@ void PolarPlot (struct gse_ctx *context)
 
          for ( i=1; i<=npts; i++ )
             {
-            theta = context->data[index+i-1].x;
-            r     = context->data[index+i-1].y;
+            theta = the_plot->samples[i-1].x;
+            r     = the_plot->samples[i-1].y;
             if ( r <= rmax )
                {
                /* Calculate coordinates of stem point 1 */
@@ -435,8 +452,8 @@ void PolarPlot (struct gse_ctx *context)
          ifunc = pchar - symbol_string1;
          for ( i=1; i<=npts; i++ )
             {
-            theta = context->data[index+i-1].x;
-            r     = context->data[index+i-1].y;
+            theta = the_plot->samples[i-1].x;
+            r     = the_plot->samples[i-1].y;
             if ( rmin <= r && r <= rmax )
                {
                x = xorigin + (r - rmin)*cos(theta)*rscale;
@@ -456,8 +473,8 @@ void PolarPlot (struct gse_ctx *context)
          ifunc = pchar - symbol_string2;
          for ( i=1; i<=npts; i++ )
             {
-            theta = context->data[index+i-1].x;
-            r     = context->data[index+i-1].y;
+            theta = the_plot->samples[i-1].x;
+            r     = the_plot->samples[i-1].y;
             if ( rmin <= r && r <= rmax )
                {
                x = xorigin + (r - rmin)*cos(theta)*rscale;
@@ -551,7 +568,7 @@ void DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int index, int n
          idraw++;
          npts_seg = the_plot->nlinebreak[iseg-1] - iseg1;
          DrawLinesPolar(context, npts_seg,
-			&context->data[iseg1],
+			&the_plot->samples[iseg1 - index],
 			xorigin, yorigin, rmin, rmax, rscale,
                         the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
          iseg1 = the_plot->nlinebreak[iseg-1];
@@ -564,7 +581,7 @@ void DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int index, int n
       {
       npts_seg = index + npts - iseg1;
       DrawLinesPolar(context, npts_seg,
-		     &context->data[iseg1],
+		     &the_plot->samples[iseg1 - index],
 		     xorigin, yorigin, rmin, rmax, rscale,
                      the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
       }
@@ -572,7 +589,7 @@ void DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int index, int n
    /* Draw continuous line */
    else
      DrawLinesPolar(context, npts,
-		    &context->data[index],
+		    &the_plot->samples[0],
 		    xorigin, yorigin, rmin, rmax, rscale,
                      the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
 
@@ -580,51 +597,44 @@ void DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int index, int n
    }
 
 
-void DrawDashedCircle (struct gse_ctx *context, double xorigin, double yorigin, double radius, guint32 fill_color_rgba)
-   {
-   /* Declare variables */
-   int i, j, ndashes;
-   double theta1, theta2, dtheta1, dtheta2;
-   GnomeCanvasPoints *points;
+static void
+DrawDashedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgba)
+{
+  /* Declare variables */
+  int i, j;
 
+  /* Check radius */
+  if ( radius == 0.0 )
+    return;
+  
+  /* Draw dashed circle */
+  int ndashes = roundint(2.0*M_PI*radius/(context->dash + context->space_dash));
+  double dtheta1 = 2.0*M_PI/ndashes;
+  double dtheta2 = 0.5*M_PI*context->dash/(ndashes*(context->dash + context->space_dash));
 
-   /* Check radius */
-   if ( radius == 0.0 )
-      return;
+  GnomeCanvasPoints *points = gnome_canvas_points_new(5);
 
-
-   /* Draw dashed circle */
-   ndashes = roundint(2.0*M_PI*radius/(context->dash + context->space_dash));
-   dtheta1 = 2.0*M_PI/ndashes;
-   dtheta2 = 0.5*M_PI*context->dash/(ndashes*(context->dash + context->space_dash));
-
-   points = gnome_canvas_points_new(5);
-
-   for ( i=1; i<=ndashes; i++ )
-      {
-      theta1 = (i - 1)*dtheta1;
-      points->coords[0] = xorigin + radius*cos(theta1);
-      points->coords[1] = yorigin - radius*sin(theta1);
+  for ( i=1; i<=ndashes; i++ )
+    {
+      double theta1 = (i - 1)*dtheta1;
+      points->coords[0] = radius*cos(theta1);
+      points->coords[1] = -radius*sin(theta1);
       for ( j=1; j<=4; j++ )
-         {
-         theta2 = theta1 + j*dtheta2;
-         points->coords[2*j]   = xorigin + radius*cos(theta2);
-         points->coords[2*j+1] = yorigin - radius*sin(theta2);
-         }
+	{
+	  double theta2 = theta1 + j*dtheta2;
+	  points->coords[2*j]   = radius*cos(theta2);
+	  points->coords[2*j+1] = -radius*sin(theta2);
+	}
 
-      gnome_canvas_item_new(context->group,
-                            GNOME_TYPE_CANVAS_LINE,
-                            "points", points,
-                            "fill_color_rgba", fill_color_rgba,
-                            "width_pixels", 1,
-                            NULL);
-      }
+      gse_cairo_render_line (context->cr, points, 5, 1, fill_color_rgba);
+    }
 
-   gnome_canvas_points_unref(points);
-   }
+  gnome_canvas_points_unref(points);
+}
 
 
-void DrawDottedCircle (struct gse_ctx *context, double xorigin, double yorigin, double radius, guint32 fill_color_rgba)
+static void
+DrawDottedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgba)
    {
    /* Declare variables */
    int i, npoints, ndots;
@@ -657,7 +667,7 @@ void DrawDottedCircle (struct gse_ctx *context, double xorigin, double yorigin, 
       {
       length_interp = length[0] + (i - 1)*inc_calc;
       interp1(npoints, 1, length, theta, &length_interp, &theta_interp);
-      DrawCircle(context, xorigin+radius*cos(theta_interp), yorigin-radius*sin(theta_interp),
+      DrawCircle(context, radius*cos(theta_interp), radius*sin(theta_interp),
                  fill_color_rgba, fill_color_rgba, 1);
       }
    }

@@ -33,7 +33,7 @@
 
 #include "gse-cairo.h"
 
-void ColorPlot3d (struct gse_ctx *context, int iplot, int xindex, int yindex, int zindex, int nx, int ny )
+void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
    {
    /* Declare variables */
    int width, height, nxvalues, nyvalues, nzvalues, quadrant,
@@ -114,32 +114,32 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int xindex, int yindex, in
 
    /* Find data indices in range */
    for ( i=1; i<=nx; i++ )
-      if ( xmin <= context->color.x[xindex+i-1] )
-         {
+     if ( xmin <= the_plot->samples3d.x[0+i-1] )
+       {
          i11 = i;
          break;
-         }
+       }
 
    for ( i=nx; i>=1; i-- )
-      if ( context->color.x[xindex+i-1] <= xmax )
-         {
-         i22 = i;
-         break;
-         }
-
+      if ( the_plot->samples3d.x[0+i-1] <= xmax )
+	{
+	  i22 = i;
+	  break;
+	}
+   
    for ( j=1; j<=ny; j++ )
-      if ( ymin <= context->color.y[yindex+j-1] )
-         {
-         j11 = j;
-         break;
-         }
-
+      if ( ymin <= the_plot->samples3d.y[0+j-1] )
+	{
+	  j11 = j;
+	  break;
+	}
+   
    for ( j=ny; j>=1; j-- )
-      if ( context->color.y[yindex+j-1] <= ymax )
-         {
-         j22 = j;
-         break;
-         }
+      if ( the_plot->samples3d.y[0+j-1] <= ymax )
+	{
+	  j22 = j;
+	  break;
+	}
 
 
    /* Get interpolated values of x and y */
@@ -147,31 +147,31 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int xindex, int yindex, in
    nx_interp = the_plot->ninterp*(nxdata - 1) + 1;
    nydata = j22 - j11 + 1;
    ny_interp = the_plot->ninterp*(nydata - 1) + 1;
-   xi = xmalloc(nx_interp*sizeof(double));
-   yi = xmalloc(ny_interp*sizeof(double));
-   zi = xmalloc(nx_interp*ny_interp*sizeof(double));
+   xi = xzalloc(nx_interp*sizeof(double));
+   yi = xzalloc(ny_interp*sizeof(double));
+   zi = xzalloc(nx_interp*ny_interp*sizeof(double));
 
-   xi[0] = context->color.x[xindex+i11-1];
+   xi[0] = the_plot->samples3d.x[0+i11-1];
    for ( i=i11; i<i22; i++ )
       {
-      dx = (context->color.x[xindex+i] - context->color.x[xindex+i-1])/the_plot->ninterp;
+      dx = (the_plot->samples3d.x[0+i] - the_plot->samples3d.x[0+i-1])/the_plot->ninterp;
       for ( k=1; k<=the_plot->ninterp; k++ )
-         xi[the_plot->ninterp*(i-i11)+k] = context->color.x[xindex+i-1] + k*dx;
+         xi[the_plot->ninterp*(i-i11)+k] = the_plot->samples3d.x[0+i-1] + k*dx;
       }
 
-   yi[0] = context->color.y[yindex+j11-1];
+   yi[0] = the_plot->samples3d.y[0+j11-1];
    for ( j=j11; j<j22; j++ )
       {
-      dy = (context->color.y[yindex+j] - context->color.y[yindex+j-1])/the_plot->ninterp;
+      dy = (the_plot->samples3d.y[0+j] - the_plot->samples3d.y[0+j-1])/the_plot->ninterp;
       for ( k=0; k<the_plot->ninterp; k++ )
-         yi[the_plot->ninterp*(j-j11)+k] = context->color.y[yindex+j-1] + k*dy;
+         yi[the_plot->ninterp*(j-j11)+k] = the_plot->samples3d.y[0+j-1] + k*dy;
       }
 
 
    /* Get interpolated values of z (bilinear interpolation) */
    for ( i=1; i<=nx_interp; i++ )
       for ( j=1; j<=ny_interp; j++ )
-         interp2(nx, ny, 1, &context->color.x[xindex], &context->color.y[yindex], &context->color.z[zindex],
+         interp2(nx, ny, 1, &the_plot->samples3d.x[0], &the_plot->samples3d.y[0], &the_plot->samples3d.z[0],
                  &xi[i-1], &yi[j-1], &zi[ny_interp*(i-1)+(j-1)]);
 
 

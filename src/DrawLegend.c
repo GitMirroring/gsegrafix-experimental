@@ -33,6 +33,7 @@
 #include "GetWindowCoords.h"
 #include "DrawSymbols.h"
 
+#include "gse-cairo.h"
 #include "gsegraf.h"
 
 #include <string.h>
@@ -55,7 +56,8 @@ void DrawLegend (struct gse_ctx *context)
           height_lines, dx_text, dx_symbol, dy_symbol,
           yinc1, yinc2, plot_coords[3], window_coords[2];
    double dy_bar[] = { 0.0, 6.0, 0.0 };
-   char *string, *legend_str=NULL, anchor[10], *pchar,
+   const char *string;
+   char *legend_str=NULL, anchor[10], *pchar,
         legend_coords_flag[4];
 
    const char *error_str[] =
@@ -185,19 +187,12 @@ void DrawLegend (struct gse_ctx *context)
       }
 
 
-   /* Specify legend text parent context->group and font properties */
-   text = gnome_canvas_item_new(context->group,
-                                GNOME_TYPE_CANVAS_TEXT,
-                                "text", legend_str,
-                                "font-desc", context->font_legend,
-                                "fill_color_rgba", context->canvas_fg_color,
-                                NULL);
-
-
-   /* Calculate legend coordinates and draw legend text */
-   gnome_canvas_item_get_bounds(text, &x1, &y1, &x2, &y2);
-   width_text = x2 - x1;
-   height_text = y2 - y1;
+   PangoRectangle rect;
+   PangoLayout *layout =
+     gse_cairo_create_layout (context->cr, legend_str, context->font_legend, &rect);
+   
+   width_text = rect.width / PANGO_SCALE;
+   height_text = rect.height / PANGO_SCALE;
    width_legend = 70.0 + width_text;
    height_legend = height_text;
    if ( strcmp(anchor, "center") == 0 )
@@ -312,13 +307,18 @@ void DrawLegend (struct gse_ctx *context)
                          "anchor", anchor_text,
                          NULL);
 
+   gse_cairo_render_layout (context->cr, layout,
+			    &rect,
+			    xanchor_text,
+			    yanchor_text,
+			    anchor_text,
+			    context->canvas_fg_color);
+   g_object_unref (layout);
 
    /* Draw legend background rectangles */
    gnome_canvas_item_get_bounds(text, &x1, &y1, &x2, &y2);
    height_lines = (y2 - y1)/nlines;
-   background_legend(context, legend_str, height_lines, x1 - 70.0, y1);
-   gnome_canvas_item_raise_to_top(text);
-
+   //   background_legend(context, legend_str, height_lines, x1 - 70.0, y1);
 
    /* Specify legend symbol coordinate parameters */
    xanchor_symbol = xanchor + dx_symbol;
@@ -333,7 +333,7 @@ void DrawLegend (struct gse_ctx *context)
    icontour = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-		   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
       if ( strncmp (the_plot->plot_types, "points", 10)    == 0 ||
            strncmp (the_plot->plot_types, "histogram", 10) == 0 )
