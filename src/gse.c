@@ -313,7 +313,8 @@ on_open (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 
       if (filename)
 	{
-	  //	  gse_context_destroy (gse->context);
+	  if (gse->context)
+	    gse_context_destroy (gse->context);
 	  gse->context = gse_context_create ();
 	  gse->context->p_param_file = filename;
 	  gse->context->window_height = gtk_widget_get_allocated_height (gse->drawing_area);
