@@ -43,11 +43,10 @@ static int      compare_datum_by_x ( const void *p1, const void *p2 );
 void FileRead (struct gse_ctx *context, struct data_parser *parser)
    {
    /* Declare variables */
-   int i, j, iplot, ipoints, ihist, icolor, nplots, npts, npts_total,
-       npts_total_xcolor, npts_total_ycolor, npts_total_zcolor,
+   int i, j, iplot, ipoints, ihist, nplots, npts, npts_total,
+       npts_total_xcolor, 
        index_filenames, index_formats, index,
        nx, ny, 
-       xindex_color, yindex_color, zindex_color,
      ndouble, nchar;
    unsigned int size;
    double x, y;
@@ -60,14 +59,10 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
    /* Get sizes of data files */
    nplots = context->plot_param.nplots;
    npts_total = 0;
-   npts_total_xcolor = 0;
-   npts_total_ycolor = 0;
-   npts_total_zcolor = 0;
    index_filenames = 0;
    index_formats = 0;
    ipoints = 0;
    ihist = 0;
-   icolor = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
 	struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
@@ -158,12 +153,8 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
    index_filenames = 0;
    index_formats = 0;
    index = 0;
-   xindex_color = 0;
-   yindex_color = 0;
-   zindex_color = 0;
    ipoints = 0;
    ihist = 0;
-   icolor = 0;
 
    for ( iplot=1; iplot<=nplots; iplot++ )
       {

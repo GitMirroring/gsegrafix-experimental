@@ -66,7 +66,7 @@ void InitializePlot (struct gse_ctx *context)
    double window_width, window_height, max_dimension;
   /* Declare axis_type flags */
   int flag_linear, flag_logx, flag_logy, flag_loglog, flag_polar, flag_3d,
-    flag_2d, flag_2d_rect;
+    flag_2d_rect;
 
 
   struct data_parser data_parser = {0};
@@ -86,7 +86,6 @@ void InitializePlot (struct gse_ctx *context)
    flag_loglog = 0;
    flag_polar = 0;
    flag_3d = 0;
-   flag_2d = 0;
    flag_2d_rect = 0;
    if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
       flag_linear = 1;
@@ -100,13 +99,6 @@ void InitializePlot (struct gse_ctx *context)
       flag_polar = 1;
    else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
       flag_3d = 1;
-
-   if ( flag_linear == 1 ||
-        flag_logx   == 1 ||
-        flag_logy   == 1 ||
-        flag_loglog == 1 ||
-        flag_polar  == 1 )
-      flag_2d = 1;
 
    if ( flag_linear == 1 ||
         flag_logx   == 1 ||

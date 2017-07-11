@@ -43,7 +43,7 @@ void PlotLines (struct gse_ctx *context)
    guint32 line_color;
    double x1_box, x2_box, y1_box, y2_box,
           xmin, xmax, ymin, ymax, zmin, zmax, rmin, rmax,
-          xscale, yscale, zscale, xscalesq, yscalesq, zscalesq,
+          xscale, yscale, zscale,
           rscale, xorigin, yorigin, radius, phi, theta,
           axis_length, *p, origin[3], Ry[9], Rz[9], Ryz[9], r1[3], r2[3], 
           line_coords[6] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
@@ -162,8 +162,6 @@ void PlotLines (struct gse_ctx *context)
       y2_box = context->plot_box_data.ymax;
       xscale = (x2_box - x1_box)/(xmax - xmin);
       yscale = (y2_box - y1_box)/(ymax - ymin);
-      xscalesq = xscale*xscale;
-      yscalesq = yscale*yscale;
       }
 
    else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
@@ -249,9 +247,6 @@ void PlotLines (struct gse_ctx *context)
       xscale = axis_length/(xmax - xmin);
       yscale = axis_length/(ymax - ymin);
       zscale = axis_length/(zmax - zmin);
-      xscalesq = xscale*xscale;
-      yscalesq = yscale*yscale;
-      zscalesq = zscale*zscale;
       }
 
 

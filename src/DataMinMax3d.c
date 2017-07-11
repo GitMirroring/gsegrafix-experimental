@@ -37,9 +37,6 @@ void DataMinMax3d (struct gse_ctx *context)
    /* Declare variables */
    int i, j, iplot, nplots,
        nx, ny, index, 
-       imesh, xindex_mesh, yindex_mesh, zindex_mesh,
-       icontour, xindex_contour, yindex_contour, zindex_contour,
-       icolor, xindex_color, yindex_color, zindex_color,
        nlines, nsymbols;
    double xmin, xmax, ymin, ymax, zmin, zmax, line_coords[6], symbol_coords[3];
    const char *error_str[] =
@@ -58,18 +55,6 @@ void DataMinMax3d (struct gse_ctx *context)
    /* Find minimum and maximum values of data files */
    nplots = context->plot_param.nplots;
    index = 0;
-   xindex_mesh = 0;
-   yindex_mesh = 0;
-   zindex_mesh = 0;
-   xindex_contour = 0;
-   yindex_contour = 0;
-   zindex_contour = 0;
-   xindex_color = 0;
-   yindex_color = 0;
-   zindex_color = 0;
-   imesh = 0;
-   icontour = 0;
-   icolor = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
 	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
@@ -97,8 +82,6 @@ void DataMinMax3d (struct gse_ctx *context)
 	       ( strncmp (the_plot->plot_types, "mesh", 10) == 0 )
 	       )
          {
-         icontour++;
-
 	 nx = the_plot->samples3d.nx;
 	 minimize (&xmin, the_plot->samples3d.x[0]);
 	 maximize (&xmax, the_plot->samples3d.x[0+nx-1]);
@@ -113,10 +96,6 @@ void DataMinMax3d (struct gse_ctx *context)
                  minimize (&zmin, the_plot->samples3d.z[0+ny*(i-1)+j-1]);
                  maximize (&zmax, the_plot->samples3d.z[0+ny*(i-1)+j-1]);
                }
-
-         xindex_contour = xindex_contour + nx;
-         yindex_contour = yindex_contour + ny;
-         zindex_contour = zindex_contour + nx*ny;
          }
       }
 

@@ -53,7 +53,7 @@ void DrawLegend (struct gse_ctx *context)
           xlegend, ylegend, zlegend, xanchor, yanchor,
           xanchor_text, yanchor_text, xanchor_symbol, yanchor_symbol,
           width_text, height_text, width_legend, height_legend,
-          height_lines, dx_text, dx_symbol, dy_symbol,
+          dx_text, dx_symbol, dy_symbol,
           yinc1, yinc2, plot_coords[3], window_coords[2];
    double dy_bar[] = { 0.0, 6.0, 0.0 };
    const char *string;
@@ -301,12 +301,6 @@ void DrawLegend (struct gse_ctx *context)
 
    xanchor_text = xanchor + dx_text;
    yanchor_text = yanchor;
-   gnome_canvas_item_set(text,
-                         "x", xanchor_text,
-                         "y", yanchor_text,
-                         "anchor", anchor_text,
-                         NULL);
-
    gse_cairo_render_layout (context->cr, layout,
 			    &rect,
 			    xanchor_text,
@@ -317,7 +311,7 @@ void DrawLegend (struct gse_ctx *context)
 
    /* Draw legend background rectangles */
    gnome_canvas_item_get_bounds(text, &x1, &y1, &x2, &y2);
-   height_lines = (y2 - y1)/nlines;
+   //   height_lines = (y2 - y1)/nlines;
    //   background_legend(context, legend_str, height_lines, x1 - 70.0, y1);
 
    /* Specify legend symbol coordinate parameters */

@@ -40,9 +40,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
        npts_total_xcontour, npts_total_ycontour, npts_total_zcontour,
        npts_total_xcolor, npts_total_ycolor, npts_total_zcolor,
        index_filenames, index_formats,
-       index, nx, ny, xindex_mesh, yindex_mesh, zindex_mesh,
-       xindex_contour, yindex_contour, zindex_contour,
-       xindex_color, yindex_color, zindex_color,
+       index, nx, ny, 
      ndouble, nchar;
    unsigned int size;
    double x, y, z;
@@ -167,15 +165,6 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
    index_filenames = 0;
    index_formats = 0;
    index = 0;
-   xindex_mesh = 0;
-   yindex_mesh = 0;
-   zindex_mesh = 0;
-   xindex_contour = 0;
-   yindex_contour = 0;
-   zindex_contour = 0;
-   xindex_color = 0;
-   yindex_color = 0;
-   zindex_color = 0;
    ipoints = 0;
    imesh = 0;
    icontour = 0;
@@ -279,10 +268,6 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
                   }
 	       the_plot->samples3d.z[ny*(i-1)+j-1] = z;
 	      }
-
-         xindex_contour = xindex_contour + nx;
-         yindex_contour = yindex_contour + ny;
-         zindex_contour = zindex_contour + nx*ny;
 	}
 
       /* Increment indices */

@@ -40,7 +40,6 @@ void DataMinMax (struct gse_ctx *context)
      int i, j, iplot, nplots, npts,
        ipoints, ihist, icontour, icolor,
        nx, ny, xindex_contour, yindex_contour, zindex_contour,
-       xindex_color, yindex_color, zindex_color,
        nlines, nsymbols;
    double xmin, xmax, ymin, ymax, zmin, zmax,
           line_coords[4], symbol_coords[2];
@@ -68,9 +67,6 @@ void DataMinMax (struct gse_ctx *context)
    xindex_contour = 0;
    yindex_contour = 0;
    zindex_contour = 0;
-   xindex_color = 0;
-   yindex_color = 0;
-   zindex_color = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
 	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
