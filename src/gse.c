@@ -28,6 +28,7 @@
 #include "DrawGraph.h"
 #include "ZoomIn.h"
 #include "ZoomOut.h"
+#include "GetWindowCoords.h"
 
 #include <string.h>
 
@@ -151,6 +152,21 @@ on_configure (GtkWidget *w, GdkEventConfigure *e, gpointer ud)
 
 static gboolean version = FALSE;
 
+
+static gboolean
+motion_notify (GtkWidget *widget,
+	       GdkEventMotion  *event,
+	       gpointer   user_data)
+{
+  GseApp *gse = GSE_APP (user_data);
+  GVariant *coords = g_action_get_state (G_ACTION (gse->coords_action));
+  if (g_variant_get_boolean (coords))
+    {
+      g_print ("%g, %g\n", event->x, event->y);
+    }
+  return FALSE;
+}
+
 gboolean
 draw (GtkWidget *w, cairo_t *cr, gpointer ud)
 {
@@ -181,6 +197,7 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
 
   DrawGraph (gse->context);
 
+  
   cairo_rectangle_t *zoom = g_object_get_data (G_OBJECT (w), "zoom-area");
 
   if (zoom)
@@ -354,6 +371,11 @@ gse_app_activate (GApplication *app)
 		    G_CALLBACK (released), gse);
   
   g_signal_connect (gse->drawing_area, "draw", G_CALLBACK (draw), gse);
+
+  g_signal_connect (gse->drawing_area, "motion-notify-event",
+		    G_CALLBACK (motion_notify), gse);
+  gtk_widget_add_events (gse->drawing_area, GDK_POINTER_MOTION_MASK);
+
   g_signal_connect (gse->drawing_area, "configure-event",
 		    G_CALLBACK (on_configure), gse);
 
