@@ -76,7 +76,7 @@
 
 # Initialization
 AC_PREREQ([2.63])
-AC_INIT([gsegrafix-experimental], [1.0.7.1], [http://savannah.gnu.org/projects/gsegrafix])
+AC_INIT([gsegrafix-experimental], [1.0.7.2], [http://savannah.gnu.org/projects/gsegrafix])
 AC_CONFIG_SRCDIR([src/DrawGraph.c])
 AC_CONFIG_HEADERS([config.h])
 AM_INIT_AUTOMAKE

@@ -349,7 +349,7 @@ released (GtkWidget *drawing_area, GdkEventButton *event, gpointer ud)
 static void
 on_about (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 {
-  char *authors[] = { "Spencer A. Buckner", "John Darrington"};
+  char *authors[] = { "Spencer A. Buckner", "John Darrington", NULL};
   GtkWidget *dialog = gtk_about_dialog_new ();
   gtk_show_about_dialog (GTK_WINDOW (dialog),
 			 "comments", _("This is an experimental fork of GNU GseGrafix."),
