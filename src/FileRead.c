@@ -212,6 +212,8 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 			 }
 		     }
 		 }
+	       if (ichar < the_plot->nlinebreaks)
+		 the_plot->nlinebreak[ichar] = index + i - 1;
 
 	       {
 		 /* Modify data for logarithmic axes */
