@@ -49,8 +49,15 @@
 
 #include <string.h>
 
-void ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double x2_window, double y2_window )
+void
+ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double x2_window, double y2_window )
    {
+     if (x1_window == x2_window)
+       return;
+
+     if (y1_window == y2_window)
+       return;
+     
    /* Declare variables */
    int i, nxvalues, nyvalues, nzvalues;
    double x1_box, y1_box, x2_box, y2_box,
