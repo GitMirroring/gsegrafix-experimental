@@ -56,16 +56,16 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
 
 
    /* Check axis limits */
-   if ( (strcmp(context->plot_param.axis_type, "linear")    == 0 ||
-         strcmp(context->plot_param.axis_type, "semilogx")  == 0 ||
-         strcmp(context->plot_param.axis_type, "semilogy")  == 0 ||
-         strcmp(context->plot_param.axis_type, "loglog")    == 0 ||
-         strcmp(context->plot_param.axis_type, "polar")     == 0) &&
-        (context->data_min_max.xmin >= context->data_min_max.xmax ||
-         context->data_min_max.ymin >= context->data_min_max.ymax) )
+   if (strcmp(context->plot_param.axis_type, "linear")    == 0 ||
+       strcmp(context->plot_param.axis_type, "semilogx")  == 0 ||
+       strcmp(context->plot_param.axis_type, "semilogy")  == 0 ||
+       strcmp(context->plot_param.axis_type, "loglog")    == 0 ||
+       strcmp(context->plot_param.axis_type, "polar")     == 0)
+     if (context->data_min_max.xmin >= context->data_min_max.xmax ||
+	 context->data_min_max.ymin >= context->data_min_max.ymax)
       {
-      g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
-      longjmp (context->finish, 1);;
+	g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
+	longjmp (context->finish, 1);;
       }
 
    nplots = context->plot_param.nplots;

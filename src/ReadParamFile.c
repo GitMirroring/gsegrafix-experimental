@@ -36,7 +36,9 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h> // for abs
+#include <errno.h>
 
+#define _(X) X
 
 const char symbol_string[]  = "ld.cCtTsSiIpPhH+xra";
 const char symbol_string1[] = "cCtTsSiIpPhH";       
@@ -84,16 +86,13 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 
    /* Open plot-parameter file */
    if ( (fptr = fopen(context->p_param_file, "r")) == NULL )
-      {
-      size = strlen("Cannot open plot-parameter file:\n") + strlen(context->p_param_file);
-      {
-      char *string = xmalloc(size + 1);
-      sprintf(string, "%s%s", "Cannot open plot-parameter file:\n", context->p_param_file);
-      g_set_error_literal (&context->err, context->domain, 0, string);
-      free(string);
-      }      
-      longjmp (context->finish, 1);
-      }
+     {
+       const char *diag = strerror (errno);
+       g_set_error (&context->err, context->domain, 0,
+		    _("Cannot open plot-parameter file \"%s\": %s"),
+		    context->p_param_file, diag);
+       longjmp (context->finish, 1);
+     }
 
 
    /* Get maximum line length */
@@ -129,10 +128,12 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
       {
       if ( strncmp(context->line, "locale", 6) == 0 )
          {
-         if ( sscanf(&context->line[6], "%d", &locale) != 1 )
+	   if ( sscanf(&context->line[6], "%d", &locale) != 1 )
             {
-            g_set_error_literal (&context->err, context->domain, 0, "Unable to read locale integer.");
-            longjmp (context->finish, 1);
+	      g_set_error (&context->err, context->domain, 0,
+			   "Unable to read locale integer at position %d.",
+			   ftell (fptr));
+	      longjmp (context->finish, 1);
             }
          }
       }
@@ -216,10 +217,12 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
             if ( (string = get_string (context, &context->line[9], &i1_str, &i2_str, &size, 0)) != NULL )
                parser->nfilenames[iplot-1] = size + 1;
             else
-               {
-               g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
-               longjmp (context->finish, 1);
-               }
+	    {
+	      g_set_error (&context->err, context->domain, 0,
+			   _("Expecting a filename at position %d"),
+			   ftell (fptr));
+	      longjmp (context->finish, 1);
+	    }
 
             nfilenames_total = nfilenames_total + parser->nfilenames[iplot-1];
             }
@@ -246,7 +249,9 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                parser->nformats[iformat-1] = size + 1;
             else
                {
-               g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
+               g_set_error (&context->err, context->domain, 0,
+			    _("Expecting a scanf format string at position %d"),
+			    ftell (fptr));
                longjmp (context->finish, 1);
                }
 
@@ -408,7 +413,9 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
         strcmp(context->plot_param.axis_type, "polar")    != 0 &&
         strcmp(context->plot_param.axis_type, "3d")       != 0 )
       {
-      g_set_error_literal (&context->err, context->domain, 0, error_str[2]);
+      g_set_error (&context->err, context->domain, 0,
+		   _("Invalid or missing axis_type parameter at position %d"),
+		   ftell (fptr));
       longjmp (context->finish, 1);
       }
 
