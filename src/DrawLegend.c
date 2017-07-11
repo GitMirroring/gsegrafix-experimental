@@ -55,7 +55,8 @@ void DrawLegend (struct gse_ctx *context)
           height_lines, dx_text, dx_symbol, dy_symbol,
           yinc1, yinc2, plot_coords[3], window_coords[2];
    double dy_bar[] = { 0.0, 6.0, 0.0 };
-   char *string, *legend_str=NULL, anchor[10], *pchar,
+   const char *string;
+   char *legend_str=NULL, anchor[10], *pchar,
         legend_coords_flag[4];
 
    const char *error_str[] =

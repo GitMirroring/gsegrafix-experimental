@@ -52,7 +52,8 @@ DrawText (struct gse_ctx *context)
    double x1_box, x2_box, y1_box, y2_box, height_lines,
           xtext, ytext, ztext, xanchor, yanchor,
           plot_coords[3], window_coords[2], x1, y1, x2, y2;
-   char *string, *text_str = NULL, anchor[10],
+   const char *string;
+   char *text_str = NULL, anchor[10],
         text_coords_flag[4];
    GnomeCanvasItem *text;
    FILE *fptr;
@@ -135,7 +136,7 @@ DrawText (struct gse_ctx *context)
                      {
                      size = strlen("Invalid or incomplete text coordinates for text:\n") +
                             strlen(text_str);
-                     string = xmalloc(size + 1);
+                     char *string = xmalloc(size + 1);
                      sprintf(string, "%s%s",
                              "Invalid or incomplete text coordinates for text:\n",
                              text_str);
@@ -156,7 +157,7 @@ DrawText (struct gse_ctx *context)
                      {
                      size = strlen("Text anchor not found for text:\n") +
                             strlen(text_str);
-                     string = xmalloc(size + 1);
+                     char *string = xmalloc(size + 1);
                      sprintf(string, "%s%s",
                              "Text anchor not found for text:\n", text_str);
                      g_set_error_literal (&context->err, context->domain, 0, string);
@@ -170,7 +171,7 @@ DrawText (struct gse_ctx *context)
                   {
                   size = strlen("Text coordinates or text anchor not found for text:\n") +
                                 strlen(text_str);
-                  string = xmalloc(size + 1);
+                  char *string = xmalloc(size + 1);
                   sprintf(string, "%s%s",
                           "Text coordinates or text anchor not found for text:\n", text_str);
                   g_set_error_literal (&context->err, context->domain, 0, string);
@@ -203,7 +204,7 @@ DrawText (struct gse_ctx *context)
             {
             size = strlen("Invalid text anchor for text:\n") +
                    strlen(text_str);
-            string = xmalloc(size + 1);
+            char *string = xmalloc(size + 1);
             sprintf(string, "%s%s",
                     "Invalid text anchor for text:\n", text_str);
             g_set_error_literal (&context->err, context->domain, 0, string);

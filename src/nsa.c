@@ -51,7 +51,9 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
   DrawGraph(context);
 
   if (test_mode)
-    gtk_main_quit ();
+    {
+      gtk_main_quit ();
+    }
   
   return FALSE;
 }

@@ -790,8 +790,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
          size = strlen(&context->line[6]);
          if ( (string = get_string (context, &context->line[6], &i1_str, &i2_str, &size, 1)) != NULL )
             {
-            context->xlabel = xmalloc(size + 1);
-            strcpy(context->xlabel, string);
+	    context->xlabel = strdup (string);
             }
          }
 

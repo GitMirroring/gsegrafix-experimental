@@ -503,8 +503,10 @@ static int search_compare_descending ( const void *p1, const void *p2 )
    }
 
 
-char * get_string (struct gse_ctx *context, char *string, unsigned int *i1_str, unsigned int *i2_str,
-                    unsigned int *size, int flag )
+const char *
+get_string (struct gse_ctx *context, const char *string,
+	    unsigned int *i1_str, unsigned int *i2_str,
+	    unsigned int *size, int flag )
    {
    /* Declare variables */
    int i, i1, i2, j;
@@ -522,11 +524,7 @@ char * get_string (struct gse_ctx *context, char *string, unsigned int *i1_str, 
 
    /* Get initial string */
    free(context->string_get);
-   context->string_get = NULL;
-   context->string_get = xmalloc(*size + 1);
-   memset(context->string_get, 0, *size + 1);
-   strcpy(context->string_get, string);
-
+   context->string_get = strdup (string);
 
    /* Get string limits */
    i = 0;
