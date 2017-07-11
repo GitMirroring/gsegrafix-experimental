@@ -47,6 +47,18 @@
 #include "gsegraf.h"
 
 #include <string.h>
+#include <stdlib.h>
+
+static void
+destroy_parser (struct data_parser *p)
+{
+  free (p->formats);
+  free (p->formats_mod);
+  free (p->nformats);
+  free (p->filenames);
+  free (p->nfilenames);
+  free (p->save_filename);
+}
 
 void InitializePlot (struct gse_ctx *context)
    {
@@ -57,7 +69,7 @@ void InitializePlot (struct gse_ctx *context)
     flag_2d, flag_2d_rect;
 
 
-   struct data_parser data_parser;
+  struct data_parser data_parser = {0};
 
    /* Read plot-parameter file */
    ReadParamFile(context, &data_parser);
@@ -161,6 +173,8 @@ void InitializePlot (struct gse_ctx *context)
    if ( strcmp(context->plot_param.axis_type, "linear") == 0 &&
 	strcmp(context->plot_param.axis_scale, "equal") == 0 )
      AxesEqual(context, 1);
+
+   destroy_parser (&data_parser);
    }
 
 

@@ -69,6 +69,8 @@
 void *
 xmalloc ( size_t size )
 {
+  if (size == 0)
+    return NULL;
   void *ptr = malloc(size);
   if ( ptr == NULL )
     {
