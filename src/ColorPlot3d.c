@@ -147,9 +147,9 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
    nx_interp = the_plot->ninterp*(nxdata - 1) + 1;
    nydata = j22 - j11 + 1;
    ny_interp = the_plot->ninterp*(nydata - 1) + 1;
-   xi = xmalloc(nx_interp*sizeof(double));
-   yi = xmalloc(ny_interp*sizeof(double));
-   zi = xmalloc(nx_interp*ny_interp*sizeof(double));
+   xi = xzalloc(nx_interp*sizeof(double));
+   yi = xzalloc(ny_interp*sizeof(double));
+   zi = xzalloc(nx_interp*ny_interp*sizeof(double));
 
    xi[0] = the_plot->samples3d.x[0+i11-1];
    for ( i=i11; i<i22; i++ )
