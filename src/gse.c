@@ -28,7 +28,7 @@
 #include "DrawGraph.h"
 #include "ZoomIn.h"
 #include "ZoomOut.h"
-#include "GetWindowCoords.h"
+#include "gse-cairo.h"
 
 #include <string.h>
 
@@ -45,6 +45,7 @@ struct _GseApp
   GSimpleAction *open_action;
   GSimpleAction *coords_action;
   struct gse_ctx *context;
+  char coords_string[256];
 };
 
 typedef struct _GseApp GseApp;
@@ -159,11 +160,59 @@ motion_notify (GtkWidget *widget,
 	       gpointer   user_data)
 {
   GseApp *gse = GSE_APP (user_data);
+  struct gse_ctx *ctx = gse->context;
   GVariant *coords = g_action_get_state (G_ACTION (gse->coords_action));
   if (g_variant_get_boolean (coords))
     {
-      g_print ("%g, %g\n", event->x, event->y);
+      double x = event->x - ctx->plot_box_data.xmin;
+      double y = ctx->plot_box_data.ymax - event->y;
+
+      /* Get plot box minimum and maximum values */
+      double x1_box = ctx->plot_box_data.xmin;
+      double x2_box = ctx->plot_box_data.xmax;
+      double y1_box = ctx->plot_box_data.ymin;
+      double y2_box = ctx->plot_box_data.ymax;
+
+      if ((x < 0)
+	  ||
+	  (y < 0)
+	  ||
+	  (x > x2_box - x1_box)
+	  ||
+	  (y > y2_box - y1_box))
+	{
+	  gse->coords_string[0] = '\0';
+	  goto done;
+	}
+
+      /* Get minimum and maximum axis values */
+      int nxvalues = ctx->xtick_labels.nvalues;
+      int nyvalues = ctx->ytick_labels.nvalues;
+      int nzvalues = ctx->ztick_labels.nvalues;
+      double xmin = ctx->xtick_labels.values[0];
+      double xmax = ctx->xtick_labels.values[nxvalues-1];
+      double ymin = ctx->ytick_labels.values[0];
+      double ymax = ctx->ytick_labels.values[nyvalues-1];
+      double zmin = ctx->ztick_labels.values[0];
+      double zmax = ctx->ztick_labels.values[nzvalues-1];
+      xmin -=  ctx->xtick_labels.offset1;
+      xmax +=  ctx->xtick_labels.offset2;
+      ymin -=  ctx->ytick_labels.offset1;
+      ymax +=  ctx->ytick_labels.offset2;
+      zmin -=  ctx->ztick_labels.offset1;
+      zmax +=  ctx->ztick_labels.offset2;
+
+      /* Calculate axis scale factors */
+      double xscale = (x2_box - x1_box) / (xmax - xmin);
+      double yscale = (y2_box - y1_box) / (ymax - ymin);
+
+      snprintf (gse->coords_string, 256, _("%g, %g"), x/xscale + xmin,
+		y/yscale + ymin);
     }
+
+ done:
+  gtk_widget_queue_draw (gse->drawing_area);
+  
   return FALSE;
 }
 
@@ -205,6 +254,21 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
     gtk_render_background (sc, cr,
 		     zoom->x, zoom->y, zoom->width, zoom->height);
   }
+
+
+  if (gse->coords_string[0])
+    {
+      gse_cairo_render_text (cr,
+			     gse->coords_string,
+			     10.0,
+			     gse->context->window_height  - 10.0,
+			     GSE_ANCHOR_SOUTH_WEST,
+			     gse->context->canvas_fg_color,
+			     gse->context->font_text
+			     );
+    }
+      
+
   
   gtk_style_context_remove_provider (sc, GTK_STYLE_PROVIDER (cp));
   g_free (css);
