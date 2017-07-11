@@ -138,12 +138,13 @@ create_menu ()
 gboolean
 on_configure (GtkWidget *w, GdkEventConfigure *e, gpointer ud)
 {
-  struct gse_ctx *context = ud;
-  if (context == NULL)
+  GseApp *gse = GSE_APP (ud);
+  struct gse_ctx *ctx = gse->context;
+  if (ctx == NULL)
     return TRUE;
 
-  context->window_width = e->width;
-  context->window_height = e->height;
+  ctx->window_width = e->width;
+  ctx->window_height = e->height;
   
   return TRUE;
 }
@@ -205,7 +206,9 @@ static GOptionEntry entries[] =
 void
 du (GtkGestureDrag *gest, gdouble offsetx, gdouble offsety, gpointer ud)
 {
-  GtkWidget *drawing_area = GTK_WIDGET (ud);
+  GseApp *gse = GSE_APP (ud);
+  GtkWidget *drawing_area = gse->drawing_area;
+  struct gse_ctx *context = gse->context;
 
   gdouble startx, starty;
   gtk_gesture_drag_get_start_point (gest, &startx, &starty);
@@ -235,8 +238,9 @@ du (GtkGestureDrag *gest, gdouble offsetx, gdouble offsety, gpointer ud)
 void
 de (GtkGestureDrag *gest, gdouble offsetx, gdouble offsety, gpointer ud)
 {
-  GtkWidget *drawing_area = GTK_WIDGET (ud);
-  struct gse_ctx *context = g_object_get_data (G_OBJECT (drawing_area), "context");
+  GseApp *gse = GSE_APP (ud);
+  GtkWidget *drawing_area = gse->drawing_area;
+  struct gse_ctx *context = gse->context;
   gdouble startx, starty;
   gtk_gesture_drag_get_start_point (gest, &startx, &starty);
 
@@ -250,7 +254,9 @@ de (GtkGestureDrag *gest, gdouble offsetx, gdouble offsety, gpointer ud)
 gboolean
 released (GtkWidget *drawing_area, GdkEventButton *event, gpointer ud)
 {
-  struct gse_ctx *context = g_object_get_data (G_OBJECT (drawing_area), "context");
+  GseApp *gse = GSE_APP (ud);
+  struct gse_ctx *context = gse->context;
+
   if (event->button != 3)
     return FALSE;
   ZoomOut (context);
@@ -287,14 +293,16 @@ on_open (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
   if (GTK_RESPONSE_ACCEPT == gtk_dialog_run (GTK_DIALOG (dialog)))
     {
       gchar *filename = gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (dialog));
-      g_print ("Filename is %s\n", filename);
 
       if (filename)
 	{
 	  //	  gse_context_destroy (gse->context);
 	  gse->context = gse_context_create ();
 	  gse->context->p_param_file = filename;
+	  gse->context->window_height = gtk_widget_get_allocated_height (gse->drawing_area);
+	  gse->context->window_width = gtk_widget_get_allocated_width (gse->drawing_area);
 	  InitializePlot(gse->context);
+	  
 	  gtk_widget_queue_draw (gse->drawing_area);
 	}
     }
@@ -338,18 +346,16 @@ gse_app_activate (GApplication *app)
       InitializePlot(gse->context);
     }
 
-  g_object_set_data (G_OBJECT (gse->drawing_area), "context", gse->context);
-
   GtkGesture *drag = gtk_gesture_drag_new (gse->drawing_area);
-  g_signal_connect (drag, "drag-update", G_CALLBACK (du), gse->drawing_area);
-  g_signal_connect (drag, "drag-end", G_CALLBACK (de), gse->drawing_area);
+  g_signal_connect (drag, "drag-update", G_CALLBACK (du), gse);
+  g_signal_connect (drag, "drag-end", G_CALLBACK (de), gse);
 
   g_signal_connect (gse->drawing_area, "button-release-event",
-		    G_CALLBACK (released), NULL);
+		    G_CALLBACK (released), gse);
   
   g_signal_connect (gse->drawing_area, "draw", G_CALLBACK (draw), gse);
   g_signal_connect (gse->drawing_area, "configure-event",
-		    G_CALLBACK (on_configure), gse->context);
+		    G_CALLBACK (on_configure), gse);
 
   gtk_widget_show_all (gse->window);
 }
