@@ -91,7 +91,6 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
 			_("Cannot open data file \"%s\": %s"),
 			&parser->filenames[index_filenames],
 			why);
-	   fclose (fptr);
 	   longjmp (context->finish, 1);
          }
       else

@@ -318,8 +318,19 @@ on_open (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 	  gse->context = gse_context_create (filename);
 	  gse->context->window_height = gtk_widget_get_allocated_height (gse->drawing_area);
 	  gse->context->window_width = gtk_widget_get_allocated_width (gse->drawing_area);
-	  InitializePlot(gse->context);
-	  
+
+	  GError **err = &gse->context->err;
+	  if (setjmp (gse->context->finish))
+	    {
+	      GtkWidget *dialog = gtk_message_dialog_new (GTK_WINDOW (gse->window),
+							  GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE,
+							  (*err)->message);
+	      gtk_dialog_run (GTK_DIALOG (dialog));
+	      g_clear_error (err);
+	      gtk_widget_destroy (dialog);
+	    }
+	  else
+	    InitializePlot(gse->context);
 	  gtk_widget_queue_draw (gse->drawing_area);
 	}
     }
@@ -359,7 +370,18 @@ gse_app_activate (GApplication *app)
   if (gse->filename)
     {
       gse->context = gse_context_create (gse->filename);
-      InitializePlot(gse->context);
+      GError **err = &gse->context->err;
+      if (setjmp (gse->context->finish))
+	{
+	  GtkWidget *dialog = gtk_message_dialog_new (GTK_WINDOW (gse->window),
+						      GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE,
+						      (*err)->message);
+	  gtk_dialog_run (GTK_DIALOG (dialog));
+	  g_clear_error (err);
+	  gtk_widget_destroy (dialog);
+	}
+      else
+	InitializePlot(gse->context);
     }
 
   GtkGesture *drag = gtk_gesture_drag_new (gse->drawing_area);
