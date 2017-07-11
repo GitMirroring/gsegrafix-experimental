@@ -145,15 +145,15 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
 
 
    /* Draw stem lines */
-   if ( strncmp (the_plot->stemflags,  "on", 9) == 0 || 
-        strncmp (the_plot->stemflags, "num", 9) == 0 )
+   if ( strncmp (the_plot->stemflags,  "on", 4) == 0 || 
+        strncmp (the_plot->stemflags, "num", 4) == 0 )
       {
       points = gnome_canvas_points_new(2);
 
       /* Calculate z coordinate of stem point 1 */
-      if ( strncmp (the_plot->stemflags, "on", 9) == 0 )
+      if ( strncmp (the_plot->stemflags, "on", 4) == 0 )
          rstem[2] = 0.0;
-      else if ( strncmp (the_plot->stemflags, "num", 9) == 0 )
+      else if ( strncmp (the_plot->stemflags, "num", 4) == 0 )
          {
          if ( zmin <= the_plot->stemvalues && the_plot->stemvalues <= zmax )
             rstem[2] = (the_plot->stemvalues - zmin)*zscale;

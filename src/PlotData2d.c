@@ -146,16 +146,16 @@ void PlotData2d (struct gse_ctx *context)
          npts = the_plot->ndata;
 
          /* Draw stem lines */
-         if ( strncmp (the_plot->stemflags,  "on", 9) == 0 ||
-              strncmp (the_plot->stemflags, "num", 9) == 0 )
+         if ( strncmp (the_plot->stemflags,  "on", 4) == 0 ||
+              strncmp (the_plot->stemflags, "num", 4) == 0 )
             {
 	      GnomeCanvasPoints *points;
             points = gnome_canvas_points_new(2);
 
             /* Calculate y coordinate of stem point 1 */
-            if ( strncmp (the_plot->stemflags, "on", 9) == 0 )
+            if ( strncmp (the_plot->stemflags, "on", 4) == 0 )
                y = y2_box;
-            else if ( strncmp (the_plot->stemflags, "num", 9) == 0 )
+            else if ( strncmp (the_plot->stemflags, "num", 4) == 0 )
                {
                if ( ymin <= the_plot->stemvalues && the_plot->stemvalues <= ymax )
                   y = y2_box - (the_plot->stemvalues - ymin)*yscale;
