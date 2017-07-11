@@ -105,7 +105,58 @@ gse_cairo_render_pixbuf (cairo_t *cr, GdkPixbuf *pixbuf,
 }
 
 
+PangoLayout *
+gse_cairo_create_layout (cairo_t *cr,
+			 const char *text, const PangoFontDescription *font_desc,
+			 PangoRectangle *rect)
+{
+  PangoLayout *layout = pango_cairo_create_layout (cr);
 
+  pango_layout_set_text (layout, text, -1);
+  pango_layout_set_font_description (layout, font_desc);
+  pango_layout_get_extents (layout, NULL, rect);
+
+  return layout;
+}
+
+void
+gse_cairo_render_layout (cairo_t *cr, PangoLayout *layout,
+			 const PangoRectangle *rect,
+			 double x, double y,
+			 GseAnchorType anchor,
+			 guint32 color)
+{
+  gse_cairo_set_source_rgba (cr, color);
+
+  cairo_save  (cr);
+  cairo_new_path (cr);
+
+  cairo_translate (cr, x, y);
+  gdouble angle = 0;
+  cairo_rotate (cr, angle);
+  cairo_translate (cr, -rect->width / 2.0 / PANGO_SCALE,
+		   -rect->height / 2.0 / PANGO_SCALE);
+
+  double xshift, yshift;
+  get_shift_for_anchor (anchor,
+			rect->width * cos (angle),
+			rect->height * cos (angle),
+			&xshift, &yshift);
+
+  xshift += rect->width * cos (angle) / 2.0;
+  yshift += rect->height * cos (angle) / 2.0;
+  
+  xshift /= PANGO_SCALE;
+  yshift /= PANGO_SCALE;
+
+  cairo_translate (cr, xshift, yshift);
+
+  pango_cairo_show_layout (cr, layout);
+
+  cairo_restore (cr);
+}
+
+			 
 void
 gse_cairo_render_text_with_extents (cairo_t *cr, const char *text, int x, int y,
 				    GseAnchorType anchor,
