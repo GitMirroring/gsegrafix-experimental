@@ -34,6 +34,8 @@
 #include <string.h>
 #include <stdlib.h>
 
+#define _(X) X
+
 void
 HistogramCalculate (struct gse_ctx *context, int iplot)
 {
@@ -63,6 +65,14 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
       q[i] = the_plot->samples[j-1].x;
     }
 
+  for (i=1; i < 5; ++i)
+    {
+      if (q[i-1] > q[i])
+  	{
+  	  g_set_error_literal (&context->err, context->domain, 0, _("Histogram data are not sorted."));
+  	  longjmp (context->finish, 1);
+  	}
+    }
 
   /* Estimate optimal histogram bin width */
   if ( the_plot->bin_widths <= 0.0 )
@@ -70,7 +80,6 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
       /* binwidth = 3.49*std/pow((double) the_plot->ndata, 1.0/3.0); */   /* Scott */
       the_plot->bin_widths = 2.0*(q[3] - q[1])/pow((double) the_plot->ndata, 1.0/3.0);   /* Freedman, Diaconis */
     }
-
 
   /* Calculate number of bins, context->binmin, and context->binmax */
   if ( strncmp (the_plot->bin_refs, "mean", 9) == 0 )
@@ -107,15 +116,33 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
     the_plot->yhist[i-1] = 0.0;
   int j = 1;
   double bin2;
+  double prev_sample = -DBL_MAX;
   for ( i=1; i<=the_plot->nbins; i++ )
     {
       double bin1 = the_plot->binmin + (i - 1.0)/(the_plot->nbins - 1.0)*(the_plot->binmax - the_plot->binmin - the_plot->bin_widths);
       bin2 = bin1 + the_plot->bin_widths;
-      while ( (j <= the_plot->ndata) && (bin1 <= the_plot->samples[j-1].x) && (the_plot->samples[j-1].x < bin2) )
+
+      if (j > the_plot->ndata)
+	break;
+      double this_sample = the_plot->samples[j-1].x;
+      if (this_sample < prev_sample)
 	{
+	  g_set_error_literal (&context->err, context->domain, 0, _("Histogram data are not sorted."));
+	  longjmp (context->finish, 1);
+	}
+      while ( (j <= the_plot->ndata) && (bin1 <= this_sample) && (this_sample < bin2) )
+	{
+	  this_sample = the_plot->samples[j-1].x;
+	  if (this_sample < prev_sample)
+	    {
+	      g_set_error_literal (&context->err, context->domain, 0, _("Histogram data are not sorted."));
+	      longjmp (context->finish, 1);
+	    }
 	  the_plot->yhist[i-1] = the_plot->yhist[i-1] + 1.0;
 	  j++;
+	  prev_sample = this_sample;
 	}
+      prev_sample = this_sample;
     }
   if ( the_plot->samples[the_plot->ndata-1].x == bin2 )
     the_plot->yhist[the_plot->nbins-1] = the_plot->yhist[the_plot->nbins-1] + 1.0;
