@@ -37,6 +37,8 @@
 struct _GseApp
 {
   GtkApplication parent_instance;
+
+  GtkPrintSettings *settings;
   GtkWidget *window;
   GtkWidget *drawing_area;
   char *filename;
@@ -44,6 +46,8 @@ struct _GseApp
   GSimpleAction *quit_action;
   GSimpleAction *open_action;
   GSimpleAction *save_action;
+  GSimpleAction *print_action;
+
   GSimpleAction *coords_action;
   struct gse_ctx *context;
   char coords_string[256];
@@ -72,10 +76,16 @@ gse_app_init (GseApp *app)
   app->save_action = g_simple_action_new ("save", NULL);
   g_simple_action_set_enabled (app->save_action, FALSE);
 
+  app->print_action = g_simple_action_new ("print", NULL);
+  g_simple_action_set_enabled (app->print_action, FALSE);
+
+  
   app->coords_action =
     g_simple_action_new_stateful ("coords",
 				  NULL,
 				  g_variant_new_boolean (FALSE));
+
+  app->settings = NULL;
 }
 
 static void gse_app_activate (GApplication *app);
@@ -134,6 +144,7 @@ create_menu ()
   GMenu *file = g_menu_new ();
   g_menu_append (file, _("_Open"), "win.open");
   g_menu_append (file, _("_Save"), "win.save");
+  g_menu_append (file, _("_Print"), "win.print");
   g_menu_append (file, _("_Quit"), "win.quit");
 
   g_menu_append_submenu (menu, _("_File"), G_MENU_MODEL (file));
@@ -366,6 +377,63 @@ on_about (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 			 NULL);
 }
 
+
+static void
+draw_page (GtkPrintOperation *operation,
+           GtkPrintContext   *context,
+           gint               page_nr,
+           gpointer           user_data)
+{
+  GseApp *gse = GSE_APP (user_data);
+  cairo_t *cr = gtk_print_context_get_cairo_context (context);
+  gdouble width = gtk_print_context_get_width (context);
+  gdouble height = gtk_print_context_get_height (context);
+
+  cairo_rectangle (cr, 0, 0, width, height);
+  cairo_set_source_rgb (cr, 1.0, 1.0, 1.0);
+  cairo_fill (cr);
+
+  gse->context->window_width = width;
+  gse->context->window_height = height;
+  gse->context->cr = cr;
+  
+  DrawGraph (gse->context);
+}
+
+
+static void
+begin_print (GtkPrintOperation *op, GtkPrintContext *pctx, gpointer user_data)
+{
+  gtk_print_operation_set_n_pages (op, 1);
+}
+  
+static void
+on_print (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
+{
+  GseApp *gse = GSE_APP (user_data);
+
+  GtkPrintOperation *print = gtk_print_operation_new ();
+
+  if (gse->settings != NULL)
+    gtk_print_operation_set_print_settings (print, gse->settings);
+
+  g_signal_connect (print, "begin_print", G_CALLBACK (begin_print), NULL);
+  g_signal_connect (print, "draw_page", G_CALLBACK (draw_page), gse);
+
+  GtkPrintOperationResult res =
+    gtk_print_operation_run (print, GTK_PRINT_OPERATION_ACTION_PRINT_DIALOG,
+			     GTK_WINDOW (gse->window), NULL);
+
+  if (res == GTK_PRINT_OPERATION_RESULT_APPLY)
+    {
+      if (gse->settings != NULL)
+        g_object_unref (gse->settings);
+      gse->settings = g_object_ref (gtk_print_operation_get_print_settings (print));
+    }
+
+  g_object_unref (print);
+}
+
 static void
 on_save (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 {
@@ -441,6 +509,7 @@ on_open (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 	      destroy_parser (gse->parser);
 	      gse->parser = InitializePlot(gse->context);
 	      g_simple_action_set_enabled (gse->save_action, TRUE);
+	      g_simple_action_set_enabled (gse->print_action, TRUE);
 	    }
 	  gtk_widget_queue_draw (gse->drawing_area);
 	}
@@ -458,6 +527,7 @@ gse_app_activate (GApplication *app)
   g_signal_connect (gse->about_action, "activate", G_CALLBACK (on_about), NULL);
   g_signal_connect (gse->open_action, "activate", G_CALLBACK (on_open), gse);
   g_signal_connect (gse->save_action, "activate", G_CALLBACK (on_save), gse);
+  g_signal_connect (gse->print_action, "activate", G_CALLBACK (on_print), gse);
 
   g_signal_connect_swapped (gse->quit_action, "activate", G_CALLBACK (g_application_quit), app);
 
@@ -468,6 +538,7 @@ gse_app_activate (GApplication *app)
   g_action_map_add_action (G_ACTION_MAP (gse->window), G_ACTION (gse->coords_action));
   g_action_map_add_action (G_ACTION_MAP (gse->window), G_ACTION (gse->open_action));
   g_action_map_add_action (G_ACTION_MAP (gse->window), G_ACTION (gse->save_action));
+  g_action_map_add_action (G_ACTION_MAP (gse->window), G_ACTION (gse->print_action));
   
   g_signal_connect_swapped (gse->window, "destroy", G_CALLBACK (g_application_quit), app);
 
@@ -497,6 +568,7 @@ gse_app_activate (GApplication *app)
 	{
 	  gse->parser = InitializePlot(gse->context);
 	  g_simple_action_set_enabled (gse->save_action, TRUE);
+	  g_simple_action_set_enabled (gse->print_action, TRUE);
 	}
     }
 

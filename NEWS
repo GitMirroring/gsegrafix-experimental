@@ -4,7 +4,7 @@ http://www.gnu.org/software/gsegrafix
 
 1.0.7.2:
 
-* The gse utility can now save rendered plots.
+* The gse utility can now save rendered plots.  It can also print them.
 
 1.0.7.1:
 
