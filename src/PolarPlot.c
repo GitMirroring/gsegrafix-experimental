@@ -544,64 +544,46 @@ void PolarPlot (struct gse_ctx *context)
 
 static void
 DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int npts,
-                             double xorigin, double yorigin, double rmin, double rmax,
-                             double rscale, int linechar )
-   {
-   /* Declare variables */
-   int iseg, npts_seg;
-   char linetype[7];
+		       double xorigin, double yorigin, double rmin, double rmax,
+		       double rscale, int linechar )
+{
+  int iseg;
+  char linetype[7];
 
-   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+  const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
-   /* Create linetype string */
-   memset(linetype, 0, sizeof(linetype));
-   if ( linechar == 'l' )
-      strcpy(linetype, "solid");
-   else if ( linechar == 'd' )
-      strcpy(linetype, "dashed");
-   else if ( linechar == '.' )
-      strcpy(linetype, "dotted");
+  /* Create linetype string */
+  memset(linetype, 0, sizeof(linetype));
+  if ( linechar == 'l' )
+    strcpy(linetype, "solid");
+  else if ( linechar == 'd' )
+    strcpy(linetype, "dashed");
+  else if ( linechar == '.' )
+    strcpy(linetype, "dotted");
 
 
-   /* Draw all line segments except last */
-   int idraw = 0;
-   int nseg = the_plot->nlinebreaks;
-   int offset = 0;
-   for (iseg=1; iseg<=nseg; iseg++ )
-      {
+  /* Draw all line segments except last */
+  int offset = 0;
+  for (iseg=1; iseg <= the_plot->nlinebreaks; iseg++ )
+    {
       if ( 0 < the_plot->nlinebreak[iseg-1] &&
 	   the_plot->nlinebreak[iseg-1] <  npts )
-         {
-         idraw++;
-         npts_seg = the_plot->nlinebreak[iseg-1] - offset;
-         DrawLinesPolar(context, npts_seg,
-			&the_plot->samples[offset],
-			xorigin, yorigin, rmin, rmax, rscale,
-                        the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
-         offset = the_plot->nlinebreak[iseg-1];
-         }
-      }
+	{
+	  int npts_seg = the_plot->nlinebreak[iseg-1] - offset;
+	  DrawLinesPolar(context, npts_seg,
+			 &the_plot->samples[offset],
+			 xorigin, yorigin, rmin, rmax, rscale,
+			 the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
+	  offset = the_plot->nlinebreak[iseg-1];
+	}
+    }
 
-
-   /* Draw last line segment */
-   if ( idraw > 0 )
-      {
-      npts_seg = npts - offset;
-      DrawLinesPolar(context, npts_seg,
-		     &the_plot->samples[offset],
-		     xorigin, yorigin, rmin, rmax, rscale,
-                     the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
-      }
-
-   /* Draw continuous line */
-   else
-     DrawLinesPolar(context, npts,
-		    &the_plot->samples[0],
-		    xorigin, yorigin, rmin, rmax, rscale,
-                     the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
-
-   return;
-   }
+  /* Draw last line segment */
+  DrawLinesPolar(context, npts - offset,
+		 &the_plot->samples[offset],
+		 xorigin, yorigin, rmin, rmax, rscale,
+		 the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
+}
 
 
 static void
