@@ -22,3 +22,6 @@
 struct gse_ctx;
 void PolarPlot (struct gse_ctx *context);
 
+
+void polar_get_geometry (const struct gse_ctx *context,
+			 double *xorigin, double *yorigin, double *radius);

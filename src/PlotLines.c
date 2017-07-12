@@ -34,6 +34,7 @@
 
 #include <string.h>
 
+#include "PolarPlot.h"
 
 void PlotLines (struct gse_ctx *context)
    {
@@ -166,15 +167,9 @@ void PlotLines (struct gse_ctx *context)
 
    else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
       {
-      window_width  = context->window_width;
-      window_height = context->window_height;
-      xorigin = 0.375*window_width;
-      yorigin = 0.500*window_height;
-      if ( window_width >= window_height )
-         radius = 0.375*window_height;
-      else
-         radius = 0.375*window_width;
-      rscale = radius/(rmax - rmin);
+	polar_get_geometry (context, &xorigin, &yorigin, &radius);
+	
+	rscale = radius/(rmax - rmin);
       }
 
    else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )

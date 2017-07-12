@@ -48,6 +48,23 @@ static void     DrawDashedCircle (struct gse_ctx *context, double radius, guint3
 static void     DrawDottedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgba );
 
 
+void
+polar_get_geometry (const struct gse_ctx *context,
+     double *xorigin, double *yorigin, double *radius)
+{
+  /* Specify plot-circle location and radius */
+  double window_width  = context->window_width;
+  double window_height = context->window_height;
+  *xorigin = 0.375*window_width;
+  *yorigin = 0.500*window_height;
+  if ( window_width >= window_height )
+    *radius  = 0.375*window_height;
+  else
+    *radius  = 0.375*window_width;
+}
+
+
+
 void PolarPlot (struct gse_ctx *context)
    {
    /* Declare variables */
@@ -63,17 +80,9 @@ void PolarPlot (struct gse_ctx *context)
    GnomeCanvasItem *text;
 
 
-   /* Specify plot-circle location and radius */
-   window_width  = context->window_width;
-   window_height = context->window_height;
-   xorigin = 0.375*window_width;
-   yorigin = 0.500*window_height;
-   if ( window_width >= window_height )
-      radius  = 0.375*window_height;
-   else
-      radius  = 0.375*window_width;
+   polar_get_geometry (context, &xorigin, &yorigin, &radius);
 
-
+   
    /* Save plot-box data */
    context->plot_box_data.xmin = xorigin - radius;
    context->plot_box_data.xmax = xorigin + radius;
