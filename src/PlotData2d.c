@@ -300,6 +300,7 @@ static void DrawLineSegments (struct gse_ctx *context, int iplot, int index, int
    /* Draw all line segments except last */
    idraw = 0;
    nseg = the_plot->nlinebreaks;
+   index = 0;
    iseg1 = index;
    for (iseg=1; iseg<=nseg; iseg++ )
       {

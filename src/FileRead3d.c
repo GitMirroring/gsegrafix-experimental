@@ -204,7 +204,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
 		 if (nchar == 3)
 		   {
 		     ichar++;
-		     the_plot->nlinebreak[ichar-1] = index + i - 1;
+		     the_plot->nlinebreak[ichar-1] = i - 1;
 		     i--;
 		   }
 	       }

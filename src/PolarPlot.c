@@ -39,7 +39,7 @@
 
 #include "gse-cairo.h"
 
-static void     DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int index, int npts,
+static void     DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int npts,
                                  double xorigin, double yorigin, double rmin, double rmax,
                                  double rscale, int linechar );
 
@@ -68,7 +68,7 @@ polar_get_geometry (const struct gse_ctx *context,
 void PolarPlot (struct gse_ctx *context)
    {
    /* Declare variables */
-   int i, j, ifunc, nyvalues, nrvalues, iplot, nplots, npts, index, 
+   int i, j, ifunc, nyvalues, nrvalues, iplot, nplots, npts,
        anchor, window_width, window_height;
    guint32 fill_color, outline_color;
    double rmin, rmax, xorigin, yorigin, radius, radius_grid, rscale,
@@ -386,7 +386,6 @@ void PolarPlot (struct gse_ctx *context)
 
    /* Plot data */
    nplots = context->plot_param.nplots;
-   index = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
 	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
@@ -442,17 +441,17 @@ void PolarPlot (struct gse_ctx *context)
 
       /* Draw lines */
       if ( the_plot->stylechar1 == 'l' )
-	DrawLineSegmentsPolar(context, iplot, index, npts, xorigin, yorigin, rmin, rmax, rscale, 'l');
+	DrawLineSegmentsPolar(context, iplot, npts, xorigin, yorigin, rmin, rmax, rscale, 'l');
 
 
       /* Draw dashed lines */
       else if ( the_plot->stylechar1 == 'd' )
-	DrawLineSegmentsPolar(context, iplot, index, npts, xorigin, yorigin, rmin, rmax, rscale, 'd');
+	DrawLineSegmentsPolar(context, iplot, npts, xorigin, yorigin, rmin, rmax, rscale, 'd');
 
 
       /* Draw dashed lines */
       else if ( the_plot->stylechar1 == '.' )
-	DrawLineSegmentsPolar(context, iplot, index, npts, xorigin, yorigin, rmin, rmax, rscale, '.');
+	DrawLineSegmentsPolar(context, iplot, npts, xorigin, yorigin, rmin, rmax, rscale, '.');
 
 
       /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
@@ -492,8 +491,6 @@ void PolarPlot (struct gse_ctx *context)
                }
             }
          }
-
-      index = index + the_plot->ndata;
       }
 
 
@@ -545,12 +542,13 @@ void PolarPlot (struct gse_ctx *context)
    }
 
 
-void DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int index, int npts,
+static void
+DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int npts,
                              double xorigin, double yorigin, double rmin, double rmax,
                              double rscale, int linechar )
    {
    /* Declare variables */
-   int idraw, iseg, nseg, npts_seg, iseg1;
+   int iseg, npts_seg;
    char linetype[7];
 
    const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
@@ -566,21 +564,21 @@ void DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int index, int n
 
 
    /* Draw all line segments except last */
-   idraw = 0;
-   nseg = the_plot->nlinebreaks;
-   iseg1 = index;
+   int idraw = 0;
+   int nseg = the_plot->nlinebreaks;
+   int offset = 0;
    for (iseg=1; iseg<=nseg; iseg++ )
       {
-      if ( index < the_plot->nlinebreak[iseg-1] &&
-	   the_plot->nlinebreak[iseg-1] < index + npts )
+      if ( 0 < the_plot->nlinebreak[iseg-1] &&
+	   the_plot->nlinebreak[iseg-1] <  npts )
          {
          idraw++;
-         npts_seg = the_plot->nlinebreak[iseg-1] - iseg1;
+         npts_seg = the_plot->nlinebreak[iseg-1] - offset;
          DrawLinesPolar(context, npts_seg,
-			&the_plot->samples[iseg1 - index],
+			&the_plot->samples[offset],
 			xorigin, yorigin, rmin, rmax, rscale,
                         the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
-         iseg1 = the_plot->nlinebreak[iseg-1];
+         offset = the_plot->nlinebreak[iseg-1];
          }
       }
 
@@ -588,9 +586,9 @@ void DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int index, int n
    /* Draw last line segment */
    if ( idraw > 0 )
       {
-      npts_seg = index + npts - iseg1;
+      npts_seg = npts - offset;
       DrawLinesPolar(context, npts_seg,
-		     &the_plot->samples[iseg1 - index],
+		     &the_plot->samples[offset],
 		     xorigin, yorigin, rmin, rmax, rscale,
                      the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
       }
