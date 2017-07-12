@@ -426,7 +426,7 @@ void DrawLegend (struct gse_ctx *context)
          x2 = xanchor_symbol + 60.0;
          y2 = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
 
-         if ( the_plot->styleflags == 2 || the_plot->styleflags == 4 )
+         if ( the_plot->styleflags == STYLE_CHAR_CHAR || the_plot->styleflags == STYLE_CHAR_HEX )
             {
             if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )
                {
@@ -435,10 +435,10 @@ void DrawLegend (struct gse_ctx *context)
                }
             }
 
-         else if ( the_plot->styleflags == 5 || the_plot->styleflags == 6 )
+         else if ( the_plot->styleflags == STYLE_HEX_CHAR || the_plot->styleflags == STYLE_HEX_HEX )
 	   DrawMesh(context, x1, y1, x2, y2, the_plot->stylecolor1, context->plot_parameters[imesh-1].meshcolors, the_plot->styleflags);
 
-         else if ( the_plot->styleflags == 7 )
+         else if ( the_plot->styleflags == STYLE_AUTO )
 	   DrawMesh(context, x1, y1, x2, y2, the_plot->alphacolor, context->plot_parameters[imesh-1].meshcolors, the_plot->styleflags);
          }
 
@@ -451,7 +451,7 @@ void DrawLegend (struct gse_ctx *context)
          x2 = xanchor_symbol + 60.0;
          y2 = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
 
-         if ( the_plot->styleflags == 1 )
+         if ( the_plot->styleflags != STYLE_CHAR )
             {
             /* 2d contour plot */
             if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )
@@ -461,19 +461,19 @@ void DrawLegend (struct gse_ctx *context)
                }
             }
 
-         else if ( the_plot->styleflags == 3 )
+         else if ( the_plot->styleflags == STYLE_HEX )
             {
             /* 2d contour plot */
 	      DrawContour(context, x1, y1, x2, y2, the_plot->stylecolor1, 0xFFFFFF00, the_plot->styleflags);
             }
 
-         else if ( the_plot->styleflags == 7 )
+         else if ( the_plot->styleflags == STYLE_AUTO )
             {
             /* 2d contour plot */
 	      DrawContour(context, x1, y1, x2, y2, context->color_rgba[3], 0xFFFFFF00, the_plot->styleflags);
             }
 
-         else if ( the_plot->styleflags == 2 || the_plot->styleflags == 4 )
+         else if ( the_plot->styleflags == STYLE_CHAR_CHAR || the_plot->styleflags == STYLE_CHAR_HEX )
             {
             /* 3d contour plot */
             if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )
@@ -483,7 +483,7 @@ void DrawLegend (struct gse_ctx *context)
                }
             }
 
-         else if ( the_plot->styleflags == 5 || the_plot->styleflags == 6 )
+         else if ( the_plot->styleflags == STYLE_HEX_CHAR || the_plot->styleflags == STYLE_HEX_HEX )
             {
             /* 3d contour plot */
 	      DrawContour(context, x1, y1, x2, y2, the_plot->stylecolor1, context->plot_parameters[icontour-1].contourcolors, the_plot->styleflags);

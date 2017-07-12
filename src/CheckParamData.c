@@ -194,8 +194,8 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
 
       if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
          {
-         if ( the_plot->styleflags != 2 &&
-              the_plot->styleflags != 4 )
+         if ( the_plot->styleflags != STYLE_CHAR_CHAR &&
+              the_plot->styleflags != STYLE_CHAR_HEX )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
@@ -204,8 +204,8 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
 
       else if ( strncmp (the_plot->plot_types, "histogram", 10) == 0 )
          {
-         if ( the_plot->styleflags != 2 &&
-              the_plot->styleflags != 4 )
+         if ( the_plot->styleflags != STYLE_CHAR_CHAR &&
+              the_plot->styleflags != STYLE_CHAR_HEX )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
@@ -215,9 +215,9 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
       else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 &&
                 strcmp(context->plot_param.axis_type, "linear") == 0 )
          {
-         if ( the_plot->styleflags != 1 &&
-              the_plot->styleflags != 3 &&
-              the_plot->styleflags != 7 )
+         if ( the_plot->styleflags != STYLE_CHAR &&
+              the_plot->styleflags != STYLE_HEX &&
+              the_plot->styleflags != STYLE_AUTO )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
@@ -227,8 +227,8 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
       else if ( strncmp (the_plot->plot_types, "color", 10) == 0 &&
                 strcmp(context->plot_param.axis_type, "linear") == 0 )
          {
-         if ( the_plot->styleflags != 8 &&
-              the_plot->styleflags != 9 )
+         if ( the_plot->styleflags != STYLE_BILINEAR &&
+              the_plot->styleflags != STYLE_NEAREST )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
@@ -237,11 +237,11 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
 
       else if ( strncmp (the_plot->plot_types, "mesh", 10) == 0 )
          {
-         if ( the_plot->styleflags != 2 &&
-              the_plot->styleflags != 4 &&
-              the_plot->styleflags != 5 &&
-              the_plot->styleflags != 6 &&
-              the_plot->styleflags != 7 )
+         if ( the_plot->styleflags != STYLE_CHAR_CHAR &&
+              the_plot->styleflags != STYLE_CHAR_HEX &&
+              the_plot->styleflags != STYLE_HEX_CHAR &&
+              the_plot->styleflags != STYLE_HEX_HEX &&
+              the_plot->styleflags != STYLE_AUTO )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
@@ -251,10 +251,10 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
       else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 &&
                 strcmp(context->plot_param.axis_type, "3d") == 0 )
          {
-         if ( the_plot->styleflags != 2 &&
-              the_plot->styleflags != 4 &&
-              the_plot->styleflags != 5 &&
-              the_plot->styleflags != 6 )
+         if ( the_plot->styleflags != STYLE_CHAR_CHAR &&
+              the_plot->styleflags != STYLE_CHAR_HEX &&
+              the_plot->styleflags != STYLE_HEX_CHAR &&
+              the_plot->styleflags != STYLE_HEX_HEX )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
@@ -264,7 +264,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
       else if ( strncmp (the_plot->plot_types, "color", 10) == 0 &&
                 strcmp(context->plot_param.axis_type, "3d") == 0 )
          {
-         if ( the_plot->styleflags != 7 )
+         if ( the_plot->styleflags != STYLE_AUTO )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
             longjmp (context->finish, 1);
@@ -307,8 +307,8 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
 
       else if ( strncmp (the_plot->plot_types, "mesh", 10) == 0 )
          {
-         if ( the_plot->styleflags ==  2 ||
-              the_plot->styleflags ==  4 )
+         if ( the_plot->styleflags == STYLE_CHAR_CHAR ||
+              the_plot->styleflags == STYLE_CHAR_HEX )
             {
             if ( (pchar = strchr(color_string, the_plot->stylechar1)) == NULL )
                {
@@ -325,8 +325,8 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
       else if ( strcmp(context->plot_param.axis_type, "3d") == 0 &&
                 strncmp (the_plot->plot_types, "contour", 10) == 0 )
          {
-         if ( the_plot->styleflags ==  2 ||
-              the_plot->styleflags ==  4 )
+         if ( the_plot->styleflags == STYLE_CHAR_CHAR ||
+              the_plot->styleflags == STYLE_CHAR_HEX )
             {
             if ( (pchar = strchr(color_string, the_plot->stylechar1)) == NULL )
                {
@@ -356,8 +356,8 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
            strncmp (the_plot->plot_types, "mesh", 10)      == 0 ||
            strncmp (the_plot->plot_types, "contour", 10)   == 0 )
          {
-         if ( the_plot->styleflags ==  2 ||
-              the_plot->styleflags ==  5 )
+         if ( the_plot->styleflags == STYLE_CHAR_CHAR ||
+              the_plot->styleflags == STYLE_HEX_CHAR )
             if ( (pchar = strchr(color_string, the_plot->stylechar2)) == NULL )
                {
                size = strlen("Invalid or missing plot color for file:\n") + strlen(&parser->filenames[index_filenames]);

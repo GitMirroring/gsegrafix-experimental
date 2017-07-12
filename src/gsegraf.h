@@ -42,6 +42,18 @@ extern const char symbol_string1[] ;
 extern const char symbol_string2[] ;
 extern const char color_string[]   ;
 
+
+#define STYLE_CHAR 1
+#define STYLE_CHAR_CHAR 2
+#define STYLE_HEX 3
+#define STYLE_CHAR_HEX 4
+#define STYLE_HEX_CHAR 5
+#define STYLE_HEX_HEX 6
+#define STYLE_AUTO 7
+#define STYLE_BILINEAR 8
+#define STYLE_NEAREST 9
+
+
 /* Anchor types */
 typedef enum
 {

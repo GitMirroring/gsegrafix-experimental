@@ -494,7 +494,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   * Read symbol character and hexadecimal color
                   *
                   ************************************************************/
-                  the_plot->styleflags = 4;
+		    the_plot->styleflags = STYLE_CHAR_HEX;
                   the_plot->fill_colors_rgba    = the_plot->stylecolor2;         /* set specified fill color */
                   the_plot->outline_colors_rgba = the_plot->stylecolor2;         /* set specified outline color */
                   if ( (pchar = strchr("ctsiphb", the_plot->stylechar1)) != NULL )
@@ -517,7 +517,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   * Read symbol character and color character
                   *
                   ************************************************************/
-                  the_plot->styleflags = 2;
+                  the_plot->styleflags = STYLE_CHAR_CHAR;
                   index = pchar - &color_string[0];                            /* get index to color character */
                   the_plot->stylecolor2 = context->color_rgba[index];                    /* set specified color */
                   the_plot->fill_colors_rgba    = the_plot->stylecolor2;         /* set specified fill color */
@@ -545,12 +545,12 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   ************************************************************/
                   if ( strcmp(string, "nearest") == 0 )
                      {
-                     the_plot->styleflags = 9;
+                     the_plot->styleflags = STYLE_NEAREST;
                      sscanf(&string[size+1], " %lf %lf", &the_plot->zblack, &the_plot->zwhite);
                      }
                   else if ( strcmp(string, "bilinear") == 0 )
                      {
-                     the_plot->styleflags = 8;
+                     the_plot->styleflags = STYLE_BILINEAR;
                      sscanf(&string[size+1], " %lf %lf", &the_plot->zblack, &the_plot->zwhite);
                      }
                   }
@@ -570,7 +570,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   ************************************************************/
                   if ( strcmp(string, "auto") == 0 )
                      {
-                     the_plot->styleflags = 7;
+		       the_plot->styleflags = STYLE_AUTO;
                      if ( sscanf(&string[size+1], " %d", &stylesize) == 1 )
                         the_plot->stylesizes = abs(stylesize);                  /* get line width */
                      }
@@ -585,7 +585,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   * Read hexadecimal color and line width
                   *
                   ************************************************************/
-                  the_plot->styleflags = 3;
+                  the_plot->styleflags = STYLE_HEX;
                   if ( sscanf(&context->line[10], " %*s %d", &stylesize) == 1 )
                      the_plot->stylesizes = abs(stylesize);                     /* get line width */
                   }
@@ -599,7 +599,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   * Read color character and line width
                   *
                   ************************************************************/
-                  the_plot->styleflags = 1;
+                  the_plot->styleflags = STYLE_CHAR;
                   index = pchar - &color_string[0];                            /* get index to color character */
                   the_plot->stylecolor1 = context->color_rgba[index];                    /* set specified color */
                   if ( sscanf(&context->line[10], " %*c %d", &stylesize) == 1 )
@@ -625,7 +625,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   ************************************************************/
                   if ( strcmp(string, "auto") == 0 )
                      {
-                     the_plot->styleflags = 7;
+                     the_plot->styleflags = STYLE_AUTO;
                      if ( sscanf(&string[size+1], " 0x%x", (unsigned int *) &the_plot->alphacolor) == 1 ||
                           sscanf(&string[size+1], " 0X%x", (unsigned int *) &the_plot->alphacolor) == 1 )
                         {
@@ -646,7 +646,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   * Read two hexadecimal colors
                   *
                   ************************************************************/
-                  the_plot->styleflags = 6;
+                  the_plot->styleflags = STYLE_HEX_HEX;
                   }
 
                else if ( sscanf(&context->line[10], " 0x%x %c", (unsigned int *) &the_plot->stylecolor1, &the_plot->stylechar2) == 2 ||
@@ -658,7 +658,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   * Read hexadecimal color and color character
                   *
                   ************************************************************/
-                  the_plot->styleflags = 5;
+                  the_plot->styleflags = STYLE_HEX_CHAR;
                   }
 
                else if ( sscanf(&context->line[10], " %c 0x%x", &the_plot->stylechar1, (unsigned int *) &the_plot->stylecolor2) == 2 ||
@@ -670,7 +670,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   * Read color character and hexadecimal color
                   *
                   ************************************************************/
-                  the_plot->styleflags = 4;
+                  the_plot->styleflags = STYLE_CHAR_HEX;
                   }
 
                else if ( sscanf(&context->line[10], " %c %c", &the_plot->stylechar1, &the_plot->stylechar2) == 2 )
@@ -681,7 +681,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   * Read two color characters
                   *
                   ************************************************************/
-                  the_plot->styleflags = 2;
+                  the_plot->styleflags = STYLE_CHAR_CHAR;
                   }
                }
 

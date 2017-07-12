@@ -256,7 +256,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
 
 
    /* Get interpolated values of z (bilinear interpolation) */
-   if ( the_plot->styleflags == 8 )
+   if ( the_plot->styleflags != STYLE_BILINEAR )
       for ( i=1; i<=width; i++ )
          for ( j=1; j<=height; j++ )
             interp2(nx, ny, 1, &the_plot->samples3d.x[0], &the_plot->samples3d.y[0], &the_plot->samples3d.z[0],
@@ -264,7 +264,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
 
 
    /* Get interpolated values of z (nearest-neighbor interpolation) */
-   else if ( the_plot->styleflags == 9 )
+   else if ( the_plot->styleflags != STYLE_NEAREST )
       for ( i=1; i<=width; i++ )
          {
          if ( xi[i-1] <= the_plot->samples3d.x[0] )

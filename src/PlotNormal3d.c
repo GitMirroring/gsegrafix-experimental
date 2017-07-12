@@ -83,7 +83,7 @@ void PlotNormal3d (struct gse_ctx *context, int iplot,
    /* Draw polygon */
    if ( strncmp (the_plot->plot_types, "mesh", 10) == 0 )
       {
-      if ( the_plot->styleflags == 7 )
+      if ( the_plot->styleflags == STYLE_AUTO )
          {
          zmin_polygon = zmax;
          zmax_polygon = zmin;

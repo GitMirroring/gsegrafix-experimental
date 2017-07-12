@@ -224,7 +224,7 @@ void  PlotInterp3d (struct gse_ctx *context, int iplot,
 
 
    /* Find polygon minimum and maximum z coordinates */
-   if ( the_plot->styleflags == 7 )
+   if ( the_plot->styleflags == STYLE_AUTO )
       {
       zmin_polygon = (zmax - zmin)*zscale;
       zmax_polygon = 0.0;
@@ -268,7 +268,7 @@ void  PlotInterp3d (struct gse_ctx *context, int iplot,
    /* Draw polygon */
    if ( strncmp (the_plot->plot_types, "mesh", 10) == 0 )
       {
-      if ( the_plot->styleflags == 7 )
+      if ( the_plot->styleflags == STYLE_AUTO )
          {
          fraction = (zavg_polygon - zmin)/(zmax - zmin);
          if ( cross_prod >= 0.0 )

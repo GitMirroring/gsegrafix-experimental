@@ -191,7 +191,7 @@ PlotBox (struct gse_ctx *context)
 
          if ( strncmp (the_plot->plot_types, "color", 10) == 0 ||
               (strncmp (the_plot->plot_types, "contour", 10) == 0 &&
-               the_plot->styleflags == 7) )
+               the_plot->styleflags == STYLE_AUTO) )
             flag = 1;
 	}
 

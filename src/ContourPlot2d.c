@@ -98,7 +98,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
 
 
    /* Contour plot with variable-color contour lines */
-   if ( the_plot->styleflags == 7 )
+   if ( the_plot->styleflags == STYLE_AUTO )
       {
       /* Calculate contour-line colors */
       color0 = xmalloc(nc*sizeof(guint32));
@@ -290,7 +290,7 @@ I think this section is a mistake. A 2D contour plot cannot have a Z label!
 
 
    /* Contour plot with variable-color contour lines */
-   if ( the_plot->styleflags == 7 )
+   if ( the_plot->styleflags == STYLE_AUTO )
       {
       /* Draw contour lines */
       linewidth = the_plot->stylesizes;
@@ -320,7 +320,7 @@ I think this section is a mistake. A 2D contour plot cannot have a Z label!
       }
 
    /* Contour plot with constant-color contour lines */
-   else if ( the_plot->styleflags == 1 || the_plot->styleflags == 3 )
+   else if ( the_plot->styleflags != STYLE_CHAR || the_plot->styleflags == STYLE_HEX )
       {
       /* Draw contour lines */
       linewidth = the_plot->stylesizes;

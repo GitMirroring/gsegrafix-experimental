@@ -99,7 +99,7 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
 
 
    /* Get fill colors */
-   if ( the_plot->styleflags == 2 )
+   if ( the_plot->styleflags == STYLE_CHAR_CHAR )
       {
       if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )   /* get pointer to color character 1 */
          index = pchar - &color_string[0];                                 /* get index to color character 1   */
@@ -108,21 +108,21 @@ void MeshPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
          index = pchar - &color_string[0];                                 /* get index to color character 2   */
       fill_color[1] = context->color_rgba[index];
       }
-   else if ( the_plot->styleflags == 4 )
+   else if ( the_plot->styleflags == STYLE_CHAR_HEX )
       {
       if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )   /* get pointer to color character 1 */
          index = pchar - &color_string[0];                                 /* get index to color character 1   */
       fill_color[0] = context->color_rgba[index];
       fill_color[1] = the_plot->stylecolor2;
       }
-   else if ( the_plot->styleflags == 5 )
+   else if ( the_plot->styleflags == STYLE_HEX_CHAR )
       {
       fill_color[0] = the_plot->stylecolor1;
       if ( (pchar = strchr(color_string, the_plot->stylechar2)) != NULL )   /* get pointer to color character 2 */
          index = pchar - &color_string[0];                                 /* get index to color character 2   */
       fill_color[1] = context->color_rgba[index];
       }
-   else if ( the_plot->styleflags == 6 )
+   else if ( the_plot->styleflags == STYLE_HEX_HEX )
       {
       fill_color[0] = the_plot->stylecolor1;
       fill_color[1] = the_plot->stylecolor2;
