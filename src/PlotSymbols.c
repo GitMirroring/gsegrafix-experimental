@@ -234,7 +234,7 @@ void PlotSymbols (struct gse_ctx *context)
          Ryz[i-1] = *p;
 
       /* Get axis length */
-      axis_length = context->plot_param_3d.axis_length;
+      axis_length = axis_length_3d (context);
 
       /* Calculate axis scale factors */
       xscale = axis_length/(xmax - xmin);

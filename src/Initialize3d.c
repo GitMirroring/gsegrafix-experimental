@@ -31,7 +31,6 @@
 #include <math.h>
 #include "gsegraf.h"
 
-
 void Initialize3d (struct gse_ctx *context)
    {
    /* Declare variables */
@@ -40,10 +39,9 @@ void Initialize3d (struct gse_ctx *context)
           Ry[9], Rz[9], Ryz[9], Ry1[9], Rz1[9], Ryz1[9],
           axis1[3], axis2[3], axis3[3],
           plot_width, plot_height;
-   double axis_length = 0.4375*context->window_height;
-   context->plot_param_3d.axis_length = axis_length;
 
-
+   double axis_length = axis_length_3d (context);
+   
    /* Get view angles */
    phi   = context->plot_param_3d.phi;     /* view-direction azimuth (deg) from x axis in x-y plane */
    theta = context->plot_param_3d.theta;   /* view-direction elevation (deg) from x-y plane */

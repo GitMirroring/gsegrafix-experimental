@@ -117,7 +117,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
 
 
    /* Specify axis length */
-   axis_length = context->plot_param_3d.axis_length;
+   axis_length = axis_length_3d (context);
 
 
    /* Specify minimum and maximum axis values */

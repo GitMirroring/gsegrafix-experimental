@@ -80,7 +80,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour, double *xpoints, dou
 
 
    /* Get axis length */
-   axis_length = context->plot_param_3d.axis_length;
+   axis_length = axis_length_3d (context);
 
 
    /* Get minimum and maximum axis values */

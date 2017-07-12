@@ -78,7 +78,7 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
 
 
    /* Calculate axis scale factors */
-   axis_length = context->plot_param_3d.axis_length;
+   axis_length = axis_length_3d (context);
    xscale = axis_length/(xmax - xmin);
    yscale = axis_length/(ymax - ymin);
    zscale = axis_length/(zmax - zmin);

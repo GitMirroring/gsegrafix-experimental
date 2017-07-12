@@ -94,10 +94,11 @@ struct tick_labels
 typedef struct
    {
    int quadrant;
-     double phi, theta, phi_ref, theta_ref, axis_length, plot_width, plot_height,
+     double phi, theta, phi_ref, theta_ref;
+     //     axis_length,
+     double plot_width, plot_height,
        origin[3], axis1[3], axis2[3], axis3[3], Ryz[9];
 } plot_param_3d_type;
-
 
 
 #define deg2rad (M_PI / 180.0)
@@ -241,5 +242,12 @@ double font_size_date_time,
   
   void     ( *symbol_func2[4] ) (struct gse_ctx *, double x, double y, guint32 fill_color_rgba, unsigned int size );
 };
+
+
+static inline double
+axis_length_3d (const struct gse_ctx *context)
+{
+  return 0.4375 * context->window_height;
+}
 
 #endif

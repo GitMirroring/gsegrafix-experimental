@@ -63,7 +63,7 @@ void ContourPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
 
 
    /* Get axis length */
-   axis_length = context->plot_param_3d.axis_length;
+   axis_length = axis_length_3d (context);
 
 
    /* Calculate axis scale factors */
