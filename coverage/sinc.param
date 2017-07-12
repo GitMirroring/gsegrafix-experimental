@@ -49,6 +49,8 @@ font_size_tick_labels   14
 font_size_axis_labels   16
 font_size_title         18
 
+save                    "sinc.png"
+
 # License:
 #    This document is released into the public domain.
 

@@ -4,6 +4,8 @@ http://www.gnu.org/software/gsegrafix
 
 1.0.7.2:
 
+* The gse utility can now save rendered plots.
+
 1.0.7.1:
 
 * Two new programs are shipped: "gse" which is a fully featured interactive program.

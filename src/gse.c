@@ -43,9 +43,11 @@ struct _GseApp
   GSimpleAction *about_action;
   GSimpleAction *quit_action;
   GSimpleAction *open_action;
+  GSimpleAction *save_action;
   GSimpleAction *coords_action;
   struct gse_ctx *context;
   char coords_string[256];
+  struct data_parser *parser;
 };
 
 typedef struct _GseApp GseApp;
@@ -67,6 +69,9 @@ gse_app_init (GseApp *app)
   app->about_action = g_simple_action_new ("about", NULL);
   app->quit_action = g_simple_action_new ("quit", NULL);
   app->open_action = g_simple_action_new ("open", NULL);
+  app->save_action = g_simple_action_new ("save", NULL);
+  g_simple_action_set_enabled (app->save_action, FALSE);
+
   app->coords_action =
     g_simple_action_new_stateful ("coords",
 				  NULL,
@@ -128,6 +133,7 @@ create_menu ()
 
   GMenu *file = g_menu_new ();
   g_menu_append (file, _("_Open"), "win.open");
+  g_menu_append (file, _("_Save"), "win.save");
   g_menu_append (file, _("_Quit"), "win.quit");
 
   g_menu_append_submenu (menu, _("_File"), G_MENU_MODEL (file));
@@ -360,6 +366,43 @@ on_about (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 			 NULL);
 }
 
+static void
+on_save (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
+{
+  GseApp *gse = GSE_APP (user_data);
+  GtkWidget *dialog = gtk_file_chooser_dialog_new (_("Save Plot"),
+						   GTK_WINDOW (gse->window),
+						   GTK_FILE_CHOOSER_ACTION_SAVE,
+						   _("Cancel"), GTK_RESPONSE_CANCEL,
+						   _("Save"), GTK_RESPONSE_ACCEPT,
+						   NULL);
+
+  if (gse->parser->save_filename)
+    gtk_file_chooser_set_current_name (GTK_FILE_CHOOSER (dialog), gse->parser->save_filename);
+  
+  if (GTK_RESPONSE_ACCEPT == gtk_dialog_run (GTK_DIALOG (dialog)))
+    {
+      gint width = gtk_widget_get_allocated_width (gse->drawing_area);
+      gint height = gtk_widget_get_allocated_height (gse->drawing_area);
+
+      cairo_surface_t *surface =
+	cairo_image_surface_create (CAIRO_FORMAT_RGB24,
+				    width, height);
+
+      /* Set the background to white */
+      cairo_t *cr = cairo_create (surface);
+      cairo_set_source_rgb (cr, 1.0, 1.0, 1.0);
+      cairo_paint (cr);
+      
+      gse->context->cr = cr;
+
+      DrawGraph (gse->context);
+      cairo_surface_write_to_png (surface,
+				  gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (dialog)));
+    }
+  
+  gtk_widget_destroy (dialog);
+}
 
 static void
 on_open (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
@@ -394,7 +437,11 @@ on_open (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 	      gtk_widget_destroy (dialog);
 	    }
 	  else
-	    InitializePlot(gse->context);
+	    {
+	      destroy_parser (gse->parser);
+	      gse->parser = InitializePlot(gse->context);
+	      g_simple_action_set_enabled (gse->save_action, TRUE);
+	    }
 	  gtk_widget_queue_draw (gse->drawing_area);
 	}
     }
@@ -410,6 +457,7 @@ gse_app_activate (GApplication *app)
 
   g_signal_connect (gse->about_action, "activate", G_CALLBACK (on_about), NULL);
   g_signal_connect (gse->open_action, "activate", G_CALLBACK (on_open), gse);
+  g_signal_connect (gse->save_action, "activate", G_CALLBACK (on_save), gse);
 
   g_signal_connect_swapped (gse->quit_action, "activate", G_CALLBACK (g_application_quit), app);
 
@@ -419,6 +467,7 @@ gse_app_activate (GApplication *app)
   g_action_map_add_action (G_ACTION_MAP (gse->window), G_ACTION (gse->quit_action));
   g_action_map_add_action (G_ACTION_MAP (gse->window), G_ACTION (gse->coords_action));
   g_action_map_add_action (G_ACTION_MAP (gse->window), G_ACTION (gse->open_action));
+  g_action_map_add_action (G_ACTION_MAP (gse->window), G_ACTION (gse->save_action));
   
   g_signal_connect_swapped (gse->window, "destroy", G_CALLBACK (g_application_quit), app);
 
@@ -445,7 +494,10 @@ gse_app_activate (GApplication *app)
 	  gtk_widget_destroy (dialog);
 	}
       else
-	InitializePlot(gse->context);
+	{
+	  gse->parser = InitializePlot(gse->context);
+	  g_simple_action_set_enabled (gse->save_action, TRUE);
+	}
     }
 
   GtkGesture *drag = gtk_gesture_drag_new (gse->drawing_area);

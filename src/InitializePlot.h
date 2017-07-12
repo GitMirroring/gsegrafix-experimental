@@ -41,7 +41,11 @@ struct data_parser
   bool close_after_save;
 };
 
-void     InitializePlot (struct gse_ctx *);
+
+struct data_parser * InitializePlot (struct gse_ctx *context);
+void destroy_parser (struct data_parser *p);
+
+
 void PlotBox (struct gse_ctx *context);
 
 

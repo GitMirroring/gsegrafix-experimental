@@ -49,34 +49,38 @@
 #include <string.h>
 #include <stdlib.h>
 
-static void
+
+void
 destroy_parser (struct data_parser *p)
 {
+  if (!p)
+    return;
   free (p->formats);
   free (p->formats_mod);
   free (p->nformats);
   free (p->filenames);
   free (p->nfilenames);
   free (p->save_filename);
+  free (p);
 }
 
-void InitializePlot (struct gse_ctx *context)
-   {
+struct data_parser *
+InitializePlot (struct gse_ctx *context)
+{
    /* Declare variables */
    double window_width, window_height, max_dimension;
   /* Declare axis_type flags */
   int flag_linear, flag_logx, flag_logy, flag_loglog, flag_polar, flag_3d,
     flag_2d_rect;
 
-
-  struct data_parser data_parser = {0};
+  struct data_parser *parser = xzalloc (sizeof *parser);
 
    /* Read plot-parameter file */
-   ReadParamFile(context, &data_parser);
+   ReadParamFile(context, parser);
 
 
    /* Check plot-parameter values */
-   CheckParamData(context, &data_parser);
+   CheckParamData(context, parser);
 
 
    /* Set axis_type flags */
@@ -125,7 +129,7 @@ void InitializePlot (struct gse_ctx *context)
    if ( flag_2d_rect == 1 )
       {
       /* Read plot data files */
-	FileRead(context, &data_parser);
+	FileRead(context, parser);
 
       /* Find minimum and maximum values of plot data */
       DataMinMax(context);
@@ -137,7 +141,7 @@ void InitializePlot (struct gse_ctx *context)
    else if ( flag_polar == 1 )
       {
       /* Read plot data files */
-	FileRead(context, &data_parser);
+	FileRead(context, parser);
 
       /* Find minimum and maximum values of plot data */
       DataMinMax(context);
@@ -149,7 +153,7 @@ void InitializePlot (struct gse_ctx *context)
    else if ( flag_3d == 1 )
       {
       /* Read plot data file */
-	FileRead3d(context, &data_parser);
+	FileRead3d(context, parser);
 
       /* Find minimum and maximum values of plot data */
       DataMinMax3d(context);
@@ -166,8 +170,8 @@ void InitializePlot (struct gse_ctx *context)
 	strcmp(context->plot_param.axis_scale, "equal") == 0 )
      AxesEqual(context, 1);
 
-   destroy_parser (&data_parser);
-   }
+   return parser;
+}
 
 
 void
