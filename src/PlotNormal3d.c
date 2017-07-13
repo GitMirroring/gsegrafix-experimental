@@ -107,8 +107,8 @@ void PlotNormal3d (struct gse_ctx *context, int iplot,
          color_polygon = color_polygon - 0xFF + the_plot->alphacolor;
 	 gse_cairo_render_polygon (context->cr, points_polygon, 4,
 				   1,
-				   color_polygon,
-				   the_plot->meshcolors);
+				   the_plot->meshcolors,
+				   color_polygon);
          }
       else
          {
@@ -118,8 +118,10 @@ void PlotNormal3d (struct gse_ctx *context, int iplot,
             ifill = 1;
 
 	 gse_cairo_render_polygon (context->cr, points_polygon, 4,
-				   1, fill_color[ifill],
-				   the_plot->meshcolors);
+				   1,
+				   the_plot->meshcolors,
+				   fill_color[ifill]);
+
          }
       }
 
