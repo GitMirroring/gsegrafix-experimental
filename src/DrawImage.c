@@ -35,6 +35,9 @@
 
 #include <string.h> // for strcmp
 #include <stdlib.h> // for free
+#include <errno.h>
+
+#define _(X) X
 
 #include "gse-cairo.h"
 
@@ -76,11 +79,10 @@ void DrawImage (struct gse_ctx *context)
                fclose(fptr_image);
             else
                {
-               size = strlen("Cannot open image file:\n") + strlen(image_file);
-               char *string = xmalloc(size + 1);
-               sprintf(string, "%s%s", "Cannot open image file:\n", image_file);
-               g_set_error_literal (&context->err, context->domain, 0, string);
-               free(string);
+		 char *e = strerror (errno);
+		 g_set_error (&context->err, context->domain, 0,
+			      _("Cannot open image file \"%s\": %s"),
+			      image_file, e);
                free(image_file);
                longjmp (context->finish, 1);
                }
