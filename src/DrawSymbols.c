@@ -602,7 +602,7 @@ void DrawMesh (struct gse_ctx *context, double x1, double y1, double x2, double 
 					y2 + 12.0 - y1,
 					1,
 					outline_color_rgba,
-					fill_color_rgba);
+					fill_color[i-1]);
 	  }
       }
    
