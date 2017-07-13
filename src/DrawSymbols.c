@@ -570,22 +570,19 @@ void DrawMesh (struct gse_ctx *context, double x1, double y1, double x2, double 
    int i;
 
    double dx[] = { 0.0, 6.0, 12.0, 18.0, 24.0, 30.0, 36.0, 42.0, 48.0, 54.0, 60.0 };
-   GnomeCanvasItem *rectangle;
    GnomeCanvasPoints *points;
 
    /* Draw rectangle */
-   if ( flag != 7 )
+   if (flag != STYLE_AUTO)
       {
-	rectangle = gnome_canvas_item_new(context->group,
-                                        GNOME_TYPE_CANVAS_RECT,
-                                        "x1", x1,
-                                        "x2", x2,
-                                        "y1", y1 - 6.0,
-                                        "y2", y2 + 6.0,
-                                        "fill_color_rgba", fill_color_rgba,
-                                        "outline_color_rgba", outline_color_rgba,
-                                        "width_pixels", 1,
-                                        NULL);
+	gse_cairo_render_rectangle (context->cr, 
+				    x1,
+				    y1 - 6.0,
+				    x2 - x1,
+				    y2 - y1 + 12.0,
+				    1,
+				    outline_color_rgba,
+				    fill_color_rgba);
       }
    else
       {
