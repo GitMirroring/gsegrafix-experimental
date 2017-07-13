@@ -16,6 +16,11 @@ minor_ticks             "on"
 
 grid                    ls
 
+
+symbol_coords           35 3
+symbol_style            Sp20
+
+
 xlabel                  "x axis"
 ylabel                  "y axis"
 title                   "y = 1.001 + sin(x)"
