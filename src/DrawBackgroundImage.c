@@ -86,7 +86,13 @@ DrawBackgroundImage (struct gse_ctx *context)
    image_file = NULL;
    image_copied = NULL;
    image_scaled = NULL;
-   image_file = gdk_pixbuf_new_from_file(context->background_image_file, NULL);
+   GError *err = NULL;
+   image_file = gdk_pixbuf_new_from_file(context->background_image_file, &err);
+   if (!image_file)
+     {
+       g_propagate_error (&context->err, err);
+       longjmp (context->finish, 1);
+     }
    width_image = gdk_pixbuf_get_width(image_file);
    height_image = gdk_pixbuf_get_height(image_file);
    ratio_image = (double) height_image/(double) width_image;

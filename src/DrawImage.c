@@ -176,13 +176,9 @@ void DrawImage (struct gse_ctx *context)
             image_anchor = GSE_ANCHOR_NORTH_WEST;
          else
             {
-            size = strlen("Invalid image anchor for image file:\n") +
-                   strlen(image_file);
-            char *string = xmalloc(size + 1);
-            sprintf(string, "%s%s",
-                    "Invalid image anchor for image file:\n", image_file);
-            g_set_error_literal (&context->err, context->domain, 0, string);
-            free(string);
+            g_set_error (&context->err, context->domain, 0,
+			 _("Invalid image anchor for image file %s"),
+			 image_file);
             free(image_file);
             longjmp (context->finish, 1);
             }
@@ -218,7 +214,13 @@ void DrawImage (struct gse_ctx *context)
                  (xanchor < 0 || yanchor < 0) )
                continue;
 
-            image = gdk_pixbuf_new_from_file(image_file, NULL);
+	    GError *err = NULL;
+            image = gdk_pixbuf_new_from_file (image_file, &err);
+	    if (!image)
+	      {
+		g_propagate_error (&context->err, err);
+		longjmp (context->finish, 1);
+	     }
 	    gse_cairo_render_pixbuf (context->cr, image, xanchor, yanchor, image_anchor);
 	    
             g_object_unref(image);
