@@ -27,6 +27,7 @@ grid                    ls
 
 xlabel                  "x axis"
 ylabel                  "y axis"
+zlabel                  "z axis"
 title                   "Magnitude of Complex Function log(z)"
 
 font_size_date_time     12

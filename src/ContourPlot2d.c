@@ -190,35 +190,23 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
             }
          }
 
-#if 0
-I think this section is a mistake. A 2D contour plot cannot have a Z label!
-      
       /* Label color-bar */
       if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
-           icontour == 1 && context->zlabel != NULL && context->pixbuf_zlabel != NULL )
+           icontour == 1 && context->zlabel != NULL)
          {
-         /* Draw zlabel pixbuf canvas item */
-         pixbuf_item = gnome_canvas_item_new(context->group,
-                                             GNOME_TYPE_CANVAS_PIXBUF,
-                                             "pixbuf", context->pixbuf_zlabel,
-                                             "x", 0.0,
-                                             "y", 0.0,
-                                             "anchor", GSE_ANCHOR_NORTH,
-                                             NULL);
-
-         /* Rotate and translate zlabel pixbuf canvas item */
-         art_affine_rotate(affine1, -90.0);
-         gnome_canvas_item_affine_absolute(pixbuf_item, affine1);
-         x = -(y1_box + y2_box)/2.0;
+         /* Draw z-axis label */
+         y = (y1_box + y2_box)/2.0;
+	 x = x2_bar + 8.0 + context->tick_major + 8.0;
          if ( strcmp(context->plot_param.z_tick_marks, "on") == 0 &&
               strcmp(context->plot_param.z_tick_labels, "on") == 0 )
-            y = x2_tick + 8.0 + width_ztick_labels + 8.0;
-         else
-            y = x2_tick + 8.0;
-         art_affine_translate(affine2, x, y);
-         gnome_canvas_item_affine_relative(pixbuf_item, affine2);
+	   x += width_ztick_labels + 8.0;
+	 gse_cairo_render_text_with_extents (context->cr, context->zlabel,
+					     x, y, GSE_ANCHOR_WEST,
+					     context->canvas_fg_color,
+					     context->font_axis_labels,
+					     -M_PI / 2.0,
+					     0, 0, 0, 0);
          }
-#endif      
       }
 
 
