@@ -179,14 +179,12 @@ InitializePlot (struct gse_ctx *context)
 
 void
 PlotBox (struct gse_ctx *context)
-   {
-   /* Declare variables */
-   int iplot, nplots, flag;
-
+{
+   int iplot;
 
    /* Specify plot box screen coordinates */
-   nplots = context->plot_param.nplots;
-   flag = 0;
+   int nplots = context->plot_param.nplots;
+   gboolean flag = 0;
    if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
       for ( iplot=1; iplot<=nplots; iplot++ )
 	{
@@ -198,14 +196,14 @@ PlotBox (struct gse_ctx *context)
             flag = 1;
 	}
 
-
+   context->plot_box_data.ymin = 0.09375*context->window_height;
+   context->plot_box_data.ymax = 0.84375*context->window_height;
+   
    /* Plot types: points, contour, and histogram */
    if ( flag == 0 )
       {
       context->plot_box_data.xmin = 0.15625*context->window_width;
       context->plot_box_data.xmax = 0.90625*context->window_width;
-      context->plot_box_data.ymin = 0.09375*context->window_height;
-      context->plot_box_data.ymax = 0.84375*context->window_height;
       }
 
    /* Plot types: points, contour, histogram, and color */
@@ -213,7 +211,5 @@ PlotBox (struct gse_ctx *context)
       {
       context->plot_box_data.xmin = 0.18750*context->window_width;
       context->plot_box_data.xmax = 0.75000*context->window_width;
-      context->plot_box_data.ymin = 0.09375*context->window_height;
-      context->plot_box_data.ymax = 0.84375*context->window_height;
       }
    }
