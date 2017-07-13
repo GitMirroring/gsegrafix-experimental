@@ -70,83 +70,76 @@ void DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, int n_points,
    }
 
 
-void DrawDashedLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int line_width )
-   {
-   /* Declare variables */
-   int i, j, j1, j2, k, k1, k2, ipts, npoints, nlines;
-   double *x, *y, *length, length_total, inc, fspace, factor,
-          xinterp[2], yinterp[2], length_interp[2];
-   GnomeCanvasPoints *pts;
+void
+DrawDashedLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int line_width )
+{
+  /* Declare variables */
+  int i, j, k, k1, k2, nlines;
+  double length_total, inc, fspace, factor,
+    xinterp[2], yinterp[2], length_interp[2];
+  /* Check linewidth */
+  if ( line_width == 0 )
+    return;
 
-   /* Check linewidth */
-   if ( line_width == 0 )
-      return;
 
-
-   /* Calculate line length */
-   npoints = points->num_points;
-   x = xmalloc(npoints*sizeof(double));
-   y = xmalloc(npoints*sizeof(double));
-   length = xmalloc(npoints*sizeof(double));
-   x[0] = points->coords[0];
-   y[0] = points->coords[1];
-   length[0] = 0.0;
-   for ( i=1; i<npoints; i++ )
-      {
+  /* Calculate line length */
+  int npoints = points->num_points;
+  double *x = xmalloc(npoints*sizeof(double));
+  double *y = xmalloc(npoints*sizeof(double));
+  double *length = xmalloc(npoints*sizeof(double));
+  x[0] = points->coords[0];
+  y[0] = points->coords[1];
+  length[0] = 0.0;
+  for ( i=1; i<npoints; i++ )
+    {
       x[i] = points->coords[2*i];
       y[i] = points->coords[2*i+1];
       length[i] = length[i-1] +
-                  sqrt((x[i] - x[i-1])*(x[i] - x[i-1]) +
-                       (y[i] - y[i-1])*(y[i] - y[i-1]));
-      }
-   length_total = length[npoints-1];
+	sqrt((x[i] - x[i-1])*(x[i] - x[i-1]) +
+	     (y[i] - y[i-1])*(y[i] - y[i-1]));
+    }
+  length_total = length[npoints-1];
 
-
-   /* Draw short lines */
-   if ( length_total < 2.0 )
-      {
-      free(x);
-      free(y);
-      free(length);
-      return;
-      }
-   else if (length_total <= context->dash)
-      {
+  /* Draw short lines */
+  if ( length_total < 2.0 )
+    {
+      goto finish;
+    }
+  else if (length_total <= context->dash)
+    {
       gse_cairo_render_line (context->cr, points, points->num_points,
 			     line_width, fill_color_rgba);
-      
-      free(x);
-      free(y);
-      free(length);
-      return;
-      }
+      goto finish;
+    }
 
 
-   /* Recalculate dash and space lengths */
-   inc = context->dash + context->space_dash;
-   fspace = context->space_dash/inc;
-   if ( sqrt((x[npoints-1] - x[0])*(x[npoints-1] - x[0]) +
-             (y[npoints-1] - y[0])*(y[npoints-1] - y[0])) >= context->space_dash )
-      {
+  /* Recalculate dash and space lengths */
+  inc = context->dash + context->space_dash;
+  fspace = context->space_dash/inc;
+  if ( sqrt((x[npoints-1] - x[0])*(x[npoints-1] - x[0]) +
+	    (y[npoints-1] - y[0])*(y[npoints-1] - y[0])) >= context->space_dash )
+    {
       /* Line ends with dash */
       nlines = roundint((length_total + context->space_dash)/inc);
       inc = length_total/(nlines - fspace);
       factor = length_total + fspace*inc;
-      }
-   else
-      {
+    }
+  else
+    {
       /* Line ends with space */
       nlines = roundint(length_total/inc);
       inc = length_total/nlines;
       factor = length_total;
-      }
+    }
 
 
-   /* Interpolate and draw dashed line */
-   j1 = 2;
-   j2 = npoints - 1;
-   for ( i=1; i<=nlines; i++ )
-      {
+  /* Interpolate and draw dashed line */
+  int j1 = 2;
+  int j2 = npoints - 1;
+  for ( i=1; i<=nlines; i++ )
+    {
+      GnomeCanvasPoints *pts;
+
       /* Find coordinates for dash beginning and end */
       length_interp[0] = (((double) i - 1.0)/nlines)*factor;
       length_interp[1] = (((double) i - fspace)/nlines)*factor;
@@ -158,28 +151,28 @@ void DrawDashedLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32
       k1 = j1;
       k2 = j2;
       for ( j=j1; j<=j2; j++ )
-         {
-         if ( length[j-1] <= length_interp[0] )
+	{
+	  if ( length[j-1] <= length_interp[0] )
             k1 = j + 1;
-         if ( length[j-1] >= length_interp[1] )
+	  if ( length[j-1] >= length_interp[1] )
             {
-            k2 = j - 1;
-            j1 = j;
-            break;
+	      k2 = j - 1;
+	      j1 = j;
+	      break;
             }
-         }
+	}
 
       /* Calculate points-structure components for dash */
       pts = gnome_canvas_points_new(k2 - k1 + 3);
-      ipts = 0;
+      int ipts = 0;
       pts->coords[0] = xinterp[0];
       pts->coords[1] = yinterp[0];
       for ( k=k1; k<=k2; k++ )
-         {
-         ipts++;
-         pts->coords[2*ipts]   = x[k-1];
-         pts->coords[2*ipts+1] = y[k-1];
-         }
+	{
+	  ipts++;
+	  pts->coords[2*ipts]   = x[k-1];
+	  pts->coords[2*ipts+1] = y[k-1];
+	}
       ipts++;
       pts->coords[2*ipts]   = xinterp[1];
       pts->coords[2*ipts+1] = yinterp[1];
@@ -187,13 +180,15 @@ void DrawDashedLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32
       /* Draw dash */
       gse_cairo_render_line (context->cr, pts, pts->num_points,
 			     line_width, fill_color_rgba);
-      }
 
-   free(x);
-   free(y);
-   free(length);
-   gnome_canvas_points_unref(pts);
-   }
+      gnome_canvas_points_unref(pts);
+    }
+
+ finish:   
+  free(x);
+  free(y);
+  free(length);
+}
 
 
 void DrawDottedLine (struct gse_ctx *context,  GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int size )
@@ -637,7 +632,8 @@ void DrawMesh (struct gse_ctx *context, double x1, double y1, double x2, double 
    }
 
 
-void DrawContour (struct gse_ctx *context, double x1, double y1, double x2, double y2,
+void
+DrawContour (struct gse_ctx *context, double x1, double y1, double x2, double y2,
                    guint32 fill_color_rgba, guint32 outline_color_rgba, int flag )
    {
    /* Declare variables */

@@ -16,11 +16,15 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 manual=no
+valgrind=no
 
 while test $# -gt 0; do
     case $1 in
 	-m*)
 	    manual=yes
+	    ;;
+	-v*)
+	    valgrind=yes
 	    ;;
     esac
     shift;
@@ -74,10 +78,24 @@ if test $manual = yes; then
     opts="";
 fi    
 
-for p in coverage/*.param; do 
-    ./nsa $opts $p ;
+if test $valgrind = yes; then
+    Xephyr :1 &
+fi    
+
+for p in coverage/*.param; do
+    payload="./nsa $opts $p"
+    if test $valgrind = yes; then
+    G_SLICE=always-malloc DISPLAY=:1 \
+	   valgrind --leak-check=full --log-file=$p.log \
+	   $payload
+    else
+	$payload
+    fi
     if test $? -ne 0; then echo failed to run $p; exit 1; fi ;
-done    
+done
+if test $valgrind = yes; then
+    kill $! & 
+fi    
 
 
 #Run the coverage on a single object file

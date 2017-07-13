@@ -224,9 +224,24 @@ gse_context_destroy (struct gse_ctx *context)
    free(context->zlabel);
    free(context->title);
    free(context->background_image_file);
-   free(context->plot_parameters);
+
    free(context->font_name);
 
+   int i;
+   for (i = 0; i < context->plot_param.nplots; ++i)
+     {
+       struct plot_parameters *plot = &context->plot_parameters[i];
+       free(plot->nlinebreak);
+       free(plot->samples);
+
+       free(plot->samples3d.x);
+       free(plot->samples3d.y);
+       free(plot->samples3d.z);
+
+       free(plot->yhist);
+     }
+   free(context->plot_parameters);
+   
    pango_font_description_free(context->font_date_time);
    pango_font_description_free(context->font_legend);
    pango_font_description_free(context->font_text);
