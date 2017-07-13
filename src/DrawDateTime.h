@@ -21,5 +21,5 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void     DrawDateTime (struct gse_ctx *);
+void     DrawDateTime (const struct gse_ctx *);
 
