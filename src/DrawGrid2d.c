@@ -49,7 +49,7 @@ void DrawGrid2d (struct gse_ctx *context)
 
 
    /* Check axis_type parameter */
-   if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
+   if ( context->plot_param.axis_type == AXIS_loglog )
       return;
 
 
@@ -65,8 +65,8 @@ void DrawGrid2d (struct gse_ctx *context)
         strcmp(context->plot_param.grid, "on2") == 0 )
       {
       if ( strcmp(context->plot_param.x_tick_marks, "on") == 0 &&
-           (strcmp(context->plot_param.axis_type, "linear")   == 0 ||
-            strcmp(context->plot_param.axis_type, "semilogy") == 0) )
+           (context->plot_param.axis_type == AXIS_linear ||
+            context->plot_param.axis_type == AXIS_semilogy) )
          {
 	   DrawGrid(context, "linear",
                   x1_box, y2_box, x2_box, y2_box, x1_box, y1_box,
@@ -75,8 +75,8 @@ void DrawGrid2d (struct gse_ctx *context)
          }
 
       if ( strcmp(context->plot_param.y_tick_marks, "on") == 0 &&
-           (strcmp(context->plot_param.axis_type, "linear")   == 0 ||
-            strcmp(context->plot_param.axis_type, "semilogx") == 0) )
+           (context->plot_param.axis_type == AXIS_linear ||
+            context->plot_param.axis_type == AXIS_semilogx) )
          {
 	   DrawGrid(context, "linear",
                   x1_box, y2_box, x1_box, y1_box, x2_box, y2_box,
@@ -88,8 +88,8 @@ void DrawGrid2d (struct gse_ctx *context)
 
    /* Draw x-axis tick marks */
    if ( strcmp(context->plot_param.x_tick_marks, "on") == 0 &&
-        (strcmp(context->plot_param.axis_type, "linear")   == 0 ||
-         strcmp(context->plot_param.axis_type, "semilogy") == 0) )
+        (context->plot_param.axis_type == AXIS_linear ||
+         context->plot_param.axis_type == AXIS_semilogy) )
       {
 	DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                     x1_box, y2_box, x2_box, y2_box,
@@ -107,8 +107,8 @@ void DrawGrid2d (struct gse_ctx *context)
 
    /* Draw y-axis tick marks */
    if ( strcmp(context->plot_param.y_tick_marks, "on") == 0 &&
-        (strcmp(context->plot_param.axis_type, "linear")   == 0 ||
-         strcmp(context->plot_param.axis_type, "semilogx") == 0) )
+        (context->plot_param.axis_type == AXIS_linear ||
+         context->plot_param.axis_type == AXIS_semilogx) )
       {
 	DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                     x1_box, y2_box, x1_box, y1_box,

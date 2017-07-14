@@ -433,24 +433,31 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
          {
          size = strlen(&context->line[9]);
          if ( (string = get_string (context, &context->line[9], NULL, NULL, &size, 0)) != NULL )
-            strncpy(&context->plot_param.axis_type[0], string, 8);
+	   {
+	     if (strcmp (string, "semilogy") == 0)
+	       context->plot_param.axis_type = AXIS_semilogy;
+	     else if (strcmp (string, "semilogx") == 0)
+	       context->plot_param.axis_type = AXIS_semilogx;
+	     else if (strcmp (string, "loglog") == 0)
+	       context->plot_param.axis_type = AXIS_loglog;
+	     else if (strcmp (string, "linear") == 0)
+	       context->plot_param.axis_type = AXIS_linear;
+	     else if (strcmp (string, "polar") == 0)
+	       context->plot_param.axis_type = AXIS_polar;
+	     else if (strcmp (string, "3d") == 0)
+	       context->plot_param.axis_type = AXIS_3d;
+	     else
+	       {
+		 g_set_error (&context->err, context->domain, 0,
+			      _("Invalid or missing axis_type parameter at position %d"),
+			      ftell (fptr));
+		 longjmp (context->finish, 1);
+	       }
+	   }
          }
 
       else if ( strncmp(context->line, "#####", 5) == 0 )
          break;
-      }
-
-   if ( strcmp(context->plot_param.axis_type, "linear")   != 0 &&
-        strcmp(context->plot_param.axis_type, "semilogx") != 0 &&
-        strcmp(context->plot_param.axis_type, "semilogy") != 0 &&
-        strcmp(context->plot_param.axis_type, "loglog")   != 0 &&
-        strcmp(context->plot_param.axis_type, "polar")    != 0 &&
-        strcmp(context->plot_param.axis_type, "3d")       != 0 )
-      {
-      g_set_error (&context->err, context->domain, 0,
-		   _("Invalid or missing axis_type parameter at position %d"),
-		   ftell (fptr));
-      longjmp (context->finish, 1);
       }
 
 
@@ -566,7 +573,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                }
 
             else if ( strncmp (context->plot_parameters[idx].plot_types, "color", 10) == 0 &&
-                      strcmp(context->plot_param.axis_type, "linear") == 0 )
+                      context->plot_param.axis_type == AXIS_linear )
                {
                size = strlen(&context->line[10]);
                if ( (string = get_string (context, &context->line[10], NULL, NULL, &size, 0)) != NULL )
@@ -591,7 +598,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                }
 
             else if ( strncmp (context->plot_parameters[idx].plot_types, "contour", 10) == 0 &&
-                      strcmp(context->plot_param.axis_type, "linear") == 0 )
+                      context->plot_param.axis_type == AXIS_linear )
                {
                size = strlen(&context->line[10]);
                if ( (string = get_string (context, &context->line[10], NULL, NULL, &size, 0)) != NULL )
@@ -644,7 +651,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
             else if ( (strncmp (context->plot_parameters[idx].plot_types, "contour", 10) == 0 ||
                        strncmp (context->plot_parameters[idx].plot_types, "color", 10)   == 0 ||
                        strncmp (context->plot_parameters[idx].plot_types, "mesh", 10)    == 0) &&
-                      strcmp(context->plot_param.axis_type, "3d") == 0 )
+                      context->plot_param.axis_type == AXIS_3d )
                {
                size = strlen(&context->line[10]);
                if ( (strncmp (context->plot_parameters[idx].plot_types, "color", 10) == 0 ||
@@ -977,8 +984,8 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
             if ( sscanf(&context->line[5], "%lf", &context->plot_parameters[istemflag-1].stemvalues) == 1 )
                {
 		 strncpy (context->plot_parameters[index_stemflags].stemflags, "num", 4);
-               if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
-                    strcmp(context->plot_param.axis_type, "loglog")   == 0 )
+               if ( context->plot_param.axis_type == AXIS_semilogy ||
+                    context->plot_param.axis_type == AXIS_loglog )
                   {
                   if ( context->plot_parameters[istemflag-1].stemvalues != 0.0 )
                      context->plot_parameters[istemflag-1].stemvalues = log10(fabs(context->plot_parameters[istemflag-1].stemvalues));
@@ -1157,7 +1164,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 
 
    /* Modify data for logarithmic axes */
-   if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
+   if ( context->plot_param.axis_type == AXIS_semilogx )
       {
       for ( i=1; i<=2; i++ )
          if ( context->axis_limits[i-1])
@@ -1171,7 +1178,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
             }
       }
 
-   else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
+   else if ( context->plot_param.axis_type == AXIS_semilogy )
       {
       for ( i=3; i<=4; i++ )
          if ( context->axis_limits[i-1])
@@ -1185,7 +1192,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
             }
       }
 
-   else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
+   else if ( context->plot_param.axis_type == AXIS_loglog )
       {
       for ( i=1; i<=4; i++ )
          if ( context->axis_limits[i-1])

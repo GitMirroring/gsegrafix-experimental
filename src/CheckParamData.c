@@ -105,12 +105,12 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
 
 
    /* Check axis_type parameter */
-   if ( strcmp(context->plot_param.axis_type, "linear")   != 0 &&
-        strcmp(context->plot_param.axis_type, "semilogx") != 0 &&
-        strcmp(context->plot_param.axis_type, "semilogy") != 0 &&
-        strcmp(context->plot_param.axis_type, "loglog")   != 0 &&
-        strcmp(context->plot_param.axis_type, "polar")    != 0 &&
-        strcmp(context->plot_param.axis_type, "3d")       != 0 )
+   if ( context->plot_param.axis_type != AXIS_linear &&
+        context->plot_param.axis_type != AXIS_semilogx &&
+        context->plot_param.axis_type != AXIS_semilogy &&
+        context->plot_param.axis_type != AXIS_loglog &&
+        context->plot_param.axis_type != AXIS_polar &&
+        context->plot_param.axis_type != AXIS_3d )
       {
       g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
       longjmp (context->finish, 1);
@@ -140,7 +140,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
       {
 		   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
-      if ( strcmp(context->plot_param.axis_type, "linear") == 0 &&
+      if ( context->plot_param.axis_type == AXIS_linear &&
            strncmp (the_plot->plot_types, "points", 10)    != 0 &&
            strncmp (the_plot->plot_types, "histogram", 10) != 0 &&
            strncmp (the_plot->plot_types, "contour", 10)   != 0 &&
@@ -150,35 +150,35 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
          longjmp (context->finish, 1);
          }
 
-      else if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 &&
+      else if ( context->plot_param.axis_type == AXIS_semilogx &&
                 strncmp (the_plot->plot_types, "points", 10) != 0 )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[4]);
          longjmp (context->finish, 1);
          }
 
-      else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 &&
+      else if ( context->plot_param.axis_type == AXIS_semilogy &&
                 strncmp (the_plot->plot_types, "points", 10) != 0 )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[5]);
          longjmp (context->finish, 1);
          }
 
-      else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 &&
+      else if ( context->plot_param.axis_type == AXIS_loglog &&
                 strncmp (the_plot->plot_types, "points", 10) != 0 )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[6]);
          longjmp (context->finish, 1);
          }
 
-      else if ( strcmp(context->plot_param.axis_type, "polar") == 0 &&
+      else if ( context->plot_param.axis_type == AXIS_polar &&
                 strncmp (the_plot->plot_types, "points", 10) != 0 )
          {
          g_set_error_literal (&context->err, context->domain, 0, error_str[7]);
          longjmp (context->finish, 1);
          }
 
-      else if ( strcmp(context->plot_param.axis_type, "3d") == 0 &&
+      else if ( context->plot_param.axis_type == AXIS_3d &&
                 strncmp (the_plot->plot_types, "points", 10)  != 0 &&
                 strncmp (the_plot->plot_types, "mesh", 10)    != 0 &&
                 strncmp (the_plot->plot_types, "contour", 10) != 0 &&
@@ -216,7 +216,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
          }
 
       else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 &&
-                strcmp(context->plot_param.axis_type, "linear") == 0 )
+                context->plot_param.axis_type == AXIS_linear )
          {
          if ( the_plot->styleflags != STYLE_CHAR &&
               the_plot->styleflags != STYLE_HEX &&
@@ -228,7 +228,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
          }
 
       else if ( strncmp (the_plot->plot_types, "color", 10) == 0 &&
-                strcmp(context->plot_param.axis_type, "linear") == 0 )
+                context->plot_param.axis_type == AXIS_linear )
          {
          if ( the_plot->styleflags != STYLE_BILINEAR &&
               the_plot->styleflags != STYLE_NEAREST )
@@ -252,7 +252,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
          }
 
       else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 &&
-                strcmp(context->plot_param.axis_type, "3d") == 0 )
+                context->plot_param.axis_type == AXIS_3d )
          {
          if ( the_plot->styleflags != STYLE_CHAR_CHAR &&
               the_plot->styleflags != STYLE_CHAR_HEX &&
@@ -265,7 +265,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
          }
 
       else if ( strncmp (the_plot->plot_types, "color", 10) == 0 &&
-                strcmp(context->plot_param.axis_type, "3d") == 0 )
+                context->plot_param.axis_type == AXIS_3d )
          {
          if ( the_plot->styleflags != STYLE_AUTO )
             {
@@ -325,7 +325,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
             }
          }
 
-      else if ( strcmp(context->plot_param.axis_type, "3d") == 0 &&
+      else if ( context->plot_param.axis_type == AXIS_3d &&
                 strncmp (the_plot->plot_types, "contour", 10) == 0 )
          {
          if ( the_plot->styleflags == STYLE_CHAR_CHAR ||
@@ -446,7 +446,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
 
 
    /* Check view-direction angles for 3d plots */
-   if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
+   if ( context->plot_param.axis_type == AXIS_3d )
       if ( context->plot_param_3d.theta <  0.0 ||
            context->plot_param_3d.theta > 90.0 )
          {
@@ -557,11 +557,11 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
             }
          else if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
             {
-            if ( strcmp(context->plot_param.axis_type, "linear")    == 0 ||
-                 strcmp(context->plot_param.axis_type, "semilogx")  == 0 ||
-                 strcmp(context->plot_param.axis_type, "semilogy")  == 0 ||
-                 strcmp(context->plot_param.axis_type, "loglog")    == 0 ||
-                 strcmp(context->plot_param.axis_type, "polar")     == 0 )
+            if ( context->plot_param.axis_type == AXIS_linear ||
+                 context->plot_param.axis_type == AXIS_semilogx ||
+                 context->plot_param.axis_type == AXIS_semilogy ||
+                 context->plot_param.axis_type == AXIS_loglog ||
+                 context->plot_param.axis_type == AXIS_polar )
                {
                if ( icount != 2 )
                   {
@@ -569,7 +569,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
                   longjmp (context->finish, 1);
                   }
                }
-            else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
+            else if ( context->plot_param.axis_type == AXIS_3d )
                {
                if ( icount != 3 )
                   {

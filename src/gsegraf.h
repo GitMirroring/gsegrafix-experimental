@@ -79,10 +79,20 @@ typedef struct
    } plot_box_data_type;
 
 
+enum axis_type
+  {
+    AXIS_semilogx,
+    AXIS_semilogy,
+    AXIS_loglog,
+    AXIS_polar,
+    AXIS_linear,
+    AXIS_3d
+  };
+
 typedef struct
    {
    int  nplots;
-   char axis_type[10];
+   enum axis_type axis_type;
    char grid[4];
    char minor_ticks[4];
    char axis_scale[6];
@@ -112,7 +122,6 @@ typedef struct
    {
    int quadrant;
      double phi, theta, phi_ref, theta_ref;
-     //     axis_length,
      double plot_width, plot_height,
        origin[3], axis1[3], axis2[3], axis3[3], Ryz[9];
 } plot_param_3d_type;

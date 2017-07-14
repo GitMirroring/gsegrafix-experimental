@@ -71,7 +71,7 @@ void PlotEllipses (struct gse_ctx *context)
 
 
    /* Get plot box minimum and maximum values */
-   if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
+   if ( context->plot_param.axis_type == AXIS_linear )
       {
       x1_box = context->plot_box_data.xmin;
       x2_box = context->plot_box_data.xmax;
@@ -81,7 +81,7 @@ void PlotEllipses (struct gse_ctx *context)
 
 
    /* Get minimum and maximum axis values */
-   if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
+   if ( context->plot_param.axis_type == AXIS_linear )
       {
       nx = context->xtick_labels.nvalues;
       xmin = context->xtick_labels.values[0];
@@ -97,7 +97,7 @@ void PlotEllipses (struct gse_ctx *context)
 
 
    /* Calculate axis scale factors */
-   if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
+   if ( context->plot_param.axis_type == AXIS_linear )
       {
       xscale = (x2_box - x1_box)/(xmax - xmin);
       yscale = (y2_box - y1_box)/(ymax - ymin);

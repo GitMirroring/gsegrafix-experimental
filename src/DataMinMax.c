@@ -153,19 +153,19 @@ void DataMinMax (struct gse_ctx *context)
             }
 
          /* Modify line coordinates for logarithmic and polar axes */
-         if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
+         if ( context->plot_param.axis_type == AXIS_semilogx )
             for ( i=1; i<=3; i=i+2 )
                line_coords[i-1] = log10(fabs(line_coords[i-1]));
 
-         else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
+         else if ( context->plot_param.axis_type == AXIS_semilogy )
             for ( i=2; i<=4; i=i+2 )
                line_coords[i-1] = log10(fabs(line_coords[i-1]));
 
-         else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
+         else if ( context->plot_param.axis_type == AXIS_loglog )
             for ( i=1; i<=4; i++ )
                line_coords[i-1] = log10(fabs(line_coords[i-1]));
 
-         else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
+         else if ( context->plot_param.axis_type == AXIS_polar )
             for ( i=1; i<=3; i=i+2 )
                line_coords[i-1] = line_coords[i-1]*deg2rad;
 
@@ -205,19 +205,19 @@ void DataMinMax (struct gse_ctx *context)
             }
 
          /* Modify symbol coordinates for logarithmic and polar axes */
-         if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
+         if ( context->plot_param.axis_type == AXIS_semilogx )
             symbol_coords[0] = log10(fabs(symbol_coords[0]));
 
-         else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
+         else if ( context->plot_param.axis_type == AXIS_semilogy )
             symbol_coords[1] = log10(fabs(symbol_coords[1]));
 
-         else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
+         else if ( context->plot_param.axis_type == AXIS_loglog )
             {
             symbol_coords[0] = log10(fabs(symbol_coords[0]));
             symbol_coords[1] = log10(fabs(symbol_coords[1]));
             }
 
-         else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
+         else if ( context->plot_param.axis_type == AXIS_polar )
             symbol_coords[0] = symbol_coords[0]*deg2rad;
 
          /* Modify axis minimum and maximum values */

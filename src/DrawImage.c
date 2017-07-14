@@ -97,10 +97,10 @@ void DrawImage (struct gse_ctx *context)
                if ( strncmp(context->line, "image_coords_abs", 16) == 0 ||
                     strncmp(context->line, "image_coords_rel", 16) == 0 )
                   {
-                  if ( (strcmp(context->plot_param.axis_type, "3d") != 0 &&
+                  if ( (context->plot_param.axis_type != AXIS_3d &&
                         strncmp(context->line, "image_coords_abs", 16) == 0 &&
                         sscanf(&context->line[16], "%lf %lf", &ximage, &yimage) == 2) ||
-                       (strcmp(context->plot_param.axis_type, "3d") == 0 &&
+                       (context->plot_param.axis_type == AXIS_3d &&
                         strncmp(context->line, "image_coords_abs", 16) == 0 &&
                         sscanf(&context->line[16], "%lf %lf %lf", &ximage, &yimage, &zimage) == 3) ||
                        (strncmp(context->line, "image_coords_rel", 16) == 0 &&
@@ -154,7 +154,7 @@ void DrawImage (struct gse_ctx *context)
             {
             if ( strcmp(image_coords_flag, "abs") == 0 )
                {
-               if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
+               if ( context->plot_param.axis_type == AXIS_3d )
                   {
                   plot_coords[0] = ximage;
                   plot_coords[1] = yimage;

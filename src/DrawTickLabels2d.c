@@ -48,7 +48,7 @@ void DrawTickLabels2d (struct gse_ctx *context)
 
 
    /* Check axis_type parameter */
-   if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
+   if ( context->plot_param.axis_type == AXIS_loglog )
       return;
 
 
@@ -62,8 +62,8 @@ void DrawTickLabels2d (struct gse_ctx *context)
    /* Draw x-axis tick-mark labels */
    if ( strcmp(context->plot_param.x_tick_marks, "on")  == 0 &&
         strcmp(context->plot_param.x_tick_labels, "on") == 0 &&
-        (strcmp(context->plot_param.axis_type, "linear")   == 0 ||
-         strcmp(context->plot_param.axis_type, "semilogy") == 0) )
+        (context->plot_param.axis_type == AXIS_linear ||
+         context->plot_param.axis_type == AXIS_semilogy) )
       {
 	DrawTickLabels(context, "linear",
                      x1_box, y2_box, x2_box, y2_box,
@@ -76,8 +76,8 @@ void DrawTickLabels2d (struct gse_ctx *context)
    /* Draw y-axis tick-mark labels */
    if ( strcmp(context->plot_param.y_tick_marks, "on")  == 0 &&
         strcmp(context->plot_param.y_tick_labels, "on") == 0 &&
-        (strcmp(context->plot_param.axis_type, "linear")   == 0 ||
-         strcmp(context->plot_param.axis_type, "semilogx") == 0) )
+        (context->plot_param.axis_type == AXIS_linear ||
+         context->plot_param.axis_type == AXIS_semilogx) )
       {
 	context->width_ytick_labels = DrawTickLabels (context, "linear",
                                           x1_box, y2_box, x1_box, y1_box,
