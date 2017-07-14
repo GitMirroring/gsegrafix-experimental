@@ -22,6 +22,10 @@ text_string             "3-dB beam width = 78 deg"
 text_coords_rel         1.0 0.1
 text_anchor             "northwest"
 
+symbol_coords           0 -20
+symbol_style            Sq9
+
+
 font_size_date_time     12
 font_size_legend        12
 font_size_text          12

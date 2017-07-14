@@ -13,6 +13,10 @@ xlabel                  "x axis"
 ylabel                  "y axis"
 title                   "y = 1.001 + sin(x)"
 
+symbol_coords           1 1
+symbol_style            Sp20
+
+
 font_size_date_time     12
 font_size_legend        12
 font_size_text          12

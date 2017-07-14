@@ -23,6 +23,10 @@ minor_ticks             "on"
 
 grid                    ls
 
+
+symbol_coords           -5 5 0.8
+symbol_style            Ss20
+
 xlabel                  "x axis"
 ylabel                  "y axis"
 zlabel                  "z axis"
