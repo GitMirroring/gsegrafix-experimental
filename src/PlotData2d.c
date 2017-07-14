@@ -303,7 +303,7 @@ static void DrawLineSegments (struct gse_ctx *context, int iplot, int index, int
 			      double xscale, double yscale, int linechar )
 {
   /* Declare variables */
-  int idraw, iseg, nseg, npts_seg, iseg1;
+  int iseg, npts_seg;
   char linetype[7];
 
   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
@@ -320,45 +320,30 @@ static void DrawLineSegments (struct gse_ctx *context, int iplot, int index, int
 
 
   /* Draw all line segments except last */
-  idraw = 0;
-  nseg = the_plot->nlinebreaks;
-  index = 0;
-  iseg1 = index;
-  for (iseg=1; iseg<=nseg; iseg++ )
+  int offset = 0;
+  struct sample_iterator *it = it_create (the_plot->samples, the_plot->ndata);
+  it_begin (it);
+  for (iseg=1; iseg <= the_plot->nlinebreaks; iseg++ )
     {
-      if ( index < the_plot->nlinebreak[iseg-1] &&
-	   the_plot->nlinebreak[iseg-1] < index + npts )
+      if ( 0 < the_plot->nlinebreak[iseg-1] &&
+	   the_plot->nlinebreak[iseg-1] < npts )
 	{
-	  idraw++;
-	  npts_seg = the_plot->nlinebreak[iseg-1] - iseg1;
+	  int npts_seg = the_plot->nlinebreak[iseg-1] - offset;
 	  DrawLines2d(context, npts_seg,
-		      &the_plot->samples[iseg1 - index],
+		      it_get (it),
 		      xmin, xmax, ymin, ymax,
 		      xscale, yscale, the_plot->fill_colors_rgba, the_plot->stylesizes,
 		      linetype);
-	  iseg1 = the_plot->nlinebreak[iseg-1];
+	  it_advance_to (it, the_plot->nlinebreak[iseg-1]);
+	  offset = the_plot->nlinebreak[iseg-1];
 	}
     }
-
-
   /* Draw last line segment */
-  if ( idraw > 0 )
-    {
-      npts_seg = index + npts - iseg1;
-      DrawLines2d(context, npts_seg,
-		  &the_plot->samples[iseg1 - index],
-		  xmin, xmax, ymin, ymax,
-                  xscale, yscale, the_plot->fill_colors_rgba, the_plot->stylesizes,
-                  linetype);
-    }
+  DrawLines2d (context, npts - offset,
+	       it_get (it),
+	       xmin, xmax, ymin, ymax,
+	       xscale, yscale, the_plot->fill_colors_rgba, the_plot->stylesizes,
+	       linetype);
 
-  /* Draw continuous line */
-  else
-    DrawLines2d(context, npts,
-		the_plot->samples,
-		xmin, xmax, ymin, ymax,
-		xscale, yscale, the_plot->fill_colors_rgba, the_plot->stylesizes,
-		linetype);
-
-  return;
+  it_destroy (it);
 }
