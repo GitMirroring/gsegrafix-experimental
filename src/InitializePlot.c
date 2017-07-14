@@ -61,8 +61,6 @@ destroy_parser (struct data_parser *p)
   free (p->formats);
   free (p->formats_mod);
   free (p->nformats);
-  free (p->filenames);
-  free (p->nfilenames);
   free (p->save_filename);
   free (p);
 }

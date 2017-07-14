@@ -35,6 +35,10 @@
 #include <string.h>
 #include <stdlib.h>
 
+#include "errno.h"
+
+#define _(X) X
+
 void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
    {
    /* Declare variables */
@@ -79,16 +83,15 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
 	struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
 	/* Open data file */
-      if ( (fptr = fopen( &parser->filenames[index_filenames], "r")) == NULL )
-         {
-         size = strlen("Cannot open data file:\n") + strlen(&parser->filenames[index_filenames]);
-         string = xmalloc(size + 1);
-         sprintf(string, "%s%s", "Cannot open data file:\n", &parser->filenames[index_filenames]);
-         g_set_error_literal (&context->err, context->domain, 0, string);
-         free(string);
-         longjmp (context->finish, 1);
-         }
+	if ( (fptr = fopen(the_plot->filename, "r")) == NULL )
+	  {
+	    char *reason = strerror (errno);
+	    g_set_error (&context->err, context->domain, 0,
+			 _("Cannot open data file \"%s\": %s"),
+			 the_plot->filename, reason);
 
+	    longjmp (context->finish, 1);
+	  }
 
       /* Get size of data file */
       if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
@@ -160,7 +163,6 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
 
       /* Increment indices */
       fclose(fptr);
-      index_filenames = index_filenames + parser->nfilenames[iplot-1];
       }
 
 
@@ -185,7 +187,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
 	the_plot->samples = xmalloc (sizeof (*the_plot->samples) * the_plot->ndata);
 	
       /* Open data file */
-      fptr = fopen( &parser->filenames[index_filenames], "r");
+      fptr = fopen (the_plot->filename, "r");
 
       /* Read data file */
       if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
@@ -275,7 +277,6 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
 
       /* Increment indices */
       fclose(fptr);
-      index_filenames = index_filenames + parser->nfilenames[iplot-1];
       }
 
    return;

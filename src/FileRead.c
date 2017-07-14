@@ -36,9 +36,12 @@
 #include "Misc.h"
 #include <math.h>
 #include "gsegraf.h"
+#include "errno.h"
 
 #include <string.h> // for strlen
 #include <stdlib.h>
+
+#define _(X) X
 
 static int      compare_datum_by_x ( const void *p1, const void *p2 );
 
@@ -73,14 +76,13 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 	FILE *fptr;
    
 	/* Open data file */
-      if ( (fptr = fopen( &parser->filenames[index_filenames], "r")) == NULL )
+      if ( (fptr = fopen(the_plot->filename, "r")) == NULL )
          {
-         size = strlen("Cannot open data file:\n") + strlen(&parser->filenames[index_filenames]);
-         string = xmalloc(size + 1);
-         sprintf(string, "%s%s", "Cannot open data file:\n", &parser->filenames[index_filenames]);
-         g_set_error_literal (&context->err, context->domain, 0, string);
-         free(string);
-         longjmp (context->finish, 1);
+	   char *reason = strerror (errno);
+	   g_set_error (&context->err, context->domain, 0,
+			_("Cannot open data file \"%s\": %s"),
+			the_plot->filename, reason);
+	   longjmp (context->finish, 1);
          }
 
       /* Get size of data file */
@@ -148,7 +150,6 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 
       /* Increment indices */
       fclose(fptr);
-      index_filenames = index_filenames + parser->nfilenames[iplot-1];
       }
 
 
@@ -165,7 +166,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 
 	int ichar = 0;
 	/* Open data file */
-	FILE *fptr = fopen( &parser->filenames[index_filenames], "r");
+	FILE *fptr = fopen(the_plot->filename, "r");
 
 	the_plot->nlinebreak =
 	  xmalloc (the_plot->nlinebreaks * sizeof (int));
@@ -304,7 +305,6 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 
       /* Increment indices */
       fclose(fptr);
-      index_filenames = index_filenames + parser->nfilenames[iplot-1];
       }
 
    return;

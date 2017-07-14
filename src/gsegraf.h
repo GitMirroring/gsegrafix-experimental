@@ -173,6 +173,8 @@ struct plot_parameters
   int nbins;
   struct datum *samples;
   struct data3d samples3d;
+
+  char *filename;
 };
 
 struct gse_ctx

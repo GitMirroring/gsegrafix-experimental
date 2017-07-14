@@ -36,10 +36,6 @@ struct data_parser
 
   int *nformats;
 
-  char *filenames;
-
-  int *nfilenames;
-
   char *save_filename;
   bool close_after_save;
 };

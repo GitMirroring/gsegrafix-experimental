@@ -212,9 +212,6 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
       }
    nplots = iplot;
    context->plot_param.nplots = nplots;
-   if ( nplots > 0 )
-      parser->nfilenames = xmalloc(nplots*sizeof(int));
-
 
    /* Get number of file_format entries */
    nformat = 0;
@@ -232,37 +229,6 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
       nformat = iformat;
       if ( nformat > 0 )
          parser->nformats = xmalloc(nformat*sizeof(int));
-      }
-
-
-   /* Get filename sizes */
-   nfilenames_total = 0;
-   iplot = 0;
-   rewind(fptr);
-   if ( nplots > 0 )
-      {
-      while ( fgets(context->line, context->maxline, fptr) != NULL )
-         {
-         if ( strncmp(context->line, "file_name", 9) == 0 )
-            {
-            iplot++;
-            size = strlen(&context->line[9]);
-            if ( (string = get_string (context, &context->line[9], NULL, NULL, &size, 0)) != NULL )
-               parser->nfilenames[iplot-1] = size + 1;
-            else
-	    {
-	      g_set_error (&context->err, context->domain, 0,
-			   _("Expecting a filename at position %d"),
-			   ftell (fptr));
-	      longjmp (context->finish, 1);
-	    }
-
-            nfilenames_total = nfilenames_total + parser->nfilenames[iplot-1];
-            }
-
-         else if ( strncmp(context->line, "#####", 5) == 0 )
-            break;
-         }
       }
 
 
@@ -342,13 +308,11 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 
 
    /* Allocate memory for plot parameters */
-   parser->filenames           = xmalloc(nfilenames_total*sizeof(char));
    parser->formats             = xmalloc(nformats_total*sizeof(char));
    parser->formats_mod         = xmalloc(nformats_total*sizeof(char));
 
    context->plot_parameters  = xzalloc (nplots * sizeof (*context->plot_parameters));
 
-   memset(parser->filenames,   0, nfilenames_total*sizeof(char));
    memset(parser->formats,     0, nformats_total*sizeof(char));
    memset(parser->formats_mod, 0, nformats_total*sizeof(char));
 
@@ -386,11 +350,11 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
          if ( strncmp(context->line, "file_name", 9) == 0 )
             {
             iplot++;
+	    struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
             size = strlen(&context->line[9]);
             if ( (string = get_string (context, &context->line[9], NULL, NULL, &size, 0)) != NULL )
                {
-               strcpy(&parser->filenames[index_filenames], string);
-               index_filenames = index_filenames + parser->nfilenames[iplot-1];
+		 the_plot->filename = strdup (string);
                }
             }
 
