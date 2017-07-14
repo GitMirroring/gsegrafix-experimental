@@ -3,12 +3,7 @@
 
 #include <stdbool.h>
 
-struct sample_iterator
-{
-  const struct datum *data;
-  int ndata;
-  int i;
-};
+struct sample_iterator;
 
 struct datum;
 struct plot_parameters;

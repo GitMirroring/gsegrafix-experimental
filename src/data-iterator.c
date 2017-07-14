@@ -5,6 +5,75 @@
 
 #include "Misc.h"
 #include <stdlib.h>
+#include <stdio.h>
+#include <stdbool.h>
+
+#if 0
+
+struct sample_iterator
+{
+  FILE *fp;
+  struct datum current_sample;
+  bool eof;
+};
+
+struct sample_iterator *
+it_create (const struct plot_parameters *plot)
+{
+  struct sample_iterator *it = xzalloc (sizeof *it);
+  it->fp = fopen (plot->filename, "r");
+  it->eof = !it->fp;
+  return it;
+}
+
+void
+it_destroy (struct sample_iterator *it)
+{
+  fclose (it->fp);
+  free (it);
+}
+
+void
+it_begin (struct sample_iterator *it)
+{
+  fseek (it->fp, 0, SEEK_SET);
+  it_next (it);
+}
+
+void
+it_advance_to (struct sample_iterator *it, int i)
+{
+  g_assert_not_reached ();
+}
+
+bool
+it_last (const struct sample_iterator *it)
+{
+  return !it->fp || it->eof || feof (it->fp);
+}
+
+void
+it_next (struct sample_iterator *it)
+{
+  it->eof =
+    (2 != fscanf (it->fp, "%lf %lf", &it->current_sample.x, &it->current_sample.y));
+}
+
+
+const struct datum  *
+it_get (const struct sample_iterator *it)
+{
+  return &it->current_sample;
+}
+
+#else
+
+struct sample_iterator
+{
+  const struct datum *data;
+  int ndata;
+  int i;
+};
 
 struct sample_iterator *
 it_create (const struct plot_parameters *plot)
@@ -54,3 +123,5 @@ it_get (const struct sample_iterator *it)
 {
   return it->data + it->i;
 }
+
+#endif
