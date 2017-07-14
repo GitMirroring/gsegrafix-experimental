@@ -41,7 +41,9 @@
 #include <stdlib.h>
 
 #include "gse-cairo.h"
+#include "ReadParamFile.h"
 
+#define _(X) X
 
 static void background_text (struct gse_ctx *context, char *text_str, double height_lines, double x1, double y1 );
 
@@ -152,21 +154,14 @@ DrawText (struct gse_ctx *context)
 
                else if ( strncmp(context->line, "text_anchor", 11) == 0 )
                   {
-                  memset(anchor, 0, sizeof(anchor));
-                  size = strlen(&context->line[11]);
+                  size = strlen(&context->line[12]);
                   if ( (string = get_string(context, &context->line[11], NULL, NULL, &size, 0)) != NULL )
-                     strncpy(&anchor[0], string, 9);
-                  else
+		    text_anchor = anchor_from_string (string);
+		  else
                      {
-                     size = strlen("Text anchor not found for text:\n") +
-                            strlen(text_str);
-                     char *string = xmalloc(size + 1);
-                     sprintf(string, "%s%s",
-                             "Text anchor not found for text:\n", text_str);
-                     g_set_error_literal (&context->err, context->domain, 0, string);
-                     free(string);
-                     free(text_str);
-                     longjmp (context->finish, 1);
+		       g_set_error (&context->err, context->domain, 0, _("Invalid text anchor: %s"), string);
+		       free(text_str);
+		       longjmp (context->finish, 1);
                      }
                   }
 
@@ -183,38 +178,6 @@ DrawText (struct gse_ctx *context)
                   longjmp (context->finish, 1);
                   }
                }
-
-         /* Define text anchor */
-         if ( strcmp(anchor, "center") == 0 )
-            text_anchor = GSE_ANCHOR_CENTER;
-         else if ( strcmp(anchor, "north") == 0 )
-            text_anchor = GSE_ANCHOR_NORTH;
-         else if ( strcmp(anchor, "northeast") == 0 )
-            text_anchor = GSE_ANCHOR_NORTH_EAST;
-         else if ( strcmp(anchor, "east") == 0 )
-            text_anchor = GSE_ANCHOR_EAST;
-         else if ( strcmp(anchor, "southeast") == 0 )
-            text_anchor = GSE_ANCHOR_SOUTH_EAST;
-         else if ( strcmp(anchor, "south") == 0 )
-            text_anchor = GSE_ANCHOR_SOUTH;
-         else if (strcmp(anchor, "southwest") == 0 )
-            text_anchor = GSE_ANCHOR_SOUTH_WEST;
-         else if ( strcmp(anchor, "west") == 0 )
-            text_anchor = GSE_ANCHOR_WEST;
-         else if ( strcmp(anchor, "northwest") == 0 )
-            text_anchor = GSE_ANCHOR_NORTH_WEST;
-         else
-            {
-            size = strlen("Invalid text anchor for text:\n") +
-                   strlen(text_str);
-            char *string = xmalloc(size + 1);
-            sprintf(string, "%s%s",
-                    "Invalid text anchor for text:\n", text_str);
-            g_set_error_literal (&context->err, context->domain, 0, string);
-            free(string);
-            free(text_str);
-            longjmp (context->finish, 1);
-            }
 
          /* Draw text */
          if ( text_str != NULL )
