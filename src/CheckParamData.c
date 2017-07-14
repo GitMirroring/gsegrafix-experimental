@@ -455,20 +455,6 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
          }
 
 
-   /* Check date_time parameter */
-   if ( strcmp(context->plot_param.date_time_anchor, "off")       != 0 &&
-        strcmp(context->plot_param.date_time_anchor, "north")     != 0 &&
-        strcmp(context->plot_param.date_time_anchor, "northeast") != 0 &&
-        strcmp(context->plot_param.date_time_anchor, "southeast") != 0 &&
-        strcmp(context->plot_param.date_time_anchor, "south")     != 0 &&
-        strcmp(context->plot_param.date_time_anchor, "southwest") != 0 &&
-        strcmp(context->plot_param.date_time_anchor, "northwest") != 0 )
-      {
-      g_set_error_literal (&context->err, context->domain, 0, error_str[15]);
-      longjmp (context->finish, 1);
-      }
-
-
    /* Check plot_box parameter */
    if ( strcmp(context->plot_param.plot_box, "on")  != 0 &&
         strcmp(context->plot_param.plot_box, "off") != 0 )

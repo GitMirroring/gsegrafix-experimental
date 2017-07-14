@@ -30,20 +30,57 @@
 #include "DrawDateTime.h"
 #include "gsegraf.h"
 
-#include <string.h> // for strcmp
-
 #include "gse-cairo.h"
+
+void
+shift_for_anchor (GseAnchorType anchor, double width, double height,
+		  double *xshift, double *yshift)
+{
+  switch (anchor)
+    {
+    case GSE_ANCHOR_NORTH:
+    case GSE_ANCHOR_SOUTH:
+    case GSE_ANCHOR_CENTER:
+      *xshift = 0;
+      break;
+    case GSE_ANCHOR_WEST:
+    case GSE_ANCHOR_NORTH_WEST:
+    case GSE_ANCHOR_SOUTH_WEST:
+      *xshift = -width / 2.0;
+      break;
+    case GSE_ANCHOR_EAST:
+    case GSE_ANCHOR_NORTH_EAST:
+    case GSE_ANCHOR_SOUTH_EAST:
+      *xshift = width / 2.0;
+      break;
+    }
+
+  switch (anchor)
+    {
+    case GSE_ANCHOR_EAST:
+    case GSE_ANCHOR_WEST:
+    case GSE_ANCHOR_CENTER:
+      *yshift = 0;
+      break;
+    case GSE_ANCHOR_NORTH:
+    case GSE_ANCHOR_NORTH_EAST:
+    case GSE_ANCHOR_NORTH_WEST:
+      *yshift = -height / 2.0;
+      break;
+    case GSE_ANCHOR_SOUTH:
+    case GSE_ANCHOR_SOUTH_EAST:
+    case GSE_ANCHOR_SOUTH_WEST:
+      *yshift = height / 2.0;
+      break;
+    }
+}
+
 
 void
 DrawDateTime (const struct gse_ctx *context)
 {
-  /* Declare variables */
-  int anchor;
-  double xposition, yposition;
-
-  if ( strcmp(context->plot_param.date_time_anchor, "off") == 0 )
+  if (context->plot_param.page_note_anchor == GSE_ANCHOR_NONE)
     return;
-
 
   /* Specify window minimum and maximum values */
   double x1 = 0;
@@ -51,52 +88,21 @@ DrawDateTime (const struct gse_ctx *context)
   double y1 = 0;
   double y2 = context->window_height;
 
+  double xposition = (x2 - x1)/2.0;
+  double yposition = (y2 - y1)/2.0;
 
-  /* Define anchor and text position */
-  if ( strcmp(context->plot_param.date_time_anchor, "north") == 0 )
-    {
-      anchor = GSE_ANCHOR_NORTH;
-      xposition = (x1 + x2)/2.0;
-      yposition = y1 + 2.0;
-    }
-  else if ( strcmp(context->plot_param.date_time_anchor, "northeast") == 0 )
-    {
-      anchor = GSE_ANCHOR_NORTH_EAST;
-      xposition = x2 - 2.0;
-      yposition = y1 + 2.0;
-    }
-  else if ( strcmp(context->plot_param.date_time_anchor, "southeast") == 0 )
-    {
-      anchor = GSE_ANCHOR_SOUTH_EAST;
-      xposition = x2 - 2.0;
-      yposition = y2 - 2.0;
-    }
-  else if ( strcmp(context->plot_param.date_time_anchor, "south") == 0 )
-    {
-      anchor = GSE_ANCHOR_SOUTH;
-      xposition = (x1 + x2)/2.0;
-      yposition = y2 - 2.0;
-    }
-  else if ( strcmp(context->plot_param.date_time_anchor, "southwest") == 0 )
-    {
-      anchor = GSE_ANCHOR_SOUTH_WEST;
-      xposition = x1 + 2.0;
-      yposition = y2 - 2.0;
-    }
-  else if ( strcmp(context->plot_param.date_time_anchor, "northwest") == 0 )
-    {
-      anchor = GSE_ANCHOR_NORTH_WEST;
-      xposition = x1 + 2.0;
-      yposition = y1 + 2.0;
-    }
-  else
-    {
-      g_assert_not_reached ();
-    }
+  double xshift = 0;
+  double yshift = 0;
+  
+  shift_for_anchor (context->plot_param.page_note_anchor,
+		    x2 - x1, y2 - y1, &xshift, &yshift);
 
+  xposition += xshift;
+  yposition += yshift;
+  
   gse_cairo_render_text (context->cr, context->date_time,
 			 xposition, yposition,
-			 anchor,
+			 context->plot_param.page_note_anchor,
 			 context->canvas_fg_color,
 			 context->font_date_time);
 }

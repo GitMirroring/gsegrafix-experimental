@@ -60,7 +60,9 @@ extern const char color_string[]   ;
 /* Anchor types */
 typedef enum
 {
-  GSE_ANCHOR_CENTER,
+  GSE_ANCHOR_INVALID = -2,
+  GSE_ANCHOR_NONE = -1,
+  GSE_ANCHOR_CENTER = 0,
   GSE_ANCHOR_NORTH,
   GSE_ANCHOR_NORTH_WEST,
   GSE_ANCHOR_NORTH_EAST,
@@ -85,7 +87,7 @@ typedef struct
    char minor_ticks[4];
    char axis_scale[6];
    double axis_limits[6];
-   char date_time_anchor[10];
+     GseAnchorType page_note_anchor;
    char plot_box[4];
    char x_tick_marks[4], y_tick_marks[4], z_tick_marks[4];
    char x_tick_labels[4], y_tick_labels[4], z_tick_labels[4];

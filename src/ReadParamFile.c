@@ -49,6 +49,36 @@ const char symbol_string2[] = "+xra";
 const char color_string[]   = "kaswrylqbfmogtnpx";  
 
 
+static GseAnchorType
+anchor_from_string (const char *str)
+{
+  GseAnchorType anchor = GSE_ANCHOR_INVALID;
+  
+  if ( strcmp (str, "off") == 0 )
+    anchor = GSE_ANCHOR_NONE;
+  else if ( strcmp (str, "center") == 0 )
+    anchor = GSE_ANCHOR_CENTER;
+  else if ( strcmp (str, "north") == 0 )
+    anchor = GSE_ANCHOR_NORTH;
+  else if ( strcmp (str, "northeast") == 0 )
+    anchor = GSE_ANCHOR_NORTH_EAST;
+  else if ( strcmp (str, "east") == 0 )
+    anchor = GSE_ANCHOR_EAST;
+  else if ( strcmp (str, "southeast") == 0 )
+    anchor = GSE_ANCHOR_SOUTH_EAST;
+  else if ( strcmp (str, "south") == 0 )
+    anchor = GSE_ANCHOR_SOUTH;
+  else if (strcmp (str, "southwest") == 0 )
+    anchor = GSE_ANCHOR_SOUTH_WEST;
+  else if ( strcmp (str, "west") == 0 )
+    anchor = GSE_ANCHOR_WEST;
+  else if ( strcmp (str, "northwest") == 0 )
+    anchor = GSE_ANCHOR_NORTH_WEST;
+
+  return anchor;
+}
+
+
 void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
    {
      int locale = 0;
@@ -973,7 +1003,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
          {
          size = strlen(&context->line[9]);
          if ( (string = get_string (context, &context->line[9], NULL, NULL, &size, 0)) != NULL )
-            strncpy(&context->plot_param.date_time_anchor[0], string, 9);
+	   context->plot_param.page_note_anchor = anchor_from_string (string);
          }
 
       else if ( strncmp(context->line, "save_close", 10) == 0 )

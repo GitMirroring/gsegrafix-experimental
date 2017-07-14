@@ -80,7 +80,7 @@ gse_context_create (const char *param_file_name)
   strcpy(context->plot_param.axis_scale,       "auto");
   strcpy(context->plot_param.grid,             "off");
   strcpy(context->plot_param.minor_ticks,      "off");
-  strcpy(context->plot_param.date_time_anchor, "off");
+  context->plot_param.page_note_anchor = GSE_ANCHOR_NONE;
   strcpy(context->plot_param.plot_box,         "on");
   strcpy(context->plot_param.x_tick_marks,     "on");
   strcpy(context->plot_param.y_tick_marks,     "on");

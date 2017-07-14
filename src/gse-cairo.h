@@ -86,5 +86,8 @@ void gse_cairo_render_layout (cairo_t *cr, PangoLayout *layout,
 			      guint32 color);
 
 
+void get_shift_for_anchor (GseAnchorType anchor, double width, double height,
+			   double *xshift, double *yshift);
+
 
 #endif

@@ -44,21 +44,21 @@ gse_cairo_set_source_rgba (cairo_t *cr, guint32 color)
 			 ((color >> 0) & 0xFF) / (double) 0xFF);
 }
 
-static void
+void
 get_shift_for_anchor (GseAnchorType anchor, double width, double height,
      double *xshift, double *yshift)
 {
   switch (anchor)
     {
-    case GSE_ANCHOR_WEST:
-    case GSE_ANCHOR_NORTH_WEST:
-    case GSE_ANCHOR_SOUTH_WEST:
-      *xshift = 0;
-      break;
     case GSE_ANCHOR_NORTH:
     case GSE_ANCHOR_SOUTH:
     case GSE_ANCHOR_CENTER:
 	*xshift = -width / 2.0;
+      break;
+    case GSE_ANCHOR_WEST:
+    case GSE_ANCHOR_NORTH_WEST:
+    case GSE_ANCHOR_SOUTH_WEST:
+      *xshift = 0;
       break;
     case GSE_ANCHOR_EAST:
     case GSE_ANCHOR_NORTH_EAST:
@@ -69,18 +69,17 @@ get_shift_for_anchor (GseAnchorType anchor, double width, double height,
       g_critical ("Unknown anchor value %d", anchor);
       break;
     }
-
   switch (anchor)
     {
-    case GSE_ANCHOR_NORTH_EAST:
-    case GSE_ANCHOR_NORTH:
-    case GSE_ANCHOR_NORTH_WEST:
-      *yshift = 0;
-      break;
     case GSE_ANCHOR_EAST:
     case GSE_ANCHOR_WEST:
     case GSE_ANCHOR_CENTER:
       *yshift = -height / 2.0;
+      break;
+    case GSE_ANCHOR_NORTH:
+    case GSE_ANCHOR_NORTH_EAST:
+    case GSE_ANCHOR_NORTH_WEST:
+      *yshift = 0;
       break;
     case GSE_ANCHOR_SOUTH:
     case GSE_ANCHOR_SOUTH_EAST:
