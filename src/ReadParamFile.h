@@ -22,4 +22,7 @@
 */
 struct gse_ctx;
 struct data_parser;
+#include "gsegraf.h"
 void     ReadParamFile (struct gse_ctx *, struct data_parser *);
+GseAnchorType anchor_from_string (const char *str);
+

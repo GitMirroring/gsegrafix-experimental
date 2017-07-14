@@ -49,7 +49,7 @@ const char symbol_string2[] = "+xra";
 const char color_string[]   = "kaswrylqbfmogtnpx";  
 
 
-static GseAnchorType
+GseAnchorType
 anchor_from_string (const char *str)
 {
   GseAnchorType anchor = GSE_ANCHOR_INVALID;

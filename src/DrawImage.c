@@ -40,6 +40,7 @@
 #define _(X) X
 
 #include "gse-cairo.h"
+#include "ReadParamFile.h"
 
 void DrawImage (struct gse_ctx *context)
    {
@@ -50,7 +51,7 @@ void DrawImage (struct gse_ctx *context)
           plot_coords[3], window_coords[2];
    char *image_file=NULL;
    const char *string;
-   char anchor[10], image_coords_flag[4];
+   char image_coords_flag[4];
    GdkPixbuf *image;
    FILE *fptr, *fptr_image;
  
@@ -123,21 +124,14 @@ void DrawImage (struct gse_ctx *context)
 
                else if ( strncmp(context->line, "image_anchor", 12) == 0 )
                   {
-                  memset(anchor, 0, sizeof(anchor));
                   size = strlen(&context->line[12]);
                   if ( (string = get_string(context, &context->line[12], NULL, NULL, &size, 0)) != NULL )
-                     strncpy(&anchor[0], string, 9);
-                  else
+		    image_anchor = anchor_from_string (string);
+		  else
                      {
-                     size = strlen("Image anchor not found for image file:\n") +
-                                   strlen(image_file);
-                     char *string = xmalloc(size + 1);
-                     sprintf(string, "%s%s",
-                             "Image anchor not found for image file:\n", image_file);
-                     g_set_error_literal (&context->err, context->domain, 0, string);
-                     free(string);
-                     free(image_file);
-                     longjmp (context->finish, 1);
+		       g_set_error (&context->err, context->domain, 0, _("Invalid image anchor: %s"), string);
+		       free(image_file);
+		       longjmp (context->finish, 1);
                      }
                   }
 
@@ -154,34 +148,6 @@ void DrawImage (struct gse_ctx *context)
                   longjmp (context->finish, 1);
                   }
                }
-
-         /* Define image anchor */
-         if ( strcmp(anchor, "center") == 0 )
-            image_anchor = GSE_ANCHOR_CENTER;
-         else if ( strcmp(anchor, "north") == 0 )
-            image_anchor = GSE_ANCHOR_NORTH;
-         else if ( strcmp(anchor, "northeast") == 0 )
-            image_anchor = GSE_ANCHOR_NORTH_EAST;
-         else if ( strcmp(anchor, "east") == 0 )
-            image_anchor = GSE_ANCHOR_EAST;
-         else if ( strcmp(anchor, "southeast") == 0 )
-            image_anchor = GSE_ANCHOR_SOUTH_EAST;
-         else if ( strcmp(anchor, "south") == 0 )
-            image_anchor = GSE_ANCHOR_SOUTH;
-         else if (strcmp(anchor, "southwest") == 0 )
-            image_anchor = GSE_ANCHOR_SOUTH_WEST;
-         else if ( strcmp(anchor, "west") == 0 )
-            image_anchor = GSE_ANCHOR_WEST;
-         else if ( strcmp(anchor, "northwest") == 0 )
-            image_anchor = GSE_ANCHOR_NORTH_WEST;
-         else
-            {
-            g_set_error (&context->err, context->domain, 0,
-			 _("Invalid image anchor for image file %s"),
-			 image_file);
-            free(image_file);
-            longjmp (context->finish, 1);
-            }
 
          /* Draw image */
          if ( image_file != NULL )
