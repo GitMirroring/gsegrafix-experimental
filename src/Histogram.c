@@ -37,6 +37,8 @@
 #include <string.h>
 #include <stdlib.h>
 
+#include "data-iterator.h"
+
 #define _(X) X
 
 void
@@ -48,22 +50,30 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
   double sum = 0.0;
   int i;
 
-  for ( i=1; i<=the_plot->ndata; i++ )
-    sum += the_plot->samples[i-1].x;
+  {
+  struct sample_iterator *it = it_create (the_plot->samples, the_plot->ndata);
+  for (it_begin(it); ! it_last(it); it_next (it))
+    {
+      const struct datum *sample = it_get (it);
+      sum += sample->x;
+    }
+  it_destroy (it);
+  }
+  
   double mean = sum/the_plot->ndata;
 
   /* Calculate data quartile values */
-  double data_min = the_plot->samples[0].x;
-  double data_max = the_plot->samples[the_plot->ndata-1].x;
   double q[5];
-  q[0] = data_min;
-  q[4] = data_max;
-  for ( i=1; i<=3; i++ )
+  struct sample_iterator *it = it_create (the_plot->samples, the_plot->ndata);
+  it_begin(it);
+  for (i=0; i < 5; i++)
     {
-      int j = roundint(i*0.25*the_plot->ndata);
-      q[i] = the_plot->samples[j-1].x;
+      int j = roundint(i*0.25*(the_plot->ndata - 1));
+      it_advance_to (it, j);
+      q[i] = it_get (it)->x;
     }
-
+  it_destroy (it);
+  
   for (i=1; i < 5; ++i)
     {
       if (q[i-1] > q[i])
@@ -83,17 +93,17 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
   /* Calculate number of bins, context->binmin, and context->binmax */
   if ( strncmp (the_plot->bin_refs, "mean", 9) == 0 )
     {
-      double n1 = ceil(((mean - the_plot->bin_widths/2.0) - data_min)/the_plot->bin_widths);
-      double n2 = ceil((data_max - (mean + the_plot->bin_widths/2.0))/the_plot->bin_widths);
+      double n1 = ceil(((mean - the_plot->bin_widths/2.0) - q[0])/the_plot->bin_widths);
+      double n2 = ceil((q[4] - (mean + the_plot->bin_widths/2.0))/the_plot->bin_widths);
       the_plot->nbins = n1 + n2 + 1;
       the_plot->binmin = (mean - the_plot->bin_widths/2.0) - n1*the_plot->bin_widths;
       the_plot->binmax = (mean + the_plot->bin_widths/2.0) + n2*the_plot->bin_widths;
     }
   else if ( strncmp (the_plot->bin_refs, "zero", 9) == 0 )
     {
-      if ( data_max > 0 )
+      if ( q[4] > 0 )
 	{
-	  the_plot->nbins = ceil(data_max/the_plot->bin_widths);
+	  the_plot->nbins = ceil(q[4]/the_plot->bin_widths);
 	  the_plot->binmin = 0.0;
 	  the_plot->binmax = the_plot->nbins*the_plot->bin_widths;
 	}
@@ -103,9 +113,9 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
   else if ( strncmp (the_plot->bin_refs, "integers", 9) == 0 )
     {
       the_plot->bin_widths = 1.0;
-      the_plot->nbins = roundint(data_max) - roundint(data_min) + 1.0;
-      the_plot->binmin = (double) roundint(data_min) - 0.5;
-      the_plot->binmax = (double) roundint(data_max) + 0.5;
+      the_plot->nbins = roundint(q[4]) - roundint(q[0]) + 1.0;
+      the_plot->binmin = (double) roundint(q[0]) - 0.5;
+      the_plot->binmax = (double) roundint(q[4]) + 0.5;
     }
 
 
@@ -116,6 +126,8 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
   int j = 1;
   double bin2;
   double prev_sample = -DBL_MAX;
+  it = it_create (the_plot->samples, the_plot->ndata);
+  it_begin(it);
   for ( i=1; i<=the_plot->nbins; i++ )
     {
       double bin1 = the_plot->binmin + (i - 1.0)/(the_plot->nbins - 1.0)*(the_plot->binmax - the_plot->binmin - the_plot->bin_widths);
@@ -123,7 +135,8 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
 
       if (j > the_plot->ndata)
 	break;
-      double this_sample = the_plot->samples[j-1].x;
+      it_advance_to (it, j-1);
+      double this_sample = it_get(it)->x;
       if (this_sample < prev_sample)
 	{
 	  g_set_error_literal (&context->err, context->domain, 0, _("Histogram data are not sorted."));
@@ -131,7 +144,8 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
 	}
       while ( (j <= the_plot->ndata) && (bin1 <= this_sample) && (this_sample < bin2) )
 	{
-	  this_sample = the_plot->samples[j-1].x;
+	  it_advance_to (it, j-1);
+	  this_sample = it_get(it)->x;
 	  if (this_sample < prev_sample)
 	    {
 	      g_set_error_literal (&context->err, context->domain, 0, _("Histogram data are not sorted."));
@@ -143,9 +157,14 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
 	}
       prev_sample = this_sample;
     }
-  if ( the_plot->samples[the_plot->ndata-1].x == bin2 )
+  it_advance_to (it, j-1);
+  
+  if ( it_get(it)->x >= bin2 )
     the_plot->yhist[the_plot->nbins-1] = the_plot->yhist[the_plot->nbins-1] + 1.0;
 
+  it_destroy (it);
+
+  
   the_plot->histmin = 0.0;
 
   if ( strncmp(the_plot->bin_values, "number", 9) == 0 )

@@ -37,6 +37,8 @@
 
 #include "Misc.h"
 
+#include "data-iterator.h"
+
 void DataMinMax (struct gse_ctx *context)
    {
    /* Declare variables */
@@ -76,30 +78,27 @@ void DataMinMax (struct gse_ctx *context)
 
       if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
          {
-         ipoints++;
-         npts = context->plot_parameters[ipoints + ihist -1].ndata;
-         for ( i=1; i<=npts; i++ )
-            {
-	      minimize (&xmin, the_plot->samples[i-1].x);
-	      maximize (&xmax, the_plot->samples[i-1].x);
-
-	      minimize (&ymin, the_plot->samples[i-1].y);
-	      maximize (&ymax, the_plot->samples[i-1].y);
-            }
-
+	 struct sample_iterator *it = it_create (the_plot->samples, the_plot->ndata);
+	 for (it_begin(it); ! it_last(it); it_next (it))
+	   {
+	     const struct datum *sample = it_get(it);
+	     minimize (&xmin, sample->x);
+	     maximize (&xmax, sample->x);
+	     minimize (&ymin, sample->y);
+	     maximize (&ymax, sample->y);
+	   }
+	 it_destroy (it);
          }
 
       else if ( strncmp (the_plot->plot_types, "histogram", 10) == 0 )
          {
-         ihist++;
-         HistogramCalculate(context, iplot);
-
-	 minimize (&xmin, the_plot->binmin);
-	 maximize (&xmax, the_plot->binmax);
-
-	 minimize (&ymin, the_plot->histmin);
-	 maximize (&ymax, the_plot->histmax);
-
+	   HistogramCalculate(context, iplot);
+	   
+	   minimize (&xmin, the_plot->binmin);
+	   maximize (&xmax, the_plot->binmax);
+	   
+	   minimize (&ymin, the_plot->histmin);
+	   maximize (&ymax, the_plot->histmax);
          }
 
       else if ( (strncmp (the_plot->plot_types, "contour", 10) == 0)
@@ -107,8 +106,6 @@ void DataMinMax (struct gse_ctx *context)
 		(strncmp (the_plot->plot_types, "color", 10) == 0)
 		)
          {
-         icontour++;
-
 	 nx = the_plot->samples3d.nx;
 	 ny = the_plot->samples3d.ny;
 

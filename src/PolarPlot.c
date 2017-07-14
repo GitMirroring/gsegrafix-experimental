@@ -42,6 +42,8 @@
 
 #include "gse-cairo.h"
 
+#include "data-iterator.h"
+
 static void     DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int npts,
                                  double xorigin, double yorigin, double rmin, double rmax,
                                  double rscale, int linechar );
@@ -415,28 +417,31 @@ void PolarPlot (struct gse_ctx *context)
                r1 = rmax;
             }
 
-         for ( i=1; i<=npts; i++ )
-            {
-            theta = the_plot->samples[i-1].x;
-            r     = the_plot->samples[i-1].y;
-            if ( r <= rmax )
+	 struct sample_iterator *it = it_create (the_plot->samples, the_plot->ndata);
+	 for (it_begin(it); ! it_last(it); it_next (it))
+	   {
+	     const struct datum *sample = it_get (it);
+	     theta = sample->x;
+	     r     = sample->y;
+	     if ( r <= rmax )
                {
-               /* Calculate coordinates of stem point 1 */
-               x = xorigin + (r1 - rmin)*cos(theta)*rscale;
-               y = yorigin - (r1 - rmin)*sin(theta)*rscale;
-               points->coords[0] = x;
-               points->coords[1] = y;
+		 /* Calculate coordinates of stem point 1 */
+		 x = xorigin + (r1 - rmin)*cos(theta)*rscale;
+		 y = yorigin - (r1 - rmin)*sin(theta)*rscale;
+		 points->coords[0] = x;
+		 points->coords[1] = y;
 
-               /* Calculate coordinates of stem point 2 */
-               if ( r < rmin )
-                  r = rmin;
-               x = xorigin + (r - rmin)*cos(theta)*rscale;
-               y = yorigin - (r - rmin)*sin(theta)*rscale;
-               points->coords[2] = x;
-               points->coords[3] = y;
-               DrawLine(context, points, 2, the_plot->outline_colors_rgba, 1);
+		 /* Calculate coordinates of stem point 2 */
+		 if ( r < rmin )
+		   r = rmin;
+		 x = xorigin + (r - rmin)*cos(theta)*rscale;
+		 y = yorigin - (r - rmin)*sin(theta)*rscale;
+		 points->coords[2] = x;
+		 points->coords[3] = y;
+		 DrawLine(context, points, 2, the_plot->outline_colors_rgba, 1);
                }
-            }
+	   }
+	 it_destroy (it);
 
          gnome_canvas_points_unref(points);
          }
@@ -459,41 +464,47 @@ void PolarPlot (struct gse_ctx *context)
 
       /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
       else if ( (pchar = strchr(symbol_string1, the_plot->stylechar1)) != NULL )
-         {
-         ifunc = pchar - symbol_string1;
-         for ( i=1; i<=npts; i++ )
-            {
-            theta = the_plot->samples[i-1].x;
-            r     = the_plot->samples[i-1].y;
-            if ( rmin <= r && r <= rmax )
-               {
-               x = xorigin + (r - rmin)*cos(theta)*rscale;
-               y = yorigin - (r - rmin)*sin(theta)*rscale;
-               context->symbol_func1[ifunc](context, x, y,
-				   the_plot->fill_colors_rgba,
-				   the_plot->outline_colors_rgba,
-                                   the_plot->stylesizes);
-               }
+	{
+	  ifunc = pchar - symbol_string1;
+	  struct sample_iterator *it = it_create (the_plot->samples, the_plot->ndata);
+	  for (it_begin(it); ! it_last(it); it_next (it))
+	    {
+	      const struct datum *sample = it_get (it);
+	      theta = sample->x;
+	      r     = sample->y;
+	      if ( rmin <= r && r <= rmax )
+		{
+		  x = xorigin + (r - rmin)*cos(theta)*rscale;
+		  y = yorigin - (r - rmin)*sin(theta)*rscale;
+		  context->symbol_func1[ifunc](context, x, y,
+					       the_plot->fill_colors_rgba,
+					       the_plot->outline_colors_rgba,
+					       the_plot->stylesizes);
+		}
             }
-         }
+	  it_destroy (it);
+	}
 
 
       /* Draw symbols in symbol_string2 ("+xra") */
       else if ( (pchar = strchr(symbol_string2, the_plot->stylechar1)) != NULL )
-         {
-         ifunc = pchar - symbol_string2;
-         for ( i=1; i<=npts; i++ )
-            {
-            theta = the_plot->samples[i-1].x;
-            r     = the_plot->samples[i-1].y;
-            if ( rmin <= r && r <= rmax )
-               {
-               x = xorigin + (r - rmin)*cos(theta)*rscale;
-               y = yorigin - (r - rmin)*sin(theta)*rscale;
-               context->symbol_func2[ifunc](context, x, y, the_plot->fill_colors_rgba, the_plot->stylesizes);
-               }
+	{
+	  ifunc = pchar - symbol_string2;
+	  struct sample_iterator *it = it_create (the_plot->samples, the_plot->ndata);
+	  for (it_begin(it); ! it_last(it); it_next (it))
+	    {
+	      const struct datum *sample = it_get (it);
+	      theta = sample->x;
+	      r     = sample->y;
+	      if ( rmin <= r && r <= rmax )
+		{
+		  x = xorigin + (r - rmin)*cos(theta)*rscale;
+		  y = yorigin - (r - rmin)*sin(theta)*rscale;
+		  context->symbol_func2[ifunc](context, x, y, the_plot->fill_colors_rgba, the_plot->stylesizes);
+		}
             }
-         }
+	  it_destroy (it);
+	}
       }
 
 
@@ -567,25 +578,31 @@ DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int npts,
 
   /* Draw all line segments except last */
   int offset = 0;
+
+  struct sample_iterator *it = it_create (the_plot->samples, the_plot->ndata);
+  it_begin (it);
   for (iseg=1; iseg <= the_plot->nlinebreaks; iseg++ )
     {
+      const struct datum *sample = it_get (it);
       if ( 0 < the_plot->nlinebreak[iseg-1] &&
 	   the_plot->nlinebreak[iseg-1] <  npts )
 	{
 	  int npts_seg = the_plot->nlinebreak[iseg-1] - offset;
 	  DrawLinesPolar(context, npts_seg,
-			 &the_plot->samples[offset],
+			 it_get (it),
 			 xorigin, yorigin, rmin, rmax, rscale,
 			 the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
+	  it_advance_to (it, the_plot->nlinebreak[iseg-1]);
 	  offset = the_plot->nlinebreak[iseg-1];
 	}
     }
 
   /* Draw last line segment */
   DrawLinesPolar(context, npts - offset,
-		 &the_plot->samples[offset],
+		 it_get (it),
 		 xorigin, yorigin, rmin, rmax, rscale,
 		 the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
+  it_destroy (it);
 }
 
 

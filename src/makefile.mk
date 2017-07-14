@@ -36,6 +36,8 @@ libgsegrafix_a_CFLAGS =  $(PANGO_CAIRO_CFLAGS) $(PANGO_CFLAGS) $(GLIB_CFLAGS) $(
 
 
 libgsegrafix_a_SOURCES = \
+src/data-iterator.c \
+src/data-iterator.h \
 src/AutoScale.c \
 src/AutoScale.h \
 src/AxesEqual.c \
