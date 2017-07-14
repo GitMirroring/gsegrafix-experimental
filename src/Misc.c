@@ -610,8 +610,10 @@ get_string (struct gse_ctx *context, const char *string,
 
 
    /* Calculate return variables */
-   *i1_str = (unsigned int) i1;
-   *i2_str = (unsigned int) i2;
+   if (i1_str)
+     *i1_str = (unsigned int) i1;
+   if (i2_str)
+     *i2_str = (unsigned int) i2;
    *size = (unsigned int) i2 - (unsigned int) i1 + 1;
 
    return &context->string_get[i1];

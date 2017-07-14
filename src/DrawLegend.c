@@ -50,7 +50,7 @@ void DrawLegend (struct gse_ctx *context)
    {
    /* Declare variables */
    int i, iplot, ifunc, nplots, nlines, imesh, icontour, index, anchor_text;
-   unsigned int i1_str, i2_str, size, nchar;
+   unsigned int size, nchar;
    long int file_position, file_position_1;
    double x, y, x1, y1, x2, y2, x1_box, y1_box, x2_box, y2_box,
           xlegend, ylegend, zlegend, xanchor, yanchor,
@@ -113,7 +113,7 @@ void DrawLegend (struct gse_ctx *context)
       {
       fgets(context->line, context->maxline, fptr);
       size = strlen(&context->line[13]);
-      if ( (string = get_string(context, &context->line[13], &i1_str, &i2_str, &size, 1)) != NULL )
+      if ( (string = get_string(context, &context->line[13], NULL, NULL, &size, 1)) != NULL )
          nchar = nchar + size + 1;
       }
 
@@ -126,7 +126,7 @@ void DrawLegend (struct gse_ctx *context)
       {
       fgets(context->line, context->maxline, fptr);
       size = strlen(&context->line[13]);
-      if ( (string = get_string(context, &context->line[13], &i1_str, &i2_str, &size, 1)) != NULL )
+      if ( (string = get_string(context, &context->line[13], NULL, NULL, &size, 1)) != NULL )
          {
          strcpy(&legend_str[index], string);
          index = index + size + 1;
@@ -168,7 +168,7 @@ void DrawLegend (struct gse_ctx *context)
             {
             memset(anchor, 0, sizeof(anchor));
             size = strlen(&context->line[13]);
-            if ( (string = get_string(context, &context->line[13], &i1_str, &i2_str, &size, 0)) != NULL )
+            if ( (string = get_string(context, &context->line[13], NULL, NULL, &size, 0)) != NULL )
                strncpy(&anchor[0], string, 9);
             else
                {

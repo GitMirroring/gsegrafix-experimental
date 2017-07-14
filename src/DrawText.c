@@ -50,7 +50,7 @@ DrawText (struct gse_ctx *context)
    {
    /* Declare variables */
    int i, nlines, index, text_anchor;
-   unsigned int i1_str, i2_str, size, nchar;
+   unsigned int size, nchar;
    long int file_position, file_position_1;
    double x1_box, x2_box, y1_box, y2_box, height_lines,
           xtext, ytext, ztext, xanchor, yanchor,
@@ -95,7 +95,7 @@ DrawText (struct gse_ctx *context)
             {
             fgets(context->line, context->maxline, fptr);
             size = strlen(&context->line[11]);
-            if ( (string = get_string(context, &context->line[11], &i1_str, &i2_str, &size, 1)) != NULL )
+            if ( (string = get_string(context, &context->line[11], NULL, NULL, &size, 1)) != NULL )
                nchar = nchar + size + 1;
             }
 
@@ -108,7 +108,7 @@ DrawText (struct gse_ctx *context)
             {
             fgets(context->line, context->maxline, fptr);
             size = strlen(&context->line[11]);
-            if ( (string = get_string(context, &context->line[11], &i1_str, &i2_str, &size, 1)) != NULL )
+            if ( (string = get_string(context, &context->line[11], NULL, NULL, &size, 1)) != NULL )
                {
                strcpy(&text_str[index], string);
                index = index + size + 1;
@@ -154,7 +154,7 @@ DrawText (struct gse_ctx *context)
                   {
                   memset(anchor, 0, sizeof(anchor));
                   size = strlen(&context->line[11]);
-                  if ( (string = get_string(context, &context->line[11], &i1_str, &i2_str, &size, 0)) != NULL )
+                  if ( (string = get_string(context, &context->line[11], NULL, NULL, &size, 0)) != NULL )
                      strncpy(&anchor[0], string, 9);
                   else
                      {

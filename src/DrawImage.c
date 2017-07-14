@@ -45,7 +45,7 @@ void DrawImage (struct gse_ctx *context)
    {
    /* Declare variables */
    int i, image_anchor;
-   unsigned int i1_str, i2_str, size;
+   unsigned int size;
    double x1_box, x2_box, y1_box, y2_box, ximage, yimage, zimage, xanchor, yanchor,
           plot_coords[3], window_coords[2];
    char *image_file=NULL;
@@ -70,7 +70,7 @@ void DrawImage (struct gse_ctx *context)
       if ( strncmp(context->line, "image_filename", 14) == 0 )
          {
          size = strlen(&context->line[14]);
-         if ( (string = get_string(context, &context->line[14], &i1_str, &i2_str, &size, 0)) != NULL )
+         if ( (string = get_string(context, &context->line[14], NULL, NULL, &size, 0)) != NULL )
             {
             image_file = NULL;
             image_file = xmalloc(size + 1);
@@ -125,7 +125,7 @@ void DrawImage (struct gse_ctx *context)
                   {
                   memset(anchor, 0, sizeof(anchor));
                   size = strlen(&context->line[12]);
-                  if ( (string = get_string(context, &context->line[12], &i1_str, &i2_str, &size, 0)) != NULL )
+                  if ( (string = get_string(context, &context->line[12], NULL, NULL, &size, 0)) != NULL )
                      strncpy(&anchor[0], string, 9);
                   else
                      {
