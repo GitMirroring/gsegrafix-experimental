@@ -52,10 +52,6 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
     sum += the_plot->samples[i-1].x;
   double mean = sum/the_plot->ndata;
 
-  double sumsq = 0.0;
-  for ( i=1; i<=the_plot->ndata; i++ )
-    sumsq +=  (the_plot->samples[i-1].x - mean)*(the_plot->samples[i-1].x - mean);
-
   /* Calculate data quartile values */
   double data_min = the_plot->samples[0].x;
   double data_max = the_plot->samples[the_plot->ndata-1].x;
