@@ -34,12 +34,13 @@
 #include <string.h> // for strncmp
 
 #include "Misc.h"
+#include "data-iterator.h"
 
 void DataMinMax3d (struct gse_ctx *context)
    {
    /* Declare variables */
    int i, j, iplot, nplots,
-       nx, ny, index, 
+       nx, ny,
        nlines, nsymbols;
    double xmin, xmax, ymin, ymax, zmin, zmax, line_coords[6], symbol_coords[3];
    const char *error_str[] =
@@ -57,25 +58,25 @@ void DataMinMax3d (struct gse_ctx *context)
 
    /* Find minimum and maximum values of data files */
    nplots = context->plot_param.nplots;
-   index = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
 	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
       if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
-         {
-         for ( i=1; i<=the_plot->ndata; i++ )
-            {
-	      minimize (&xmin, the_plot->samples[i-1].x);
-	      maximize (&xmax, the_plot->samples[i-1].x);
-	      minimize (&ymin, the_plot->samples[i-1].y);
-	      maximize (&ymax, the_plot->samples[i-1].y);
-	      minimize (&zmin, the_plot->samples[i-1].z);
-	      maximize (&zmax, the_plot->samples[i-1].z);
-            }
-
-         index = index + the_plot->ndata;
-         }
+	{
+	  struct sample_iterator *it = it_create (the_plot->samples, the_plot->ndata);
+	  for (it_begin(it); ! it_last(it); it_next (it))
+	    {
+	      const struct datum *sample = it_get(it);
+	      minimize (&xmin, sample->x);
+	      maximize (&xmax, sample->x);
+	      minimize (&ymin, sample->y);
+	      maximize (&ymax, sample->y);
+	      minimize (&zmin, sample->z);
+	      maximize (&zmax, sample->z);
+	    }
+	  it_destroy (it);
+	}
 
       else if (
 	       ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
