@@ -35,12 +35,15 @@
 #include "Misc.h"
 #include "GetWindowCoords.h"
 #include "DrawSymbols.h"
+#include "ReadParamFile.h"
 
 #include "gse-cairo.h"
 #include "gsegraf.h"
 
 #include <string.h>
 #include <stdlib.h>
+
+#define _(X) X
 
 static void
 background_legend (struct gse_ctx *context, char *legend_str, double height_lines, double x1, double y1 );
@@ -60,14 +63,13 @@ void DrawLegend (struct gse_ctx *context)
           yinc1, yinc2, plot_coords[3], window_coords[2];
    double dy_bar[] = { 0.0, 6.0, 0.0 };
    const char *string;
-   char *legend_str=NULL, anchor[10], *pchar,
+   char *legend_str=NULL, *pchar,
         legend_coords_flag[4];
 
    const char *error_str[] =
       { "Invalid or incomplete legend coordinates.",
         "Legend anchor not found.",
-        "Legend coordinates or legend anchor not found.",
-        "Invalid legend anchor." };
+        "Legend coordinates or legend anchor not found."};
    GnomeCanvasPoints *points;
    GnomeCanvasItem *text;
    FILE *fptr;
@@ -166,10 +168,18 @@ void DrawLegend (struct gse_ctx *context)
 
          else if ( strncmp(context->line, "legend_anchor", 13) == 0 )
             {
-            memset(anchor, 0, sizeof(anchor));
             size = strlen(&context->line[13]);
             if ( (string = get_string(context, &context->line[13], NULL, NULL, &size, 0)) != NULL )
-               strncpy(&anchor[0], string, 9);
+	      {
+		anchor_text = anchor_from_string (string);
+		if (anchor_text <= GSE_ANCHOR_NONE)
+		  {
+		    g_set_error (&context->err, context->domain, 0, _("Invalid legend anchor: %s"), string);
+		    free(legend_str);
+		    fclose(fptr);
+		    longjmp (context->finish, 1);
+		  }
+	      }
             else
                {
                g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
@@ -198,77 +208,52 @@ void DrawLegend (struct gse_ctx *context)
    height_text = rect.height / PANGO_SCALE;
    width_legend = 70.0 + width_text;
    height_legend = height_text;
-   if ( strcmp(anchor, "center") == 0 )
-      {
-      anchor_text = GSE_ANCHOR_CENTER;
-      dx_text = (width_legend - width_text)/2.0;
-      dx_symbol = -width_legend/2.0;
-      dy_symbol = -height_legend/2.0;
-      }
-   else if ( strcmp(anchor, "north") == 0 )
-      {
-      anchor_text = GSE_ANCHOR_NORTH;
-      dx_text = (width_legend - width_text)/2.0;
-      dx_symbol = -width_legend/2.0;
-      dy_symbol = 0.0;
-      }
-   else if ( strcmp(anchor, "northeast") == 0 )
-      {
-      anchor_text = GSE_ANCHOR_NORTH_EAST;
-      dx_text = 0.0;
-      dx_symbol = -width_legend;
-      dy_symbol = 0.0;
-      }
-   else if ( strcmp(anchor, "east") == 0 )
-      {
-      anchor_text = GSE_ANCHOR_EAST;
-      dx_text = 0.0;
-      dx_symbol = -width_legend;
-      dy_symbol = -height_legend/2.0;
-      }
-   else if ( strcmp(anchor, "southeast") == 0 )
-      {
-      anchor_text = GSE_ANCHOR_SOUTH_EAST;
-      dx_text = 0.0;
-      dx_symbol = -width_legend;
-      dy_symbol = -height_legend;
-      }
-   else if ( strcmp(anchor, "south") == 0 )
-      {
-      anchor_text = GSE_ANCHOR_SOUTH;
-      dx_text = (width_legend - width_text)/2.0;
-      dx_symbol = -width_legend/2.0;
-      dy_symbol = -height_legend;
-      }
-   else if ( strcmp(anchor, "southwest") == 0 )
-      {
-      anchor_text = GSE_ANCHOR_SOUTH_WEST;
-      dx_text = width_legend - width_text;
-      dx_symbol = 0.0;
-      dy_symbol = -height_legend;
-      }
-   else if ( strcmp(anchor, "west") == 0 )
-      {
-      anchor_text = GSE_ANCHOR_WEST;
-      dx_text = width_legend - width_text;
-      dx_symbol = 0.0;
-      dy_symbol = -height_legend/2.0;
-      }
-   else if ( strcmp(anchor, "northwest") == 0 )
-      {
-      anchor_text = GSE_ANCHOR_NORTH_WEST;
-      dx_text = width_legend - width_text;
-      dx_symbol = 0.0;
-      dy_symbol = 0.0;
-      }
-   else
-      {
-      g_set_error_literal (&context->err, context->domain, 0, error_str[3]);
-      free(legend_str);
-      fclose(fptr);
-      longjmp (context->finish, 1);
-      }
 
+   switch (anchor_text)
+     {
+     case GSE_ANCHOR_CENTER:
+     case GSE_ANCHOR_NORTH:
+     case GSE_ANCHOR_SOUTH:
+       dx_text = (width_legend - width_text)/2.0;
+       dx_symbol = -width_legend/2.0;
+       break;
+
+     case GSE_ANCHOR_WEST:
+     case GSE_ANCHOR_NORTH_WEST:
+     case GSE_ANCHOR_SOUTH_WEST:
+       dx_text = width_legend - width_text;
+       dx_symbol = 0.0;
+       break;
+
+     case GSE_ANCHOR_EAST:
+     case GSE_ANCHOR_NORTH_EAST:
+     case GSE_ANCHOR_SOUTH_EAST:
+       dx_text = 0.0;
+       dx_symbol = -width_legend;
+       break;
+     }
+
+   switch (anchor_text)
+     {
+     case GSE_ANCHOR_CENTER:
+     case GSE_ANCHOR_EAST:
+     case GSE_ANCHOR_WEST:
+       dy_symbol = -height_legend/2.0;
+       break;
+
+     case GSE_ANCHOR_SOUTH:
+     case GSE_ANCHOR_SOUTH_EAST:
+     case GSE_ANCHOR_SOUTH_WEST:
+       dy_symbol = -height_legend;
+       break;
+
+     case GSE_ANCHOR_NORTH:
+     case GSE_ANCHOR_NORTH_EAST:
+     case GSE_ANCHOR_NORTH_WEST:
+       dy_symbol = 0.0;
+       break;
+     }
+   
    if ( strcmp(legend_coords_flag, "abs") == 0 )
       {
       if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
