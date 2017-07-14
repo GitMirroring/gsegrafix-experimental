@@ -7,11 +7,11 @@
 #include <stdlib.h>
 
 struct sample_iterator *
-it_create (const struct datum *data, int ndata)
+it_create (const struct plot_parameters *plot)
 {
   struct sample_iterator *it = xmalloc (sizeof *it);
-  it->data = data;
-  it->ndata = ndata;
+  it->data = plot->samples;
+  it->ndata = plot->ndata;
   return it;
 }
 

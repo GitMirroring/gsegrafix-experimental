@@ -11,9 +11,10 @@ struct sample_iterator
 };
 
 struct datum;
+struct plot_parameters;
 
+struct sample_iterator *it_create (const struct plot_parameters *plot);
 
-struct sample_iterator *it_create (const struct datum *data, int ndata);
 
 void it_destroy (struct sample_iterator *);
 

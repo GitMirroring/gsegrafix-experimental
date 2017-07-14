@@ -417,7 +417,7 @@ void PolarPlot (struct gse_ctx *context)
                r1 = rmax;
             }
 
-	 struct sample_iterator *it = it_create (the_plot->samples, the_plot->ndata);
+	 struct sample_iterator *it = it_create (the_plot);
 	 for (it_begin(it); ! it_last(it); it_next (it))
 	   {
 	     const struct datum *sample = it_get (it);
@@ -466,7 +466,7 @@ void PolarPlot (struct gse_ctx *context)
       else if ( (pchar = strchr(symbol_string1, the_plot->stylechar1)) != NULL )
 	{
 	  ifunc = pchar - symbol_string1;
-	  struct sample_iterator *it = it_create (the_plot->samples, the_plot->ndata);
+	  struct sample_iterator *it = it_create (the_plot);
 	  for (it_begin(it); ! it_last(it); it_next (it))
 	    {
 	      const struct datum *sample = it_get (it);
@@ -490,7 +490,7 @@ void PolarPlot (struct gse_ctx *context)
       else if ( (pchar = strchr(symbol_string2, the_plot->stylechar1)) != NULL )
 	{
 	  ifunc = pchar - symbol_string2;
-	  struct sample_iterator *it = it_create (the_plot->samples, the_plot->ndata);
+	  struct sample_iterator *it = it_create (the_plot);
 	  for (it_begin(it); ! it_last(it); it_next (it))
 	    {
 	      const struct datum *sample = it_get (it);
@@ -582,7 +582,7 @@ DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int npts,
   /* Draw all line segments except last */
   int offset = 0;
 
-  struct sample_iterator *it = it_create (the_plot->samples, the_plot->ndata);
+  struct sample_iterator *it = it_create (the_plot);
   it_begin (it);
   for (iseg=1; iseg <= the_plot->nlinebreaks; iseg++ )
     {

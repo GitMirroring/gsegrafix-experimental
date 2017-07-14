@@ -168,7 +168,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
             rstem[2] = axis_length;
          }
 
-      struct sample_iterator *it = it_create (the_plot->samples, the_plot->ndata);
+      struct sample_iterator *it = it_create (the_plot);
       for (it_begin(it); ! it_last(it); it_next (it))
 	{
 	  const struct datum *sample = it_get(it);
@@ -237,7 +237,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
       {
       ifunc = pchar - symbol_string1;
       
-      struct sample_iterator *it = it_create (the_plot->samples, the_plot->ndata);
+      struct sample_iterator *it = it_create (the_plot);
       for (it_begin(it); ! it_last(it); it_next (it))
 	{
 	  const struct datum *sample = it_get(it);
@@ -267,7 +267,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
    else if ( (pchar = strchr(symbol_string2, the_plot->stylechar1)) != NULL )
      {
        ifunc = pchar - symbol_string2;
-       struct sample_iterator *it = it_create (the_plot->samples, the_plot->ndata);
+       struct sample_iterator *it = it_create (the_plot);
        for (it_begin(it); ! it_last(it); it_next (it))
 	 {
 	   const struct datum *sample = it_get(it);
@@ -322,7 +322,7 @@ DrawLineSegments3d (struct gse_ctx *context,
   /* Draw all line segments except last */
   int offset = 0;
 
-  struct sample_iterator *it = it_create (the_plot->samples, the_plot->ndata);
+  struct sample_iterator *it = it_create (the_plot);
   it_begin (it);
   for (iseg=1; iseg <= the_plot->nlinebreaks; iseg++ )
     {
