@@ -381,7 +381,8 @@ void DrawLegend (struct gse_ctx *context)
                {
                x = xanchor_symbol + 10.0 + (i-1)*20.0;
                y = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-               context->symbol_func2[ifunc](context, x, y, the_plot->fill_colors_rgba, the_plot->stylesizes);
+               context->symbol_func2[ifunc](context, x, y, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba,
+                                   the_plot->stylesizes);
                }
             }
 

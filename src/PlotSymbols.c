@@ -401,7 +401,7 @@ void PlotSymbols (struct gse_ctx *context)
          else if ( (pchar = strchr(symbol_string2, symbol_char)) != NULL )
             {
             ifunc = pchar - symbol_string2;
-            context->symbol_func2[ifunc](context, x, y, symbol_color, symbol_size);
+            context->symbol_func2[ifunc](context, x, y, symbol_color, symbol_color, symbol_size);
             }
          }
 

@@ -410,7 +410,9 @@ DrawHexagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rgb
 
 
 void
-DrawPlus (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, unsigned int size )
+DrawPlus (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+	  guint32 dummy,
+	  unsigned int size )
 {
   /* Draw plus sign */
   if ( size == 0 )
@@ -437,7 +439,8 @@ DrawPlus (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, 
 
 
 void
-DrawX (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, unsigned int size )
+DrawX (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+       guint32 dummy, unsigned int size )
 {
   /* Draw x */
   if ( size == 0 )
@@ -464,7 +467,8 @@ DrawX (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, uns
 
 
 void
-DrawStar (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, unsigned int size )
+DrawStar (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+	  guint32 dummy, unsigned int size )
 {
   /* Draw star */
   if ( size == 0 )
@@ -511,7 +515,8 @@ DrawStar (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, 
 
 
 void
-DrawAsterisk (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, unsigned int size )
+DrawAsterisk (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+	      guint32 color, unsigned int size )
 {
   /* Draw asterisk */
   if ( size == 0 )
