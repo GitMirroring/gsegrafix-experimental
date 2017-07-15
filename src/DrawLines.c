@@ -166,8 +166,6 @@ DrawLinesPolar (struct gse_ctx *context, int npts,
    /* Declare variables */
    int i, i1, i2, j, ipoints;
    double line_coords[4], theta, r, theta1, r1, theta2, r2;
-   GnomeCanvasPoints *points;
-
 
    /* Check for at least two points */
    if ( npts < 2 )
@@ -213,7 +211,7 @@ DrawLinesPolar (struct gse_ctx *context, int npts,
 	 int n_points = i2 - i1;
          if ( i2 != npts )
 	   n_points++;
-	 points = gnome_canvas_points_new (n_points);
+	 GnomeCanvasPoints *points = gnome_canvas_points_new (n_points);
 
          ipoints = 0;
          points->coords[0] = xorigin + (r1 - rmin)*cos(theta1)*rscale;
@@ -247,7 +245,7 @@ DrawLinesPolar (struct gse_ctx *context, int npts,
          line_coords[3] = data[i1].y;
          if ( ClipPolar(rmin, rmax, &line_coords[0]) == 1 )
             {
-            points = gnome_canvas_points_new(2);
+	      GnomeCanvasPoints *points = gnome_canvas_points_new (2);
             theta1 = line_coords[0];
             r1     = line_coords[1];
             theta2 = line_coords[2];
@@ -279,7 +277,7 @@ DrawLines3d (struct gse_ctx *context, int npts,
    /* Declare variables */
    int i, i1, i2, j, k, ipoints;
    double line_coords[6], x1, y1, z1, x2, y2, z2, r[3], *p;
-   GnomeCanvasPoints *points;
+
 
    /* Check for at least two points */
    if ( npts < 2 )
@@ -333,8 +331,7 @@ DrawLines3d (struct gse_ctx *context, int npts,
 	 int n_points = i2 - i1;
          if ( i2 != npts )
 	   n_points++;
-	 
-	 points = gnome_canvas_points_new (n_points);
+	   GnomeCanvasPoints *points = gnome_canvas_points_new (n_points);
 
          r[0] = (x1 - xmin)*xscale;
          r[1] = (y1 - ymin)*yscale;
@@ -385,7 +382,7 @@ DrawLines3d (struct gse_ctx *context, int npts,
          line_coords[5] = data[i1].z;
          if ( Clip3d(xmin, xmax, ymin, ymax, zmin, zmax, &line_coords[0]) == 1 )
             {
-            points = gnome_canvas_points_new(2);
+            GnomeCanvasPoints *points = gnome_canvas_points_new(2);
             r[0] = (line_coords[0] - xmin)*xscale;
             r[1] = (line_coords[1] - ymin)*yscale;
             r[2] = (line_coords[2] - zmin)*zscale;
