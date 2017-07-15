@@ -203,7 +203,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
 	      points->coords[2] = x;
 	      points->coords[3] = y;
 
-	      DrawLine(context, points, 2, the_plot->outline_colors_rgba, 1);
+	      DrawLine(context, points, the_plot->outline_colors_rgba, 1);
             }
 
 	  gnome_canvas_points_unref(points);

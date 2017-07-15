@@ -58,16 +58,17 @@
 
 #include "gse-cairo.h"
 
-void DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, int n_points,
+void
+DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points,
 	       guint32 fill_color_rgba, unsigned int line_width )
-   {
-     /* Check linewidth */
-     if ( line_width == 0 )
-       return;
+{
+  /* Check linewidth */
+  if ( line_width == 0 )
+    return;
 
-     gse_cairo_render_line (context->cr, points, n_points, line_width,
-			    fill_color_rgba);
-   }
+  gse_cairo_render_line (context->cr, points, points->num_points, line_width,
+			 fill_color_rgba);
+}
 
 
 void

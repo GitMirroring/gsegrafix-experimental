@@ -328,7 +328,7 @@ void DrawLegend (struct gse_ctx *context)
             points->coords[1] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
             points->coords[2] = xanchor_symbol + 60.0;
             points->coords[3] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-            DrawLine(context, points, 2, the_plot->fill_colors_rgba, the_plot->stylesizes);
+            DrawLine(context, points, the_plot->fill_colors_rgba, the_plot->stylesizes);
             gnome_canvas_points_unref(points);
             }
 
