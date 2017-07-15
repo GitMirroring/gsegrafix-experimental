@@ -34,8 +34,6 @@
 struct gse_ctx *
 gse_context_create (const char *param_file_name)
 {
-  /* Declare variables */
-  int i;
   unsigned int size;
   time_t time_current;
 
@@ -63,7 +61,6 @@ gse_context_create (const char *param_file_name)
   context->symbol_func2[1] = DrawX;
   context->symbol_func2[2] = DrawStar;
   context->symbol_func2[3] = DrawAsterisk;
-
 
   /* Get date and time */
   memset(context->date_time, 0, sizeof(context->date_time));
@@ -102,9 +99,6 @@ gse_context_create (const char *param_file_name)
   context->data_min_max.ymax = 1.0;
   context->data_min_max.zmin = 0.0;
   context->data_min_max.zmax = 1.0;
-
-  for ( i=1; i<=6; i++ )
-    context->axis_limits[i-1] = FALSE;
 
   context->plot_param_3d.phi   = 30.0;
   context->plot_param_3d.theta = 30.0;
@@ -183,6 +177,7 @@ gse_context_create (const char *param_file_name)
    ****************************************************************************/
   context->n_color_spectrum_1 = 1021;
   context->color_spectrum_1[0] = 0x0000FFFF;                        /*               0x0000FFFF; index =           0 */
+  unsigned int i;
   for ( i=1; i<= 255; i++ )
     context->color_spectrum_1[i]     = 0x0000FFFF + 0x10000*i;     /* 0x0001FFFF to 0x00FFFFFF; index =   1 to  255 */
   for ( i=1; i<= 255; i++ )
@@ -199,6 +194,7 @@ gse_context_create (const char *param_file_name)
    *    used for lower-surface colors of 3d mesh plots with plot_style = "auto"
    *
    ****************************************************************************/
+
   context->n_color_spectrum_2 = 769;
   context->color_spectrum_2[0] = 0x0000C0FF;                        /*               0x0000C0FF; index =          0 */
   for ( i=1; i<= 192; i++ )
