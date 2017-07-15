@@ -309,15 +309,16 @@ static void DrawLineSegments (struct gse_ctx *context, int iplot, int index, int
 
   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
+  enum line_texture texture;
 
   /* Create linetype string */
-  memset(linetype, 0, sizeof(linetype));
+
   if ( linechar == 'l' )
-    strcpy(linetype, "solid");
+    texture = SOLID;
   else if ( linechar == 'd' )
-    strcpy(linetype, "dashed");
+    texture = DASHED;
   else if ( linechar == '.' )
-    strcpy(linetype, "dotted");
+    texture = DOTTED;
 
 
   /* Draw all line segments except last */
@@ -333,8 +334,9 @@ static void DrawLineSegments (struct gse_ctx *context, int iplot, int index, int
 	  DrawLines2d(context, npts_seg,
 		      it_get (it),
 		      xmin, xmax, ymin, ymax,
-		      xscale, yscale, the_plot->fill_colors_rgba, the_plot->stylesizes,
-		      linetype);
+		      xscale, yscale, the_plot->fill_colors_rgba,
+		      the_plot->stylesizes,
+		      texture);
 	  it_advance_to (it, the_plot->nlinebreak[iseg-1]);
 	  offset = the_plot->nlinebreak[iseg-1];
 	}
@@ -344,7 +346,7 @@ static void DrawLineSegments (struct gse_ctx *context, int iplot, int index, int
 	       it_get (it),
 	       xmin, xmax, ymin, ymax,
 	       xscale, yscale, the_plot->fill_colors_rgba, the_plot->stylesizes,
-	       linetype);
+	       texture);
 
   it_destroy (it);
 }

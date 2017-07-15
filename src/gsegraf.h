@@ -45,6 +45,12 @@ extern const char symbol_string1[] ;
 extern const char symbol_string2[] ;
 extern const char color_string[]   ;
 
+enum line_texture
+  {
+    SOLID,
+    DASHED,
+    DOTTED
+  };
 
 #define STYLE_CHAR 1
 #define STYLE_CHAR_CHAR 2

@@ -22,11 +22,12 @@
 */
 #include <glib.h>
 
+#include "gsegraf.h"
+
 struct gse_ctx;
 struct datum;
 void DrawLines2d (struct gse_ctx *context, int npts,
-		  //double *x, double *y,
 		  const struct datum *data,
 		  double xmin, double xmax,
                   double ymin, double ymax, double xscale, double yscale,
-		  guint32 color, unsigned int line_width, char *line_type );
+		  guint32 color, unsigned int line_width, enum line_texture);

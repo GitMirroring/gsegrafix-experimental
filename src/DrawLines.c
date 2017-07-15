@@ -44,11 +44,32 @@
 
 #include "DrawLines2d.h"
 
+
+void
+DrawLine  (struct gse_ctx *context, GnomeCanvasPoints *points, guint32 color,
+	   unsigned int line_width, enum line_texture texture)
+{
+  switch (texture)
+    {
+    case SOLID:
+      DrawSolidLine (context, points, color, line_width);
+      break;
+    case DASHED:
+      DrawDashedLine (context, points, color, line_width);
+      break;
+    case DOTTED:
+      DrawDottedLine (context, points, color, line_width);
+      break;
+    default:
+      g_assert_not_reached ();
+    }
+}
+
 void DrawLines2d (struct gse_ctx *context, int npts,
 		  const struct datum *data,
 		  double xmin, double xmax,
                    double ymin, double ymax, double xscale, double yscale,
-                   guint32 color, unsigned int line_width, char *line_type )
+		  guint32 color, unsigned int line_width, enum line_texture texture)
    {
    /* Declare variables */
    int i, i1, i2, j, ipoints;
@@ -123,12 +144,8 @@ void DrawLines2d (struct gse_ctx *context, int npts,
             points->coords[2*ipoints+1] = y2_box - (y2 - ymin)*yscale;
             }
 
-         if ( strcmp(line_type, "solid") == 0 )
-	   DrawSolidLine(context, points, color, line_width);
-         else if ( strcmp(line_type, "dashed") == 0 )
-	   DrawDashedLine(context, points, color, line_width);
-         else if ( strcmp(line_type, "dotted") == 0 )
-	   DrawDottedLine(context, points, color, line_width);
+
+	 DrawLine (context, points, color, line_width, texture);
          gnome_canvas_points_unref(points);
          }
 
@@ -148,12 +165,7 @@ void DrawLines2d (struct gse_ctx *context, int npts,
             points->coords[2] = x1_box + (line_coords[2] - xmin)*xscale;
             points->coords[3] = y2_box - (line_coords[3] - ymin)*yscale;
 
-            if ( strcmp(line_type, "solid") == 0 )
-	      DrawSolidLine(context, points, color, line_width);
-            else if ( strcmp(line_type, "dashed") == 0 )
-	      DrawDashedLine(context, points, color, line_width);
-            else if ( strcmp(line_type, "dotted") == 0 )
-	      DrawDottedLine(context, points, color, line_width);
+	    DrawLine (context, points, color, line_width, texture);
             gnome_canvas_points_unref(points);
             }
          }
@@ -169,7 +181,7 @@ DrawLinesPolar (struct gse_ctx *context, int npts,
 		     const struct datum *data,
 		     double xorigin, double yorigin,
 		     double rmin, double rmax, double rscale,
-		     guint32 color, unsigned int line_width, char *line_type )
+		     guint32 color, unsigned int line_width, enum line_texture texture)
    {
    /* Declare variables */
    int i, i1, i2, j, ipoints;
@@ -242,12 +254,7 @@ DrawLinesPolar (struct gse_ctx *context, int npts,
             points->coords[2*ipoints+1] = yorigin - (r2 - rmin)*sin(theta2)*rscale;
             }
 
-         if ( strcmp(line_type, "solid") == 0 )
-	   DrawSolidLine(context, points, color, line_width);
-         else if ( strcmp(line_type, "dashed") == 0 )
-	   DrawDashedLine(context, points, color, line_width);
-         else if ( strcmp(line_type, "dotted") == 0 )
-	   DrawDottedLine(context, points, color, line_width);
+	 DrawLine (context, points, color, line_width, texture);
          gnome_canvas_points_unref(points);
          }
 
@@ -269,12 +276,8 @@ DrawLinesPolar (struct gse_ctx *context, int npts,
             points->coords[1] = yorigin - (r1 - rmin)*sin(theta1)*rscale;
             points->coords[2] = xorigin + (r2 - rmin)*cos(theta2)*rscale;
             points->coords[3] = yorigin - (r2 - rmin)*sin(theta2)*rscale;
-            if ( strcmp(line_type, "solid") == 0 )
-	      DrawSolidLine(context, points, color, line_width);
-            else if ( strcmp(line_type, "dashed") == 0 )
-	      DrawDashedLine(context, points, color, line_width);
-            else if ( strcmp(line_type, "dotted") == 0 )
-	      DrawDottedLine(context, points, color, line_width);
+
+	    DrawLine (context, points, color, line_width, texture);
             gnome_canvas_points_unref(points);
             }
          }
@@ -291,7 +294,7 @@ DrawLines3d (struct gse_ctx *context, int npts,
 	     double *origin, double *Ryz,
 	     double xmin, double xmax, double ymin, double ymax, double zmin, double zmax,
 	     double xscale, double yscale, double zscale, guint32 color,
-	     unsigned int line_width, char *line_type )
+	     unsigned int line_width, enum line_texture texture)
 {
    /* Declare variables */
    int i, i1, i2, j, k, ipoints;
@@ -387,12 +390,7 @@ DrawLines3d (struct gse_ctx *context, int npts,
             points->coords[2*ipoints+1] = origin[2] - r[2];
             }
 
-         if ( strcmp(line_type, "solid") == 0 )
-	   DrawSolidLine(context, points, color, line_width);
-         else if ( strcmp(line_type, "dashed") == 0 )
-	   DrawDashedLine(context, points, color, line_width);
-         else if ( strcmp(line_type, "dotted") == 0 )
-	   DrawDottedLine(context, points, color, line_width);
+	 DrawLine (context, points, color, line_width, texture);
          gnome_canvas_points_unref(points);
          }
 
@@ -426,12 +424,7 @@ DrawLines3d (struct gse_ctx *context, int npts,
             points->coords[2] = origin[1] + r[1];
             points->coords[3] = origin[2] - r[2];
 
-            if ( strcmp(line_type, "solid") == 0 )
-	      DrawSolidLine(context, points, color, line_width);
-            else if ( strcmp(line_type, "dashed") == 0 )
-	      DrawDashedLine(context, points, color, line_width);
-            else if ( strcmp(line_type, "dotted") == 0 )
-	      DrawDottedLine(context, points, color, line_width);
+	    DrawLine (context, points, color, line_width, texture);
             gnome_canvas_points_unref(points);
             }
          }

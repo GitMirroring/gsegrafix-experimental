@@ -569,14 +569,14 @@ DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int npts,
 
   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
+  enum line_texture texture;
   /* Create linetype string */
-  memset(linetype, 0, sizeof(linetype));
   if ( linechar == 'l' )
-    strcpy(linetype, "solid");
+    texture = SOLID;
   else if ( linechar == 'd' )
-    strcpy(linetype, "dashed");
+    texture = DASHED;
   else if ( linechar == '.' )
-    strcpy(linetype, "dotted");
+    texture = DOTTED;
 
 
   /* Draw all line segments except last */
@@ -594,7 +594,8 @@ DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int npts,
 	  DrawLinesPolar(context, npts_seg,
 			 it_get (it),
 			 xorigin, yorigin, rmin, rmax, rscale,
-			 the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
+			 the_plot->fill_colors_rgba, the_plot->stylesizes,
+			 texture);
 	  it_advance_to (it, the_plot->nlinebreak[iseg-1]);
 	  offset = the_plot->nlinebreak[iseg-1];
 	}
@@ -604,7 +605,7 @@ DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int npts,
   DrawLinesPolar(context, npts - offset,
 		 it_get (it),
 		 xorigin, yorigin, rmin, rmax, rscale,
-		 the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
+		 the_plot->fill_colors_rgba, the_plot->stylesizes, texture);
   it_destroy (it);
 }
 

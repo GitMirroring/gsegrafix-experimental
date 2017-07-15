@@ -196,22 +196,19 @@ void PlotEllipses (struct gse_ctx *context)
          /* Draw ellipse */
          if ( line_char == 'l' )
 	   DrawLines2d(context, npts,
-		       //       &x[0],  &y[0],
 		       data,
 		       xmin, xmax, ymin, ymax, xscale, yscale,
-                        line_color, line_width, "solid");
+                        line_color, line_width, SOLID);
          else if ( line_char == 'd' )
 	   DrawLines2d(context, npts,
-		       //&x[0],  &y[0],
 		       data,
 		       xmin, xmax, ymin, ymax, xscale, yscale,
-                        line_color, line_width, "dashed");
+                        line_color, line_width, DASHED);
          else if ( line_char == '.' )
 	   DrawLines2d(context, npts,
-		       //&x[0],  &y[0],
 		       data,
 		       xmin, xmax, ymin, ymax, xscale, yscale,
-		       line_color, line_width, "dotted");
+		       line_color, line_width, DOTTED);
          }
 
       else if ( strncmp(context->line, "#####", 5) == 0 )

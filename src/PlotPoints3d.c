@@ -41,7 +41,7 @@
 
 static void DrawLineSegments3d (struct gse_ctx *context,
 				int iplot, int npts, double *origin, double *Ryz,
-                          double xmin, double xmax, double ymin, double ymax, double zmin, double zmax,
+				double xmin, double xmax, double ymin, double ymax, double zmin, double zmax,
 				double xscale, double yscale, double zscale, int linechar );
 
 
@@ -305,17 +305,14 @@ DrawLineSegments3d (struct gse_ctx *context,
 {
   /* Declare variables */
   int iseg, npts_seg;
-  char linetype[7];
 
-
-  /* Create linetype string */
-  memset(linetype, 0, sizeof(linetype));
+  enum line_texture texture;
   if ( linechar == 'l' )
-    strcpy(linetype, "solid");
+    texture = SOLID;
   else if ( linechar == 'd' )
-    strcpy(linetype, "dashed");
+    texture = DASHED;
   else if ( linechar == '.' )
-    strcpy(linetype, "dotted");
+    texture = DOTTED;
 
   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
@@ -333,7 +330,7 @@ DrawLineSegments3d (struct gse_ctx *context,
 		  it_get (it),
 		  origin, Ryz,
 		  xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
-		  the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
+		  the_plot->fill_colors_rgba, the_plot->stylesizes, texture);
       it_advance_to (it, the_plot->nlinebreak[iseg-1]);
       offset = the_plot->nlinebreak[iseg-1];
     }
@@ -344,7 +341,7 @@ DrawLineSegments3d (struct gse_ctx *context,
 	      it_get (it),
 	      origin, Ryz,
 	      xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
-	      the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
+	      the_plot->fill_colors_rgba, the_plot->stylesizes, texture);
 
   it_destroy (it);
 }
