@@ -59,7 +59,7 @@
 #include "gse-cairo.h"
 
 void
-DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points,
+DrawSolidLine (struct gse_ctx *context, GnomeCanvasPoints *points,
 	       guint32 fill_color_rgba, unsigned int line_width )
 {
   /* Check linewidth */

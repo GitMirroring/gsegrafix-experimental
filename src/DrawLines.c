@@ -124,7 +124,7 @@ void DrawLines2d (struct gse_ctx *context, int npts,
             }
 
          if ( strcmp(line_type, "solid") == 0 )
-	   DrawLine(context, points, color, line_width);
+	   DrawSolidLine(context, points, color, line_width);
          else if ( strcmp(line_type, "dashed") == 0 )
 	   DrawDashedLine(context, points, color, line_width);
          else if ( strcmp(line_type, "dotted") == 0 )
@@ -149,7 +149,7 @@ void DrawLines2d (struct gse_ctx *context, int npts,
             points->coords[3] = y2_box - (line_coords[3] - ymin)*yscale;
 
             if ( strcmp(line_type, "solid") == 0 )
-	      DrawLine(context, points, color, line_width);
+	      DrawSolidLine(context, points, color, line_width);
             else if ( strcmp(line_type, "dashed") == 0 )
 	      DrawDashedLine(context, points, color, line_width);
             else if ( strcmp(line_type, "dotted") == 0 )
@@ -243,7 +243,7 @@ DrawLinesPolar (struct gse_ctx *context, int npts,
             }
 
          if ( strcmp(line_type, "solid") == 0 )
-	   DrawLine(context, points, color, line_width);
+	   DrawSolidLine(context, points, color, line_width);
          else if ( strcmp(line_type, "dashed") == 0 )
 	   DrawDashedLine(context, points, color, line_width);
          else if ( strcmp(line_type, "dotted") == 0 )
@@ -270,7 +270,7 @@ DrawLinesPolar (struct gse_ctx *context, int npts,
             points->coords[2] = xorigin + (r2 - rmin)*cos(theta2)*rscale;
             points->coords[3] = yorigin - (r2 - rmin)*sin(theta2)*rscale;
             if ( strcmp(line_type, "solid") == 0 )
-	      DrawLine(context, points, color, line_width);
+	      DrawSolidLine(context, points, color, line_width);
             else if ( strcmp(line_type, "dashed") == 0 )
 	      DrawDashedLine(context, points, color, line_width);
             else if ( strcmp(line_type, "dotted") == 0 )
@@ -388,7 +388,7 @@ DrawLines3d (struct gse_ctx *context, int npts,
             }
 
          if ( strcmp(line_type, "solid") == 0 )
-	   DrawLine(context, points, color, line_width);
+	   DrawSolidLine(context, points, color, line_width);
          else if ( strcmp(line_type, "dashed") == 0 )
 	   DrawDashedLine(context, points, color, line_width);
          else if ( strcmp(line_type, "dotted") == 0 )
@@ -427,7 +427,7 @@ DrawLines3d (struct gse_ctx *context, int npts,
             points->coords[3] = origin[2] - r[2];
 
             if ( strcmp(line_type, "solid") == 0 )
-	      DrawLine(context, points, color, line_width);
+	      DrawSolidLine(context, points, color, line_width);
             else if ( strcmp(line_type, "dashed") == 0 )
 	      DrawDashedLine(context, points, color, line_width);
             else if ( strcmp(line_type, "dotted") == 0 )

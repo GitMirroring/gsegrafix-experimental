@@ -255,7 +255,7 @@ PlotHistogram (struct gse_ctx *context, int iplot)
 	      points->coords[1] = y1;
 	      points->coords[2] = points->coords[0];
 	      points->coords[3] = y2;
-	      DrawLine(context, points,
+	      DrawSolidLine(context, points,
 		       the_plot->fill_colors_rgba, the_plot->stylesizes);
             }
 	}
