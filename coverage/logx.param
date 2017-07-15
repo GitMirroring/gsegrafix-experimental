@@ -10,7 +10,6 @@ plot_type               "points"
 plot_style              sr
 
 
-
 axis_type               "semilogx"
 
 minor_ticks             "on"

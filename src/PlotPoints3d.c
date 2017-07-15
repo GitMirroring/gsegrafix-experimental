@@ -52,7 +52,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
    double phi, theta, axis_length, origin[3], Ry[9], Rz[9], Ryz[9], r[3], rstem[3], *p,
           xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale, x, y;
    char *pchar;
-   GnomeCanvasPoints *points;
+
 
    const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
    int npts = the_plot->ndata;
@@ -153,8 +153,6 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
    if ( strncmp (the_plot->stemflags,  "on", 4) == 0 || 
         strncmp (the_plot->stemflags, "num", 4) == 0 )
       {
-      points = gnome_canvas_points_new(2);
-
       /* Calculate z coordinate of stem point 1 */
       if ( strncmp (the_plot->stemflags, "on", 4) == 0 )
          rstem[2] = 0.0;
@@ -171,6 +169,8 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
       struct sample_iterator *it = it_create (the_plot);
       for (it_begin(it); ! it_last(it); it_next (it))
 	{
+	  GnomeCanvasPoints *points = gnome_canvas_points_new(2);
+
 	  const struct datum *sample = it_get(it);
 
 	  if ( xmin <= sample->x && sample->x <= xmax &&
@@ -204,9 +204,10 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
 	      points->coords[3] = y;
 
 	      DrawSolidLine(context, points, the_plot->outline_colors_rgba, 1);
+	      gnome_canvas_points_unref(points);
             }
 
-	  gnome_canvas_points_unref(points);
+
 	}
       it_destroy (it);
       }
