@@ -48,7 +48,6 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
           xscale, yscale, zscale, axis_length, origin[3],
           *xi, *yi, *zi, dx, dy, *Ryz, *p, r[3], zscale2, fraction;
    GdkPixbuf *pixbuf_color;
-   GnomeCanvasItem *pixbuf_item;
 
    const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 	   

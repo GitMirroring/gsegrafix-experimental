@@ -51,7 +51,6 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
           dx1, dx2, dy1, dy2, *contours, *xi, *yi, *zi, x, y, dzdx, dzdy, dr, grad, dr0;
    char string[21];
    GdkPixbuf *pixbuf_contour;
-   GnomeCanvasItem *line, *text;
    GnomeCanvasPoints *points;
 
    const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];

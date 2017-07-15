@@ -47,8 +47,6 @@ double DrawTickLabels (struct gse_ctx *context, char *axis_type,
           increment, xtick, ytick, tickvalue,
           x1, x2, y1, y2, width_tick_labels;
    char string[21];
-   GnomeCanvasItem *text;
-
 
    /* Draw linear-axis tick-mark labels */
    if ( strcmp(axis_type, "linear") == 0 )

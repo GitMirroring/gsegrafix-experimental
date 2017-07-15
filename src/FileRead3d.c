@@ -46,12 +46,11 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
        npts_total_xmesh, npts_total_ymesh, npts_total_zmesh,
        npts_total_xcontour, npts_total_ycontour, npts_total_zcontour,
        npts_total_xcolor, npts_total_ycolor, npts_total_zcolor,
-       index_filenames, index_formats,
+       index_formats,
        index, nx, ny, 
      ndouble, nchar;
-   unsigned int size;
    double x, y, z;
-   char *string = NULL, ast1, ast2, ast3;
+   char ast1, ast2, ast3;
    const char *error_str[] =
       { "Error reading mesh data file.",
         "Error reading contour data file.",
@@ -72,7 +71,6 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
    npts_total_xcolor = 0;
    npts_total_ycolor = 0;
    npts_total_zcolor = 0;
-   index_filenames = 0;
    index_formats = 0;
    ipoints = 0;
    imesh = 0;
@@ -167,7 +165,6 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
 
 
    /* Read data files */
-   index_filenames = 0;
    index_formats = 0;
    index = 0;
    ipoints = 0;

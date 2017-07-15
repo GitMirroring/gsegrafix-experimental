@@ -58,8 +58,7 @@ DrawText (struct gse_ctx *context)
           xtext, ytext, ztext, xanchor, yanchor,
           plot_coords[3], window_coords[2], x1, y1, x2, y2;
    const char *string;
-   char *text_str = NULL, anchor[10],
-        text_coords_flag[4];
+   char *text_str = NULL, text_coords_flag[4];
    GnomeCanvasItem *text;
    FILE *fptr;
 

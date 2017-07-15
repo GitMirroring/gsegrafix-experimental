@@ -74,7 +74,7 @@ void PolarPlot (struct gse_ctx *context)
    {
    /* Declare variables */
    int i, j, ifunc, nyvalues, nrvalues, iplot, nplots, npts,
-       anchor, window_width, window_height;
+     anchor;
    guint32 fill_color, outline_color;
    double rmin, rmax, xorigin, yorigin, radius, radius_grid, rscale,
           x, y, x1, y1, x2, y2, xtext1, xtext2, ytext1, ytext2,
@@ -554,7 +554,6 @@ DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int npts,
 		       double rscale, enum line_texture texture)
 {
   int iseg;
-  char linetype[7];
 
   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 

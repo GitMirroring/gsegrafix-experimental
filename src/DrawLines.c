@@ -331,7 +331,7 @@ DrawLines3d (struct gse_ctx *context, int npts,
 	 int n_points = i2 - i1;
          if ( i2 != npts )
 	   n_points++;
-	   GnomeCanvasPoints *points = gnome_canvas_points_new (n_points);
+	 GnomeCanvasPoints *points = gnome_canvas_points_new (n_points);
 
          r[0] = (x1 - xmin)*xscale;
          r[1] = (y1 - ymin)*yscale;

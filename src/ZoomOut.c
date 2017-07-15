@@ -55,10 +55,6 @@
 
 void ZoomOut (struct gse_ctx *context)
    {
-   /* Declare variables */
-   int i, nx, ny, nz;
-
-
    /* Draw original plot */
    if ( context->plot_param.axis_type == AXIS_linear ||
         context->plot_param.axis_type == AXIS_semilogx ||

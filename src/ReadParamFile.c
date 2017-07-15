@@ -83,8 +83,8 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
    {
      int locale = 0;
    /* Declare variables */
-   int i, j, ch, iplot, nplots, iformat, nformat, nfilenames_total, nformats_total,
-       index, index_filenames, index_formats, index_bin_values,
+   int i, j, ch, iplot, nplots, iformat, nformat, nformats_total,
+       index, index_formats, index_bin_values,
        index_bin_refs, ibinwidth, index_stemflags, ibinvalue, ibinref, ininterp,
        istemflag, imeshcolor, icontourcolor, stylesize;
    unsigned int size;
@@ -164,7 +164,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 	   if ( sscanf(&context->line[6], "%d", &locale) != 1 )
             {
 	      g_set_error (&context->err, context->domain, 0,
-			   "Unable to read locale integer at position %d.",
+			   "Unable to read locale integer at position %ld.",
 			   ftell (fptr));
 	      longjmp (context->finish, 1);
             }
@@ -249,7 +249,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
             else
                {
                g_set_error (&context->err, context->domain, 0,
-			    _("Expecting a scanf format string at position %d"),
+			    _("Expecting a scanf format string at position %ld"),
 			    ftell (fptr));
                longjmp (context->finish, 1);
                }
@@ -342,7 +342,6 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 
    /* Read filenames */
    iplot = 0;
-   index_filenames = 0;
    rewind(fptr);
    if ( nplots > 0 )
       {
@@ -414,7 +413,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 	     else
 	       {
 		 g_set_error (&context->err, context->domain, 0,
-			      _("Invalid or missing axis_type parameter at position %d"),
+			      _("Invalid or missing axis_type parameter at position %ld"),
 			      ftell (fptr));
 		 longjmp (context->finish, 1);
 	       }
@@ -453,8 +452,6 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
    idx = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-	
       if ( strncmp (context->plot_parameters[idx].plot_types, "points", 10)    != 0 &&
            strncmp (context->plot_parameters[idx].plot_types, "histogram", 10) != 0 &&
            strncmp (context->plot_parameters[idx].plot_types, "color", 10)     != 0 &&

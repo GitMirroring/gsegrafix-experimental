@@ -50,7 +50,7 @@ static void     DrawLineSegments (struct gse_ctx *, int iplot, int index, int np
 void PlotData2d (struct gse_ctx *context)
 {
   /* Declare variables */
-  int i, ifunc, nx, ny, iplot, nplots, npts,
+  int ifunc, nx, ny, iplot, nplots, npts,
     index,
     ipoints, ihist, icontour, icolor,
     nxcontourplot, nycontourplot, xindex_contour, yindex_contour, zindex_contour,
@@ -290,9 +290,7 @@ static void DrawLineSegments (struct gse_ctx *context, int iplot, int index, int
 			      double xmin, double xmax, double ymin, double ymax,
 			      double xscale, double yscale, enum line_texture texture)
 {
-  /* Declare variables */
-  int iseg, npts_seg;
-  char linetype[7];
+  int iseg;
 
   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 

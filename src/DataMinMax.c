@@ -42,8 +42,8 @@
 void DataMinMax (struct gse_ctx *context)
    {
    /* Declare variables */
-     int i, j, iplot, nplots, npts,
-       ipoints, ihist, icontour, icolor,
+     int i, j, iplot, nplots,
+       icontour, icolor,
        nx, ny, xindex_contour, yindex_contour, zindex_contour,
        nlines, nsymbols;
    double xmin, xmax, ymin, ymax, zmin, zmax,
@@ -65,8 +65,6 @@ void DataMinMax (struct gse_ctx *context)
 
    /* Find minimum and maximum values of data files */
    nplots = context->plot_param.nplots;
-   ipoints = 0;
-   ihist = 0;
    icontour = 0;
    icolor = 0;
    xindex_contour = 0;

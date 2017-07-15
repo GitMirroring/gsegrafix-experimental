@@ -47,8 +47,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
    /* Declare variables */
    int iplot, nplots, iformat, index_formats,
        index_bin_values, index_bin_refs, icount, i, j, k;
-   unsigned int size;
-   char *pchar, *string;
+   char *pchar;
    const char *error_str[] =
       { "Window size greater than screen size.",
         "Invalid or missing axis_type parameter.",

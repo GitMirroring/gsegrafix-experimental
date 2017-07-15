@@ -42,7 +42,7 @@ void
 PlotSymbols (struct gse_ctx *context)
 {
    /* Declare variables */
-   int i, ifunc, nx, ny, nz, ncoords, window_width, window_height;
+  int i, ifunc, nx, ny, nz, ncoords;
    unsigned int index, symbol_size;
    guint32 symbol_color;
    double x1_box, x2_box, y1_box, y2_box,

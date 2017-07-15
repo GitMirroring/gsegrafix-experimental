@@ -41,7 +41,7 @@ void
 GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_coords )
    {
    /* Declare variables */
-   int i, nx, ny, nz, window_width, window_height;
+     int i, nx, ny, nz;
    double x1_box, x2_box, y1_box, y2_box,
           xmin, xmax, ymin, ymax, zmin, zmax, rmin, rmax,
           xscale, yscale, zscale, 

@@ -50,13 +50,11 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
    {
    /* Declare variables */
    int i, j, iplot, ipoints, ihist, nplots, npts, npts_total,
-       npts_total_xcolor, 
-       index_filenames, index_formats, index,
+       index_formats, index,
        nx, ny, 
      ndouble, nchar;
-   unsigned int size;
    double x, y;
-   char *string = NULL, ast1, ast2;
+   char ast1, ast2;
    const char *error_str[] =
       { "Error reading contour-plot data file.",
         "Error reading color-plot data file.",
@@ -65,7 +63,6 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
    /* Get sizes of data files */
    nplots = context->plot_param.nplots;
    npts_total = 0;
-   index_filenames = 0;
    index_formats = 0;
    ipoints = 0;
    ihist = 0;
@@ -154,7 +151,6 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 
 
    /* Read data files */
-   index_filenames = 0;
    index_formats = 0;
    index = 0;
    ipoints = 0;

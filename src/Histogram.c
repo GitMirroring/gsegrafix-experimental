@@ -209,7 +209,7 @@ PlotHistogram (struct gse_ctx *context, int iplot)
 
   for ( i=1; i<=the_plot->nbins; i++ )
     {
-      double y2_bar;
+      double y2_bar = 0;
       double y1_bar = 0.0;
       if ( strncmp(the_plot->bin_values, "number", 9) == 0 )
 	y2_bar = the_plot->yhist[i-1];
