@@ -17,7 +17,8 @@ image_filename          "coverage/small.png"
 image_coords_abs        -3.0 2
 image_anchor            "northeast"
 
-
+line_coords              -4 1.1 -1 0
+line_style              do
 
 contours                9
 

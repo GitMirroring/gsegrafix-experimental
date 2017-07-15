@@ -1,0 +1,19 @@
+file_name               "coverage/ten.txt"
+file_format             "%lf %lf"
+plot_type               "points"
+plot_style              lk
+
+axis_type               "linear"
+
+axis_limits             10 33 8 12
+
+minor_ticks             "on"
+
+grid                    .s
+
+xlabel                  "x axis"
+ylabel                  "y axis"
+title                   "Ein bißchen Doof!"
+
+
+date_time               "northeast"
