@@ -46,7 +46,7 @@
 
 static void     DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int npts,
                                  double xorigin, double yorigin, double rmin, double rmax,
-                                 double rscale, int linechar );
+                                 double rscale, enum line_texture);
 
 
 static void     DrawDashedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgba );
@@ -448,20 +448,9 @@ void PolarPlot (struct gse_ctx *context)
 
 
       /* Draw lines */
-      if ( the_plot->stylechar1 == 'l' )
-	DrawLineSegmentsPolar(context, iplot, npts, xorigin, yorigin, rmin, rmax, rscale, 'l');
-
-
-      /* Draw dashed lines */
-      else if ( the_plot->stylechar1 == 'd' )
-	DrawLineSegmentsPolar(context, iplot, npts, xorigin, yorigin, rmin, rmax, rscale, 'd');
-
-
-      /* Draw dashed lines */
-      else if ( the_plot->stylechar1 == '.' )
-	DrawLineSegmentsPolar(context, iplot, npts, xorigin, yorigin, rmin, rmax, rscale, '.');
-
-
+      if ( the_plot->texture != NONE)
+	DrawLineSegmentsPolar(context, iplot, npts, xorigin, yorigin, rmin, rmax, rscale, the_plot->texture);
+      
       /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
       else if ( (pchar = strchr(symbol_string1, the_plot->stylechar1)) != NULL )
 	{
@@ -562,22 +551,12 @@ void PolarPlot (struct gse_ctx *context)
 static void
 DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int npts,
 		       double xorigin, double yorigin, double rmin, double rmax,
-		       double rscale, int linechar )
+		       double rscale, enum line_texture texture)
 {
   int iseg;
   char linetype[7];
 
   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-
-  enum line_texture texture;
-  /* Create linetype string */
-  if ( linechar == 'l' )
-    texture = SOLID;
-  else if ( linechar == 'd' )
-    texture = DASHED;
-  else if ( linechar == '.' )
-    texture = DOTTED;
-
 
   /* Draw all line segments except last */
   int offset = 0;

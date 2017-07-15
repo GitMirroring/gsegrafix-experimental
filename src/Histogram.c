@@ -178,8 +178,6 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
 void
 PlotHistogram (struct gse_ctx *context, int iplot)
 {
-  GnomeCanvasPoints *points;
-
   struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
   /* Specify axis minimum and maximum values */
@@ -208,7 +206,7 @@ PlotHistogram (struct gse_ctx *context, int iplot)
 
   int i;
   /* Plot histogram */
-  points = gnome_canvas_points_new(2);
+
   for ( i=1; i<=the_plot->nbins; i++ )
     {
       double y2_bar;
@@ -245,21 +243,23 @@ PlotHistogram (struct gse_ctx *context, int iplot)
 	  DrawBar(context, x1+1.0, y1, x2-1.0, y2, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba);
 	  DrawBar(context, x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, context->canvas_bg_color);
 	}
-      else if ( the_plot->stylechar1 == 'l' )
+      else if ( the_plot->texture == SOLID )
 	{
 	  /* Draw lines */
 	  double xline = the_plot->binmin + (i - 1.0)/(the_plot->nbins - 1.0)*(the_plot->binmax - the_plot->bin_widths - the_plot->binmin) + the_plot->bin_widths/2.0;
 	  if ( xmin < xline && xline < xmax )
             {
+	      GnomeCanvasPoints *points = gnome_canvas_points_new(2);
 	      points->coords[0] = x1_box + (xline - xmin)*xscale;
 	      points->coords[1] = y1;
 	      points->coords[2] = points->coords[0];
 	      points->coords[3] = y2;
 	      DrawSolidLine(context, points,
 		       the_plot->fill_colors_rgba, the_plot->stylesizes);
+	      gnome_canvas_points_unref(points);
             }
 	}
     }
 
-  gnome_canvas_points_unref(points);
+
 }

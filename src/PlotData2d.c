@@ -44,7 +44,7 @@
 
 static void     DrawLineSegments (struct gse_ctx *, int iplot, int index, int npts,
 				  double xmin, double xmax, double ymin, double ymax,
-				  double xscale, double yscale, int linechar );
+				  double xscale, double yscale, enum line_texture);
 
 
 void PlotData2d (struct gse_ctx *context)
@@ -198,22 +198,9 @@ void PlotData2d (struct gse_ctx *context)
 
 
 	  /* Draw lines */
-	  if ( the_plot->stylechar1 == 'l' )
+	  if (the_plot->texture != NONE)
 	    DrawLineSegments(context, iplot, index, npts, xmin, xmax, ymin, ymax,
-                             xscale, yscale, 'l');
-
-
-	  /* Draw dashed lines */
-	  else if ( the_plot->stylechar1 == 'd' )
-	    DrawLineSegments(context, iplot, index, npts, xmin, xmax, ymin, ymax,
-                             xscale, yscale, 'd');
-
-
-	  /* Draw dotted lines */
-	  else if ( the_plot->stylechar1 == '.' )
-	    DrawLineSegments(context, iplot, index, npts, xmin, xmax, ymin, ymax,
-                             xscale, yscale, '.');
-
+                             xscale, yscale, the_plot->texture);
 
 	  /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
 	  else if ( (pchar = strchr(symbol_string1, the_plot->stylechar1)) != NULL )
@@ -301,25 +288,13 @@ void PlotData2d (struct gse_ctx *context)
 
 static void DrawLineSegments (struct gse_ctx *context, int iplot, int index, int npts,
 			      double xmin, double xmax, double ymin, double ymax,
-			      double xscale, double yscale, int linechar )
+			      double xscale, double yscale, enum line_texture texture)
 {
   /* Declare variables */
   int iseg, npts_seg;
   char linetype[7];
 
   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-
-  enum line_texture texture;
-
-  /* Create linetype string */
-
-  if ( linechar == 'l' )
-    texture = SOLID;
-  else if ( linechar == 'd' )
-    texture = DASHED;
-  else if ( linechar == '.' )
-    texture = DOTTED;
-
 
   /* Draw all line segments except last */
   int offset = 0;

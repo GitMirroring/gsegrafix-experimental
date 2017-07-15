@@ -24,7 +24,11 @@
 #include <dummy-gnome.h>
 
 struct gse_ctx;
-/* DrawSymbols.c */
+#include "gsegraf.h"
+
+void DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32 color,
+	       unsigned int line_width, enum line_texture texture);
+
 void     DrawSolidLine  (struct gse_ctx *, GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int line_width );
 void     DrawDashedLine (struct gse_ctx *, GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int line_width );
 void     DrawDottedLine (struct gse_ctx *, GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int size );

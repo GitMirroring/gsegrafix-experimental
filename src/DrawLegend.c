@@ -70,7 +70,7 @@ void DrawLegend (struct gse_ctx *context)
       { "Invalid or incomplete legend coordinates.",
         "Legend anchor not found.",
         "Legend coordinates or legend anchor not found."};
-   GnomeCanvasPoints *points;
+
    GnomeCanvasItem *text;
    FILE *fptr;
 
@@ -320,44 +320,16 @@ void DrawLegend (struct gse_ctx *context)
       if ( strncmp (the_plot->plot_types, "points", 10)    == 0 ||
            strncmp (the_plot->plot_types, "histogram", 10) == 0 )
          {
-         /* Draw line */
-         if ( the_plot->stylechar1 == 'l' )
-            {
-            points = gnome_canvas_points_new(2);
-            points->coords[0] = xanchor_symbol;
-            points->coords[1] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-            points->coords[2] = xanchor_symbol + 60.0;
-            points->coords[3] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-            DrawSolidLine(context, points, the_plot->fill_colors_rgba, the_plot->stylesizes);
-            gnome_canvas_points_unref(points);
-            }
-
-
-         /* Draw dashed line */
-         else if ( the_plot->stylechar1 == 'd' )
-            {
-            points = gnome_canvas_points_new(2);
-            points->coords[0] = xanchor_symbol;
-            points->coords[1] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-            points->coords[2] = xanchor_symbol + 60.0;
-            points->coords[3] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-            DrawDashedLine(context, points, the_plot->fill_colors_rgba, the_plot->stylesizes);
-            gnome_canvas_points_unref(points);
-            }
-
-
-         /* Draw dotted line */
-         else if ( the_plot->stylechar1 == '.' )
-            {
-            points = gnome_canvas_points_new(2);
-            points->coords[0] = xanchor_symbol;
-            points->coords[1] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-            points->coords[2] = xanchor_symbol + 60.0;
-            points->coords[3] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-            DrawDottedLine(context, points, the_plot->fill_colors_rgba, the_plot->stylesizes);
-            gnome_canvas_points_unref(points);
-            }
-
+	    if (the_plot->texture != NONE)
+	      {
+		GnomeCanvasPoints *points = gnome_canvas_points_new(2);
+		points->coords[0] = xanchor_symbol;
+		points->coords[1] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
+		points->coords[2] = xanchor_symbol + 60.0;
+		points->coords[3] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
+		DrawLine (context, points, the_plot->fill_colors_rgba, the_plot->stylesizes, the_plot->texture);
+		gnome_canvas_points_unref(points);
+	      }
 
          /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
          else if ( (pchar = strchr(symbol_string1, the_plot->stylechar1)) != NULL )

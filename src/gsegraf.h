@@ -47,6 +47,7 @@ extern const char color_string[]   ;
 
 enum line_texture
   {
+    NONE,
     SOLID,
     DASHED,
     DOTTED
@@ -155,8 +156,11 @@ struct plot_parameters
 
   int styleflags;
   
-  char stylechar1, stylechar2;
-
+  char stylechar1;
+  enum line_texture texture;
+  char stylechar2;
+  
+  
   guint32 stylecolor1, stylecolor2,  alphacolor;
 
   guint32 meshcolors, contourcolors;

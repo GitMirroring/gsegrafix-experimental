@@ -38,8 +38,9 @@
 
 #include "PolarPlot.h"
 
-void PlotSymbols (struct gse_ctx *context)
-   {
+void
+PlotSymbols (struct gse_ctx *context)
+{
    /* Declare variables */
    int i, ifunc, nx, ny, nz, ncoords, window_width, window_height;
    unsigned int index, symbol_size;

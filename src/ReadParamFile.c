@@ -332,6 +332,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
        context->plot_parameters[i-1].contourcolors = context->canvas_fg_color;
        context->plot_parameters[i-1].styleflags = -1;
        context->plot_parameters[i-1].stylechar1 = '*';
+       context->plot_parameters[i-1].texture = SOLID;
        context->plot_parameters[i-1].stylechar2 = '*';
        context->plot_parameters[i-1].stylesizes = 1;
        context->plot_parameters[i-1].alphacolor = 0xFF;
@@ -692,6 +693,13 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 
             /* Increment index */
 	    idx++;
+	    switch (the_plot->stylechar1)
+	      {
+	      case 'l':	the_plot->texture = SOLID;     break;
+	      case 'd':	the_plot->texture = DASHED;    break;
+	      case '.':	the_plot->texture = DOTTED;    break;
+ 	      default:  the_plot->texture = NONE;      break;
+	      }
             }
 
          else if ( strncmp(context->line, "#####", 5) == 0 )

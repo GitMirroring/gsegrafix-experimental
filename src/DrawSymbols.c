@@ -58,6 +58,27 @@
 
 #include "gse-cairo.h"
 
+
+void
+DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32 color,
+	  unsigned int line_width, enum line_texture texture)
+{
+  switch (texture)
+    {
+    case SOLID:
+      DrawSolidLine (context, points, color, line_width);
+      break;
+    case DASHED:
+      DrawDashedLine (context, points, color, line_width);
+      break;
+    case DOTTED:
+      DrawDottedLine (context, points, color, line_width);
+      break;
+    default:
+      g_assert_not_reached ();
+    }
+}
+
 void
 DrawSolidLine (struct gse_ctx *context, GnomeCanvasPoints *points,
 	       guint32 fill_color_rgba, unsigned int line_width )

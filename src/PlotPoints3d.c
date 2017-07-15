@@ -42,7 +42,7 @@
 static void DrawLineSegments3d (struct gse_ctx *context,
 				int iplot, int npts, double *origin, double *Ryz,
 				double xmin, double xmax, double ymin, double ymax, double zmin, double zmax,
-				double xscale, double yscale, double zscale, int linechar );
+				double xscale, double yscale, double zscale, enum line_texture);
 
 
 void PlotPoints3d (struct gse_ctx *context, int iplot)
@@ -212,25 +212,10 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
       }
 
    /* Draw lines */
-   if ( the_plot->stylechar1 == 'l' )
-     DrawLineSegments3d(context, iplot, npts, &origin[0], &Ryz[0],
+   if ( the_plot->texture != NONE)
+     DrawLineSegments3d (context, iplot, npts, &origin[0], &Ryz[0],
                          xmin, xmax, ymin, ymax, zmin, zmax,
-                         xscale, yscale, zscale, 'l');
-
-
-   /* Draw dashed lines */
-   else if ( the_plot->stylechar1 == 'd' )
-     DrawLineSegments3d(context, iplot, npts, &origin[0], &Ryz[0],
-                         xmin, xmax, ymin, ymax, zmin, zmax,
-                         xscale, yscale, zscale, 'd');
-
-
-   /* Draw dotted lines */
-   else if ( the_plot->stylechar1 == '.' )
-     DrawLineSegments3d(context, iplot, npts, &origin[0], &Ryz[0],
-                         xmin, xmax, ymin, ymax, zmin, zmax,
-                         xscale, yscale, zscale, '.');
-
+                         xscale, yscale, zscale, the_plot->texture);
 
    /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
    else if ( (pchar = strchr(symbol_string1, the_plot->stylechar1)) != NULL )
@@ -301,18 +286,10 @@ DrawLineSegments3d (struct gse_ctx *context,
 		    int iplot, int npts, double *origin, double *Ryz,
 		    double xmin, double xmax,
 		    double ymin, double ymax, double zmin, double zmax,
-		    double xscale, double yscale, double zscale, int linechar )
+		    double xscale, double yscale, double zscale, enum line_texture texture )
 {
   /* Declare variables */
   int iseg, npts_seg;
-
-  enum line_texture texture;
-  if ( linechar == 'l' )
-    texture = SOLID;
-  else if ( linechar == 'd' )
-    texture = DASHED;
-  else if ( linechar == '.' )
-    texture = DOTTED;
 
   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
