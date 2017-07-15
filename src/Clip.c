@@ -32,10 +32,7 @@
 *
 *******************************************************************************/
 
-
 #include <math.h>
-#include "gsegraf.h"
-
 
 int Clip2d ( double xmin, double xmax, double ymin, double ymax, double *line_coords )
    {
