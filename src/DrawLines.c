@@ -45,115 +45,112 @@
 #include "DrawLines2d.h"
 
 
-void DrawLines2d (struct gse_ctx *context, int npts,
-		  const struct datum *data,
-		  double xmin, double xmax,
-                   double ymin, double ymax, double xscale, double yscale,
-		  guint32 color, unsigned int line_width, enum line_texture texture)
-   {
-   /* Declare variables */
-   int i, i1, i2, j, ipoints;
-   double x1_box, y2_box, line_coords[4], x1, y1, x2, y2;
-   GnomeCanvasPoints *points;
+void
+DrawLines2d (struct gse_ctx *context, int npts,
+	     const struct datum *data,
+	     double xmin, double xmax,
+	     double ymin, double ymax, double xscale, double yscale,
+	     guint32 color, unsigned int line_width, enum line_texture texture)
+{
+  /* Check for at least two points */
+  if ( npts < 2 )
+    return;
 
-   /* Check for at least two points */
-   if ( npts < 2 )
-      return;
+  /* Specify plot box minimum and maximum values */
+  double x1_box = context->plot_box_data.xmin;
+  double y2_box = context->plot_box_data.ymax;
 
-
-   /* Specify plot box minimum and maximum values */
-   x1_box = context->plot_box_data.xmin;
-   y2_box = context->plot_box_data.ymax;
-
-
-   /* Draw continuous lines */
-   i1 = 0;
-   i2 = 0;
-   for ( i=1; i<=npts; i++ )
-      {
+  /* Draw continuous lines */
+  int i1 = 0;
+  int i2 = 0;
+  for (int i=1; i<=npts; i++ )
+    {
       /* Check if current point is in plotting area */
       if ( xmin <= data[i-1].x && data[i-1].x <= xmax &&
            ymin <= data[i-1].y && data[i-1].y <= ymax )
-         {
-         if ( (i2 = i) < npts )
+	{
+	  if ( (i2 = i) < npts )
             continue;
-         }
+	}
 
       /* Draw lines between points within plotting area */
       if ( i2 > i1 )
-         {
-         if ( i1 > 0 )
+	{
+	  double line_coords[4];
+	  if ( i1 > 0 )
             i1--;
-         line_coords[0] = data[i1].x;
-         line_coords[1] = data[i1].y;
-         line_coords[2] = data[i1+1].x;
-         line_coords[3] = data[i1+1].y;
-         Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]);
-         x1 = line_coords[0];
-         y1 = line_coords[1];
+	  line_coords[0] = data[i1].x;
+	  line_coords[1] = data[i1].y;
+	  line_coords[2] = data[i1+1].x;
+	  line_coords[3] = data[i1+1].y;
+	  Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]);
+	  double x1 = line_coords[0];
+	  double y1 = line_coords[1];
+	  double x2, y2;
 
-         if ( i2 < npts )
+	  if ( i2 < npts )
             {
-            line_coords[0] = data[i2-1].x;
-            line_coords[1] = data[i2-1].y;
-            line_coords[2] = data[i2].x;
-            line_coords[3] = data[i2].y;
-            Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]);
-            x2 = line_coords[2];
-            y2 = line_coords[3];
+	      line_coords[0] = data[i2-1].x;
+	      line_coords[1] = data[i2-1].y;
+	      line_coords[2] = data[i2].x;
+	      line_coords[3] = data[i2].y;
+	      Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]);
+	      x2 = line_coords[2];
+	      y2 = line_coords[3];
             }
 
-	 int n_points = i2 - i1;
-	 if ( i2 != npts )
-	   n_points++;
-	 points = gnome_canvas_points_new(n_points);
+	  int n_points = i2 - i1;
+	  if ( i2 != npts )
+	    n_points++;
+	  GnomeCanvasPoints *points = gnome_canvas_points_new(n_points);
 
-         ipoints = 0;
-         points->coords[0] = x1_box + (x1 - xmin)*xscale;
-         points->coords[1] = y2_box - (y1 - ymin)*yscale;
-         for (j = i1+1; j<=i2-1; j++ )
+	  int ipoints = 0;
+	  points->coords[0] = x1_box + (x1 - xmin)*xscale;
+	  points->coords[1] = y2_box - (y1 - ymin)*yscale;
+	  for (int j = i1+1; j<=i2-1; j++ )
             {
-            ipoints++;
-            points->coords[2*ipoints]   = x1_box + (data[j].x - xmin)*xscale;
-            points->coords[2*ipoints+1] = y2_box - (data[j].y - ymin)*yscale;
+	      ipoints++;
+	      points->coords[2*ipoints]   = x1_box + (data[j].x - xmin)*xscale;
+	      points->coords[2*ipoints+1] = y2_box - (data[j].y - ymin)*yscale;
             }
-         if ( i2 < npts )
+	  if ( i2 < npts )
             {
-            ipoints++;
-            points->coords[2*ipoints]   = x1_box + (x2 - xmin)*xscale;
-            points->coords[2*ipoints+1] = y2_box - (y2 - ymin)*yscale;
+	      ipoints++;
+	      points->coords[2*ipoints]   = x1_box + (x2 - xmin)*xscale;
+	      points->coords[2*ipoints+1] = y2_box - (y2 - ymin)*yscale;
             }
 
 
-	 DrawLine (context, points, color, line_width, texture);
-         gnome_canvas_points_unref(points);
-         }
+	  DrawLine (context, points, color, line_width, texture);
+	  gnome_canvas_points_unref(points);
+	}
 
       /* Draw lines between points outside plotting area if lines intersect plotting area */
       else if ( i2 == i1 && 0 < i1 && i1 < npts )
-         {
-         line_coords[0] = data[i1-1].x;
-         line_coords[1] = data[i1-1].y;
-         line_coords[2] = data[i1].x;
-         line_coords[3] = data[i1].y;
+	{
+	  double line_coords[4];
+	  line_coords[0] = data[i1-1].x;
+	  line_coords[1] = data[i1-1].y;
+	  line_coords[2] = data[i1].x;
+	  line_coords[3] = data[i1].y;
 
-         if ( Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]) == 1 )
+	  if ( Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]) == 1 )
             {
-            points = gnome_canvas_points_new(2);
-            points->coords[0] = x1_box + (line_coords[0] - xmin)*xscale;
-            points->coords[1] = y2_box - (line_coords[1] - ymin)*yscale;
-            points->coords[2] = x1_box + (line_coords[2] - xmin)*xscale;
-            points->coords[3] = y2_box - (line_coords[3] - ymin)*yscale;
+	      GnomeCanvasPoints *points = gnome_canvas_points_new(2);
+	      points->coords[0] = x1_box + (line_coords[0] - xmin)*xscale;
+	      points->coords[1] = y2_box - (line_coords[1] - ymin)*yscale;
+	      points->coords[2] = x1_box + (line_coords[2] - xmin)*xscale;
+	      points->coords[3] = y2_box - (line_coords[3] - ymin)*yscale;
 
-	    DrawLine (context, points, color, line_width, texture);
-            gnome_canvas_points_unref(points);
+	      DrawLine (context, points, color, line_width, texture);
+	      gnome_canvas_points_unref(points);
             }
-         }
+	}
 
       i1 = i;
       i2 = i;
-      }
-   }
+    }
+}
 
 
 void
