@@ -1,7 +1,9 @@
 file_name               "coverage/cardiod.txt"
 file_format             "%lf %lf"
 plot_type               "points"
-plot_style              lk
+plot_style              hk
+
+stems                   "on"
 
 
 file_name               "coverage/circle.txt"
