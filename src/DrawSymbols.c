@@ -677,7 +677,6 @@ DrawContour (struct gse_ctx *context, double x1, double y1, double x2, double y2
                                         "width_pixels", 1,
                                         NULL);
 
-
    /* Initialize ellipses */
    ellipse1 = gnome_canvas_item_new(context->group,
                                     GNOME_TYPE_CANVAS_ELLIPSE,
@@ -698,7 +697,7 @@ DrawContour (struct gse_ctx *context, double x1, double y1, double x2, double y2
                                     NULL);
 
 
-   if ( flag == 1 || flag == 3 )
+   if ( flag == STYLE_CHAR || flag == STYLE_HEX )
       {
       /* 2d contour plot */
       gnome_canvas_item_set(ellipse1,
@@ -712,7 +711,7 @@ DrawContour (struct gse_ctx *context, double x1, double y1, double x2, double y2
                             NULL);
       }
 
-   else if ( flag == 7 )
+   else if ( flag == STYLE_AUTO )
       {
       /* 2d contour plot */
       gnome_canvas_item_set(ellipse1,
@@ -726,7 +725,8 @@ DrawContour (struct gse_ctx *context, double x1, double y1, double x2, double y2
                             NULL);
       }
 
-   else if ( flag == 2 || flag == 4 || flag == 5 || flag == 6 )
+   else if ( flag == STYLE_CHAR_CHAR || flag == STYLE_CHAR_HEX ||
+	     flag == STYLE_HEX_CHAR || flag == STYLE_HEX_HEX )
       {
       /* 3d contour plot */
       gnome_canvas_item_set(ellipse1,
