@@ -36,9 +36,6 @@ GnomeCanvasPoints *gnome_canvas_points_new (int);
 void gnome_canvas_points_unref (GnomeCanvasPoints *pts);
 
 void gnome_canvas_item_raise_to_top (GnomeCanvasItem*);
-void* gnome_canvas_item_get_bounds();
-void *art_affine_rotate (double *, int);
-void *art_affine_translate (double *, int, int);
 void *gnome_canvas_item_affine_absolute (void *, double*);
 void *gnome_canvas_item_affine_relative (void*, double*);
 typedef gpointer GnomeCanvasGroup;

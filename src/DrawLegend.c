@@ -7,7 +7,6 @@
 *
 * Contains functions:
 *    DrawLegend
-*    background_legend
 *
 * Draws legend.
 *
@@ -32,6 +31,7 @@
 *******************************************************************************/
 
 #include "DrawLegend.h"
+#include "DrawText.h"
 #include "Misc.h"
 #include "GetWindowCoords.h"
 #include "DrawSymbols.h"
@@ -44,10 +44,6 @@
 #include <stdlib.h>
 
 #define _(X) X
-
-static void
-background_legend (struct gse_ctx *context, char *legend_str, double height_lines, double x1, double y1 );
-
 
 void DrawLegend (struct gse_ctx *context)
    {
@@ -202,7 +198,8 @@ void DrawLegend (struct gse_ctx *context)
 
    PangoRectangle rect;
    PangoLayout *layout =
-     gse_cairo_create_layout (context->cr, legend_str, -1, context->font_legend, &rect);
+     gse_cairo_create_layout (context->cr, legend_str, -1, context->font_legend,
+			      &rect);
    
    width_text = rect.width / PANGO_SCALE;
    height_text = rect.height / PANGO_SCALE;
@@ -289,18 +286,12 @@ void DrawLegend (struct gse_ctx *context)
 
    xanchor_text = xanchor + dx_text;
    yanchor_text = yanchor;
-   gse_cairo_render_layout (context->cr, layout,
-			    &rect,
-			    xanchor_text,
-			    yanchor_text,
-			    anchor_text,
-			    context->canvas_fg_color);
+
    g_object_unref (layout);
 
-   /* Draw legend background rectangles */
-   gnome_canvas_item_get_bounds(text, &x1, &y1, &x2, &y2);
-   //   height_lines = (y2 - y1)/nlines;
-   //   background_legend(context, legend_str, height_lines, x1 - 70.0, y1);
+   background_text (context, legend_str,
+		    xanchor_text, yanchor_text,
+		    anchor_text);
 
    /* Specify legend symbol coordinate parameters */
    xanchor_symbol = xanchor + dx_symbol;
@@ -464,74 +455,4 @@ void DrawLegend (struct gse_ctx *context)
 
    free(legend_str);
    fclose(fptr);
-
-   return;
-   }
-
-
-
-static void
-background_legend (struct gse_ctx *context, char *legend_str, double height_lines, double x1, double y1 )
-   {
-   /* Declare variables */
-   int i, i1, nline;
-   double x, y, x1rec, y1rec, x2rec, y2rec,
-          x11, y11, x22, y22;
-   char ch;
-   GnomeCanvasItem *text, *rectangle;
-
-
-   /* Get lengths of text lines and draw text background */
-   x = context->window_width/2.0;
-   y = 10.0;
-   i = 0;
-   i1 = 0;
-   nline = 0;
-   while ( 1 )
-      {
-      if ( (ch = legend_str[i]) == '\n' || (ch = legend_str[i]) == '\0' )
-         {
-         nline++;
-         legend_str[i] = '\0';
-
-         if ( strlen(&legend_str[i1]) > 0 )
-            {
-            text = gnome_canvas_item_new(context->group,
-                                         GNOME_TYPE_CANVAS_TEXT,
-                                         "text", &legend_str[i1],
-                                         "x", x,
-                                         "y", y,
-                                         "anchor", GSE_ANCHOR_NORTH,
-                                         "font-desc", context->font_legend,
-                                         "fill_color_rgba", 0xFFFFFF00,
-                                         NULL);
-            gnome_canvas_item_get_bounds(text, &x1rec, &y1rec, &x2rec, &y2rec);
-            g_object_unref (text);
-
-            x11 = x1 - 1.0;
-            x22 = x1 + 70.0 + x2rec - x1rec + 1.0;
-            y11 = y1 + (nline - 1)*height_lines;
-            y22 = y11 + height_lines + 1.0;
-            rectangle = gnome_canvas_item_new(context->group,
-                                              GNOME_TYPE_CANVAS_RECT,
-                                              "x1", x11,
-                                              "x2", x22,
-                                              "y1", y11,
-                                              "y2", y22,
-                                              "fill_color_rgba", context->canvas_bg_color,
-                                              "outline_color_rgba", context->canvas_bg_color,
-                                              "width_pixels", 1,
-                                              NULL);
-            }
-
-         if ( ch == '\0' )
-            return;
-
-         i++;
-         i1 = i;
-         }
-
-      else
-         i++;
-      }
    }

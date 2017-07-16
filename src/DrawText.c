@@ -46,9 +46,6 @@
 
 #define _(X) X
 
-static void background_text (struct gse_ctx *context, const char *text_str,
-			     double x1, double y1, GseAnchorType anthor);
-
 void
 DrawText (struct gse_ctx *context)
 {
@@ -225,7 +222,8 @@ DrawText (struct gse_ctx *context)
    fclose(fptr);
    }
 
-static void
+
+void
 background_text (struct gse_ctx *context, const char *text_str,
 		 double x1, double y1, GseAnchorType anchor)
 {
@@ -251,8 +249,14 @@ background_text (struct gse_ctx *context, const char *text_str,
       double y11 = y1rec + voffset;
       double y22 = y11 +  + y2rec + 1.0;
       
+      double xshift, yshift;
+      get_shift_for_anchor (anchor, x22 - x11, y22 - y11,
+			    &xshift, &yshift);
+
+      
       gse_cairo_render_rectangle (context->cr,
-				  x1 + x11, y1 + y11,
+				  x1 + x11 + xshift,
+				  y1 + y11 + yshift,
 				  x22 - x11,
 				  y22 - y11,
 				  1,

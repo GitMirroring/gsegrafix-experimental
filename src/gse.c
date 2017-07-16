@@ -392,9 +392,6 @@ draw_page (GtkPrintOperation *operation,
   gdouble width = gtk_print_context_get_width (context);
   gdouble height = gtk_print_context_get_height (context);
 
-  cairo_rectangle (cr, 0, 0, width, height);
-  cairo_set_source_rgb (cr, 1.0, 1.0, 1.0);
-  cairo_fill (cr);
 
   gse->context->window_width = width;
   gse->context->window_height = height;

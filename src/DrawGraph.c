@@ -109,25 +109,29 @@ DrawCartesian3d (struct gse_ctx *context)
 
 void
 DrawGraph (struct gse_ctx *context)
-   {
-   /* Draw graph */
-   if ( context->plot_param.axis_type == AXIS_linear ||
-        context->plot_param.axis_type == AXIS_semilogx ||
-        context->plot_param.axis_type == AXIS_semilogy ||
-        context->plot_param.axis_type == AXIS_loglog )
-      {
-	PlotBox (context);
+{
+  cairo_rectangle (context->cr, 0, 0, context->window_width, context->window_height);
+  cairo_set_source_rgb (context->cr, 1.0, 1.0, 1.0);
+  cairo_fill (context->cr);
+
+  /* Draw graph */
+  if ( context->plot_param.axis_type == AXIS_linear ||
+       context->plot_param.axis_type == AXIS_semilogx ||
+       context->plot_param.axis_type == AXIS_semilogy ||
+       context->plot_param.axis_type == AXIS_loglog )
+    {
+      PlotBox (context);
       /* Draw Plot */
       DrawCartesian (context);
-      }
-   else if ( context->plot_param.axis_type == AXIS_polar )
-      {
-	DrawPolar (context);
-      }
-   else if ( context->plot_param.axis_type == AXIS_3d )
-      {
-	/* Draw Plot */
-	DrawCartesian3d (context);
-      }
-   }
+    }
+  else if ( context->plot_param.axis_type == AXIS_polar )
+    {
+      DrawPolar (context);
+    }
+  else if ( context->plot_param.axis_type == AXIS_3d )
+    {
+      /* Draw Plot */
+      DrawCartesian3d (context);
+    }
+}
 

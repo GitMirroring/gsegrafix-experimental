@@ -49,11 +49,6 @@ gnome_canvas_item_new(GnomeCanvasItem *x,...)
   return NULL;
 }
 
-void* gnome_canvas_item_get_bounds()
-{
-  return NULL;
-}
-
 void
 gnome_canvas_item_raise_to_top (GnomeCanvasItem*x)
 {
