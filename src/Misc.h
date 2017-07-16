@@ -32,8 +32,8 @@ void *   xzalloc (size_t size);
 double   min ( int n, double *x );
 double   max ( int n, double *x );
 int      roundint ( double  x );
-double * multiply_mv ( double *matrix, double *vector );
-double * multiply_mm ( double *matrix1, double *matrix2 );
+const double * multiply_mv (const double *matrix,  const double *vector);
+const double * multiply_mm (const double *matrix1, const double *matrix2);
 void     interp1 ( int n, int ni, double *x, double *y, double *xi, double *yi );
 void     interp2 ( int nx, int ny, int ni, double *x, double *y, double *z,
                    double *xi, double *yi, double *zi );

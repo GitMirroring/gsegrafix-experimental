@@ -273,9 +273,9 @@ DrawLines3d (struct gse_ctx *context, int npts,
 {
    /* Declare variables */
    int i, i1, i2, j, k, ipoints;
-   double line_coords[6], x1, y1, z1, x2, y2, z2, r[3], *p;
-
-
+   double line_coords[6], x1, y1, z1, x2, y2, z2, r[3];
+   const double *p;
+   
    /* Check for at least two points */
    if ( npts < 2 )
       return;

@@ -49,7 +49,9 @@ void PlotLines (struct gse_ctx *context)
           xmin, xmax, ymin, ymax, zmin, zmax, rmin, rmax,
           xscale, yscale, zscale,
           rscale, xorigin, yorigin, radius, phi, theta,
-          axis_length, *p, origin[3], Ry[9], Rz[9], Ryz[9], r1[3], r2[3], 
+     axis_length;
+   const double *p;
+   double origin[3], Ry[9], Rz[9], Ryz[9], r1[3], r2[3], 
           line_coords[6] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
    char *pchar, line_char, color_char;
    const char *error_str[] =

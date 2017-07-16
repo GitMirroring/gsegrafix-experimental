@@ -49,8 +49,9 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
    {
    /* Declare variables */
      int i, j, ifunc, nxvalues, nyvalues, nzvalues;
-   double phi, theta, axis_length, origin[3], Ry[9], Rz[9], Ryz[9], r[3], rstem[3], *p,
-          xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale, x, y;
+     double phi, theta, axis_length, origin[3], Ry[9], Rz[9], Ryz[9], r[3], rstem[3];
+     const double *p;
+     double xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale, x, y;
    char *pchar;
 
 

@@ -49,7 +49,8 @@ void PlotNormal3d (struct gse_ctx *context, int iplot,
    /* Declare variables */
    int i, j, ifill;
    guint32 color_polygon;
-   double *p, cross_prod, r[4][3], zmin_polygon, zmax_polygon, zavg_polygon, fraction;
+   const double *p;
+   double cross_prod, r[4][3], zmin_polygon, zmax_polygon, zavg_polygon, fraction;
    GseCairoPoints *points_polygon, *points_line;
 
    /* Specify polygon position vectors */

@@ -133,22 +133,24 @@ int roundint ( double x )
    return i;
    }
 
-double * multiply_mv ( double *matrix, double *vector )
-   {
-   /* Product of matrix and vector */
-   /* Matrix elements labeled: [ 0 1 2; 3 4 5; 6 7 8 ] */
+const double *
+multiply_mv (const double *matrix, const double *vector)
+{
+  /* Product of matrix and vector */
+  /* Matrix elements labeled: [ 0 1 2; 3 4 5; 6 7 8 ] */
+  
+  static double vector_out[3];
+  
+  vector_out[0] = matrix[0]*vector[0] + matrix[1]*vector[1] + matrix[2]*vector[2];
+  vector_out[1] = matrix[3]*vector[0] + matrix[4]*vector[1] + matrix[5]*vector[2];
+  vector_out[2] = matrix[6]*vector[0] + matrix[7]*vector[1] + matrix[8]*vector[2];
+  
+  return &vector_out[0];
+}
 
-   static double vector_out[3];
 
-   vector_out[0] = matrix[0]*vector[0] + matrix[1]*vector[1] + matrix[2]*vector[2];
-   vector_out[1] = matrix[3]*vector[0] + matrix[4]*vector[1] + matrix[5]*vector[2];
-   vector_out[2] = matrix[6]*vector[0] + matrix[7]*vector[1] + matrix[8]*vector[2];
-
-   return &vector_out[0];
-   }
-
-
-double * multiply_mm ( double *matrix1, double *matrix2 )
+const double *
+multiply_mm (const double *matrix1, const double *matrix2 )
    {
    /* Product of two matrices */
    /* Matrix elements labeled: [ 0 1 2; 3 4 5; 6 7 8 ] */

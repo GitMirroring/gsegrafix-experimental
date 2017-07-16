@@ -46,7 +46,9 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
    double x1_box, x2_box, y1_box, y2_box,
           xmin, xmax, ymin, ymax, zmin, zmax,
           xscale, yscale, zscale, axis_length, origin[3],
-          *xi, *yi, *zi, dx, dy, *Ryz, *p, r[3], zscale2, fraction;
+     *xi, *yi, *zi, dx, dy, *Ryz;
+   const double *p;
+   double  r[3], zscale2, fraction;
    GdkPixbuf *pixbuf_color;
 
    const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];

@@ -38,7 +38,9 @@ void Initialize3d (struct gse_ctx *context)
    {
    /* Declare variables */
    int i, quadrant;
-   double phi, theta, *p, origin[3],
+   double phi, theta;
+   const double *p;
+   double origin[3],
           Ry[9], Rz[9], Ryz[9], Ry1[9], Rz1[9], Ryz1[9],
           axis1[3], axis2[3], axis3[3],
           plot_width, plot_height;

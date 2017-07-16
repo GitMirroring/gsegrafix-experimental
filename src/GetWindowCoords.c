@@ -46,8 +46,9 @@ GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_co
           xmin, xmax, ymin, ymax, zmin, zmax, rmin, rmax,
           xscale, yscale, zscale, 
           rscale, xorigin, yorigin, radius, theta, phi,
-          axis_length, *p, origin[3], Ry[9], Rz[9], Ryz[9], r[3];
-
+     axis_length;
+   const double *p;
+   double origin[3], Ry[9], Rz[9], Ryz[9], r[3];
 
    /* Get minimum and maximum axis values */
    if ( context->plot_param.axis_type == AXIS_linear )

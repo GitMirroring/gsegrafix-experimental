@@ -49,7 +49,9 @@ PlotSymbols (struct gse_ctx *context)
           xmin, xmax, ymin, ymax, zmin, zmax, rmin, rmax,
           xscale, yscale, zscale, 
           rscale, xorigin, yorigin, radius, theta, phi,
-          axis_length, *p, origin[3], Ry[9], Rz[9], Ryz[9], r[3],
+     axis_length;
+   const double *p;
+   double origin[3], Ry[9], Rz[9], Ryz[9], r[3],
           symbol_coords[3] = { 0.0, 0.0, 0.0 }, x, y;
    char *pchar, symbol_char, color_char;
 
