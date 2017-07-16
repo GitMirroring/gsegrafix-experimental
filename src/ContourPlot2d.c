@@ -310,7 +310,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
       }
 
    /* Contour plot with constant-color contour lines */
-   else if ( the_plot->styleflags != STYLE_CHAR || the_plot->styleflags == STYLE_HEX )
+   else if ( the_plot->styleflags == STYLE_CHAR || the_plot->styleflags == STYLE_HEX )
       {
       /* Draw contour lines */
       linewidth = the_plot->stylesizes;

@@ -412,7 +412,7 @@ void DrawLegend (struct gse_ctx *context)
          x2 = xanchor_symbol + 60.0;
          y2 = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
 
-         if ( the_plot->styleflags != STYLE_CHAR )
+         if ( the_plot->styleflags == STYLE_CHAR )
             {
             /* 2d contour plot */
             if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )
