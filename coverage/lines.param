@@ -3,6 +3,12 @@ file_format             "%lf %lf"
 plot_type               "points"
 plot_style              lk
 
+
+file_name               "coverage/ten.txt"
+file_format             "%lf %lf"
+plot_type               "points"
+plot_style              ar15
+
 axis_type               "linear"
 
 axis_limits             10 33 8 12
