@@ -233,16 +233,12 @@ background_text (struct gse_ctx *context, const char *text_str,
   double voffset = 0;
   for (;;)
     {
-      char str[1024];
       const char *end = strchrnul (start, '\n');
-      strncpy (str, start, MAX (1024, end - start));
-      str[end-start] = '\0';
-      start = end + 1;
 
       PangoRectangle rect;
       PangoLayout *layout =
 	gse_cairo_create_layout (context->cr,
-				 str, context->font_text,
+				 start, end-start, context->font_text,
 				 &rect);
       
       double x1rec = rect.x / PANGO_SCALE;
@@ -269,6 +265,7 @@ background_text (struct gse_ctx *context, const char *text_str,
       g_object_unref (layout);
 
       voffset += y22 - y11;
+      start = end + 1;
       if (*end == '\0')
 	break;
     }

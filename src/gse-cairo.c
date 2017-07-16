@@ -109,12 +109,13 @@ gse_cairo_render_pixbuf (cairo_t *cr, GdkPixbuf *pixbuf,
 
 PangoLayout *
 gse_cairo_create_layout (cairo_t *cr,
-			 const char *text, const PangoFontDescription *font_desc,
+			 const char *text, int len,
+			 const PangoFontDescription *font_desc,
 			 PangoRectangle *rect)
 {
   PangoLayout *layout = pango_cairo_create_layout (cr);
 
-  pango_layout_set_text (layout, text, -1);
+  pango_layout_set_text (layout, text, len);
   pango_layout_set_font_description (layout, font_desc);
   pango_layout_get_extents (layout, NULL, rect);
 

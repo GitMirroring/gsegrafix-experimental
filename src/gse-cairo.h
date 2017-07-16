@@ -74,7 +74,7 @@ void gse_cairo_render_polygon (cairo_t *cr, GnomeCanvasPoints *points, int n_poi
 void gse_cairo_render_arrowhead (cairo_t *cr, double size,  guint32 fill_color);
 
 PangoLayout * gse_cairo_create_layout (cairo_t *cr,
-				       const char *text,
+				       const char *text, int len,
 				       const PangoFontDescription *font_desc,
 				       PangoRectangle *rect);
 				       
