@@ -31,19 +31,6 @@
 #include <math.h>
 #include <stdlib.h>
 
-/* 
-   A simple wrapper around cairo_set_source_rgba.
-   COLOR is a 32 bit value with the format 0xRRGGBBAA
- */
-void
-gse_cairo_set_source_rgba (cairo_t *cr, guint32 color)
-{
-  cairo_set_source_rgba (cr,
-			 ((color >> 24) &0xFF) / (double) 0xFF,
-			 ((color >> 16) &0xFF) / (double) 0xFF,
-			 ((color >> 8) & 0xFF) / (double) 0xFF,
-			 ((color >> 0) & 0xFF) / (double) 0xFF);
-}
 
 void
 get_shift_for_anchor (GseAnchorType anchor, double width, double height,
@@ -255,7 +242,6 @@ gse_cairo_render_line (cairo_t *cr, GseCairoPoints *points, int n_points,
       cairo_line_to (cr,
 		     points->coords[x * 2],
 		     points->coords[x * 2 + 1]);
-      
     }
   cairo_stroke (cr);
 }
@@ -387,10 +373,10 @@ gse_cairo_render_arrowhead (cairo_t *cr, double size,
 GseCairoPoints *
 gse_cairo_points_new (int n)
 {
-  GseCairoPoints *ptr = malloc (sizeof *ptr);
+  GseCairoPoints *ptr = g_slice_alloc (sizeof *ptr);
 
   ptr->num_points = n;
-  ptr->coords = calloc (sizeof (double), n * 2);
+  ptr->coords = g_slice_alloc (sizeof (double) *  n * 2);
 
   return ptr;
 }
@@ -398,6 +384,6 @@ gse_cairo_points_new (int n)
 void
 gse_cairo_points_unref (GseCairoPoints *pts)
 {
-  free (pts->coords);
-  free (pts);
+  g_slice_free1 (sizeof (double) * pts->num_points * 2, pts->coords);
+  g_slice_free1 (sizeof *pts, pts);
 }

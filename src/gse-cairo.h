@@ -38,8 +38,6 @@ GseCairoPoints *gse_cairo_points_new (int);
 void gse_cairo_points_unref (GseCairoPoints *pts);
 
 
-void gse_cairo_set_source_rgba (cairo_t *cr, guint32 color);
-
 void gse_cairo_render_text_with_extents (cairo_t *cr, const char *text, int x, int y,
 					 GseAnchorType anchor,
 					 guint32 color,
@@ -97,6 +95,22 @@ void gse_cairo_render_layout (cairo_t *cr, PangoLayout *layout,
 
 void get_shift_for_anchor (GseAnchorType anchor, double width, double height,
 			   double *xshift, double *yshift);
+
+
+
+/* 
+   A simple wrapper around cairo_set_source_rgba.
+   COLOR is a 32 bit value with the format 0xRRGGBBAA
+ */
+static inline void
+gse_cairo_set_source_rgba (cairo_t *cr, guint32 color)
+{
+  cairo_set_source_rgba (cr,
+			 ((color >> 24) &0xFF) / (double) 0xFF,
+			 ((color >> 16) &0xFF) / (double) 0xFF,
+			 ((color >> 8) & 0xFF) / (double) 0xFF,
+			 ((color >> 0) & 0xFF) / (double) 0xFF);
+}
 
 
 #endif
