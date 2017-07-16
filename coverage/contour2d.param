@@ -22,6 +22,10 @@ line_style              do
 
 contours                9
 
+legend_string           "logZ"
+legend_coords_abs       2 0
+legend_anchor           "northwest"
+
 minor_ticks             "on"
 
 grid                    ls
