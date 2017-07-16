@@ -31,6 +31,7 @@
 *
 *******************************************************************************/
 
+#define _GNU_SOURCE
 #include "DrawText.h"
 #include "Misc.h"
 #include "GetWindowCoords.h"
@@ -45,30 +46,27 @@
 
 #define _(X) X
 
-static void background_text (struct gse_ctx *context, char *text_str, double height_lines, double x1, double y1 );
+static void background_text (struct gse_ctx *context, const char *text_str,
+			     double x1, double y1, GseAnchorType anthor);
 
 void
 DrawText (struct gse_ctx *context)
-   {
-   /* Declare variables */
+{
    int i, nlines, index, text_anchor;
    unsigned int size, nchar;
    long int file_position, file_position_1;
-   double x1_box, x2_box, y1_box, y2_box, height_lines,
-          xtext, ytext, ztext, xanchor, yanchor,
-          plot_coords[3], window_coords[2], x1, y1, x2, y2;
+   double xtext, ytext, ztext, xanchor, yanchor,
+     plot_coords[3], window_coords[2];
    const char *string;
    char *text_str = NULL, text_coords_flag[4];
-   GnomeCanvasItem *text;
    FILE *fptr;
 
-
    /* Get plot box minimum and maximum values */
-   x1_box = context->plot_box_data.xmin;
-   x2_box = context->plot_box_data.xmax;
-   y1_box = context->plot_box_data.ymin;
-   y2_box = context->plot_box_data.ymax;
-
+   double x1_box = context->plot_box_data.xmin;
+   double x2_box = context->plot_box_data.xmax;
+   double y1_box = context->plot_box_data.ymin;
+   double y2_box = context->plot_box_data.ymax;
+   
 
    /* Draw text */
    fptr = fopen(context->p_param_file, "r");
@@ -209,96 +207,69 @@ DrawText (struct gse_ctx *context)
                  (xanchor < 0 || yanchor < 0) )
                continue;
 
-	    gse_cairo_render_text_with_extents (context->cr, text_str, xanchor, yanchor,
-				   text_anchor, context->canvas_fg_color,
-						context->font_text, 0,
-						&x1, &y1, &x2, &y2);
-
-            /* Draw text background rectangles */
-            height_lines = (y2 - y1)/nlines;
-            background_text(context, text_str, height_lines, x1, y1);
-            gnome_canvas_item_raise_to_top(text);
+	    /* Draw text on a background of translucent rectangles */
+            background_text(context, text_str, xanchor, yanchor,
+			    text_anchor);
             }
-
+	 
          free(text_str);
          }
-
+      
       else if ( strncmp(context->line, "#####", 5) == 0 )
-         break;
-
+	break;
+      
       else
-         file_position = ftell(fptr);
+	file_position = ftell(fptr);
       }
-
+   
    fclose(fptr);
-
-   return;
    }
-
-
 
 static void
-background_text (struct gse_ctx *context, char *text_str, double height_lines, double x1, double y1 )
-   {
-   /* Declare variables */
-   int i, i1, nline;
-   double x, y, x1rec, y1rec, x2rec, y2rec,
-          x11, y11, x22, y22;
-   char ch;
-   GnomeCanvasItem *text, *rectangle;
+background_text (struct gse_ctx *context, const char *text_str,
+		 double x1, double y1, GseAnchorType anchor)
+{
+  const char *start = text_str;
+  double voffset = 0;
+  for (;;)
+    {
+      char str[1024];
+      const char *end = strchrnul (start, '\n');
+      strncpy (str, start, MAX (1024, end - start));
+      str[end-start] = '\0';
+      start = end + 1;
 
+      PangoRectangle rect;
+      PangoLayout *layout =
+	gse_cairo_create_layout (context->cr,
+				 str, context->font_text,
+				 &rect);
+      
+      double x1rec = rect.x / PANGO_SCALE;
+      double x2rec = (rect.x + rect.width) / PANGO_SCALE;
+      double y1rec = rect.y / PANGO_SCALE;
+      double y2rec = (rect.y + rect.height) / PANGO_SCALE;
+      
+      double x11 = x1rec - 1.0;
+      double x22 = x2rec + 1.0;
+      double y11 = y1rec + voffset;
+      double y22 = y11 +  + y2rec + 1.0;
+      
+      gse_cairo_render_rectangle (context->cr,
+				  x1 + x11, y1 + y11,
+				  x22 - x11,
+				  y22 - y11,
+				  1,
+				  context->canvas_bg_color & 0xFFFFFFC0,
+				  context->canvas_bg_color & 0xFFFFFFC0);
 
-   /* Get lengths of text lines and draw text background */
-   x = context->window_width/2.0;
-   y = 10.0;
-   i = 0;
-   i1 = 0;
-   nline = 0;
-   while ( 1 )
-      {
-      if ( (ch = text_str[i]) == '\n' || (ch = text_str[i]) == '\0' )
-         {
-         nline++;
-         text_str[i] = '\0';
+      gse_cairo_render_layout (context->cr, layout,
+			       &rect, x1 + x11, y1 + y11,
+			       anchor, context->canvas_fg_color);
+      g_object_unref (layout);
 
-         if ( strlen(&text_str[i1]) > 0 )
-            {
-            text = gnome_canvas_item_new(context->group,
-                                         GNOME_TYPE_CANVAS_TEXT,
-                                         "text", &text_str[i1],
-                                         "x", x,
-                                         "y", y,
-                                         "anchor", GSE_ANCHOR_NORTH,
-                                         "font-desc", context->font_text,
-                                         "fill_color_rgba", 0xFFFFFF00,
-                                         NULL);
-            gnome_canvas_item_get_bounds(text, &x1rec, &y1rec, &x2rec, &y2rec);
-            g_object_unref (text);
-
-            x11 = x1 - 1.0;
-            x22 = x1 + x2rec - x1rec + 1.0;
-            y11 = y1 + (nline - 1)*height_lines;
-            y22 = y11 + height_lines + 1.0;
-            rectangle = gnome_canvas_item_new(context->group,
-                                              GNOME_TYPE_CANVAS_RECT,
-                                              "x1", x11,
-                                              "x2", x22,
-                                              "y1", y11,
-                                              "y2", y22,
-                                              "fill_color_rgba", context->canvas_bg_color,
-                                              "outline_color_rgba", context->canvas_bg_color,
-                                              "width_pixels", 1,
-                                              NULL);
-            }
-
-         if ( ch == '\0' )
-            return;
-
-         i++;
-         i1 = i;
-         }
-
-      else
-         i++;
-      }
-   }
+      voffset += y22 - y11;
+      if (*end == '\0')
+	break;
+    }
+}

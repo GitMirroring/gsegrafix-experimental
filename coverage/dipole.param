@@ -19,7 +19,7 @@ title                   "Normalized Gain of Half-Wavelength Dipole Antenna"
 
 text_string             "Angles measured from antenna axis."
 text_string             "3-dB beam width = 78 deg"
-text_coords_rel         1.0 0.1
+text_coords_rel         0.3 0.8
 text_anchor             "northwest"
 
 symbol_coords           0 -20
