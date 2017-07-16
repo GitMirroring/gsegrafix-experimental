@@ -42,7 +42,6 @@ gnome_canvas_points_unref (GnomeCanvasPoints *pts)
   free (pts);
 }
 
-
 GnomeCanvasItem*
 gnome_canvas_item_new(GnomeCanvasItem *x,...)
 {
@@ -50,17 +49,9 @@ gnome_canvas_item_new(GnomeCanvasItem *x,...)
   return NULL;
 }
 
-
-
 void* gnome_canvas_item_get_bounds()
 {
   return NULL;
-}
-
-
-void
-gnome_canvas_item_set (GnomeCanvasItem*x ,...)
-{
 }
 
 void
