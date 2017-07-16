@@ -8,6 +8,10 @@ axis_limits             * * * * * 4
 
 view3d                  300 30
 
+legend_string           "logZ"
+legend_coords_abs       -2 -2 0
+legend_anchor           "northwest"
+
 contours                21
 
 grid                    ls

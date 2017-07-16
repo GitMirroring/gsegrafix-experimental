@@ -660,21 +660,13 @@ void
 DrawContour (struct gse_ctx *context, double x1, double y1, double x2, double y2,
                    guint32 fill_color_rgba, guint32 outline_color_rgba, int flag )
    {
-   GnomeCanvasItem *rectangle, *ellipse1, *ellipse2;
-
-
    /* Draw filled rectangle */
    if ( context->plot_param.axis_type == AXIS_3d )
-      rectangle = gnome_canvas_item_new(context->group,
-                                        GNOME_TYPE_CANVAS_RECT,
-                                        "x1", x1,
-                                        "x2", x2,
-                                        "y1", y1 - 6.0,
-                                        "y2", y2 + 6.0,
-                                        "fill_color_rgba", fill_color_rgba,
-                                        "outline_color_rgba", fill_color_rgba,
-                                        "width_pixels", 1,
-                                        NULL);
+     {
+       gse_cairo_render_rectangle (context->cr, x1, y1 - 6.0,
+			     x2 - x1, y2 - y1 + 12.0,
+			     1, fill_color_rgba, fill_color_rgba);
+     }
 
    guint32 fill_color = 0xFFFFFF00;
    guint32 outline_color1;
