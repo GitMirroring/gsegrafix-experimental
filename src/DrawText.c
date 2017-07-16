@@ -238,7 +238,6 @@ background_text (struct gse_ctx *context, const char *text_str,
 	gse_cairo_create_layout (context->cr,
 				 start, end-start, context->font_text,
 				 &rect);
-      
       double x1rec = rect.x / PANGO_SCALE;
       double x2rec = (rect.x + rect.width) / PANGO_SCALE;
       double y1rec = rect.y / PANGO_SCALE;
@@ -249,23 +248,27 @@ background_text (struct gse_ctx *context, const char *text_str,
       double y11 = y1rec + voffset;
       double y22 = y11 +  + y2rec + 1.0;
       
-      double xshift, yshift;
-      get_shift_for_anchor (anchor, x22 - x11, y22 - y11,
-			    &xshift, &yshift);
+      if (end - start > 0) /* Plot nothing for zero length lines */
+	{
+	  double xshift, yshift;
+	  get_shift_for_anchor (anchor, x22 - x11, y22 - y11,
+				&xshift, &yshift);
 
       
-      gse_cairo_render_rectangle (context->cr,
-				  x1 + x11 + xshift,
-				  y1 + y11 + yshift,
-				  x22 - x11,
-				  y22 - y11,
-				  1,
-				  context->canvas_bg_color & 0xFFFFFFC0,
-				  context->canvas_bg_color & 0xFFFFFFC0);
+	  gse_cairo_render_rectangle (context->cr,
+				      x1 + x11 + xshift,
+				      y1 + y11 + yshift,
+				      x22 - x11,
+				      y22 - y11,
+				      1,
+				      context->canvas_bg_color & 0xFFFFFFC0,
+				      context->canvas_bg_color & 0xFFFFFFC0);
 
-      gse_cairo_render_layout (context->cr, layout,
-			       &rect, x1 + x11, y1 + y11,
-			       anchor, context->canvas_fg_color);
+	  gse_cairo_render_layout (context->cr, layout,
+				   &rect, x1 + x11, y1 + y11,
+				   anchor, context->canvas_fg_color);
+	}
+      
       g_object_unref (layout);
 
       voffset += y22 - y11;
