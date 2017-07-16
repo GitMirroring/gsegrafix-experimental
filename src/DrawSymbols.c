@@ -676,69 +676,47 @@ DrawContour (struct gse_ctx *context, double x1, double y1, double x2, double y2
                                         "width_pixels", 1,
                                         NULL);
 
-   /* Initialize ellipses */
-   ellipse1 = gnome_canvas_item_new(context->group,
-                                    GNOME_TYPE_CANVAS_ELLIPSE,
-                                    "x1", x1,
-                                    "x2", x2,
-                                    "y1", y1 - 6.0,
-                                    "y2", y2 + 6.0,
-                                    "width_pixels", 1,
-                                    NULL);
-
-   ellipse2 = gnome_canvas_item_new(context->group,
-                                    GNOME_TYPE_CANVAS_ELLIPSE,
-                                    "x1", 0.75*x1 + 0.25*x2,
-                                    "x2", 0.25*x1 + 0.75*x2,
-                                    "y1", y1 - 3.0,
-                                    "y2", y2 + 3.0,
-                                    "width_pixels", 1,
-                                    NULL);
-
-
+   guint32 fill_color = 0xFFFFFF00;
+   guint32 outline_color1;
+   guint32 outline_color2;
    switch (flag)
      {
        /* 2d contour plot */
      case STYLE_CHAR:
      case STYLE_HEX:
-       gnome_canvas_item_set(ellipse1,
-			     "fill_color_rgba", 0xFFFFFF00,
-			     "outline_color_rgba", fill_color_rgba,
-			     NULL);
-
-       gnome_canvas_item_set(ellipse2,
-			     "fill_color_rgba", 0xFFFFFF00,
-			     "outline_color_rgba", fill_color_rgba,
-			     NULL);
+       outline_color1 = fill_color_rgba;
+       outline_color2 = fill_color_rgba;
        break;
      case STYLE_AUTO:
-       gnome_canvas_item_set(ellipse1,
-			     "fill_color_rgba", 0xFFFFFF00,
-			     "outline_color_rgba", 0xFF8000FF,
-			     NULL);
-
-       gnome_canvas_item_set(ellipse2,
-			     "fill_color_rgba", 0xFFFFFF00,
-			     "outline_color_rgba", 0xFF0000FF,
-			     NULL);
+       outline_color1 = 0xFF8000FF;
+       outline_color2 = 0xFF0000FF;
        break;
+
        /* 3d contour plot */
      case STYLE_CHAR_CHAR:
      case STYLE_CHAR_HEX:
      case STYLE_HEX_CHAR:
      case STYLE_HEX_HEX:
-
-       gnome_canvas_item_set(ellipse1,
-			     "fill_color_rgba", 0xFFFFFF00,
-			     "outline_color_rgba", outline_color_rgba,
-			     NULL);
-
-       gnome_canvas_item_set(ellipse2,
-			     "fill_color_rgba", 0xFFFFFF00,
-			     "outline_color_rgba", outline_color_rgba,
-			     NULL);
+       outline_color1 = outline_color_rgba;
+       outline_color2 = outline_color_rgba;
        break;
      }
+   
+   gse_cairo_render_ellipse (context->cr, x1, y1 - 6.0,
+			     x2 - x1,
+			     y2 - y2 + 12.0,
+			     1,
+			     outline_color1,
+			     fill_color);
+			     
+   gse_cairo_render_ellipse (context->cr,
+			     0.75 * x1 + 0.25 * x2,
+			     y1 - 3.0,
+			     0.5 * (x2 - x1),
+   			     y2 - y1 + 6.0,
+   			     1,
+   			     outline_color2,
+   			     fill_color);
    }
 
 
