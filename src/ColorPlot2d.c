@@ -275,7 +275,9 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
          else if ( xi[i-1] >= the_plot->samples3d.x[0+nx-1] )
             i1 = nx - 2;
          else
-            i1 = find_indices(0, nx-1, &the_plot->samples3d.x[0], xi[i-1]);
+	   {
+	     find_indices (0, nx-1, &the_plot->samples3d.x[0], xi[i-1], &i1, NULL);
+	   }
 
          for ( j=1; j<=height; j++ )
             {
@@ -284,7 +286,9 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
             else if ( yi[j-1] >= the_plot->samples3d.y[0+ny-1] )
                j1 = ny - 2;
             else
-               j1 = find_indices(0, ny-1, &the_plot->samples3d.y[0], yi[j-1]);
+	      {
+		find_indices(0, ny-1, &the_plot->samples3d.y[0], yi[j-1], &j1, NULL);
+	      }
 
             if ( fabs(xi[i-1] - the_plot->samples3d.x[0+i1]) < fabs(xi[i-1] - the_plot->samples3d.x[0+i1+1]) )
                in = i1;

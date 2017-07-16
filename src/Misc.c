@@ -22,8 +22,6 @@
 *    interp_color_1
 *    interp_color_2
 *    find_indices
-*    search_compare_ascending
-*    search_compare_descending
 *    get_string
 *    put_pixel
 *
@@ -173,10 +171,6 @@ double * multiply_mm ( double *matrix1, double *matrix2 )
    }
 
 
-static int      search_compare_ascending ( const void *p1, const void *p2 );
-static int      search_compare_descending ( const void *p1, const void *p2 );
-
-
 void interp1 ( int n, int ni, double *x, double *y, double *xi, double *yi )
    {
    /********************************************************************************
@@ -235,7 +229,7 @@ void interp1 ( int n, int ni, double *x, double *y, double *xi, double *yi )
          }
 
       /* Find indices of x bracketing xi[i-1] */
-      i1 = find_indices(0, n-1, x, xi[i-1]);
+      find_indices(0, n-1, x, xi[i-1], &i1, NULL);
       i2 = i1 + 1;
 
       /* Calculate weighting factors for y[i1] and y[i2] */
@@ -290,7 +284,7 @@ void interp2 ( int nx, int ny, int ni, double *x, double *y, double *z, double *
          else if ( xi[i-1] >= x[nx-1] )
             i1 = nx - 2;
          else
-            i1 = find_indices(0, nx-1, x, xi[i-1]);
+	   find_indices(0, nx-1, x, xi[i-1], &i1, NULL);
          i2 = i1 + 1;
          }
       else
@@ -301,7 +295,7 @@ void interp2 ( int nx, int ny, int ni, double *x, double *y, double *z, double *
          else if ( xi[i-1] <= x[nx-1] )
             i1 = nx - 2;
          else
-            i1 = find_indices(0, nx-1, x, xi[i-1]);
+	   find_indices(0, nx-1, x, xi[i-1], &i1, NULL);
          i2 = i1 + 1;
          }
 
@@ -314,7 +308,7 @@ void interp2 ( int nx, int ny, int ni, double *x, double *y, double *z, double *
          else if ( yi[i-1] >= y[ny-1] )
             j1 = ny - 2;
          else
-            j1 = find_indices(0, ny-1, y, yi[i-1]);
+	   find_indices(0, ny-1, y, yi[i-1], &j1, NULL);
          j2 = j1 + 1;
          }
       else
@@ -325,7 +319,7 @@ void interp2 ( int nx, int ny, int ni, double *x, double *y, double *z, double *
          else if ( yi[i-1] <= y[ny-1] )
             j1 = ny - 2;
          else
-            j1 = find_indices(0, ny-1, y, yi[i-1]);
+	   find_indices (0, ny-1, y, yi[i-1], &j1, NULL);
          j2 = j1 + 1;
          }
 
@@ -409,10 +403,11 @@ guint32 interp_color_2 (struct gse_ctx *context, double fraction )
    }
 
 
-static double *pi1, *pi2;
-int find_indices ( int index1, int index2, double *x, double xi )
-   {
-   /********************************************************************************
+void
+find_indices (int index1, int index2, const double *x, double target,
+	      int *out1, int *out2)
+{
+  /********************************************************************************
    *
    * Finds indices of values of monotonically increasing or decreasing x array
    * that bracket xi.
@@ -424,88 +419,26 @@ int find_indices ( int index1, int index2, double *x, double xi )
    *    xi:     value to be bracketed
    *
    * Output
-   *    i1:     lower index of x array that brackets xi
+   *    out1:     lower index of x array that brackets xi
+   *    out2:     upper index of x array that brackets xi
    *
    ********************************************************************************/
 
-   int npts, i1;
+  *out1 = index1;
+  //  *out2 = index2; UNUSED for all our callers!
+  if (index2 - index1 < 2)
+    return;
 
-   /* Check need for search */
-   if ( index2 - index1 < 2 )
-      return index1;
+  if (x[index1+1] >= target && x[index2-1] <= target)
+    return;
 
-   /* Do binary search */
-   pi1 = &x[index1];
-   pi2 = &x[index2];
-   npts = index2 - index1 + 1;
-   if ( x[index1] < x[index2] )
-     bsearch(&xi, &x[index1], npts, sizeof(double), search_compare_ascending);
-   else
-     bsearch(&xi, &x[index1], npts, sizeof(double), search_compare_descending);
-   i1 = (pi1 - &x[index1]) + index1;
+  int cutpoint = (index2 + index1)/2;
 
-   return i1;
-   }
-
-
-static int search_compare_ascending ( const void *p1, const void *p2 )
-   {
-   double key = *(const double *) p1,
-          x   = *(const double *) p2;
-
-   if ( key < x )
-      {
-      pi2 = (double *) p2;
-      if ( pi2 - pi1 == 1 )
-         return 0;
-      else
-         return -1;
-      }
-   else if ( key > x )
-      {
-      pi1 = (double *) p2;
-      if ( pi2 - pi1 == 1 )
-         return 0;
-      else
-         return 1;
-      }
-   else
-      {
-      /* key = x */
-      pi1 = (double *) p2 - 1;
-      return 0;
-      }
-   }
-
-
-static int search_compare_descending ( const void *p1, const void *p2 )
-   {
-   double key = *(const double *) p1,
-          x   = *(const double *) p2;
-
-   if ( key > x )
-      {
-      pi2 = (double *) p2;
-      if ( pi2 - pi1 == 1 )
-         return 0;
-      else
-         return -1;
-      }
-   else if ( key < x )
-      {
-      pi1 = (double *) p2;
-      if ( pi2 - pi1 == 1 )
-         return 0;
-      else
-         return 1;
-      }
-   else
-      {
-      /* key = x */
-      pi1 = (double *) p2 - 1;
-      return 0;
-      }
-   }
+  if (x[cutpoint] > target)
+    find_indices (index1, cutpoint, x, target, out1, out2);
+  else
+    find_indices (cutpoint, index2, x, target, out1, out2);
+}
 
 
 const char *

@@ -40,7 +40,9 @@ void     interp2 ( int nx, int ny, int ni, double *x, double *y, double *z,
 double   interp_rect ( double x1, double x2, double y1, double y2, double xi );
 guint32  interp_color_1 (struct gse_ctx *, double fraction );
 guint32  interp_color_2 (struct gse_ctx *, double fraction );
-int      find_indices ( int n1, int n2, double *x, double xi );
+void find_indices (int index1, int index2, const double *x, double target,
+		   int *out1, int *out2);
+
 const char *   get_string (struct gse_ctx *context, const char *string, unsigned int *i1_str, unsigned int *i2_str,
                       unsigned int *size, int flag );
 void     put_pixel ( GdkPixbuf *pixbuf, int i, int j, guint32 color );
