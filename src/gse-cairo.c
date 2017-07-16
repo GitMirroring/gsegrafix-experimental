@@ -29,6 +29,7 @@
 #include <gdk-pixbuf/gdk-pixbuf.h>
 
 #include <math.h>
+#include <stdlib.h>
 
 /* 
    A simple wrapper around cairo_set_source_rgba.
@@ -234,14 +235,12 @@ gse_cairo_render_text (cairo_t *cr, const char *text, int x, int y,
 }
 
 
-#include <dummy-gnome.h>
-
 /* 
    Render an open line defined by the array POINTS.  N_POINTS is the size
    of the array.  LINEWIDTH is the width of the line and COLOR is its color.
  */
 void
-gse_cairo_render_line (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
+gse_cairo_render_line (cairo_t *cr, GseCairoPoints *points, int n_points,
 		       gint linewidth,
 		       guint32 color)
 {
@@ -269,7 +268,7 @@ gse_cairo_render_line (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
    interior.
  */
 void
-gse_cairo_render_polygon (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
+gse_cairo_render_polygon (cairo_t *cr, GseCairoPoints *points, int n_points,
 			  gint linewidth,
 			  guint32 outline_color,
 			  guint32 fill_color)
@@ -364,7 +363,7 @@ void
 gse_cairo_render_arrowhead (cairo_t *cr, double size,
 			  guint32 fill_color)
 {
-  GnomeCanvasPoints *points = gnome_canvas_points_new(4);
+  GseCairoPoints *points = gse_cairo_points_new(4);
 
   double height = size / 2.0;
   double width  = size / 4.0;
@@ -381,5 +380,24 @@ gse_cairo_render_arrowhead (cairo_t *cr, double size,
 			    0xFFFFFF00,
 			    fill_color);
 
-  gnome_canvas_points_unref (points);
+  gse_cairo_points_unref (points);
+}
+
+
+GseCairoPoints *
+gse_cairo_points_new (int n)
+{
+  GseCairoPoints *ptr = malloc (sizeof *ptr);
+
+  ptr->num_points = n;
+  ptr->coords = calloc (sizeof (double), n * 2);
+
+  return ptr;
+}
+
+void
+gse_cairo_points_unref (GseCairoPoints *pts)
+{
+  free (pts->coords);
+  free (pts);
 }

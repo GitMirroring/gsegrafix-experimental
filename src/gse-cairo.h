@@ -28,6 +28,16 @@
 
 #include "gsegraf.h"
 
+typedef struct
+{
+  int num_points;
+  double *coords;
+} GseCairoPoints;
+
+GseCairoPoints *gse_cairo_points_new (int);
+void gse_cairo_points_unref (GseCairoPoints *pts);
+
+
 void gse_cairo_set_source_rgba (cairo_t *cr, guint32 color);
 
 void gse_cairo_render_text_with_extents (cairo_t *cr, const char *text, int x, int y,
@@ -61,12 +71,11 @@ void gse_cairo_render_rectangle (cairo_t *cr, double x, double y,
 				 guint32 outline_color, guint32 fill_color);
 
 
-#include <dummy-gnome.h>
-void gse_cairo_render_line (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
+void gse_cairo_render_line (cairo_t *cr, GseCairoPoints *points, int n_points,
 			    gint line_width,
 			    guint32 color);
 
-void gse_cairo_render_polygon (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
+void gse_cairo_render_polygon (cairo_t *cr, GseCairoPoints *points, int n_points,
 			       gint line_width,
 			       guint32 outline_color, guint32 fill_color);
 

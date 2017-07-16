@@ -249,14 +249,14 @@ PlotHistogram (struct gse_ctx *context, int iplot)
 	  double xline = the_plot->binmin + (i - 1.0)/(the_plot->nbins - 1.0)*(the_plot->binmax - the_plot->bin_widths - the_plot->binmin) + the_plot->bin_widths/2.0;
 	  if ( xmin < xline && xline < xmax )
             {
-	      GnomeCanvasPoints *points = gnome_canvas_points_new(2);
+	      GseCairoPoints *points = gse_cairo_points_new(2);
 	      points->coords[0] = x1_box + (xline - xmin)*xscale;
 	      points->coords[1] = y1;
 	      points->coords[2] = points->coords[0];
 	      points->coords[3] = y2;
 	      DrawSolidLine(context, points,
 		       the_plot->fill_colors_rgba, the_plot->stylesizes);
-	      gnome_canvas_points_unref(points);
+	      gse_cairo_points_unref(points);
             }
 	}
     }

@@ -51,7 +51,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
           dx1, dx2, dy1, dy2, *contours, *xi, *yi, *zi, x, y, dzdx, dzdy, dr, grad, dr0;
    char string[21];
    GdkPixbuf *pixbuf_contour;
-   GnomeCanvasPoints *points;
+   GseCairoPoints *points;
 
    const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
@@ -122,7 +122,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
          y2_bar = (y1_box + y2_box)/2.0 - height_bar/2.0;
          if ( strcmp(context->plot_param.plot_box, "on") == 0 )
             {
-            points = gnome_canvas_points_new(2);
+            points = gse_cairo_points_new(2);
             for ( i=1; i<=nc; i++ )
                {
                points->coords[0] = x1_bar;
@@ -131,7 +131,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
                points->coords[3] = points->coords[1];
 	       gse_cairo_render_line (context->cr, points, 2, 2, color0[i-1]);
                }
-            gnome_canvas_points_unref(points);
+            gse_cairo_points_unref(points);
             }
 
 
@@ -139,7 +139,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
          if ( strcmp(context->plot_param.plot_box, "on") == 0 )
             {
             /* Draw vertical line */
-            points = gnome_canvas_points_new(4);
+            points = gse_cairo_points_new(4);
             points->coords[0] = x2_bar + 8.0;
             points->coords[1] = y1_bar;
             points->coords[2] = x2_bar + 8.0 + context->tick_major;
@@ -149,7 +149,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
             points->coords[6] = x2_bar + 8.0;
             points->coords[7] = y2_bar;
 	    gse_cairo_render_line (context->cr, points, 4, 2, context->canvas_fg_color);
-            gnome_canvas_points_unref(points);
+            gse_cairo_points_unref(points);
 
             /* Draw tick marks and tick-mark labels */
             if ( strcmp(context->plot_param.z_tick_marks, "on") == 0 )

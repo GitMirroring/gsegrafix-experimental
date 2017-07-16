@@ -102,7 +102,7 @@ DrawLines2d (struct gse_ctx *context, int npts,
 	  int n_points = i2 - i1;
 	  if ( i2 != npts )
 	    n_points++;
-	  GnomeCanvasPoints *points = gnome_canvas_points_new(n_points);
+	  GseCairoPoints *points = gse_cairo_points_new(n_points);
 
 	  int ipoints = 0;
 	  points->coords[0] = x1_box + (x1 - xmin)*xscale;
@@ -122,7 +122,7 @@ DrawLines2d (struct gse_ctx *context, int npts,
 
 
 	  DrawLine (context, points, color, line_width, texture);
-	  gnome_canvas_points_unref(points);
+	  gse_cairo_points_unref(points);
 	}
 
       /* Draw lines between points outside plotting area if lines intersect plotting area */
@@ -136,14 +136,14 @@ DrawLines2d (struct gse_ctx *context, int npts,
 
 	  if ( Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]) == 1 )
             {
-	      GnomeCanvasPoints *points = gnome_canvas_points_new(2);
+	      GseCairoPoints *points = gse_cairo_points_new(2);
 	      points->coords[0] = x1_box + (line_coords[0] - xmin)*xscale;
 	      points->coords[1] = y2_box - (line_coords[1] - ymin)*yscale;
 	      points->coords[2] = x1_box + (line_coords[2] - xmin)*xscale;
 	      points->coords[3] = y2_box - (line_coords[3] - ymin)*yscale;
 
 	      DrawLine (context, points, color, line_width, texture);
-	      gnome_canvas_points_unref(points);
+	      gse_cairo_points_unref(points);
             }
 	}
 
@@ -208,7 +208,7 @@ DrawLinesPolar (struct gse_ctx *context, int npts,
 	 int n_points = i2 - i1;
          if ( i2 != npts )
 	   n_points++;
-	 GnomeCanvasPoints *points = gnome_canvas_points_new (n_points);
+	 GseCairoPoints *points = gse_cairo_points_new (n_points);
 
          ipoints = 0;
          points->coords[0] = xorigin + (r1 - rmin)*cos(theta1)*rscale;
@@ -230,7 +230,7 @@ DrawLinesPolar (struct gse_ctx *context, int npts,
             }
 
 	 DrawLine (context, points, color, line_width, texture);
-         gnome_canvas_points_unref(points);
+         gse_cairo_points_unref(points);
          }
 
       /* Draw lines between points outside plotting area if lines intersect plotting area */
@@ -242,7 +242,7 @@ DrawLinesPolar (struct gse_ctx *context, int npts,
          line_coords[3] = data[i1].y;
          if ( ClipPolar(rmin, rmax, &line_coords[0]) == 1 )
             {
-	      GnomeCanvasPoints *points = gnome_canvas_points_new (2);
+	      GseCairoPoints *points = gse_cairo_points_new (2);
             theta1 = line_coords[0];
             r1     = line_coords[1];
             theta2 = line_coords[2];
@@ -253,7 +253,7 @@ DrawLinesPolar (struct gse_ctx *context, int npts,
             points->coords[3] = yorigin - (r2 - rmin)*sin(theta2)*rscale;
 
 	    DrawLine (context, points, color, line_width, texture);
-            gnome_canvas_points_unref(points);
+            gse_cairo_points_unref(points);
             }
          }
 
@@ -328,7 +328,7 @@ DrawLines3d (struct gse_ctx *context, int npts,
 	 int n_points = i2 - i1;
          if ( i2 != npts )
 	   n_points++;
-	 GnomeCanvasPoints *points = gnome_canvas_points_new (n_points);
+	 GseCairoPoints *points = gse_cairo_points_new (n_points);
 
          r[0] = (x1 - xmin)*xscale;
          r[1] = (y1 - ymin)*yscale;
@@ -365,7 +365,7 @@ DrawLines3d (struct gse_ctx *context, int npts,
             }
 
 	 DrawLine (context, points, color, line_width, texture);
-         gnome_canvas_points_unref(points);
+         gse_cairo_points_unref(points);
          }
 
       /* Draw lines between points outside plotting area if lines intersect plotting area */
@@ -379,7 +379,7 @@ DrawLines3d (struct gse_ctx *context, int npts,
          line_coords[5] = data[i1].z;
          if ( Clip3d(xmin, xmax, ymin, ymax, zmin, zmax, &line_coords[0]) == 1 )
             {
-            GnomeCanvasPoints *points = gnome_canvas_points_new(2);
+            GseCairoPoints *points = gse_cairo_points_new(2);
             r[0] = (line_coords[0] - xmin)*xscale;
             r[1] = (line_coords[1] - ymin)*yscale;
             r[2] = (line_coords[2] - zmin)*zscale;
@@ -399,7 +399,7 @@ DrawLines3d (struct gse_ctx *context, int npts,
             points->coords[3] = origin[2] - r[2];
 
 	    DrawLine (context, points, color, line_width, texture);
-            gnome_canvas_points_unref(points);
+            gse_cairo_points_unref(points);
             }
          }
 

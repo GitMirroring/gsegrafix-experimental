@@ -31,7 +31,6 @@
 #ifndef GSEGRAF_H
 #define GSEGRAF_H
 
-#include <dummy-gnome.h>
 #include <glib.h>
 #include <setjmp.h>
 

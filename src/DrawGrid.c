@@ -44,7 +44,7 @@ void DrawGrid (struct gse_ctx *context, char *axis_type,
    /* Declare variables */
    int i, ndecades;
    double xscale, yscale, axis_min, axis_max;
-   GnomeCanvasPoints *points;
+   GseCairoPoints *points;
 
 
    /* Draw linear-axis grid lines */
@@ -55,7 +55,7 @@ void DrawGrid (struct gse_ctx *context, char *axis_type,
       xscale = (x12_screen - x11_screen)/(axis_max - axis_min);
       yscale = (y12_screen - y11_screen)/(axis_max - axis_min);
 
-      points = gnome_canvas_points_new(2);
+      points = gse_cairo_points_new(2);
       for ( i=1; i<=nticks; i++ )
          {
          points->coords[0] = x11_screen + (tick_values[i-1] - axis_min)*xscale;
@@ -69,7 +69,7 @@ void DrawGrid (struct gse_ctx *context, char *axis_type,
          else if ( context->gridchar1 == '.' )
 	   DrawDottedLine(context, points, context->gridcolor, 1);
          }
-      gnome_canvas_points_unref(points);
+      gse_cairo_points_unref(points);
       }
 
    /* Draw logarithmic-axis grid lines */
@@ -82,7 +82,7 @@ void DrawGrid (struct gse_ctx *context, char *axis_type,
       xscale = (x12_screen - x11_screen)/(nticks - 1);
       yscale = (y12_screen - y11_screen)/(nticks - 1);
 
-      points = gnome_canvas_points_new(2);
+      points = gse_cairo_points_new(2);
       for ( i=1; i<=nticks; i++ )
          {
          points->coords[0] = x11_screen + (i - 1)*xscale;
@@ -96,7 +96,7 @@ void DrawGrid (struct gse_ctx *context, char *axis_type,
          else if ( context->gridchar1 == '.' )
 	   DrawDottedLine(context, points, context->gridcolor, 1);
          }
-      gnome_canvas_points_unref(points);
+      gse_cairo_points_unref(points);
       }
 
    return;

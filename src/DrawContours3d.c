@@ -45,7 +45,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour, double *xpoints, dou
           zmin_polygon, zmax_polygon, contour,
           x1, y1, z1, x2, y2, z2, r1[3], r2[3],
           length, dx, dy;
-   GnomeCanvasPoints *points;
+   GseCairoPoints *points;
 
    /* Get origin */
    if ( context->plot_param_3d.quadrant == 1 )
@@ -135,7 +135,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour, double *xpoints, dou
 
 
    /* Calculate contour-line coordinates */
-   points = gnome_canvas_points_new(2);
+   points = gse_cairo_points_new(2);
    for ( ic=1; ic<=nc; ic++ )
       {
       /* Calculate contour value */
@@ -371,5 +371,5 @@ void DrawContours3d (struct gse_ctx *context, int icontour, double *xpoints, dou
          }
       }
 
-   gnome_canvas_points_unref(points);
+   gse_cairo_points_unref(points);
    }

@@ -169,7 +169,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
       struct sample_iterator *it = it_create (the_plot);
       for (it_begin(it); ! it_last(it); it_next (it))
 	{
-	  GnomeCanvasPoints *points = gnome_canvas_points_new(2);
+	  GseCairoPoints *points = gse_cairo_points_new(2);
 
 	  const struct datum *sample = it_get(it);
 
@@ -204,7 +204,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
 	      points->coords[3] = y;
 
 	      DrawSolidLine(context, points, the_plot->outline_colors_rgba, 1);
-	      gnome_canvas_points_unref(points);
+	      gse_cairo_points_unref(points);
             }
 
 

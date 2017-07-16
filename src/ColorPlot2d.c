@@ -52,7 +52,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
           *xi, *yi, *zi, x, y, z;
    char string[21];
    GdkPixbuf *pixbuf_colorbar, *pixbuf_color;
-   GnomeCanvasPoints *points;
+   GseCairoPoints *points;
 
    const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
@@ -121,7 +121,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
       if ( strcmp(context->plot_param.plot_box, "on") == 0 )
          {
          /* Draw vertical line */
-         points = gnome_canvas_points_new(4);
+         points = gse_cairo_points_new(4);
          points->coords[0] = x2_bar + 8.0;
          points->coords[1] = y1_bar;
          points->coords[2] = x2_bar + 8.0 + context->tick_major;
@@ -134,7 +134,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
 	 gse_cairo_render_line (context->cr, points, 4, 2, context->canvas_fg_color);
 				
 	 
-         gnome_canvas_points_unref(points);
+         gse_cairo_points_unref(points);
 
          /* Draw tick marks and tick-mark labels */
          if ( strcmp(context->plot_param.z_tick_marks, "on") == 0 )

@@ -143,8 +143,6 @@ src/ZoomIn.c \
 src/ZoomIn.h \
 src/ZoomOut.c \
 src/ZoomOut.h \
-src/dummy-gnome.c \
-src/dummy-gnome.h \
 src/gse-cairo.c \
 src/gse-cairo.h \
 src/gse-context.c \

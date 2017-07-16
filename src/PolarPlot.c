@@ -82,7 +82,7 @@ PolarPlot (struct gse_ctx *context)
           theta, theta_minor, r, r1, dr, width_xtick_label;
    char string[21], *pchar;
 
-   GnomeCanvasPoints *points;
+   GseCairoPoints *points;
 
    polar_get_geometry (context, &xorigin, &yorigin, &radius);
 
@@ -112,7 +112,7 @@ PolarPlot (struct gse_ctx *context)
       /* Draw constant-theta grid lines */
       if ( strcmp(context->plot_param.x_tick_marks, "on") == 0 )
          {
-         points = gnome_canvas_points_new(2);
+         points = gse_cairo_points_new(2);
          for ( i=1; i<=12; i++ )
             {
             theta = (i - 1.0)*30.0*deg2rad;
@@ -128,7 +128,7 @@ PolarPlot (struct gse_ctx *context)
             else if ( context->gridchar1 == '.' )
 	      DrawDottedLine(context, points, context->gridcolor, 1);
             }
-         gnome_canvas_points_unref(points);
+         gse_cairo_points_unref(points);
          }
 
 
@@ -177,7 +177,7 @@ PolarPlot (struct gse_ctx *context)
    if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
         strcmp(context->plot_param.x_tick_marks, "on") == 0 )
       {
-      points = gnome_canvas_points_new(2);
+      points = gse_cairo_points_new(2);
       for ( i=1; i<=12; i++ )
          {
          theta = (i - 1)*30.0*deg2rad;
@@ -202,7 +202,7 @@ PolarPlot (struct gse_ctx *context)
                }
             }
          }
-      gnome_canvas_points_unref(points);
+      gse_cairo_points_unref(points);
       }
 
 
@@ -210,7 +210,7 @@ PolarPlot (struct gse_ctx *context)
    if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
         strcmp(context->plot_param.y_tick_marks, "on") == 0 )
       {
-      points = gnome_canvas_points_new(2);
+      points = gse_cairo_points_new(2);
 
       theta = 45.0*deg2rad;
       points->coords[0] = xorigin;
@@ -226,7 +226,7 @@ PolarPlot (struct gse_ctx *context)
                     context->ytick_labels.offset1, context->ytick_labels.offset2,
                     135.0*deg2rad);
 
-      gnome_canvas_points_unref(points);
+      gse_cairo_points_unref(points);
       }
 
 
@@ -353,7 +353,7 @@ PolarPlot (struct gse_ctx *context)
 	   }
 	   
 	   {
-	     GnomeCanvasPoints *points = gnome_canvas_points_new(2);
+	     GseCairoPoints *points = gse_cairo_points_new(2);
 
 	     points->coords[0] = xorigin + (radius + 15.0)*cos(theta);
 	     points->coords[1] = yorigin - (radius + 15.0)*sin(theta);
@@ -362,7 +362,7 @@ PolarPlot (struct gse_ctx *context)
 
 	     gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
 	 
-	     gnome_canvas_points_unref(points);
+	     gse_cairo_points_unref(points);
 	   }
          }
 
@@ -401,7 +401,7 @@ PolarPlot (struct gse_ctx *context)
       if ( strncmp (the_plot->stemflags,  "on", 4) == 0 ||
            strncmp (the_plot->stemflags, "num", 4) == 0 )
          {
-         points = gnome_canvas_points_new(2);
+         points = gse_cairo_points_new(2);
 
          /* Calculate r coordinate of stem point 1 */
          if ( strncmp (the_plot->stemflags, "on", 4) == 0 )
@@ -442,7 +442,7 @@ PolarPlot (struct gse_ctx *context)
 	   }
 	 it_destroy (it);
 
-         gnome_canvas_points_unref(points);
+         gse_cairo_points_unref(points);
          }
 
 
@@ -584,7 +584,7 @@ DrawDashedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgb
   double dtheta1 = 2.0*M_PI/ndashes;
   double dtheta2 = 0.5*M_PI*context->dash/(ndashes*(context->dash + context->space_dash));
 
-  GnomeCanvasPoints *points = gnome_canvas_points_new(5);
+  GseCairoPoints *points = gse_cairo_points_new(5);
 
   for ( i=1; i<=ndashes; i++ )
     {
@@ -601,7 +601,7 @@ DrawDashedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgb
       gse_cairo_render_line (context->cr, points, 5, 1, fill_color_rgba);
     }
 
-  gnome_canvas_points_unref(points);
+  gse_cairo_points_unref(points);
 }
 
 

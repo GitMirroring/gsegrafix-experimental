@@ -154,8 +154,8 @@ void PlotData2d (struct gse_ctx *context)
 	  if ( strncmp (the_plot->stemflags,  "on", 4) == 0 ||
 	       strncmp (the_plot->stemflags, "num", 4) == 0 )
             {
-	      GnomeCanvasPoints *points;
-	      points = gnome_canvas_points_new(2);
+	      GseCairoPoints *points;
+	      points = gse_cairo_points_new(2);
 
 	      /* Calculate y coordinate of stem point 1 */
 	      if ( strncmp (the_plot->stemflags, "on", 4) == 0 )
@@ -193,7 +193,7 @@ void PlotData2d (struct gse_ctx *context)
 		}
 	      it_destroy (it);
 
-	      gnome_canvas_points_unref(points);
+	      gse_cairo_points_unref(points);
             }
 
 

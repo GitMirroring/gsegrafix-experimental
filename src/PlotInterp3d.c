@@ -58,9 +58,7 @@ void  PlotInterp3d (struct gse_ctx *context, int iplot,
           xinterp_max[4], yinterp_max[4], zinterp_max[4],
           r[6][3], zmin_polygon, zmax_polygon, zavg_polygon, fraction;
    guint32 color_polygon;
-   GnomeCanvasPoints *points_polygon, *points_line;
-   GnomeCanvasItem *polygon, *line;
-
+   GseCairoPoints *points_polygon, *points_line;
 
    /* Check all points not <= zmin or all points not >= zmax */
    if ( (zpoints[0] <= zmin && zpoints[1] <= zmin  && zpoints[2] <= zmin  && zpoints[3] <= zmin) ||
@@ -253,7 +251,7 @@ void  PlotInterp3d (struct gse_ctx *context, int iplot,
 
 
    /* Specify points structure components */
-   points_polygon = gnome_canvas_points_new(npolygon);
+   points_polygon = gse_cairo_points_new(npolygon);
    for ( i=1; i<=npolygon; i++ )
       {
       points_polygon->coords[2*i-2] = origin[1] + r[i-1][1];
@@ -307,7 +305,7 @@ void  PlotInterp3d (struct gse_ctx *context, int iplot,
 				fill_color[ifill],
 				fill_color[ifill]);
 
-      points_line = gnome_canvas_points_new(3);
+      points_line = gse_cairo_points_new(3);
       for ( i=1; i<=3; i++ )
          {
          points_line->coords[2*i-2] = origin[1] + r[i-1][1];
@@ -316,12 +314,12 @@ void  PlotInterp3d (struct gse_ctx *context, int iplot,
 
       gse_cairo_render_line (context->cr, points_line, 3, 1, fill_color[ifill]);
       
-      gnome_canvas_points_unref(points_line);
+      gse_cairo_points_unref(points_line);
       }
 
 
    /* Free points structure */
-   gnome_canvas_points_unref(points_polygon);
+   gse_cairo_points_unref(points_polygon);
 
    return;
    }

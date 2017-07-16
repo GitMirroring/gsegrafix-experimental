@@ -60,7 +60,7 @@
 
 
 void
-DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32 color,
+DrawLine (struct gse_ctx *context, GseCairoPoints *points, guint32 color,
 	  unsigned int line_width, enum line_texture texture)
 {
   switch (texture)
@@ -80,7 +80,7 @@ DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32 color,
 }
 
 void
-DrawSolidLine (struct gse_ctx *context, GnomeCanvasPoints *points,
+DrawSolidLine (struct gse_ctx *context, GseCairoPoints *points,
 	       guint32 fill_color_rgba, unsigned int line_width )
 {
   /* Check linewidth */
@@ -93,7 +93,7 @@ DrawSolidLine (struct gse_ctx *context, GnomeCanvasPoints *points,
 
 
 void
-DrawDashedLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int line_width )
+DrawDashedLine (struct gse_ctx *context, GseCairoPoints *points, guint32 fill_color_rgba, unsigned int line_width )
 {
   /* Declare variables */
   int i, j, k, k1, k2, nlines;
@@ -160,7 +160,7 @@ DrawDashedLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32 fill
   int j2 = npoints - 1;
   for ( i=1; i<=nlines; i++ )
     {
-      GnomeCanvasPoints *pts;
+      GseCairoPoints *pts;
 
       /* Find coordinates for dash beginning and end */
       length_interp[0] = (((double) i - 1.0)/nlines)*factor;
@@ -185,7 +185,7 @@ DrawDashedLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32 fill
 	}
 
       /* Calculate points-structure components for dash */
-      pts = gnome_canvas_points_new(k2 - k1 + 3);
+      pts = gse_cairo_points_new(k2 - k1 + 3);
       int ipts = 0;
       pts->coords[0] = xinterp[0];
       pts->coords[1] = yinterp[0];
@@ -203,7 +203,7 @@ DrawDashedLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32 fill
       gse_cairo_render_line (context->cr, pts, pts->num_points,
 			     line_width, fill_color_rgba);
 
-      gnome_canvas_points_unref(pts);
+      gse_cairo_points_unref(pts);
     }
 
  finish:   
@@ -213,7 +213,7 @@ DrawDashedLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32 fill
 }
 
 
-void DrawDottedLine (struct gse_ctx *context,  GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int size )
+void DrawDottedLine (struct gse_ctx *context,  GseCairoPoints *points, guint32 fill_color_rgba, unsigned int size )
    {
    /* Declare variables */
    int i, npoints, ndots;
@@ -299,7 +299,7 @@ DrawTriangle (struct gse_ctx *context, double x, double y, guint32 fill_color_rg
   double r = 0.666666667*size;
   double dx = 0.577350269*size;
   double dy = 0.333333333*size;
-  GnomeCanvasPoints *points = gnome_canvas_points_new(3);
+  GseCairoPoints *points = gse_cairo_points_new(3);
   points->coords[0] = x;
   points->coords[1] = y - r;
   points->coords[2] = x - dx;
@@ -311,7 +311,7 @@ DrawTriangle (struct gse_ctx *context, double x, double y, guint32 fill_color_rg
 			    outline_color_rgba,
 			    fill_color_rgba);
 
-  gnome_canvas_points_unref(points);
+  gse_cairo_points_unref(points);
 }
 
 void
@@ -343,7 +343,7 @@ DrawDiamond (struct gse_ctx *context, double x, double y, guint32 fill_color_rgb
     return;
 
   double   r = 0.707106781*size;
-  GnomeCanvasPoints *      points = gnome_canvas_points_new(4);
+  GseCairoPoints *      points = gse_cairo_points_new(4);
   points->coords[0] = x;
   points->coords[1] = y - r;
   points->coords[2] = x - r;
@@ -357,7 +357,7 @@ DrawDiamond (struct gse_ctx *context, double x, double y, guint32 fill_color_rgb
 			    outline_color_rgba,
 			    fill_color_rgba);
       
-  gnome_canvas_points_unref(points);
+  gse_cairo_points_unref(points);
 }
 
 
@@ -375,9 +375,9 @@ DrawPentagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rg
   double dx2 = 0.363271264*size;
   double dy2 = 0.5*size;
 
-  GnomeCanvasPoints *points;
+  GseCairoPoints *points;
 
-  points = gnome_canvas_points_new(5);
+  points = gse_cairo_points_new(5);
   points->coords[0] = x;
   points->coords[1] = y - r;
   points->coords[2] = x - dx1;
@@ -393,7 +393,7 @@ DrawPentagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rg
 			    outline_color_rgba,
 			    fill_color_rgba);
       
-  gnome_canvas_points_unref(points);
+  gse_cairo_points_unref(points);
 }
 
 
@@ -409,7 +409,7 @@ DrawHexagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rgb
   double dx = 0.288675134*size;
   double dy = 0.5*size;
 
-  GnomeCanvasPoints *points = gnome_canvas_points_new(6);
+  GseCairoPoints *points = gse_cairo_points_new(6);
   points->coords[0]  = x - dx;
   points->coords[1]  = y - dy;
   points->coords[2]  = x - r;
@@ -427,7 +427,7 @@ DrawHexagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rgb
 			    outline_color_rgba,
 			    fill_color_rgba);
       
-  gnome_canvas_points_unref(points);
+  gse_cairo_points_unref(points);
 }
 
 
@@ -441,7 +441,7 @@ DrawPlus (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
     return;
    
   double r = 0.707106781*size;
-  GnomeCanvasPoints *points = gnome_canvas_points_new(2);
+  GseCairoPoints *points = gse_cairo_points_new(2);
   points->coords[0] = x;
   points->coords[1] = y - r;
   points->coords[2] = x;
@@ -456,7 +456,7 @@ DrawPlus (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
 
   gse_cairo_render_line (context->cr, points, 2, 1, fill_color_rgba);
 
-  gnome_canvas_points_unref(points);
+  gse_cairo_points_unref(points);
 }
 
 
@@ -471,7 +471,7 @@ DrawX (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
   double dx = 0.5*size;
   double dy = 0.5*size;
 
-  GnomeCanvasPoints *points = gnome_canvas_points_new(2);
+  GseCairoPoints *points = gse_cairo_points_new(2);
   points->coords[0] = x - dx;
   points->coords[1] = y - dy;
   points->coords[2] = x + dx;
@@ -484,7 +484,7 @@ DrawX (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
   points->coords[3] = y + dy;
   gse_cairo_render_line (context->cr, points, 2, 1, fill_color_rgba);
 
-  gnome_canvas_points_unref(points);
+  gse_cairo_points_unref(points);
 }
 
 
@@ -502,7 +502,7 @@ DrawStar (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
   double      dx2 = 0.363271264*size;
   double      dy2 = 0.5*size;
 
-  GnomeCanvasPoints *points = gnome_canvas_points_new(3);
+  GseCairoPoints *points = gse_cairo_points_new(3);
   points->coords[0] = x;
   points->coords[1] = y - r;
   points->coords[2] = x;
@@ -532,7 +532,7 @@ DrawStar (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
 
   gse_cairo_render_line (context->cr, points, 3, 1, fill_color_rgba);
 
-  gnome_canvas_points_unref(points);
+  gse_cairo_points_unref(points);
 }
 
 
@@ -548,7 +548,7 @@ DrawAsterisk (struct gse_ctx *context, double x, double y, guint32 fill_color_rg
   double dx = 0.5*size;
   double dy = 0.288675134*size;
 
-  GnomeCanvasPoints *points = gnome_canvas_points_new(2);
+  GseCairoPoints *points = gse_cairo_points_new(2);
   points->coords[0] = x;
   points->coords[1] = y - r;
   points->coords[2] = x;
@@ -571,7 +571,7 @@ DrawAsterisk (struct gse_ctx *context, double x, double y, guint32 fill_color_rg
 
   gse_cairo_render_line (context->cr, points, 2, 1, fill_color_rgba);
 
-  gnome_canvas_points_unref(points);
+  gse_cairo_points_unref(points);
 }
 
 
@@ -597,7 +597,7 @@ void DrawMesh (struct gse_ctx *context, double x1, double y1, double x2, double 
    int i;
 
    double dx[] = { 0.0, 6.0, 12.0, 18.0, 24.0, 30.0, 36.0, 42.0, 48.0, 54.0, 60.0 };
-   GnomeCanvasPoints *points;
+   GseCairoPoints *points;
 
    /* Draw rectangle */
    if (flag != STYLE_AUTO)
@@ -631,7 +631,7 @@ void DrawMesh (struct gse_ctx *context, double x1, double y1, double x2, double 
       }
    
    /* Draw horizontal line */
-   points = gnome_canvas_points_new(2);
+   points = gse_cairo_points_new(2);
 
    points->coords[0] = x1;
    points->coords[1] = y1;
@@ -652,7 +652,7 @@ void DrawMesh (struct gse_ctx *context, double x1, double y1, double x2, double 
       gse_cairo_render_line (context->cr, points, 2, 1, outline_color_rgba);
       }
 
-   gnome_canvas_points_unref(points);
+   gse_cairo_points_unref(points);
    }
 
 

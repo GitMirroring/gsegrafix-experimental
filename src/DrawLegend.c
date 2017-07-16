@@ -67,7 +67,6 @@ void DrawLegend (struct gse_ctx *context)
         "Legend anchor not found.",
         "Legend coordinates or legend anchor not found."};
 
-   GnomeCanvasItem *text;
    FILE *fptr;
 
    /* Get plot box minimum and maximum values */
@@ -313,13 +312,13 @@ void DrawLegend (struct gse_ctx *context)
          {
 	    if (the_plot->texture != NONE)
 	      {
-		GnomeCanvasPoints *points = gnome_canvas_points_new(2);
+		GseCairoPoints *points = gse_cairo_points_new(2);
 		points->coords[0] = xanchor_symbol;
 		points->coords[1] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
 		points->coords[2] = xanchor_symbol + 60.0;
 		points->coords[3] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
 		DrawLine (context, points, the_plot->fill_colors_rgba, the_plot->stylesizes, the_plot->texture);
-		gnome_canvas_points_unref(points);
+		gse_cairo_points_unref(points);
 	      }
 
          /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
