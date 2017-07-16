@@ -660,7 +660,6 @@ void
 DrawContour (struct gse_ctx *context, double x1, double y1, double x2, double y2,
                    guint32 fill_color_rgba, guint32 outline_color_rgba, int flag )
    {
-   /* Declare variables */
    GnomeCanvasItem *rectangle, *ellipse1, *ellipse2;
 
 
@@ -697,48 +696,49 @@ DrawContour (struct gse_ctx *context, double x1, double y1, double x2, double y2
                                     NULL);
 
 
-   if ( flag == STYLE_CHAR || flag == STYLE_HEX )
-      {
-      /* 2d contour plot */
-      gnome_canvas_item_set(ellipse1,
-                            "fill_color_rgba", 0xFFFFFF00,
-                            "outline_color_rgba", fill_color_rgba,
-                            NULL);
+   switch (flag)
+     {
+       /* 2d contour plot */
+     case STYLE_CHAR:
+     case STYLE_HEX:
+       gnome_canvas_item_set(ellipse1,
+			     "fill_color_rgba", 0xFFFFFF00,
+			     "outline_color_rgba", fill_color_rgba,
+			     NULL);
 
-      gnome_canvas_item_set(ellipse2,
-                            "fill_color_rgba", 0xFFFFFF00,
-                            "outline_color_rgba", fill_color_rgba,
-                            NULL);
-      }
+       gnome_canvas_item_set(ellipse2,
+			     "fill_color_rgba", 0xFFFFFF00,
+			     "outline_color_rgba", fill_color_rgba,
+			     NULL);
+       break;
+     case STYLE_AUTO:
+       gnome_canvas_item_set(ellipse1,
+			     "fill_color_rgba", 0xFFFFFF00,
+			     "outline_color_rgba", 0xFF8000FF,
+			     NULL);
 
-   else if ( flag == STYLE_AUTO )
-      {
-      /* 2d contour plot */
-      gnome_canvas_item_set(ellipse1,
-                            "fill_color_rgba", 0xFFFFFF00,
-                            "outline_color_rgba", 0xFF8000FF,
-                            NULL);
+       gnome_canvas_item_set(ellipse2,
+			     "fill_color_rgba", 0xFFFFFF00,
+			     "outline_color_rgba", 0xFF0000FF,
+			     NULL);
+       break;
+       /* 3d contour plot */
+     case STYLE_CHAR_CHAR:
+     case STYLE_CHAR_HEX:
+     case STYLE_HEX_CHAR:
+     case STYLE_HEX_HEX:
 
-      gnome_canvas_item_set(ellipse2,
-                            "fill_color_rgba", 0xFFFFFF00,
-                            "outline_color_rgba", 0xFF0000FF,
-                            NULL);
-      }
+       gnome_canvas_item_set(ellipse1,
+			     "fill_color_rgba", 0xFFFFFF00,
+			     "outline_color_rgba", outline_color_rgba,
+			     NULL);
 
-   else if ( flag == STYLE_CHAR_CHAR || flag == STYLE_CHAR_HEX ||
-	     flag == STYLE_HEX_CHAR || flag == STYLE_HEX_HEX )
-      {
-      /* 3d contour plot */
-      gnome_canvas_item_set(ellipse1,
-                            "fill_color_rgba", 0xFFFFFF00,
-                            "outline_color_rgba", outline_color_rgba,
-                            NULL);
-
-      gnome_canvas_item_set(ellipse2,
-                            "fill_color_rgba", 0xFFFFFF00,
-                            "outline_color_rgba", outline_color_rgba,
-                            NULL);
-      }
+       gnome_canvas_item_set(ellipse2,
+			     "fill_color_rgba", 0xFFFFFF00,
+			     "outline_color_rgba", outline_color_rgba,
+			     NULL);
+       break;
+     }
    }
 
 
