@@ -30,7 +30,7 @@ symbol_style            Ss20
 xlabel                  "x axis"
 ylabel                  "y axis"
 zlabel                  "z axis"
-title                   "z = sin(r)/r"
+title                   "Quadrant 1"
 
 text_string             "r = sqrt(x\xC2\xB2 + y\xC2\xB2)"
 text_coords_rel         1.10 0.50
