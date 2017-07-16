@@ -41,16 +41,3 @@ gnome_canvas_points_unref (GnomeCanvasPoints *pts)
   free (pts->coords);
   free (pts);
 }
-
-GnomeCanvasItem*
-gnome_canvas_item_new(GnomeCanvasItem *x,...)
-{
-  g_critical ("Unreplaced %s\n", __FUNCTION__);
-  return NULL;
-}
-
-void
-gnome_canvas_item_raise_to_top (GnomeCanvasItem*x)
-{
-}
-

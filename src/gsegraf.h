@@ -214,9 +214,6 @@ struct gse_ctx
   data_min_max_type  data_min_max;
   plot_param_3d_type plot_param_3d;
 
-  /* Declare a gnome canvas group pointers */
-  GnomeCanvasGroup *group;
-
   /* Declare tick-mark and dashed-line variables */
   double tick_major, tick_minor, dash, space_dash, space_dot;
 

@@ -31,21 +31,8 @@ typedef struct
   int num_points;
   double *coords;
 } GnomeCanvasPoints;
-GnomeCanvasItem* gnome_canvas_item_new(GnomeCanvasItem *x,...);
+
 GnomeCanvasPoints *gnome_canvas_points_new (int);
 void gnome_canvas_points_unref (GnomeCanvasPoints *pts);
-
-void gnome_canvas_item_raise_to_top (GnomeCanvasItem*);
-void *gnome_canvas_item_affine_absolute (void *, double*);
-void *gnome_canvas_item_affine_relative (void*, double*);
-typedef gpointer GnomeCanvasGroup;
-enum
-  {GNOME_TYPE_CANVAS_PIXBUF ,
-   GNOME_TYPE_CANVAS_LINE ,
-   GNOME_TYPE_CANVAS_TEXT ,
-   GNOME_TYPE_CANVAS_RECT,
-   GNOME_TYPE_CANVAS_POLYGON,
-   GNOME_TYPE_CANVAS_ELLIPSE,
-  };
 
 #endif

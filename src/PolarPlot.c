@@ -43,6 +43,7 @@
 #include "gse-cairo.h"
 
 #include "data-iterator.h"
+#include "DrawText.h"
 
 static void     DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int npts,
                                  double xorigin, double yorigin, double rmin, double rmax,
@@ -70,20 +71,18 @@ polar_get_geometry (const struct gse_ctx *context,
 
 
 
-void PolarPlot (struct gse_ctx *context)
-   {
+void
+PolarPlot (struct gse_ctx *context)
+{
    /* Declare variables */
    int i, j, ifunc, nyvalues, nrvalues, iplot, nplots, npts,
      anchor;
-   guint32 fill_color, outline_color;
    double rmin, rmax, xorigin, yorigin, radius, radius_grid, rscale,
-          x, y, x1, y1, x2, y2, xtext1, xtext2, ytext1, ytext2,
+          x, y, x1, y1, x2, y2, 
           theta, theta_minor, r, r1, dr, width_xtick_label;
    char string[21], *pchar;
 
    GnomeCanvasPoints *points;
-   GnomeCanvasItem *text;
-
 
    polar_get_geometry (context, &xorigin, &yorigin, &radius);
 
@@ -513,38 +512,20 @@ void PolarPlot (struct gse_ctx *context)
       dr = (rmax - rmin)/(nrvalues - 1);
       for ( i=1; i<=nrvalues; i++ )
          {
-         theta = 45.0*deg2rad;
+         theta = 45.0 * deg2rad;
          x = xorigin + (context->ytick_labels.values[i-1] - rmin)*rscale*cos(theta);
          y = yorigin - (context->ytick_labels.values[i-1] - rmin)*rscale*sin(theta);
 
          memset(string, 0, sizeof(string));
          if ( fabs(context->ytick_labels.values[i-1]) < 0.01*dr )
-            snprintf(string, sizeof(string), "%1.0f", 0.0);
+	   snprintf(string, sizeof(string), "%1.0f", 0.0);
          else
-            snprintf(string, sizeof(string), "%g", context->ytick_labels.values[i-1]);
+	   snprintf(string, sizeof(string), "%g", context->ytick_labels.values[i-1]);
 
-	 gse_cairo_render_text_with_extents (context->cr, string, x - 10.0, y, GSE_ANCHOR_EAST,
-					     context->canvas_fg_color, context->font_tick_labels, 0,
-				&xtext1, &ytext1, &xtext2, &ytext2);
-
-         fill_color = context->canvas_bg_color - 0xFF + 0xC0;
-         outline_color = context->canvas_bg_color - 0xFF + 0xC0;
-         gnome_canvas_item_new(context->group,
-                               GNOME_TYPE_CANVAS_RECT,
-                               "x1", xtext1,
-                               "x2", xtext2,
-                               "y1", ytext1,
-                               "y2", ytext2,
-                               "fill_color_rgba", fill_color,
-                               "outline_color_rgba", outline_color,
-                               "width_pixels", 1,
-                               NULL);
-
-         gnome_canvas_item_raise_to_top(text);
+	 background_text (context, string, x - 10.0, y,
+			  GSE_ANCHOR_EAST);
          }
       }
-
-   return;
    }
 
 
