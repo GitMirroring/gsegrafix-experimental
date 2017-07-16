@@ -170,14 +170,14 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
       struct sample_iterator *it = it_create (the_plot);
       for (it_begin(it); ! it_last(it); it_next (it))
 	{
-	  GseCairoPoints *points = gse_cairo_points_new(2);
-
 	  const struct datum *sample = it_get(it);
 
 	  if ( xmin <= sample->x && sample->x <= xmax &&
 	       ymin <= sample->y && sample->y <= ymax &&
 	       zmin <= sample->z && sample->z <= zmax )
             {
+	      GseCairoPoints *points = gse_cairo_points_new(2);
+	  
 	      /* Calculate coordinates of stem point 1 */
 	      rstem[0] = (sample->x - xmin)*xscale;
 	      rstem[1] = (sample->y - ymin)*yscale;
