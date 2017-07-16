@@ -145,23 +145,17 @@ void Initialize3d (struct gse_ctx *context)
    axis1[0] = axis_length;
    axis1[1] = 0.0;
    axis1[2] = 0.0;
-   p = multiply_mv(Ryz1, axis1);
-   for ( i=1; i<=3; i++, p++ )
-      axis1[i-1] = *p;
+   multiply_mv_in_place (Ryz1, axis1);
 
    axis2[0] = 0.0;
    axis2[1] = axis_length;
    axis2[2] = 0.0;
-   p = multiply_mv(Ryz1, axis2);
-   for ( i=1; i<=3; i++, p++ )
-      axis2[i-1] = *p;
+   multiply_mv_in_place (Ryz1, axis2);
 
    axis3[0] = 0.0;
    axis3[1] = 0.0;
    axis3[2] = axis_length;
-   p = multiply_mv(Ryz1, axis3);
-   for ( i=1; i<=3; i++, p++ )
-      axis3[i-1] = *p;
+   multiply_mv_in_place (Ryz1, axis3);
 
 
    /* Calculate origin and plot-box width and height */

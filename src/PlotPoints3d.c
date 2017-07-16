@@ -49,7 +49,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
    {
    /* Declare variables */
      int i, j, ifunc, nxvalues, nyvalues, nzvalues;
-     double phi, theta, axis_length, origin[3], Ry[9], Rz[9], Ryz[9], r[3], rstem[3];
+     double phi, theta, axis_length, origin[3], Ry[9], Rz[9], Ryz[9];
      const double *p;
      double xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale, x, y;
    char *pchar;
@@ -154,18 +154,21 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
    if ( strncmp (the_plot->stemflags,  "on", 4) == 0 || 
         strncmp (the_plot->stemflags, "num", 4) == 0 )
       {
+	double stemz;
+	double r[3];
       /* Calculate z coordinate of stem point 1 */
       if ( strncmp (the_plot->stemflags, "on", 4) == 0 )
-         rstem[2] = 0.0;
+         stemz = 0.0;
       else if ( strncmp (the_plot->stemflags, "num", 4) == 0 )
          {
          if ( zmin <= the_plot->stemvalues && the_plot->stemvalues <= zmax )
-            rstem[2] = (the_plot->stemvalues - zmin)*zscale;
+            stemz = (the_plot->stemvalues - zmin)*zscale;
          else if ( the_plot->stemvalues < zmin )
-            rstem[2] = 0.0;
+            stemz = 0.0;
          else if ( the_plot->stemvalues > zmax )
-            rstem[2] = axis_length;
+            stemz = axis_length;
          }
+
 
       struct sample_iterator *it = it_create (the_plot);
       for (it_begin(it); ! it_last(it); it_next (it))
@@ -176,18 +179,19 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
 	       ymin <= sample->y && sample->y <= ymax &&
 	       zmin <= sample->z && sample->z <= zmax )
             {
+	      double rstem[3];
+	      double r[3];
 	      GseCairoPoints *points = gse_cairo_points_new(2);
 	  
 	      /* Calculate coordinates of stem point 1 */
 	      rstem[0] = (sample->x - xmin)*xscale;
 	      rstem[1] = (sample->y - ymin)*yscale;
+	      rstem[2] = stemz;
 
-	      p = multiply_mv(Ryz, rstem);
-	      for ( j=1; j<=3; j++, p++ )
-		r[j-1] = *p;
+	      multiply_mv_in_place (Ryz, rstem);
 
-	      x = origin[1] + r[1];
-	      y = origin[2] - r[2];
+	      x = origin[1] + rstem[1];
+	      y = origin[2] - rstem[2];
 	      points->coords[0] = x;
 	      points->coords[1] = y;
 
@@ -195,9 +199,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
 	      r[0] = (sample->x - xmin)*xscale;
 	      r[1] = (sample->y - ymin)*yscale;
 	      r[2] = (sample->z - zmin)*zscale;
-	      p = multiply_mv(Ryz, r);
-	      for ( j=1; j<=3; j++, p++ )
-		r[j-1] = *p;
+	      multiply_mv_in_place (Ryz, r);
 
 	      x = origin[1] + r[1];
 	      y = origin[2] - r[2];
@@ -207,8 +209,6 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
 	      DrawSolidLine(context, points, the_plot->outline_colors_rgba, 1);
 	      gse_cairo_points_unref(points);
             }
-
-
 	}
       it_destroy (it);
       }
@@ -232,13 +232,12 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
 	       ymin <= sample->y && sample->y <= ymax &&
 	       zmin <= sample->z && sample->z <= zmax )
             {
+	      double r[3];
 	      r[0] = (sample->x - xmin)*xscale;
 	      r[1] = (sample->y - ymin)*yscale;
 	      r[2] = (sample->z - zmin)*zscale;
 
-	      p = multiply_mv(Ryz, r);
-	      for ( j=1; j<=3; j++, p++ )
-		r[j-1] = *p;
+	      multiply_mv_in_place (Ryz, r);
 
 	      x = origin[1] + r[1];
 	      y = origin[2] - r[2];
@@ -263,17 +262,17 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
 		ymin <= sample->y && sample->y <= ymax &&
 		zmin <= sample->z && sample->z <= zmax )
 	     {
-	       r[0] = (sample->x - xmin)*xscale;
-	       r[1] = (sample->y - ymin)*yscale;
-	       r[2] = (sample->z - zmin)*zscale;
+	       double r[3];
+	       r[0] = (sample->x - xmin) * xscale;
+	       r[1] = (sample->y - ymin) * yscale;
+	       r[2] = (sample->z - zmin) * zscale;
 
-	       p = multiply_mv(Ryz, r);
-	       for ( j=1; j<=3; j++, p++ )
-		 r[j-1] = *p;
+	       multiply_mv_in_place (Ryz, r);
 
 	       x = origin[1] + r[1];
 	       y = origin[2] - r[2];
-	       context->symbol_func2[ifunc](context, x, y, the_plot->fill_colors_rgba,
+	       context->symbol_func2[ifunc](context, x, y,
+					    the_plot->fill_colors_rgba,
 					    the_plot->outline_colors_rgba,
 					    the_plot->stylesizes);
 	     }

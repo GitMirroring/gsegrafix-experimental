@@ -283,9 +283,7 @@ GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_co
          r[1] = (plot_coords[1] - ymin)*yscale;
          r[2] = (plot_coords[2] - zmin)*zscale;
 
-         p = multiply_mv(Ryz, r);
-         for ( i=1; i<=3; i++, p++ )
-            r[i-1] = *p;
+         multiply_mv_in_place (Ryz, r);
 
          window_coords[0] = origin[1] + r[1];
          window_coords[1] = origin[2] - r[2];

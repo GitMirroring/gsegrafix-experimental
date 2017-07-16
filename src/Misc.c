@@ -133,20 +133,21 @@ int roundint ( double x )
    return i;
    }
 
-const double *
-multiply_mv (const double *matrix, const double *vector)
+void
+multiply_mv_in_place (const double *matrix, double *vector)
 {
   /* Product of matrix and vector */
   /* Matrix elements labeled: [ 0 1 2; 3 4 5; 6 7 8 ] */
-  
-  static double vector_out[3];
+
+  double vector_out[3];
   
   vector_out[0] = matrix[0]*vector[0] + matrix[1]*vector[1] + matrix[2]*vector[2];
   vector_out[1] = matrix[3]*vector[0] + matrix[4]*vector[1] + matrix[5]*vector[2];
   vector_out[2] = matrix[6]*vector[0] + matrix[7]*vector[1] + matrix[8]*vector[2];
-  
-  return &vector_out[0];
+
+  memcpy (vector, vector_out, sizeof (double) * 3);
 }
+
 
 
 const double *

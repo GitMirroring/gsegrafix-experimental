@@ -196,9 +196,7 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
             r[0] = (xi[i-1] - xmin)*xscale;
             r[1] = (yi[j-1] - ymin)*yscale;
             r[2] = (zi[ny_interp*(i-1)+(j-1)] - zmin)*zscale;
-            p = multiply_mv(Ryz, &r[0]);
-            for ( k=1; k<=3; k++, p++ )
-               r[k-1] = *p;
+            multiply_mv_in_place (Ryz, r);
             ipixel = roundint(origin[1] + r[1] - x1_box);
             jpixel = roundint(origin[2] - r[2] - y1_box);
 
@@ -219,9 +217,7 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
             r[0] = (xi[i-1] - xmin)*xscale;
             r[1] = (yi[j-1] - ymin)*yscale;
             r[2] = (zi[ny_interp*(i-1)+(j-1)] - zmin)*zscale;
-            p = multiply_mv(Ryz, &r[0]);
-            for ( k=1; k<=3; k++, p++ )
-               r[k-1] = *p;
+	    multiply_mv_in_place(Ryz, r);
             ipixel = roundint(origin[1] + r[1] - x1_box);
             jpixel = roundint(origin[2] - r[2] - y1_box);
 

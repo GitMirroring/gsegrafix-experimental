@@ -379,9 +379,7 @@ PlotSymbols (struct gse_ctx *context)
                r[1] = (symbol_coords[1] - ymin)*yscale;
                r[2] = (symbol_coords[2] - zmin)*zscale;
 
-               p = multiply_mv(Ryz, r);
-               for ( i=1; i<=3; i++, p++ )
-                  r[i-1] = *p;
+               multiply_mv_in_place (Ryz, r);
 
                x = origin[1] + r[1];
                y = origin[2] - r[2];

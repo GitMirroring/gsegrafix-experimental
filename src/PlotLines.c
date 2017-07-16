@@ -393,13 +393,8 @@ void PlotLines (struct gse_ctx *context)
                   r2[1] = (line_coords[4] - ymin)*yscale;
                   r2[2] = (line_coords[5] - zmin)*zscale;
 
-                  p = multiply_mv(Ryz, r1);
-                  for ( i=1; i<=3; i++, p++ )
-                     r1[i-1] = *p;
-
-                  p = multiply_mv(Ryz, r2);
-                  for ( i=1; i<=3; i++, p++ )
-                     r2[i-1] = *p;
+                  multiply_mv_in_place (Ryz, r1);
+		  multiply_mv_in_place (Ryz, r2);
 
                   points = gse_cairo_points_new(2);
                   points->coords[0] = origin[1] + r1[1];
@@ -458,13 +453,8 @@ void PlotLines (struct gse_ctx *context)
                   r2[1] = (line_coords[4] - ymin)*yscale;
                   r2[2] = (line_coords[5] - zmin)*zscale;
 
-                  p = multiply_mv(Ryz, r1);
-                  for ( i=1; i<=3; i++, p++ )
-                     r1[i-1] = *p;
-
-                  p = multiply_mv(Ryz, r2);
-                  for ( i=1; i<=3; i++, p++ )
-                     r2[i-1] = *p;
+                  multiply_mv_in_place (Ryz, r1);
+		  multiply_mv_in_place (Ryz, r2);
 
                   points = gse_cairo_points_new(2);
                   points->coords[0] = origin[1] + r1[1];
@@ -522,13 +512,8 @@ void PlotLines (struct gse_ctx *context)
                   r2[1] = (line_coords[4] - ymin)*yscale;
                   r2[2] = (line_coords[5] - zmin)*zscale;
 
-                  p = multiply_mv(Ryz, r1);
-                  for ( i=1; i<=3; i++, p++ )
-                     r1[i-1] = *p;
-
-                  p = multiply_mv(Ryz, r2);
-                  for ( i=1; i<=3; i++, p++ )
-                     r2[i-1] = *p;
+		  multiply_mv_in_place (Ryz, r1);
+		  multiply_mv_in_place (Ryz, r2);
 
                   points = gse_cairo_points_new(2);
                   points->coords[0] = origin[1] + r1[1];
