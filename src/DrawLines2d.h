@@ -26,8 +26,10 @@
 
 struct gse_ctx;
 struct datum;
+struct sample_iterator;
 void DrawLines2d (struct gse_ctx *context, int npts,
-		  const struct datum *data,
+		  //const struct datum *data,
+		  struct sample_iterator *it,
 		  double xmin, double xmax,
                   double ymin, double ymax, double xscale, double yscale,
 		  guint32 color, unsigned int line_width, enum line_texture);

@@ -44,10 +44,12 @@
 
 #include "DrawLines2d.h"
 
+#include "data-iterator.h"
 
 void
 DrawLines2d (struct gse_ctx *context, int npts,
-	     const struct datum *data,
+	     //	     const struct datum *data,
+	     struct sample_iterator *it,
 	     double xmin, double xmax,
 	     double ymin, double ymax, double xscale, double yscale,
 	     guint32 color, unsigned int line_width, enum line_texture texture)
@@ -55,6 +57,8 @@ DrawLines2d (struct gse_ctx *context, int npts,
   /* Check for at least two points */
   if ( npts < 2 )
     return;
+
+  const struct datum *data = it_get (it);
 
   /* Specify plot box minimum and maximum values */
   double x1_box = context->plot_box_data.xmin;

@@ -76,11 +76,23 @@ struct sample_iterator
 };
 
 struct sample_iterator *
+it_create_from_data (const struct datum *data, int ndata)
+{
+  struct sample_iterator *it = xmalloc (sizeof *it);
+  it->data = data;
+  it->ndata = ndata;
+  it->i = 0;
+  return it;
+}
+
+
+struct sample_iterator *
 it_create (const struct plot_parameters *plot)
 {
   struct sample_iterator *it = xmalloc (sizeof *it);
   it->data = plot->samples;
   it->ndata = plot->ndata;
+  it->i = 0;
   return it;
 }
 

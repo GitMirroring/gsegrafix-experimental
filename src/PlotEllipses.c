@@ -36,6 +36,7 @@
 
 #include <string.h>
 
+#include "data-iterator.h"
 
 void PlotEllipses (struct gse_ctx *context)
    {
@@ -193,22 +194,24 @@ void PlotEllipses (struct gse_ctx *context)
                }
             }
 
+	 struct sample_iterator *it = it_create_from_data (data, npts);
          /* Draw ellipse */
          if ( line_char == 'l' )
 	   DrawLines2d(context, npts,
-		       data,
+		       it,
 		       xmin, xmax, ymin, ymax, xscale, yscale,
                         line_color, line_width, SOLID);
          else if ( line_char == 'd' )
 	   DrawLines2d(context, npts,
-		       data,
+		       it,
 		       xmin, xmax, ymin, ymax, xscale, yscale,
                         line_color, line_width, DASHED);
          else if ( line_char == '.' )
 	   DrawLines2d(context, npts,
-		       data,
+		       it,
 		       xmin, xmax, ymin, ymax, xscale, yscale,
 		       line_color, line_width, DOTTED);
+	 it_destroy (it);
          }
 
       else if ( strncmp(context->line, "#####", 5) == 0 )

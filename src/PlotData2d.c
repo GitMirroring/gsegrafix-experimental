@@ -305,7 +305,8 @@ static void DrawLineSegments (struct gse_ctx *context, int iplot, int index, int
 	{
 	  int npts_seg = the_plot->nlinebreak[iseg-1] - offset;
 	  DrawLines2d(context, npts_seg,
-		      it_get (it),
+		      //it_get (it),
+		      it,
 		      xmin, xmax, ymin, ymax,
 		      xscale, yscale, the_plot->fill_colors_rgba,
 		      the_plot->stylesizes,
@@ -316,7 +317,8 @@ static void DrawLineSegments (struct gse_ctx *context, int iplot, int index, int
     }
   /* Draw last line segment */
   DrawLines2d (context, npts - offset,
-	       it_get (it),
+	       //it_get (it),
+	       it,
 	       xmin, xmax, ymin, ymax,
 	       xscale, yscale, the_plot->fill_colors_rgba, the_plot->stylesizes,
 	       texture);

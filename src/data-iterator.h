@@ -22,4 +22,7 @@ void it_next (struct sample_iterator *it);
 
 const struct datum *it_get (const struct sample_iterator *it);
 
+struct sample_iterator *it_create_from_data (const struct datum *data, int ndata);
+
+
 #endif

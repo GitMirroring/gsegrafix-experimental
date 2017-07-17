@@ -31,6 +31,8 @@
 
 #include "DrawLines2d.h"
 
+#include "data-iterator.h"
+
 #include <math.h>
 #include "gsegraf.h"
 
@@ -199,23 +201,26 @@ void PlotRectangles (struct gse_ctx *context)
             data[4].y = data[0].y;
             }
 
+	 struct sample_iterator *it = it_create_from_data (data, 5);
          /* Draw rectangle */
          if ( line_char == 'l' )
 	   DrawLines2d(context, 5,
-		       data,
+		       it,
 		       xmin, xmax, ymin, ymax, xscale, yscale,
                         line_color, line_width, SOLID);
          else if ( line_char == 'd' )
             DrawLines2d(context, 5,
-			data,
+			it,
 			xmin, xmax, ymin, ymax, xscale, yscale,
                         line_color, line_width, DASHED);
          else if ( line_char == '.' )
             DrawLines2d(context, 5,
-			data,
+			it,
 			xmin, xmax, ymin, ymax, xscale, yscale,
                         line_color, line_width, DOTTED);
+	 it_destroy (it);
          }
+
 
       else if ( strncmp(context->line, "#####", 5) == 0 )
          break;
