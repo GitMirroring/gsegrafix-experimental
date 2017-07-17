@@ -484,26 +484,21 @@ get_string (struct gse_ctx *context, const char *string,
    }
 
 
-
-
 void
 put_pixel ( GdkPixbuf *pixbuf, int i, int j, guint32 color )
 {
    /* Add pixel of specified color to pixbuf */
 
-   int n_channels, rowstride;
-   guchar *pixels, *p, red, green, blue, alpha;
+   guchar *pixels     = gdk_pixbuf_get_pixels(pixbuf);  /* pointer to pixel data of pixbuf */
+   int n_channels = gdk_pixbuf_get_n_channels(pixbuf);  /* samples per pixel; n_channels = 4 */
+   int rowstride  = gdk_pixbuf_get_rowstride(pixbuf);   /* bytes between start of one row and start of next row */
 
-   pixels     = gdk_pixbuf_get_pixels(pixbuf);       /* pointer to pixel data of pixbuf */
-   n_channels = gdk_pixbuf_get_n_channels(pixbuf);   /* samples per pixel; n_channels = 4 */
-   rowstride  = gdk_pixbuf_get_rowstride(pixbuf);    /* bytes between start of one row and start of next row */
+   guchar red   = color >> 24;
+   guchar green = color >> 16;
+   guchar blue  = color >> 8;
+   guchar alpha = color ;
 
-   red   = (guchar)  (color/0x1000000);
-   green = (guchar) ((color - red*0x1000000)/0x10000);
-   blue  = (guchar) ((color - red*0x1000000 - green*0x10000)/0x100);
-   alpha = (guchar)  (color - red*0x1000000 - green*0x10000 - blue*0x100);
-
-   p = pixels + i*n_channels + j*rowstride;
+   guchar *p = pixels + i*n_channels + j*rowstride;
    p[0] = red;
    p[1] = green;
    p[2] = blue;
