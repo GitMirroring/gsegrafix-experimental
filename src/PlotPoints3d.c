@@ -206,7 +206,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
 	      points->coords[2] = x;
 	      points->coords[3] = y;
 
-	      DrawSolidLine(context, points, the_plot->outline_colors_rgba, 1);
+	      DrawLine (context, points, the_plot->outline_colors_rgba, 1, SOLID);
 	      gse_cairo_points_unref(points);
             }
 	}

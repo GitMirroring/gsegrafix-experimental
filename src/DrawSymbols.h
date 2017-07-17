@@ -30,9 +30,6 @@ struct gse_ctx;
 void DrawLine (struct gse_ctx *context, GseCairoPoints *points, guint32 color,
 	       unsigned int line_width, enum line_texture texture);
 
-void     DrawSolidLine  (struct gse_ctx *, GseCairoPoints *points, guint32 fill_color_rgba, unsigned int line_width );
-void     DrawDashedLine (struct gse_ctx *, GseCairoPoints *points, guint32 fill_color_rgba, unsigned int line_width );
-void     DrawDottedLine (struct gse_ctx *, GseCairoPoints *points, guint32 fill_color_rgba, unsigned int size );
 void     DrawCircle (struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, unsigned int size );
 void     DrawTriangle (struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, unsigned int size );
 void     DrawSquare (struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, unsigned int size );

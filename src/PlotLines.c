@@ -362,7 +362,7 @@ void PlotLines (struct gse_ctx *context)
                   points->coords[1] = y2_box - (line_coords[1] - ymin)*yscale;
                   points->coords[2] = x1_box + (line_coords[2] - xmin)*xscale;
                   points->coords[3] = y2_box - (line_coords[3] - ymin)*yscale;
-                  DrawSolidLine(context, points, line_color, line_width);
+                  DrawLine (context, points, line_color, line_width, SOLID);
                   gse_cairo_points_unref(points);
                   }
                }
@@ -376,7 +376,7 @@ void PlotLines (struct gse_ctx *context)
                   points->coords[1] = yorigin - (line_coords[1] - rmin)*sin(line_coords[0])*rscale;
                   points->coords[2] = xorigin + (line_coords[3] - rmin)*cos(line_coords[2])*rscale;
                   points->coords[3] = yorigin - (line_coords[3] - rmin)*sin(line_coords[2])*rscale;
-                  DrawSolidLine(context, points, line_color, line_width);
+                  DrawLine (context, points, line_color, line_width, SOLID);
                   gse_cairo_points_unref(points);
                   }
                }
@@ -401,7 +401,7 @@ void PlotLines (struct gse_ctx *context)
                   points->coords[1] = origin[2] - r1[2];
                   points->coords[2] = origin[1] + r2[1];
                   points->coords[3] = origin[2] - r2[2];
-                  DrawSolidLine(context, points, line_color, line_width);
+                  DrawLine (context, points, line_color, line_width, SOLID);
                   gse_cairo_points_unref(points);
                   }
                }
@@ -422,7 +422,7 @@ void PlotLines (struct gse_ctx *context)
                   points->coords[1] = y2_box - (line_coords[1] - ymin)*yscale;
                   points->coords[2] = x1_box + (line_coords[2] - xmin)*xscale;
                   points->coords[3] = y2_box - (line_coords[3] - ymin)*yscale;
-                  DrawDashedLine(context, points, line_color, line_width);
+                  DrawLine (context, points, line_color, line_width, DASHED);
                   gse_cairo_points_unref(points);
                   }
                }
@@ -436,7 +436,7 @@ void PlotLines (struct gse_ctx *context)
                   points->coords[1] = yorigin - (line_coords[1] - rmin)*sin(line_coords[0])*rscale;
                   points->coords[2] = xorigin + (line_coords[3] - rmin)*cos(line_coords[2])*rscale;
                   points->coords[3] = yorigin - (line_coords[3] - rmin)*sin(line_coords[2])*rscale;
-                  DrawDashedLine(context, points, line_color, line_width);
+                  DrawLine (context, points, line_color, line_width, DASHED);
                   gse_cairo_points_unref(points);
                   }
                }
@@ -461,7 +461,7 @@ void PlotLines (struct gse_ctx *context)
                   points->coords[1] = origin[2] - r1[2];
                   points->coords[2] = origin[1] + r2[1];
                   points->coords[3] = origin[2] - r2[2];
-                  DrawDashedLine(context, points, line_color, line_width);
+                  DrawLine (context, points, line_color, line_width, DASHED);
                   gse_cairo_points_unref(points);
                   }
                }
@@ -481,7 +481,7 @@ void PlotLines (struct gse_ctx *context)
                   points->coords[1] = y2_box - (line_coords[1] - ymin)*yscale;
                   points->coords[2] = x1_box + (line_coords[2] - xmin)*xscale;
                   points->coords[3] = y2_box - (line_coords[3] - ymin)*yscale;
-                  DrawDottedLine(context, points, line_color, line_width);
+                  DrawLine (context, points, line_color, line_width, DOTTED);
                   gse_cairo_points_unref(points);
                   }
                }
@@ -495,7 +495,7 @@ void PlotLines (struct gse_ctx *context)
                   points->coords[1] = yorigin - (line_coords[1] - rmin)*sin(line_coords[0])*rscale;
                   points->coords[2] = xorigin + (line_coords[3] - rmin)*cos(line_coords[2])*rscale;
                   points->coords[3] = yorigin - (line_coords[3] - rmin)*sin(line_coords[2])*rscale;
-                  DrawDottedLine(context, points, line_color, line_width);
+                  DrawLine (context, points, line_color, line_width, DOTTED);
                   gse_cairo_points_unref(points);
                   }
                }
@@ -520,7 +520,7 @@ void PlotLines (struct gse_ctx *context)
                   points->coords[1] = origin[2] - r1[2];
                   points->coords[2] = origin[1] + r2[1];
                   points->coords[3] = origin[2] - r2[2];
-                  DrawDottedLine(context, points, line_color, line_width);
+                  DrawLine (context, points, line_color, line_width, DOTTED);
                   gse_cairo_points_unref(points);
                   }
                }

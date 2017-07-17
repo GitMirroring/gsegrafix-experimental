@@ -63,216 +63,35 @@ void
 DrawLine (struct gse_ctx *context, GseCairoPoints *points, guint32 color,
 	  unsigned int line_width, enum line_texture texture)
 {
+  double dashes[4];
+  int n = 0;
+  cairo_save (context->cr);
+  
   switch (texture)
     {
     case SOLID:
-      DrawSolidLine (context, points, color, line_width);
+      n = 0;
       break;
     case DASHED:
-      DrawDashedLine (context, points, color, line_width);
+      dashes[0] = context->dash;
+      dashes[1] = context->space_dash;
+      n = 2;
       break;
     case DOTTED:
-      DrawDottedLine (context, points, color, line_width);
+      dashes[0] = 1;
+      dashes[1] = context->space_dot;
+      n = 2;
       break;
     default:
       g_assert_not_reached ();
     }
-}
 
-void
-DrawSolidLine (struct gse_ctx *context, GseCairoPoints *points,
-	       guint32 fill_color_rgba, unsigned int line_width )
-{
-  /* Check linewidth */
-  if ( line_width == 0 )
-    return;
-
+  cairo_set_dash (context->cr, dashes, n, 0);
   gse_cairo_render_line (context->cr, points, points->num_points, line_width,
-			 fill_color_rgba);
+			 color);
+
+  cairo_restore (context->cr);
 }
-
-
-void
-DrawDashedLine (struct gse_ctx *context, GseCairoPoints *points, guint32 fill_color_rgba, unsigned int line_width )
-{
-  /* Declare variables */
-  int i, j, k, k1, k2, nlines;
-  double length_total, inc, fspace, factor,
-    xinterp[2], yinterp[2], length_interp[2];
-  /* Check linewidth */
-  if ( line_width == 0 )
-    return;
-
-
-  /* Calculate line length */
-  int npoints = points->num_points;
-  double *x = xmalloc(npoints*sizeof(double));
-  double *y = xmalloc(npoints*sizeof(double));
-  double *length = xmalloc(npoints*sizeof(double));
-  x[0] = points->coords[0];
-  y[0] = points->coords[1];
-  length[0] = 0.0;
-  for ( i=1; i<npoints; i++ )
-    {
-      x[i] = points->coords[2*i];
-      y[i] = points->coords[2*i+1];
-      length[i] = length[i-1] +
-	sqrt((x[i] - x[i-1])*(x[i] - x[i-1]) +
-	     (y[i] - y[i-1])*(y[i] - y[i-1]));
-    }
-  length_total = length[npoints-1];
-
-  /* Draw short lines */
-  if ( length_total < 2.0 )
-    {
-      goto finish;
-    }
-  else if (length_total <= context->dash)
-    {
-      gse_cairo_render_line (context->cr, points, points->num_points,
-			     line_width, fill_color_rgba);
-      goto finish;
-    }
-
-
-  /* Recalculate dash and space lengths */
-  inc = context->dash + context->space_dash;
-  fspace = context->space_dash/inc;
-  if ( sqrt((x[npoints-1] - x[0])*(x[npoints-1] - x[0]) +
-	    (y[npoints-1] - y[0])*(y[npoints-1] - y[0])) >= context->space_dash )
-    {
-      /* Line ends with dash */
-      nlines = roundint((length_total + context->space_dash)/inc);
-      inc = length_total/(nlines - fspace);
-      factor = length_total + fspace*inc;
-    }
-  else
-    {
-      /* Line ends with space */
-      nlines = roundint(length_total/inc);
-      inc = length_total/nlines;
-      factor = length_total;
-    }
-
-
-  /* Interpolate and draw dashed line */
-  int j1 = 2;
-  int j2 = npoints - 1;
-  for ( i=1; i<=nlines; i++ )
-    {
-      GseCairoPoints *pts;
-
-      /* Find coordinates for dash beginning and end */
-      length_interp[0] = (((double) i - 1.0)/nlines)*factor;
-      length_interp[1] = (((double) i - fspace)/nlines)*factor;
-
-      interp1(npoints, 2, length, x, &length_interp[0], &xinterp[0]);
-      interp1(npoints, 2, length, y, &length_interp[0], &yinterp[0]);
-
-      /* Find data points contained in dash */
-      k1 = j1;
-      k2 = j2;
-      for ( j=j1; j<=j2; j++ )
-	{
-	  if ( length[j-1] <= length_interp[0] )
-            k1 = j + 1;
-	  if ( length[j-1] >= length_interp[1] )
-            {
-	      k2 = j - 1;
-	      j1 = j;
-	      break;
-            }
-	}
-
-      /* Calculate points-structure components for dash */
-      pts = gse_cairo_points_new(k2 - k1 + 3);
-      int ipts = 0;
-      pts->coords[0] = xinterp[0];
-      pts->coords[1] = yinterp[0];
-      for ( k=k1; k<=k2; k++ )
-	{
-	  ipts++;
-	  pts->coords[2*ipts]   = x[k-1];
-	  pts->coords[2*ipts+1] = y[k-1];
-	}
-      ipts++;
-      pts->coords[2*ipts]   = xinterp[1];
-      pts->coords[2*ipts+1] = yinterp[1];
-
-      /* Draw dash */
-      gse_cairo_render_line (context->cr, pts, pts->num_points,
-			     line_width, fill_color_rgba);
-
-      gse_cairo_points_unref(pts);
-    }
-
- finish:   
-  free(x);
-  free(y);
-  free(length);
-}
-
-
-void DrawDottedLine (struct gse_ctx *context,  GseCairoPoints *points, guint32 fill_color_rgba, unsigned int size )
-   {
-   /* Declare variables */
-   int i, npoints, ndots;
-   double *x, *y, *length, length_total, inc, inc_calc, length_interp, xinterp, yinterp;
-
-
-   /* Check size */
-   if ( size == 0 )
-      return;
-
-
-   /* Calculate line length */
-   npoints = points->num_points;
-   x = xmalloc(npoints*sizeof(double));
-   y = xmalloc(npoints*sizeof(double));
-   length = xmalloc(npoints*sizeof(double));
-   x[0] = points->coords[0];
-   y[0] = points->coords[1];
-   length[0] = 0.0;
-   for ( i=1; i<npoints; i++ )
-      {
-      x[i] = points->coords[2*i];
-      y[i] = points->coords[2*i+1];
-      length[i] = length[i-1] +
-                  sqrt((x[i] - x[i-1])*(x[i] - x[i-1]) +
-                       (y[i] - y[i-1])*(y[i] - y[i-1]));
-      }
-   length_total = length[npoints-1];
-
-
-   /* Check line length */
-   inc = context->space_dot + size;
-   if ( length_total < inc )
-      {
-      free(x);
-      free(y);
-      free(length);
-      return;
-      }
-
-
-   /* Calculate number of dots */
-   ndots = roundint(length_total/inc + 1.0);
-   inc_calc = length_total/(ndots - 1);
-
-
-   /* Interpolate and draw dots */
-   for ( i=1; i<=ndots; i++ )
-      {
-      length_interp = length[0] + (i - 1)*inc_calc;
-      interp1(npoints, 1, length, x, &length_interp, &xinterp);
-      interp1(npoints, 1, length, y, &length_interp, &yinterp);
-      DrawCircle(context, xinterp, yinterp, fill_color_rgba, fill_color_rgba, size);
-      }
-
-   free(x);
-   free(y);
-   free(length);
-   }
 
 
 void

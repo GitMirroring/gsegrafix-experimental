@@ -188,7 +188,7 @@ void PlotData2d (struct gse_ctx *context)
 		      points->coords[2] = x;
 		      points->coords[3] = y;
 
-		      DrawSolidLine(context, points, the_plot->outline_colors_rgba, 1);
+		      DrawLine (context, points, the_plot->outline_colors_rgba, 1, SOLID);
 		    }
 		}
 	      it_destroy (it);

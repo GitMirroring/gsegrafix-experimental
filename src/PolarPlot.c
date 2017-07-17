@@ -122,11 +122,11 @@ PolarPlot (struct gse_ctx *context)
             points->coords[3] = yorigin - radius*sin(theta);
 
             if ( context->gridchar1 == 'l' )
-	      DrawSolidLine(context, points, context->gridcolor, 1);
+	      DrawLine (context, points, context->gridcolor, 1, SOLID);
             else if ( context->gridchar1 == 'd' )
-	      DrawDashedLine(context, points, context->gridcolor, 1);
+	      DrawLine (context, points, context->gridcolor, 1, DASHED);
             else if ( context->gridchar1 == '.' )
-	      DrawDottedLine(context, points, context->gridcolor, 1);
+	      DrawLine (context, points, context->gridcolor, 1, DOTTED);
             }
          gse_cairo_points_unref(points);
          }
@@ -437,7 +437,7 @@ PolarPlot (struct gse_ctx *context)
 		 y = yorigin - (r - rmin)*sin(theta)*rscale;
 		 points->coords[2] = x;
 		 points->coords[3] = y;
-		 DrawSolidLine(context, points, the_plot->outline_colors_rgba, 1);
+		 DrawLine (context, points, the_plot->outline_colors_rgba, 1, SOLID);
                }
 	   }
 	 it_destroy (it);
