@@ -84,6 +84,18 @@ it_create (const struct plot_parameters *plot)
   return it;
 }
 
+
+struct sample_iterator *
+it_clone (const struct sample_iterator *in)
+{
+  struct sample_iterator *it = xmalloc (sizeof *it);
+  it->data = in->data;
+  it->ndata = in->ndata;
+  it->i = in->i;
+  return it;
+}
+
+
 void
 it_destroy (struct sample_iterator *it)
 {
@@ -102,8 +114,6 @@ it_advance_to (struct sample_iterator *it, int i)
   g_assert (it->i <= i);
   it->i = i;
 }
-
-
 
 bool
 it_last (const struct sample_iterator *it)
