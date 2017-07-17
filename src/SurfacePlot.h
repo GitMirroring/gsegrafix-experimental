@@ -22,3 +22,4 @@
 */
 struct gse_ctx;
 void     ContourPlot3d (struct gse_ctx *, int iplot, int nx, int ny );
+void     MeshPlot3d (struct gse_ctx *context, int iplot, int nx, int ny);

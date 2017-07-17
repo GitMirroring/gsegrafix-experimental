@@ -29,9 +29,8 @@
 
 #include "PlotData3d.h"
 #include "PlotPoints3d.h"
-#include "MeshPlot3d.h"
-#include "ContourPlot3d.h"
 #include "ColorPlot3d.h"
+#include "SurfacePlot.h"
 
 #include "gsegraf.h"
 

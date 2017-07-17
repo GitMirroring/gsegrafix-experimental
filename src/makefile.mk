@@ -54,8 +54,6 @@ src/ColorPlot3d.c \
 src/ColorPlot3d.h \
 src/ContourPlot2d.c \
 src/ContourPlot2d.h \
-src/ContourPlot3d.c \
-src/ContourPlot3d.h \
 src/DataMinMax.c \
 src/DataMinMax.h \
 src/DataMinMax3d.c \
@@ -113,8 +111,6 @@ src/Initialize3d.c \
 src/Initialize3d.h \
 src/InitializePlot.c \
 src/InitializePlot.h \
-src/MeshPlot3d.c \
-src/MeshPlot3d.h \
 src/Misc.c \
 src/Misc.h \
 src/PlotData2d.c \
@@ -139,6 +135,8 @@ src/PolarPlot.c \
 src/PolarPlot.h \
 src/ReadParamFile.c \
 src/ReadParamFile.h \
+src/SurfacePlot.c \
+src/SurfacePlot.h \
 src/ZoomIn.c \
 src/ZoomIn.h \
 src/ZoomOut.c \
