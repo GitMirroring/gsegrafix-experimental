@@ -570,77 +570,31 @@ DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int npts,
 
 
 static void
-DrawDashedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgba)
+DrawDashedCircle (struct gse_ctx *context, double radius, guint32 color)
 {
-  /* Declare variables */
-  int i, j;
+  double dashes[4];
+  int n = 2;
+  dashes[0] = context->dash;
+  dashes[1] = context->space_dash;
+  cairo_save (context->cr);
+  cairo_set_dash (context->cr, dashes, n, 0);
 
-  /* Check radius */
-  if ( radius == 0.0 )
-    return;
-  
-  /* Draw dashed circle */
-  int ndashes = roundint(2.0*M_PI*radius/(context->dash + context->space_dash));
-  double dtheta1 = 2.0*M_PI/ndashes;
-  double dtheta2 = 0.5*M_PI*context->dash/(ndashes*(context->dash + context->space_dash));
-
-  GseCairoPoints *points = gse_cairo_points_new(5);
-
-  for ( i=1; i<=ndashes; i++ )
-    {
-      double theta1 = (i - 1)*dtheta1;
-      points->coords[0] = radius*cos(theta1);
-      points->coords[1] = -radius*sin(theta1);
-      for ( j=1; j<=4; j++ )
-	{
-	  double theta2 = theta1 + j*dtheta2;
-	  points->coords[2*j]   = radius*cos(theta2);
-	  points->coords[2*j+1] = -radius*sin(theta2);
-	}
-
-      gse_cairo_render_line (context->cr, points, 5, 1, fill_color_rgba);
-    }
-
-  gse_cairo_points_unref(points);
+  gse_cairo_render_circle (context->cr, 0, 0, radius, 1, color, 0xFFFFFF00);
+  cairo_restore (context->cr);
 }
 
 
 static void
-DrawDottedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgba)
-   {
-   /* Declare variables */
-   int i, npoints, ndots;
-   double theta[361], length[361], length_total, inc, inc_calc, length_interp, theta_interp;
+DrawDottedCircle (struct gse_ctx *context, double radius, guint32 color)
+{
+  double dashes[4];
+  int n = 2;
+  dashes[0] = 1;
+  dashes[1] = context->space_dot;
+  cairo_save (context->cr);
+  cairo_set_dash (context->cr, dashes, n, 0);
 
-
-   /* Check radius */
-   if ( radius == 0 )
-      return;
-
-
-   /* Calculate circle length */
-   npoints = 361;
-   for ( i=1; i<=npoints; i++ )
-      {
-      theta[i-1] = (i - 1)*M_PI/180.0;
-      length[i-1] = radius*theta[i-1];
-      }
-   length_total = length[npoints-1];
-
-
-   /* Calculate number of dots */
-   inc = context->space_dot + 1.0;
-   ndots = roundint(length_total/inc + 1.0);
-   inc_calc = length_total/(ndots - 1);
-
-
-   /* Interpolate and draw dots */
-   for ( i=1; i<ndots; i++ )
-      {
-      length_interp = length[0] + (i - 1)*inc_calc;
-      interp1(npoints, 1, length, theta, &length_interp, &theta_interp);
-      DrawCircle(context, radius*cos(theta_interp), radius*sin(theta_interp),
-                 fill_color_rgba, fill_color_rgba, 1);
-      }
-   }
+  gse_cairo_render_circle (context->cr, 0, 0, radius, 2, color, 0xFFFFFF00);
+  cairo_restore (context->cr);
+}
 

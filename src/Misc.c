@@ -16,7 +16,6 @@
 *    cross
 *    multiply_mv
 *    multiply_mm
-*    interp1
 *    interp2
 *    interp_rect
 *    interp_color_1
@@ -174,80 +173,9 @@ multiply_mm (const double *matrix1, const double *matrix2 )
    }
 
 
-void interp1 ( int n, int ni, double *x, double *y, double *xi, double *yi )
-   {
-   /********************************************************************************
-   *
-   * One-dimensional linear interpolation 
-   *
-   * Inputs
-   *    n:  number of values in x and y vectors
-   *    ni: number of values in xi and yi vectors
-   *    x:  vector of x values
-   *    y:  vector of y values
-   *    xi: vector of interpolated values of x
-   *
-   * Output
-   *    yi: vector of interpolated values of y
-   *
-   * Elements of x must be monotonically increasing or decreasing but need not be
-   * equally spaced.
-   * Elements of xi must be included in the range of x.
-   *
-   ********************************************************************************/
 
-   int i, i1, i2;
-   double f1, f2;
-
-   for ( i=1; i<=ni; i++ )
-      {
-      /* Check limits */
-      if ( x[0] < x[n-1] )
-         {
-         /* Elements of x increasing */
-         if ( xi[i-1] <= x[0] )
-            {
-            yi[i-1] = y[0];
-            continue;
-            }
-         else if ( xi[i-1] >= x[n-1] )
-            {
-            yi[i-1] = y[n-1];
-            continue;
-            }
-         }
-      else
-         {
-         /* Elements of x decreasing */
-         if ( xi[i-1] >= x[0] )
-            {
-            yi[i-1] = y[0];
-            continue;
-            }
-         else if ( xi[i-1] <= x[n-1] )
-            {
-            yi[i-1] = y[n-1];
-            continue;
-            }
-         }
-
-      /* Find indices of x bracketing xi[i-1] */
-      find_indices(0, n-1, x, xi[i-1], &i1, NULL);
-      i2 = i1 + 1;
-
-      /* Calculate weighting factors for y[i1] and y[i2] */
-      f1 = (x[i2] - xi[i-1])/(x[i2] - x[i1]);
-      f2 = 1.0 - f1;
-
-      /* Calculate interpolated value of y */
-      yi[i-1] = f1*y[i1] + f2*y[i2];
-      }
-
-   return;
-   }
-
-
-void interp2 ( int nx, int ny, int ni, double *x, double *y, double *z, double *xi, double *yi, double *zi )
+void
+interp2 ( int nx, int ny, int ni, double *x, double *y, double *z, double *xi, double *yi, double *zi )
    {
    /********************************************************************************
    *
@@ -558,8 +486,9 @@ get_string (struct gse_ctx *context, const char *string,
 
 
 
-void put_pixel ( GdkPixbuf *pixbuf, int i, int j, guint32 color )
-   {
+void
+put_pixel ( GdkPixbuf *pixbuf, int i, int j, guint32 color )
+{
    /* Add pixel of specified color to pixbuf */
 
    int n_channels, rowstride;
@@ -579,9 +508,7 @@ void put_pixel ( GdkPixbuf *pixbuf, int i, int j, guint32 color )
    p[1] = green;
    p[2] = blue;
    p[3] = alpha;
-
-   return;
-   }
+}
 
 
 
