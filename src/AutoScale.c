@@ -74,7 +74,7 @@ void AutoScale (struct gse_ctx *context, int naxes, int nincmax )
 
 
       /* Calculate "nice" tick-mark increment */
-      n = roundint(floor(log10(fabs(incmin))));
+      n = roundl(floor(log10(fabs(incmin))));
       if ( 0.5*pow(10.0, (double) n) < incmin && incmin <= 1.0*pow(10.0, (double) n) )
          nf = 0;
       else if ( 1.0*pow(10.0, (double) n) < incmin && incmin <= 2.0*pow(10.0, (double) n) )
@@ -84,8 +84,8 @@ void AutoScale (struct gse_ctx *context, int naxes, int nincmax )
       else
          nf = 3;
       inc = f[nf]*pow(10.0, (double) n);
-      n1 = roundint(floor(datamin/inc));
-      n2 = roundint(ceil(datamax/inc));
+      n1 = roundl(floor(datamin/inc));
+      n2 = roundl(ceil(datamax/inc));
       axismin = n1*inc;
       axismax = n2*inc;
 
@@ -95,8 +95,8 @@ void AutoScale (struct gse_ctx *context, int naxes, int nincmax )
          {
          nf = nf + 1;
          inc = f[nf]*pow(10.0, (double) n);
-         n1 = roundint(floor(datamin/inc));
-         n2 = roundint(ceil(datamax/inc));
+         n1 = roundl(floor(datamin/inc));
+         n2 = roundl(ceil(datamax/inc));
          axismin = n1*inc;
          axismax = n2*inc;
          }

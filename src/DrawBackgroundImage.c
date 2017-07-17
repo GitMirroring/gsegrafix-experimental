@@ -67,8 +67,8 @@ DrawBackgroundImage (struct gse_ctx *context)
       y2_box = context->plot_box_data.ymax;
       xcenter = (x1_box + x2_box)/2.0;
       ycenter = (y1_box + y2_box)/2.0;
-      width_plot = roundint(x2_box - x1_box);
-      height_plot = roundint(y2_box - y1_box);
+      width_plot = roundl(x2_box - x1_box);
+      height_plot = roundl(y2_box - y1_box);
       ratio_plot = (y2_box - y1_box)/(x2_box - x1_box);
       }
 
@@ -76,7 +76,7 @@ DrawBackgroundImage (struct gse_ctx *context)
       {
 	polar_get_geometry (context, &xcenter, &ycenter, &radius);
 	
-	width_plot = roundint(2.0*radius);
+	width_plot = roundl(2.0*radius);
 	height_plot = width_plot;
 	ratio_plot = 1.0;
       }
@@ -103,7 +103,7 @@ DrawBackgroundImage (struct gse_ctx *context)
          {
          width_image_copied = width_plot;
          height_image_copied = height_image;
-         x_image = roundint((width_image - width_image_copied)/2.0);
+         x_image = roundl((width_image - width_image_copied)/2.0);
          y_image = 0;
          }
       else if ( width_image <= width_plot && height_image > height_plot )
@@ -111,14 +111,14 @@ DrawBackgroundImage (struct gse_ctx *context)
          width_image_copied = width_image;
          height_image_copied = height_plot;
          x_image = 0;
-         y_image = roundint((height_image - height_image_copied)/2.0);
+         y_image = roundl((height_image - height_image_copied)/2.0);
          }
       else if ( width_image > width_plot && height_image > height_plot )
          {
          width_image_copied = width_plot;
          height_image_copied = height_plot;
-         x_image = roundint((width_image - width_image_copied)/2.0);
-         y_image = roundint((height_image - height_image_copied)/2.0);
+         x_image = roundl((width_image - width_image_copied)/2.0);
+         y_image = roundl((height_image - height_image_copied)/2.0);
          }
       else
          {
@@ -168,12 +168,12 @@ DrawBackgroundImage (struct gse_ctx *context)
       if ( ratio_image <= ratio_plot )
          {
          width_image_scaled = width_plot;
-         height_image_scaled = roundint(width_image_scaled*ratio_image);
+         height_image_scaled = roundl(width_image_scaled*ratio_image);
          }
       else
          {
          height_image_scaled = height_plot;
-         width_image_scaled = roundint(height_image_scaled/ratio_image);
+         width_image_scaled = roundl(height_image_scaled/ratio_image);
          }
 
       image_scaled = gdk_pixbuf_scale_simple(image_file,
@@ -191,16 +191,16 @@ DrawBackgroundImage (struct gse_ctx *context)
       if ( ratio_image <= ratio_plot )
          {
          height_image_copied = height_image;
-         width_image_copied = roundint(height_image_copied/ratio_plot);
-         x_image = roundint((width_image - width_image_copied)/2.0);
+         width_image_copied = roundl(height_image_copied/ratio_plot);
+         x_image = roundl((width_image - width_image_copied)/2.0);
          y_image = 0;
          }
       else
          {
          width_image_copied = width_image;
-         height_image_copied = roundint(width_image_copied*ratio_plot);
+         height_image_copied = roundl(width_image_copied*ratio_plot);
          x_image = 0;
-         y_image = roundint((height_image - height_image_copied)/2.0);
+         y_image = roundl((height_image - height_image_copied)/2.0);
          }
 
       image_copied = gdk_pixbuf_new(GDK_COLORSPACE_RGB,

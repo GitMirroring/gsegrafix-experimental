@@ -68,7 +68,7 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
   it_begin(it);
   for (i=0; i < 5; i++)
     {
-      int j = roundint(i*0.25*(the_plot->ndata - 1));
+      int j = roundl(i*0.25*(the_plot->ndata - 1));
       it_advance_to (it, j);
       q[i] = it_get (it)->x;
     }
@@ -113,9 +113,9 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
   else if ( strncmp (the_plot->bin_refs, "integers", 9) == 0 )
     {
       the_plot->bin_widths = 1.0;
-      the_plot->nbins = roundint(q[4]) - roundint(q[0]) + 1.0;
-      the_plot->binmin = (double) roundint(q[0]) - 0.5;
-      the_plot->binmax = (double) roundint(q[4]) + 0.5;
+      the_plot->nbins = roundl(q[4]) - roundl(q[0]) + 1.0;
+      the_plot->binmin = (double) roundl(q[0]) - 0.5;
+      the_plot->binmax = (double) roundl(q[4]) + 0.5;
     }
 
 

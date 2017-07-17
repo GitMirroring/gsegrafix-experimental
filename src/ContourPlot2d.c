@@ -247,8 +247,8 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
       dy2 = ymax - the_plot->samples3d.y[ny-1];
       }
 
-   width  = roundint(x2_box - x1_box + 1.0 - (dx1 + dx2)*xscale);
-   height = roundint(y2_box - y1_box + 1.0 - (dy1 + dy2)*yscale);
+   width  = roundl(x2_box - x1_box + 1.0 - (dx1 + dx2)*xscale);
+   height = roundl(y2_box - y1_box + 1.0 - (dy1 + dy2)*yscale);
 
 
    /* Check pixbuf width and height */

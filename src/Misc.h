@@ -31,7 +31,6 @@ void *   xmalloc ( size_t size );
 void *   xzalloc (size_t size);
 double   min ( int n, double *x );
 double   max ( int n, double *x );
-int      roundint ( double  x );
 void multiply_mv_in_place (const double *matrix, double *vector);
 const double * multiply_mm (const double *matrix1, const double *matrix2);
 void     interp1 ( int n, int ni, double *x, double *y, double *xi, double *yi );

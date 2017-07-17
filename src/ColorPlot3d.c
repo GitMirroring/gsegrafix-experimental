@@ -59,8 +59,8 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
    x2_box = context->plot_box_data.xmax;
    y1_box = context->plot_box_data.ymin;
    y2_box = context->plot_box_data.ymax;
-   width  = roundint(x2_box - x1_box);
-   height = roundint(y2_box - y1_box);
+   width  = roundl(x2_box - x1_box);
+   height = roundl(y2_box - y1_box);
 
 
    /* Get minimum and maximum axis values */
@@ -197,8 +197,8 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
             r[1] = (yi[j-1] - ymin)*yscale;
             r[2] = (zi[ny_interp*(i-1)+(j-1)] - zmin)*zscale;
             multiply_mv_in_place (Ryz, r);
-            ipixel = roundint(origin[1] + r[1] - x1_box);
-            jpixel = roundint(origin[2] - r[2] - y1_box);
+            ipixel = roundl(origin[1] + r[1] - x1_box);
+            jpixel = roundl(origin[2] - r[2] - y1_box);
 
             index_colors = height*(ipixel - 1) + (jpixel - 1);
             if ( index_colors < 0 || index_colors > width*height )
@@ -218,8 +218,8 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
             r[1] = (yi[j-1] - ymin)*yscale;
             r[2] = (zi[ny_interp*(i-1)+(j-1)] - zmin)*zscale;
 	    multiply_mv_in_place(Ryz, r);
-            ipixel = roundint(origin[1] + r[1] - x1_box);
-            jpixel = roundint(origin[2] - r[2] - y1_box);
+            ipixel = roundl(origin[1] + r[1] - x1_box);
+            jpixel = roundl(origin[2] - r[2] - y1_box);
 
             index_colors = height*(ipixel - 1) + (jpixel - 1);
             if ( index_colors < 0 || index_colors > width*height )

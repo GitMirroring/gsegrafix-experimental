@@ -98,8 +98,8 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
       y2_bar = (y1_box + y2_box)/2.0 - height_bar/2.0;
       if ( strcmp(context->plot_param.plot_box, "on") == 0 )
          {
-         width  = roundint(width_bar);
-         height = roundint(height_bar);
+         width  = roundl(width_bar);
+         height = roundl(height_bar);
          pixbuf_colorbar = gdk_pixbuf_new(GDK_COLORSPACE_RGB, TRUE, 8, width, height);
          gdk_pixbuf_fill(pixbuf_colorbar, 0xFFFFFF00);
 
@@ -239,8 +239,8 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
       dy2 = ymax - the_plot->samples3d.y[0+ny-1];
       }
 
-   width  = roundint(x2_box - x1_box - (dx1 + dx2)*xscale);
-   height = roundint(y2_box - y1_box - (dy1 + dy2)*yscale);
+   width  = roundl(x2_box - x1_box - (dx1 + dx2)*xscale);
+   height = roundl(y2_box - y1_box - (dy1 + dy2)*yscale);
 
 
    /* Check pixbuf width and height */

@@ -94,7 +94,7 @@ PlotSymbols (struct gse_ctx *context)
       nx = context->xtick_labels.nvalues;
       xmin = floor(context->xtick_labels.values[0]);
       xmax = ceil(context->xtick_labels.values[nx-1]);
-      nx = roundint(xmax - xmin + 1.0);
+      nx = roundl(xmax - xmin + 1.0);
       ny = context->ytick_labels.nvalues;
       ymin = context->ytick_labels.values[0];
       ymax = context->ytick_labels.values[ny-1];
@@ -112,7 +112,7 @@ PlotSymbols (struct gse_ctx *context)
       ny = context->ytick_labels.nvalues;
       ymin = floor(context->ytick_labels.values[0]);
       ymax = ceil(context->ytick_labels.values[ny-1]);
-      ny = roundint(ymax - ymin + 1.0);
+      ny = roundl(ymax - ymin + 1.0);
       }
 
    else if ( context->plot_param.axis_type == AXIS_loglog )
@@ -120,11 +120,11 @@ PlotSymbols (struct gse_ctx *context)
       nx = context->xtick_labels.nvalues;
       xmin = floor(context->xtick_labels.values[0]);
       xmax = ceil(context->xtick_labels.values[nx-1]);
-      nx = roundint(xmax - xmin + 1.0);
+      nx = roundl(xmax - xmin + 1.0);
       ny = context->ytick_labels.nvalues;
       ymin = floor(context->ytick_labels.values[0]);
       ymax = ceil(context->ytick_labels.values[ny-1]);
-      ny = roundint(ymax - ymin + 1.0);
+      ny = roundl(ymax - ymin + 1.0);
       }
 
    else if ( context->plot_param.axis_type == AXIS_polar )

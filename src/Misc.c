@@ -11,7 +11,7 @@
 *    xmalloc
 *    min
 *    max
-*    roundint
+*    roundl
 *    dot
 *    cross
 *    multiply_mv
@@ -117,19 +117,6 @@ double max ( int n, double *x )
          xmax = x[i-1];
 
    return xmax;
-   }
-
-
-int roundint ( double x )
-   {
-   int i;
-
-   if ( x >= 0.0 )
-      i = (int) (x + 0.5);
-   else
-      i = (int) (x - 0.5);
-
-   return i;
    }
 
 void
@@ -308,7 +295,7 @@ guint32 interp_color_1 (struct gse_ctx *context, double fraction )
    int index;
    guint32 color;
 
-   index = roundint(fraction*(context->n_color_spectrum_1 - 1));
+   index = roundl(fraction*(context->n_color_spectrum_1 - 1));
    color = context->color_spectrum_1[index];
 
    return color;
@@ -327,7 +314,7 @@ guint32 interp_color_2 (struct gse_ctx *context, double fraction )
    int index;
    guint32 color;
 
-   index = roundint(fraction*(context->n_color_spectrum_2 - 1));
+   index = roundl(fraction*(context->n_color_spectrum_2 - 1));
    color = context->color_spectrum_2[index];
 
    return color;

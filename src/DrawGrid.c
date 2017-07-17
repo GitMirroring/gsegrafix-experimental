@@ -75,7 +75,7 @@ void DrawGrid (struct gse_ctx *context, char *axis_type,
    /* Draw logarithmic-axis grid lines */
    else if ( strcmp(axis_type, "log") == 0 )
       {
-      ndecades = roundint(ceil(tick_values[nticks-1]) - floor(tick_values[0]));
+      ndecades = roundl(ceil(tick_values[nticks-1]) - floor(tick_values[0]));
       if ( ndecades <= 10 )
          nticks = ndecades + 1;
 

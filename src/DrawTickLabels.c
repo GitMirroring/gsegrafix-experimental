@@ -88,7 +88,7 @@ double DrawTickLabels (struct gse_ctx *context, char *axis_type,
       {
       axis_min = floor(tick_values[0]);
       axis_max = ceil(tick_values[nticks-1]);
-      ndecades = roundint(axis_max - axis_min);
+      ndecades = roundl(axis_max - axis_min);
       if ( ndecades <= 10 )
          nticks = ndecades + 1;
       else
@@ -107,7 +107,7 @@ double DrawTickLabels (struct gse_ctx *context, char *axis_type,
          xtick = x1_screen + (i - 1)*xscale;
          ytick = y1_screen + (i - 1)*yscale;
 
-         logtickvalue = roundint(axis_min + (i - 1)*(axis_max - axis_min)/(nticks - 1));
+         logtickvalue = roundl(axis_min + (i - 1)*(axis_max - axis_min)/(nticks - 1));
          tickvalue = pow(10.0, (double) logtickvalue);
          memset(string, 0, sizeof(string));
          snprintf(string, sizeof(string), "%g", tickvalue);
