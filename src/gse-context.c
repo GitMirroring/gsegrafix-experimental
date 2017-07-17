@@ -235,6 +235,7 @@ gse_context_destroy (struct gse_ctx *context)
        free(plot->samples3d.z);
 
        free(plot->yhist);
+       free(plot->filename);
      }
    free(context->plot_parameters);
    
