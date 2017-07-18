@@ -50,8 +50,7 @@ PlotSymbols (struct gse_ctx *context)
           xscale, yscale, zscale, 
           rscale, xorigin, yorigin, radius, theta, phi,
      axis_length;
-   const double *p;
-   double origin[3], Ry[9], Rz[9], Ryz[9], r[3],
+   double origin[3], Ry[9], Ryz[9], r[3],
           symbol_coords[3] = { 0.0, 0.0, 0.0 }, x, y;
    char *pchar, symbol_char, color_char;
 
@@ -60,11 +59,9 @@ PlotSymbols (struct gse_ctx *context)
         "Invalid symbol color character.",
         "Invalid or missing symbol or color specification.",
         "Invalid symbol character." };
-   FILE *fptr;
-
 
    /* Return if no symbols to plot */
-   fptr = fopen(context->p_param_file, "r");
+   FILE *fptr = fopen(context->p_param_file, "r");
    i = 0;
    while ( fgets(context->line, context->maxline, fptr) != NULL )
       if ( strncmp(context->line, "symbol_coords", 13) == 0 )
@@ -72,7 +69,6 @@ PlotSymbols (struct gse_ctx *context)
    fclose(fptr);
    if ( i == 0 )
       return;
-
 
    /* Get minimum and maximum axis values */
    if ( context->plot_param.axis_type == AXIS_linear )
@@ -225,19 +221,17 @@ PlotSymbols (struct gse_ctx *context)
       Ry[7] = 0.0;
       Ry[8] = cos(-theta);
 
-      Rz[0] = cos(phi);
-      Rz[1] = sin(phi);
-      Rz[2] = 0.0;
-      Rz[3] = -sin(phi);
-      Rz[4] = cos(phi);
-      Rz[5] = 0.0;
-      Rz[6] = 0.0;
-      Rz[7] = 0.0;
-      Rz[8] = 1.0;
+      Ryz[0] = cos(phi);
+      Ryz[1] = sin(phi);
+      Ryz[2] = 0.0;
+      Ryz[3] = -sin(phi);
+      Ryz[4] = cos(phi);
+      Ryz[5] = 0.0;
+      Ryz[6] = 0.0;
+      Ryz[7] = 0.0;
+      Ryz[8] = 1.0;
 
-      p = multiply_mm(Ry, Rz);
-      for ( i=1; i<=9; i++, p++ )
-         Ryz[i-1] = *p;
+      multiply_mm_in_place (Ry, Ryz);
 
       /* Get axis length */
       axis_length = axis_length_3d (context);

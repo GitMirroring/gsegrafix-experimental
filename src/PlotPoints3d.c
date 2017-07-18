@@ -48,9 +48,8 @@ static void DrawLineSegments3d (struct gse_ctx *context,
 void PlotPoints3d (struct gse_ctx *context, int iplot)
    {
    /* Declare variables */
-     int i, j, ifunc, nxvalues, nyvalues, nzvalues;
-     double phi, theta, axis_length, origin[3], Ry[9], Rz[9], Ryz[9];
-     const double *p;
+     int ifunc, nxvalues, nyvalues, nzvalues;
+     double phi, theta, axis_length, origin[3], Ry[9], Ryz[9];
      double xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale, x, y;
    char *pchar;
 
@@ -107,20 +106,17 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
    Ry[7] = 0.0;
    Ry[8] = cos(-theta);
 
-   Rz[0] = cos(phi);
-   Rz[1] = sin(phi);
-   Rz[2] = 0.0;
-   Rz[3] = -sin(phi);
-   Rz[4] = cos(phi);
-   Rz[5] = 0.0;
-   Rz[6] = 0.0;
-   Rz[7] = 0.0;
-   Rz[8] = 1.0;
+   Ryz[0] = cos(phi);
+   Ryz[1] = sin(phi);
+   Ryz[2] = 0.0;
+   Ryz[3] = -sin(phi);
+   Ryz[4] = cos(phi);
+   Ryz[5] = 0.0;
+   Ryz[6] = 0.0;
+   Ryz[7] = 0.0;
+   Ryz[8] = 1.0;
 
-   p = multiply_mm(Ry, Rz);
-   for ( i=1; i<=9; i++, p++ )
-      Ryz[i-1] = *p;
-
+   multiply_mm_in_place (Ry, Ryz);
 
    /* Specify axis length */
    axis_length = axis_length_3d (context);
@@ -155,7 +151,6 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
         strncmp (the_plot->stemflags, "num", 4) == 0 )
       {
 	double stemz;
-	double r[3];
       /* Calculate z coordinate of stem point 1 */
       if ( strncmp (the_plot->stemflags, "on", 4) == 0 )
          stemz = 0.0;
