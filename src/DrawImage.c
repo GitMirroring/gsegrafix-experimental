@@ -109,14 +109,8 @@ void DrawImage (struct gse_ctx *context)
 
                   else
                      {
-                     size = strlen("Invalid or incomplete image coordinates for image file:\n") +
-                            strlen(image_file);
-                     char *string = xmalloc(size + 1);
-                     sprintf(string, "%s%s",
-                             "Invalid or incomplete image coordinates for image file:\n",
-                             image_file);
-                     g_set_error_literal (&context->err, context->domain, 0, string);
-                     free(string);
+                     g_set_error (&context->err, context->domain, 0,
+				  _("Invalid or incomplete image coordinates for image file \"%s\""), image_file);
                      free(image_file);
                      longjmp (context->finish, 1);
                      }
@@ -137,15 +131,10 @@ void DrawImage (struct gse_ctx *context)
 
                else
                   {
-                  size = strlen("Image coordinates or image anchor not found for image file:\n") +
-                                strlen(image_file);
-                  char * string = xmalloc(size + 1);
-                  sprintf(string, "%s%s",
-                          "Image coordinates or image anchor not found for image file:\n", image_file);
-                  g_set_error_literal (&context->err, context->domain, 0, string);
-                  free(string);
-                  free(image_file);
-                  longjmp (context->finish, 1);
+                  g_set_error (&context->err, context->domain, 0,
+			       _("Image coordinates or image anchor not found for image file \"%s\""), image_file);
+		  free(image_file);
+		  longjmp (context->finish, 1);
                   }
                }
 
