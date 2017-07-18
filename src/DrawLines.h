@@ -24,15 +24,26 @@
 
 #include "gsegraf.h"
 
+struct sample_iterator;
+
+void
+DrawLines2d (struct gse_ctx *context, int npts,
+	     struct sample_iterator *it,
+	     const double *lower, const double *upper,
+	     double xscale, double yscale,
+	     guint32 color, unsigned int line_width, enum line_texture texture);
+
+
 void     DrawLinesPolar (struct gse_ctx *context, int npts,
 			 const struct datum *data,
 			 double xorigin, double yorigin,
 			 double rmin, double rmax, double rscale,
 			 guint32 color, unsigned int line_width, enum line_texture);
 
-void     DrawLines3d (struct gse_ctx *context, int npts,
-		      const struct datum *data,
-		      double *origin, double *Ryz,
-		      double xmin, double xmax, double ymin, double ymax, double zmin, double zmax,
-		      double xscale, double yscale, double zscale, guint32 color,
-		      unsigned int line_width, enum line_texture);
+
+void DrawLines3d (struct gse_ctx *context, int npts,
+	     const struct datum *data,
+	     double *origin, double *Ryz,
+	     const double *lower, const double *upper,
+	     double xscale, double yscale, double zscale, guint32 color,
+	     unsigned int line_width, enum line_texture texture);

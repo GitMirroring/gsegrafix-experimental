@@ -41,17 +41,21 @@
 
 static void DrawLineSegments3d (struct gse_ctx *context,
 				int iplot, int npts, double *origin, double *Ryz,
-				double xmin, double xmax, double ymin, double ymax, double zmin, double zmax,
+				const double *lower,
+				const double *upper,
 				double xscale, double yscale, double zscale, enum line_texture);
 
 
-void PlotPoints3d (struct gse_ctx *context, int iplot)
-   {
+void
+PlotPoints3d (struct gse_ctx *context, int iplot)
+{
    /* Declare variables */
      int ifunc, nxvalues, nyvalues, nzvalues;
      double phi, theta, axis_length, origin[3], Ry[9], Ryz[9];
-     double xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale, x, y;
-   char *pchar;
+     double lower[3];
+     double upper[3];
+     double xscale, yscale, zscale, x, y;
+     char *pchar;
 
 
    const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
@@ -126,24 +130,24 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
    nxvalues = context->xtick_labels.nvalues;
    nyvalues = context->ytick_labels.nvalues;
    nzvalues = context->ztick_labels.nvalues;
-   xmin = context->xtick_labels.values[0];
-   xmax = context->xtick_labels.values[nxvalues-1];
-   ymin = context->ytick_labels.values[0];
-   ymax = context->ytick_labels.values[nyvalues-1];
-   zmin = context->ztick_labels.values[0];
-   zmax = context->ztick_labels.values[nzvalues-1];
-   xmin = xmin - context->xtick_labels.offset1;
-   xmax = xmax + context->xtick_labels.offset2;
-   ymin = ymin - context->ytick_labels.offset1;
-   ymax = ymax + context->ytick_labels.offset2;
-   zmin = zmin - context->ztick_labels.offset1;
-   zmax = zmax + context->ztick_labels.offset2;
+   lower[0] = context->xtick_labels.values[0];
+   upper[0] = context->xtick_labels.values[nxvalues-1];
+   lower[1] = context->ytick_labels.values[0];
+   upper[1] = context->ytick_labels.values[nyvalues-1];
+   lower[2] = context->ztick_labels.values[0];
+   upper[2] = context->ztick_labels.values[nzvalues-1];
+   lower[0] = lower[0] - context->xtick_labels.offset1;
+   upper[0] = upper[0] + context->xtick_labels.offset2;
+   lower[1] = lower[1] - context->ytick_labels.offset1;
+   upper[1] = upper[1] + context->ytick_labels.offset2;
+   lower[2] = lower[2] - context->ztick_labels.offset1;
+   upper[2] = upper[2] + context->ztick_labels.offset2;
 
 
    /* Calculate axis scale factors */
-   xscale = axis_length/(xmax - xmin);
-   yscale = axis_length/(ymax - ymin);
-   zscale = axis_length/(zmax - zmin);
+   xscale = axis_length/(upper[0] - lower[0]);
+   yscale = axis_length/(upper[1] - lower[1]);
+   zscale = axis_length/(upper[2] - lower[2]);
 
 
    /* Draw stem lines */
@@ -156,11 +160,11 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
          stemz = 0.0;
       else if ( strncmp (the_plot->stemflags, "num", 4) == 0 )
          {
-         if ( zmin <= the_plot->stemvalues && the_plot->stemvalues <= zmax )
-            stemz = (the_plot->stemvalues - zmin)*zscale;
-         else if ( the_plot->stemvalues < zmin )
+         if ( lower[2] <= the_plot->stemvalues && the_plot->stemvalues <= upper[2] )
+            stemz = (the_plot->stemvalues - lower[2])*zscale;
+         else if ( the_plot->stemvalues < lower[2] )
             stemz = 0.0;
-         else if ( the_plot->stemvalues > zmax )
+         else if ( the_plot->stemvalues > upper[2] )
             stemz = axis_length;
          }
 
@@ -170,17 +174,17 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
 	{
 	  const struct datum *sample = it_get(it);
 
-	  if ( xmin <= sample->x && sample->x <= xmax &&
-	       ymin <= sample->y && sample->y <= ymax &&
-	       zmin <= sample->z && sample->z <= zmax )
+	  if ( lower[0] <= sample->x && sample->x <= upper[0] &&
+	       lower[1] <= sample->y && sample->y <= upper[1] &&
+	       lower[2] <= sample->z && sample->z <= upper[2] )
             {
 	      double rstem[3];
 	      double r[3];
 	      GseCairoPoints *points = gse_cairo_points_new(2);
 	  
 	      /* Calculate coordinates of stem point 1 */
-	      rstem[0] = (sample->x - xmin)*xscale;
-	      rstem[1] = (sample->y - ymin)*yscale;
+	      rstem[0] = (sample->x - lower[0])*xscale;
+	      rstem[1] = (sample->y - lower[1])*yscale;
 	      rstem[2] = stemz;
 
 	      multiply_mv (Ryz, rstem);
@@ -191,9 +195,9 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
 	      points->coords[1] = y;
 
 	      /* Calculate coordinates of stem point 2 */
-	      r[0] = (sample->x - xmin)*xscale;
-	      r[1] = (sample->y - ymin)*yscale;
-	      r[2] = (sample->z - zmin)*zscale;
+	      r[0] = (sample->x - lower[0])*xscale;
+	      r[1] = (sample->y - lower[1])*yscale;
+	      r[2] = (sample->z - lower[2])*zscale;
 	      multiply_mv (Ryz, r);
 
 	      x = origin[1] + r[1];
@@ -211,7 +215,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
    /* Draw lines */
    if ( the_plot->texture != NONE)
      DrawLineSegments3d (context, iplot, npts, &origin[0], &Ryz[0],
-                         xmin, xmax, ymin, ymax, zmin, zmax,
+			 lower, upper,
                          xscale, yscale, zscale, the_plot->texture);
 
    /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
@@ -223,14 +227,14 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
       for (it_begin(it); ! it_last(it); it_next (it))
 	{
 	  const struct datum *sample = it_get(it);
-	  if ( xmin <= sample->x && sample->x <= xmax &&
-	       ymin <= sample->y && sample->y <= ymax &&
-	       zmin <= sample->z && sample->z <= zmax )
+	  if ( lower[0] <= sample->x && sample->x <= upper[0] &&
+	       lower[1] <= sample->y && sample->y <= upper[1] &&
+	       lower[2] <= sample->z && sample->z <= upper[2] )
             {
 	      double r[3];
-	      r[0] = (sample->x - xmin)*xscale;
-	      r[1] = (sample->y - ymin)*yscale;
-	      r[2] = (sample->z - zmin)*zscale;
+	      r[0] = (sample->x - lower[0])*xscale;
+	      r[1] = (sample->y - lower[1])*yscale;
+	      r[2] = (sample->z - lower[2])*zscale;
 
 	      multiply_mv (Ryz, r);
 
@@ -253,14 +257,14 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
 	 {
 	   const struct datum *sample = it_get(it);
 
-	   if ( xmin <= sample->x && sample->x <= xmax &&
-		ymin <= sample->y && sample->y <= ymax &&
-		zmin <= sample->z && sample->z <= zmax )
+	   if ( lower[0] <= sample->x && sample->x <= upper[0] &&
+		lower[1] <= sample->y && sample->y <= upper[1] &&
+		lower[2] <= sample->z && sample->z <= upper[2] )
 	     {
 	       double r[3];
-	       r[0] = (sample->x - xmin) * xscale;
-	       r[1] = (sample->y - ymin) * yscale;
-	       r[2] = (sample->z - zmin) * zscale;
+	       r[0] = (sample->x - lower[0]) * xscale;
+	       r[1] = (sample->y - lower[1]) * yscale;
+	       r[2] = (sample->z - lower[2]) * zscale;
 
 	       multiply_mv (Ryz, r);
 
@@ -280,8 +284,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
 static void
 DrawLineSegments3d (struct gse_ctx *context,
 		    int iplot, int npts, double *origin, double *Ryz,
-		    double xmin, double xmax,
-		    double ymin, double ymax, double zmin, double zmax,
+		    const double *lower, const double *upper,
 		    double xscale, double yscale, double zscale, enum line_texture texture )
 {
   /* Declare variables */
@@ -302,7 +305,8 @@ DrawLineSegments3d (struct gse_ctx *context,
       DrawLines3d(context, npts_seg,
 		  it_get (it),
 		  origin, Ryz,
-		  xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
+		  lower, upper,
+		  xscale, yscale, zscale,
 		  the_plot->fill_colors_rgba, the_plot->stylesizes, texture);
       it_advance_to (it, the_plot->nlinebreak[iseg-1]);
       offset = the_plot->nlinebreak[iseg-1];
@@ -313,7 +317,8 @@ DrawLineSegments3d (struct gse_ctx *context,
   DrawLines3d(context, npts_seg,
 	      it_get (it),
 	      origin, Ryz,
-	      xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
+	      lower, upper,
+	      xscale, yscale, zscale,
 	      the_plot->fill_colors_rgba, the_plot->stylesizes, texture);
 
   it_destroy (it);

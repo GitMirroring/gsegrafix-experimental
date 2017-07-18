@@ -29,7 +29,7 @@
 
 #include "PlotRectangles.h"
 
-#include "DrawLines2d.h"
+#include "DrawLines.h"
 
 #include "data-iterator.h"
 
@@ -45,8 +45,9 @@ void PlotRectangles (struct gse_ctx *context)
    int nx, ny;
    unsigned int index, line_width;
    guint32 line_color;
-   double x1_box, x2_box, y1_box, y2_box,
-          xmin, xmax, ymin, ymax, xscale, yscale,
+   double x1_box, x2_box, y1_box, y2_box;
+   double lower[3], upper[3];
+     double xscale, yscale,
           x0, y0, width, height, angle, a, b,
      R[4];
 
@@ -77,10 +78,10 @@ void PlotRectangles (struct gse_ctx *context)
    /* Get plot box minimum and maximum values */
    if ( context->plot_param.axis_type == AXIS_linear )
       {
-      x1_box = context->plot_box_data.xmin;
-      x2_box = context->plot_box_data.xmax;
-      y1_box = context->plot_box_data.ymin;
-      y2_box = context->plot_box_data.ymax;
+	x1_box = context->plot_box_data.xmin;
+	x2_box = context->plot_box_data.xmax;
+	y1_box = context->plot_box_data.ymin;
+	y2_box = context->plot_box_data.ymax;
       }
 
 
@@ -88,23 +89,23 @@ void PlotRectangles (struct gse_ctx *context)
    if ( context->plot_param.axis_type == AXIS_linear )
       {
       nx = context->xtick_labels.nvalues;
-      xmin = context->xtick_labels.values[0];
-      xmax = context->xtick_labels.values[nx-1];
+      lower[0] = context->xtick_labels.values[0];
+      upper[0] = context->xtick_labels.values[nx-1];
       ny = context->ytick_labels.nvalues;
-      ymin = context->ytick_labels.values[0];
-      ymax = context->ytick_labels.values[ny-1];
-      xmin = xmin - context->xtick_labels.offset1;
-      xmax = xmax + context->xtick_labels.offset2;
-      ymin = ymin - context->ytick_labels.offset1;
-      ymax = ymax + context->ytick_labels.offset2;
+      lower[1] = context->ytick_labels.values[0];
+      upper[1] = context->ytick_labels.values[ny-1];
+      lower[0] = lower[0] - context->xtick_labels.offset1;
+      upper[0] = upper[0] + context->xtick_labels.offset2;
+      lower[1] = lower[1] - context->ytick_labels.offset1;
+      upper[1] = upper[1] + context->ytick_labels.offset2;
       }
 
 
    /* Calculate axis scale factors */
    if ( context->plot_param.axis_type == AXIS_linear )
       {
-      xscale = (x2_box - x1_box)/(xmax - xmin);
-      yscale = (y2_box - y1_box)/(ymax - ymin);
+      xscale = (x2_box - x1_box)/(upper[0] - lower[0]);
+      yscale = (y2_box - y1_box)/(upper[1] - lower[1]);
       }
 
 
@@ -206,17 +207,20 @@ void PlotRectangles (struct gse_ctx *context)
          if ( line_char == 'l' )
 	   DrawLines2d(context, 5,
 		       it,
-		       xmin, xmax, ymin, ymax, xscale, yscale,
+		       lower, upper,
+		       xscale, yscale,
                         line_color, line_width, SOLID);
          else if ( line_char == 'd' )
             DrawLines2d(context, 5,
 			it,
-			xmin, xmax, ymin, ymax, xscale, yscale,
+			lower, upper,
+			xscale, yscale,
                         line_color, line_width, DASHED);
          else if ( line_char == '.' )
             DrawLines2d(context, 5,
 			it,
-			xmin, xmax, ymin, ymax, xscale, yscale,
+			lower, upper,
+			xscale, yscale,
                         line_color, line_width, DOTTED);
 	 it_destroy (it);
          }

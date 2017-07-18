@@ -42,16 +42,13 @@
 
 #include <string.h>
 
-#include "DrawLines2d.h"
-
 #include "data-iterator.h"
 
 void
 DrawLines2d (struct gse_ctx *context, int npts,
-	     //	     const struct datum *data,
 	     struct sample_iterator *it,
-	     double xmin, double xmax,
-	     double ymin, double ymax, double xscale, double yscale,
+	     const double *lower, const double *upper,
+	     double xscale, double yscale,
 	     guint32 color, unsigned int line_width, enum line_texture texture)
 {
   /* Check for at least two points */
@@ -70,8 +67,8 @@ DrawLines2d (struct gse_ctx *context, int npts,
   for (int i=1; i<=npts; i++ )
     {
       /* Check if current point is in plotting area */
-      if ( xmin <= data[i-1].x && data[i-1].x <= xmax &&
-           ymin <= data[i-1].y && data[i-1].y <= ymax )
+      if ( lower[0] <= data[i-1].x && data[i-1].x <= upper[0] &&
+           lower[1] <= data[i-1].y && data[i-1].y <= upper[1] )
 	{
 	  if ( (i2 = i) < npts )
             continue;
@@ -87,7 +84,7 @@ DrawLines2d (struct gse_ctx *context, int npts,
 	  line_coords[1] = data[i1].y;
 	  line_coords[2] = data[i1+1].x;
 	  line_coords[3] = data[i1+1].y;
-	  Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]);
+	  Clip2d (lower, upper, line_coords);
 	  double x1 = line_coords[0];
 	  double y1 = line_coords[1];
 	  double x2, y2;
@@ -98,7 +95,7 @@ DrawLines2d (struct gse_ctx *context, int npts,
 	      line_coords[1] = data[i2-1].y;
 	      line_coords[2] = data[i2].x;
 	      line_coords[3] = data[i2].y;
-	      Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]);
+	      Clip2d (lower, upper, line_coords);
 	      x2 = line_coords[2];
 	      y2 = line_coords[3];
             }
@@ -109,19 +106,19 @@ DrawLines2d (struct gse_ctx *context, int npts,
 	  GseCairoPoints *points = gse_cairo_points_new(n_points);
 
 	  int ipoints = 0;
-	  points->coords[0] = x1_box + (x1 - xmin)*xscale;
-	  points->coords[1] = y2_box - (y1 - ymin)*yscale;
+	  points->coords[0] = x1_box + (x1 - lower[0])*xscale;
+	  points->coords[1] = y2_box - (y1 - lower[1])*yscale;
 	  for (int j = i1+1; j<=i2-1; j++ )
             {
 	      ipoints++;
-	      points->coords[2*ipoints]   = x1_box + (data[j].x - xmin)*xscale;
-	      points->coords[2*ipoints+1] = y2_box - (data[j].y - ymin)*yscale;
+	      points->coords[2*ipoints]   = x1_box + (data[j].x - lower[0])*xscale;
+	      points->coords[2*ipoints+1] = y2_box - (data[j].y - lower[1])*yscale;
             }
 	  if ( i2 < npts )
             {
 	      ipoints++;
-	      points->coords[2*ipoints]   = x1_box + (x2 - xmin)*xscale;
-	      points->coords[2*ipoints+1] = y2_box - (y2 - ymin)*yscale;
+	      points->coords[2*ipoints]   = x1_box + (x2 - lower[0])*xscale;
+	      points->coords[2*ipoints+1] = y2_box - (y2 - lower[1])*yscale;
             }
 
 
@@ -138,13 +135,13 @@ DrawLines2d (struct gse_ctx *context, int npts,
 	  line_coords[2] = data[i1].x;
 	  line_coords[3] = data[i1].y;
 
-	  if ( Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]) == 1 )
+	  if ( Clip2d (lower, upper, line_coords))
             {
 	      GseCairoPoints *points = gse_cairo_points_new(2);
-	      points->coords[0] = x1_box + (line_coords[0] - xmin)*xscale;
-	      points->coords[1] = y2_box - (line_coords[1] - ymin)*yscale;
-	      points->coords[2] = x1_box + (line_coords[2] - xmin)*xscale;
-	      points->coords[3] = y2_box - (line_coords[3] - ymin)*yscale;
+	      points->coords[0] = x1_box + (line_coords[0] - lower[0])*xscale;
+	      points->coords[1] = y2_box - (line_coords[1] - lower[1])*yscale;
+	      points->coords[2] = x1_box + (line_coords[2] - lower[0])*xscale;
+	      points->coords[3] = y2_box - (line_coords[3] - lower[1])*yscale;
 
 	      DrawLine (context, points, color, line_width, texture);
 	      gse_cairo_points_unref(points);
@@ -271,14 +268,13 @@ void
 DrawLines3d (struct gse_ctx *context, int npts,
 	     const struct datum *data,
 	     double *origin, double *Ryz,
-	     double xmin, double xmax, double ymin, double ymax, double zmin, double zmax,
+	     const double *lower, const double *upper,
 	     double xscale, double yscale, double zscale, guint32 color,
 	     unsigned int line_width, enum line_texture texture)
 {
    /* Declare variables */
-   int i, i1, i2, j, k, ipoints;
+   int i, i1, i2, j, ipoints;
    double line_coords[6], x1, y1, z1, x2, y2, z2, r[3];
-   const double *p;
    
    /* Check for at least two points */
    if ( npts < 2 )
@@ -291,9 +287,9 @@ DrawLines3d (struct gse_ctx *context, int npts,
    for ( i=1; i<=npts; i++ )
       {
       /* Check if current point is in plotting area */
-      if ( xmin <= data[i-1].x && data[i-1].x <= xmax &&
-           ymin <= data[i-1].y && data[i-1].y <= ymax &&
-           zmin <= data[i-1].z && data[i-1].z <= zmax )
+      if ( lower[0] <= data[i-1].x && data[i-1].x <= upper[0] &&
+           lower[1] <= data[i-1].y && data[i-1].y <= upper[1] &&
+           lower[2] <= data[i-1].z && data[i-1].z <= upper[2] )
          {
          if ( (i2 = i) < npts )
 	   continue;
@@ -310,7 +306,7 @@ DrawLines3d (struct gse_ctx *context, int npts,
          line_coords[3] = data[i1+1].x;
          line_coords[4] = data[i1+1].y;
          line_coords[5] = data[i1+1].z;
-         Clip3d(xmin, xmax, ymin, ymax, zmin, zmax, &line_coords[0]);
+         Clip3d(lower, upper, line_coords);
          x1 = line_coords[0];
          y1 = line_coords[1];
          z1 = line_coords[2];
@@ -323,7 +319,7 @@ DrawLines3d (struct gse_ctx *context, int npts,
             line_coords[3] = data[i2].x;
             line_coords[4] = data[i2].y;
             line_coords[5] = data[i2].z;
-            Clip3d(xmin, xmax, ymin, ymax, zmin, zmax, &line_coords[0]);
+	    Clip3d(lower, upper, line_coords);
             x2 = line_coords[3];
             y2 = line_coords[4];
             z2 = line_coords[5];
@@ -334,18 +330,18 @@ DrawLines3d (struct gse_ctx *context, int npts,
 	   n_points++;
 	 GseCairoPoints *points = gse_cairo_points_new (n_points);
 
-         r[0] = (x1 - xmin)*xscale;
-         r[1] = (y1 - ymin)*yscale;
-         r[2] = (z1 - zmin)*zscale;
+         r[0] = (x1 - lower[0])*xscale;
+         r[1] = (y1 - lower[1])*yscale;
+         r[2] = (z1 - lower[2])*zscale;
          multiply_mv (Ryz, r);
          ipoints = 0;
          points->coords[0] = origin[1] + r[1];
          points->coords[1] = origin[2] - r[2];
          for ( j=i1+1; j<=i2-1; j++ )
             {
-            r[0] = (data[j].x - xmin)*xscale;
-            r[1] = (data[j].y - ymin)*yscale;
-            r[2] = (data[j].z - zmin)*zscale;
+            r[0] = (data[j].x - lower[0])*xscale;
+            r[1] = (data[j].y - lower[1])*yscale;
+            r[2] = (data[j].z - lower[2])*zscale;
             multiply_mv (Ryz, r);
             ipoints++;
             points->coords[2*ipoints]   = origin[1] + r[1];
@@ -353,9 +349,9 @@ DrawLines3d (struct gse_ctx *context, int npts,
             }
          if ( i2 < npts )
             {
-            r[0] = (x2 - xmin)*xscale;
-            r[1] = (y2 - ymin)*yscale;
-            r[2] = (z2 - zmin)*zscale;
+            r[0] = (x2 - lower[0])*xscale;
+            r[1] = (y2 - lower[1])*yscale;
+            r[2] = (z2 - lower[2])*zscale;
             multiply_mv (Ryz, r);
             ipoints++;
             points->coords[2*ipoints]   = origin[1] + r[1];
@@ -375,19 +371,19 @@ DrawLines3d (struct gse_ctx *context, int npts,
          line_coords[3] = data[i1].x;
          line_coords[4] = data[i1].y;
          line_coords[5] = data[i1].z;
-         if ( Clip3d(xmin, xmax, ymin, ymax, zmin, zmax, &line_coords[0]) == 1 )
+         if (Clip3d (lower, upper, line_coords) == 1)
             {
             GseCairoPoints *points = gse_cairo_points_new(2);
-            r[0] = (line_coords[0] - xmin)*xscale;
-            r[1] = (line_coords[1] - ymin)*yscale;
-            r[2] = (line_coords[2] - zmin)*zscale;
+            r[0] = (line_coords[0] - lower[0])*xscale;
+            r[1] = (line_coords[1] - lower[1])*yscale;
+            r[2] = (line_coords[2] - lower[2])*zscale;
             multiply_mv (Ryz, r);
             points->coords[0] = origin[1] + r[1];
             points->coords[1] = origin[2] - r[2];
 
-            r[0] = (line_coords[3] - xmin)*xscale;
-            r[1] = (line_coords[4] - ymin)*yscale;
-            r[2] = (line_coords[5] - zmin)*zscale;
+            r[0] = (line_coords[3] - lower[0])*xscale;
+            r[1] = (line_coords[4] - lower[1])*yscale;
+            r[2] = (line_coords[5] - lower[2])*zscale;
             multiply_mv (Ryz, r);
             points->coords[2] = origin[1] + r[1];
             points->coords[3] = origin[2] - r[2];

@@ -34,7 +34,8 @@
 
 #include <math.h>
 
-int Clip2d ( double xmin, double xmax, double ymin, double ymax, double *line_coords )
+int
+Clip2d (const double *lower, const double *upper, double *line_coords )
    {
    /* Declare variables */
    int i;
@@ -49,17 +50,17 @@ int Clip2d ( double xmin, double xmax, double ymin, double ymax, double *line_co
 
 
    /* Check coordinates in range */
-   if ( xmin <= x1 && x1 <= xmax &&
-        ymin <= y1 && y1 <= ymax &&
-        xmin <= x2 && x2 <= xmax &&
-        ymin <= y2 && y2 <= ymax )
+   if ( lower[0] <= x1 && x1 <= upper[0] &&
+        lower[1] <= y1 && y1 <= upper[1] &&
+        lower[0] <= x2 && x2 <= upper[0] &&
+        lower[1] <= y2 && y2 <= upper[1] )
       return 1;
 
    /* Check coordinates out of range */
-   else if ( (x1 < xmin && x2 < xmin) ||
-             (x1 > xmax && x2 > xmax) ||
-             (y1 < ymin && y2 < ymin) ||
-             (y1 > ymax && y2 > ymax) )
+   else if ( (x1 < lower[0] && x2 < lower[0]) ||
+             (x1 > upper[0] && x2 > upper[0]) ||
+             (y1 < lower[1] && y2 < lower[1]) ||
+             (y1 > upper[1] && y2 > upper[1]) )
       return 0;
 
    /* Apply clip algorithm */
@@ -67,38 +68,38 @@ int Clip2d ( double xmin, double xmax, double ymin, double ymax, double *line_co
       {
       for ( i=1; i<=3; i=i+2 )
          {
-         if ( line_coords[i-1] < xmin )
+         if ( line_coords[i-1] < lower[0] )
             {
-            line_coords[i-1] = xmin;
-            line_coords[i]   = y1 + (y2 - y1)*(xmin - x1)/(x2 - x1);
+            line_coords[i-1] = lower[0];
+            line_coords[i]   = y1 + (y2 - y1)*(lower[0] - x1)/(x2 - x1);
             }
 
-         else if ( line_coords[i-1] > xmax )
+         else if ( line_coords[i-1] > upper[0] )
             {
-            line_coords[i-1] = xmax;
-            line_coords[i]   = y1 + (y2 - y1)*(xmax - x1)/(x2 - x1);
+            line_coords[i-1] = upper[0];
+            line_coords[i]   = y1 + (y2 - y1)*(upper[0] - x1)/(x2 - x1);
             }
          }
 
       for ( i=1; i<=3; i=i+2 )
          {
-         if ( line_coords[i] < ymin )
+         if ( line_coords[i] < lower[1] )
             {
-            line_coords[i-1] = x1 + (x2 - x1)*(ymin - y1)/(y2 - y1);
-            line_coords[i]   = ymin;
+            line_coords[i-1] = x1 + (x2 - x1)*(lower[1] - y1)/(y2 - y1);
+            line_coords[i]   = lower[1];
             }
 
-         else if ( line_coords[i] > ymax )
+         else if ( line_coords[i] > upper[1] )
             {
-            line_coords[i-1] = x1 + (x2 - x1)*(ymax - y1)/(y2 - y1);
-            line_coords[i]   = ymax;
+            line_coords[i-1] = x1 + (x2 - x1)*(upper[1] - y1)/(y2 - y1);
+            line_coords[i]   = upper[1];
             }
          }
 
-      if ( xmin <= line_coords[0] && line_coords[0] <= xmax &&
-           ymin <= line_coords[1] && line_coords[1] <= ymax &&
-           xmin <= line_coords[2] && line_coords[2] <= xmax &&
-           ymin <= line_coords[3] && line_coords[3] <= ymax )
+      if ( lower[0] <= line_coords[0] && line_coords[0] <= upper[0] &&
+           lower[1] <= line_coords[1] && line_coords[1] <= upper[1] &&
+           lower[0] <= line_coords[2] && line_coords[2] <= upper[0] &&
+           lower[1] <= line_coords[3] && line_coords[3] <= upper[1] )
          return 1;
       else
          return 0;
@@ -224,9 +225,9 @@ int ClipPolar ( double rmin, double rmax, double *line_coords )
    }
 
 
-int Clip3d ( double xmin, double xmax, double ymin, double ymax, double zmin, double zmax,
-             double *line_coords )
-   {
+int
+Clip3d (const double *lower, const double *upper, double *line_coords )
+{
    /* Declare variables */
    int i;
    double x1, x2, y1, y2, z1, z2;
@@ -242,21 +243,21 @@ int Clip3d ( double xmin, double xmax, double ymin, double ymax, double zmin, do
 
 
    /* Check coordinates in range */
-   if ( xmin <= x1 && x1 <= xmax &&
-        ymin <= y1 && y1 <= ymax &&
-        zmin <= z1 && z1 <= zmax &&
-        xmin <= x2 && x2 <= xmax &&
-        ymin <= y2 && y2 <= ymax &&
-        zmin <= z2 && z2 <= zmax )
+   if ( lower[0] <= x1 && x1 <= upper[0] &&
+        lower[1] <= y1 && y1 <= upper[1] &&
+        lower[2] <= z1 && z1 <= upper[2] &&
+        lower[0] <= x2 && x2 <= upper[0] &&
+        lower[1] <= y2 && y2 <= upper[1] &&
+        lower[2] <= z2 && z2 <= upper[2] )
       return 1;
 
    /* Check coordinates out of range */
-   else if ( (x1 < xmin && x2 < xmin) ||
-             (x1 > xmax && x2 > xmax) ||
-             (y1 < ymin && y2 < ymin) ||
-             (y1 > ymax && y2 > ymax) ||
-             (z1 < zmin && z2 < zmin) ||
-             (z1 > zmax && z2 > zmax) )
+   else if ( (x1 < lower[0] && x2 < lower[0]) ||
+             (x1 > upper[0] && x2 > upper[0]) ||
+             (y1 < lower[1] && y2 < lower[1]) ||
+             (y1 > upper[1] && y2 > upper[1]) ||
+             (z1 < lower[2] && z2 < lower[2]) ||
+             (z1 > upper[2] && z2 > upper[2]) )
       return 0;
 
    /* Apply clip algorithm */
@@ -264,61 +265,61 @@ int Clip3d ( double xmin, double xmax, double ymin, double ymax, double zmin, do
       {
       for ( i=1; i<=4; i=i+3 )
          {
-         if ( line_coords[i-1] < xmin )
+         if ( line_coords[i-1] < lower[0] )
             {
-            line_coords[i-1] = xmin;
-            line_coords[i]   = y1 + (y2 - y1)*(xmin - x1)/(x2 - x1);
-            line_coords[i+1] = z1 + (z2 - z1)*(xmin - x1)/(x2 - x1);
+            line_coords[i-1] = lower[0];
+            line_coords[i]   = y1 + (y2 - y1)*(lower[0] - x1)/(x2 - x1);
+            line_coords[i+1] = z1 + (z2 - z1)*(lower[0] - x1)/(x2 - x1);
             }
 
-         else if ( line_coords[i-1] > xmax )
+         else if ( line_coords[i-1] > upper[0] )
             {
-            line_coords[i-1] = xmax;
-            line_coords[i]   = y1 + (y2 - y1)*(xmax - x1)/(x2 - x1);
-            line_coords[i+1] = z1 + (z2 - z1)*(xmax - x1)/(x2 - x1);
-            }
-         }
-
-      for ( i=1; i<=4; i=i+3 )
-         {
-         if ( line_coords[i] < ymin )
-            {
-            line_coords[i-1] = x1 + (x2 - x1)*(ymin - y1)/(y2 - y1);
-            line_coords[i]   = ymin;
-            line_coords[i+1] = z1 + (z2 - z1)*(ymin - y1)/(y2 - y1);
-            }
-
-         else if ( line_coords[i] > ymax )
-            {
-            line_coords[i-1] = x1 + (x2 - x1)*(ymax - y1)/(y2 - y1);
-            line_coords[i]   = ymax;
-            line_coords[i+1] = z1 + (z2 - z1)*(ymax - y1)/(y2 - y1);
+            line_coords[i-1] = upper[0];
+            line_coords[i]   = y1 + (y2 - y1)*(upper[0] - x1)/(x2 - x1);
+            line_coords[i+1] = z1 + (z2 - z1)*(upper[0] - x1)/(x2 - x1);
             }
          }
 
       for ( i=1; i<=4; i=i+3 )
          {
-         if ( line_coords[i+1] < zmin )
+         if ( line_coords[i] < lower[1] )
             {
-            line_coords[i-1] = x1 + (x2 - x1)*(zmin - z1)/(z2 - z1);
-            line_coords[i]   = y1 + (y2 - y1)*(zmin - z1)/(z2 - z1);
-            line_coords[i+1] = zmin;
+            line_coords[i-1] = x1 + (x2 - x1)*(lower[1] - y1)/(y2 - y1);
+            line_coords[i]   = lower[1];
+            line_coords[i+1] = z1 + (z2 - z1)*(lower[1] - y1)/(y2 - y1);
             }
 
-         else if ( line_coords[i+1] > zmax )
+         else if ( line_coords[i] > upper[1] )
             {
-            line_coords[i-1] = x1 + (x2 - x1)*(zmax - z1)/(z2 - z1);
-            line_coords[i]   = y1 + (y2 - y1)*(zmax - z1)/(z2 - z1);
-            line_coords[i+1] = zmax;
+            line_coords[i-1] = x1 + (x2 - x1)*(upper[1] - y1)/(y2 - y1);
+            line_coords[i]   = upper[1];
+            line_coords[i+1] = z1 + (z2 - z1)*(upper[1] - y1)/(y2 - y1);
             }
          }
 
-      if ( xmin <= line_coords[0] && line_coords[0] <= xmax &&
-           ymin <= line_coords[1] && line_coords[1] <= ymax &&
-           zmin <= line_coords[2] && line_coords[2] <= zmax &&
-           xmin <= line_coords[3] && line_coords[3] <= xmax &&
-           ymin <= line_coords[4] && line_coords[4] <= ymax &&
-           zmin <= line_coords[5] && line_coords[5] <= zmax )
+      for ( i=1; i<=4; i=i+3 )
+         {
+         if ( line_coords[i+1] < lower[2] )
+            {
+            line_coords[i-1] = x1 + (x2 - x1)*(lower[2] - z1)/(z2 - z1);
+            line_coords[i]   = y1 + (y2 - y1)*(lower[2] - z1)/(z2 - z1);
+            line_coords[i+1] = lower[2];
+            }
+
+         else if ( line_coords[i+1] > upper[2] )
+            {
+            line_coords[i-1] = x1 + (x2 - x1)*(upper[2] - z1)/(z2 - z1);
+            line_coords[i]   = y1 + (y2 - y1)*(upper[2] - z1)/(z2 - z1);
+            line_coords[i+1] = upper[2];
+            }
+         }
+
+      if ( lower[0] <= line_coords[0] && line_coords[0] <= upper[0] &&
+           lower[1] <= line_coords[1] && line_coords[1] <= upper[1] &&
+           lower[2] <= line_coords[2] && line_coords[2] <= upper[2] &&
+           lower[0] <= line_coords[3] && line_coords[3] <= upper[0] &&
+           lower[1] <= line_coords[4] && line_coords[4] <= upper[1] &&
+           lower[2] <= line_coords[5] && line_coords[5] <= upper[2] )
          return 1;
       else
          return 0;

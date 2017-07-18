@@ -45,8 +45,9 @@ void PlotLines (struct gse_ctx *context)
      int i, nx, ny, nz, ncoords;
    unsigned int index, line_width;
    guint32 line_color;
+   double  lower[3], upper[3];
    double x1_box, x2_box, y1_box, y2_box,
-          xmin, xmax, ymin, ymax, zmin, zmax, rmin, rmax,
+          rmin, rmax,
           xscale, yscale, zscale,
           rscale, xorigin, yorigin, radius, phi, theta,
      axis_length;
@@ -77,53 +78,53 @@ void PlotLines (struct gse_ctx *context)
    if ( context->plot_param.axis_type == AXIS_linear )
       {
       nx = context->xtick_labels.nvalues;
-      xmin = context->xtick_labels.values[0];
-      xmax = context->xtick_labels.values[nx-1];
-      xmin = xmin - context->xtick_labels.offset1;
-      xmax = xmax + context->xtick_labels.offset2;
+      lower[0] = context->xtick_labels.values[0];
+      upper[0] = context->xtick_labels.values[nx-1];
+      lower[0] = lower[0] - context->xtick_labels.offset1;
+      upper[0] = upper[0] + context->xtick_labels.offset2;
       ny = context->ytick_labels.nvalues;
-      ymin = context->ytick_labels.values[0];
-      ymax = context->ytick_labels.values[ny-1];
-      ymin = ymin - context->ytick_labels.offset1;
-      ymax = ymax + context->ytick_labels.offset2;
+      lower[1] = context->ytick_labels.values[0];
+      upper[1] = context->ytick_labels.values[ny-1];
+      lower[1] = lower[1] - context->ytick_labels.offset1;
+      upper[1] = upper[1] + context->ytick_labels.offset2;
       }
 
    else if ( context->plot_param.axis_type == AXIS_semilogx )
       {
       nx = context->xtick_labels.nvalues;
-      xmin = floor(context->xtick_labels.values[0]);
-      xmax = ceil(context->xtick_labels.values[nx-1]);
-      nx = roundl(xmax - xmin + 1.0);
+      lower[0] = floor(context->xtick_labels.values[0]);
+      upper[0] = ceil(context->xtick_labels.values[nx-1]);
+      nx = roundl(upper[0] - lower[0] + 1.0);
       ny = context->ytick_labels.nvalues;
-      ymin = context->ytick_labels.values[0];
-      ymax = context->ytick_labels.values[ny-1];
-      ymin = ymin - context->ytick_labels.offset1;
-      ymax = ymax + context->ytick_labels.offset2;
+      lower[1] = context->ytick_labels.values[0];
+      upper[1] = context->ytick_labels.values[ny-1];
+      lower[1] = lower[1] - context->ytick_labels.offset1;
+      upper[1] = upper[1] + context->ytick_labels.offset2;
       }
 
    else if ( context->plot_param.axis_type == AXIS_semilogy )
       {
       nx = context->xtick_labels.nvalues;
-      xmin = context->xtick_labels.values[0];
-      xmax = context->xtick_labels.values[nx-1];
-      xmin = xmin - context->xtick_labels.offset1;
-      xmax = xmax + context->xtick_labels.offset2;
+      lower[0] = context->xtick_labels.values[0];
+      upper[0] = context->xtick_labels.values[nx-1];
+      lower[0] = lower[0] - context->xtick_labels.offset1;
+      upper[0] = upper[0] + context->xtick_labels.offset2;
       ny = context->ytick_labels.nvalues;
-      ymin = floor(context->ytick_labels.values[0]);
-      ymax = ceil(context->ytick_labels.values[ny-1]);
-      ny = roundl(ymax - ymin + 1.0);
+      lower[1] = floor(context->ytick_labels.values[0]);
+      upper[1] = ceil(context->ytick_labels.values[ny-1]);
+      ny = roundl(upper[1] - lower[1] + 1.0);
       }
 
    else if ( context->plot_param.axis_type == AXIS_loglog )
       {
       nx = context->xtick_labels.nvalues;
-      xmin = floor(context->xtick_labels.values[0]);
-      xmax = ceil(context->xtick_labels.values[nx-1]);
-      nx = roundl(xmax - xmin + 1.0);
+      lower[0] = floor(context->xtick_labels.values[0]);
+      upper[0] = ceil(context->xtick_labels.values[nx-1]);
+      nx = roundl(upper[0] - lower[0] + 1.0);
       ny = context->ytick_labels.nvalues;
-      ymin = floor(context->ytick_labels.values[0]);
-      ymax = ceil(context->ytick_labels.values[ny-1]);
-      ny = roundl(ymax - ymin + 1.0);
+      lower[1] = floor(context->ytick_labels.values[0]);
+      upper[1] = ceil(context->ytick_labels.values[ny-1]);
+      ny = roundl(upper[1] - lower[1] + 1.0);
       }
 
    else if ( context->plot_param.axis_type == AXIS_polar )
@@ -140,18 +141,18 @@ void PlotLines (struct gse_ctx *context)
       nx = context->xtick_labels.nvalues;
       ny = context->ytick_labels.nvalues;
       nz = context->ztick_labels.nvalues;
-      xmin = context->xtick_labels.values[0];
-      xmax = context->xtick_labels.values[nx-1];
-      ymin = context->ytick_labels.values[0];
-      ymax = context->ytick_labels.values[ny-1];
-      zmin = context->ztick_labels.values[0];
-      zmax = context->ztick_labels.values[nz-1];
-      xmin = xmin - context->xtick_labels.offset1;
-      xmax = xmax + context->xtick_labels.offset2;
-      ymin = ymin - context->ytick_labels.offset1;
-      ymax = ymax + context->ytick_labels.offset2;
-      zmin = zmin - context->ztick_labels.offset1;
-      zmax = zmax + context->ztick_labels.offset2;
+      lower[0] = context->xtick_labels.values[0];
+      upper[0] = context->xtick_labels.values[nx-1];
+      lower[1] = context->ytick_labels.values[0];
+      upper[1] = context->ytick_labels.values[ny-1];
+      lower[2] = context->ztick_labels.values[0];
+      upper[2] = context->ztick_labels.values[nz-1];
+      lower[0] = lower[0] - context->xtick_labels.offset1;
+      upper[0] = upper[0] + context->xtick_labels.offset2;
+      lower[1] = lower[1] - context->ytick_labels.offset1;
+      upper[1] = upper[1] + context->ytick_labels.offset2;
+      lower[2] = lower[2] - context->ztick_labels.offset1;
+      upper[2] = upper[2] + context->ztick_labels.offset2;
       }
 
 
@@ -165,8 +166,8 @@ void PlotLines (struct gse_ctx *context)
       x2_box = context->plot_box_data.xmax;
       y1_box = context->plot_box_data.ymin;
       y2_box = context->plot_box_data.ymax;
-      xscale = (x2_box - x1_box)/(xmax - xmin);
-      yscale = (y2_box - y1_box)/(ymax - ymin);
+      xscale = (x2_box - x1_box)/(upper[0] - lower[0]);
+      yscale = (y2_box - y1_box)/(upper[1] - lower[1]);
       }
 
    else if ( context->plot_param.axis_type == AXIS_polar )
@@ -241,9 +242,9 @@ void PlotLines (struct gse_ctx *context)
       axis_length = axis_length_3d (context);
 
       /* Calculate axis scale factors */
-      xscale = axis_length/(xmax - xmin);
-      yscale = axis_length/(ymax - ymin);
-      zscale = axis_length/(zmax - zmin);
+      xscale = axis_length/(upper[0] - lower[0]);
+      yscale = axis_length/(upper[1] - lower[1]);
+      zscale = axis_length/(upper[2] - lower[2]);
       }
 
 
@@ -352,13 +353,13 @@ void PlotLines (struct gse_ctx *context)
                  context->plot_param.axis_type == AXIS_semilogy ||
                  context->plot_param.axis_type == AXIS_loglog )
                {
-               if ( Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]) == 1 )
+		 if ( Clip2d(lower, upper, line_coords) == 1 )
                   {
                   points = gse_cairo_points_new(2);
-                  points->coords[0] = x1_box + (line_coords[0] - xmin)*xscale;
-                  points->coords[1] = y2_box - (line_coords[1] - ymin)*yscale;
-                  points->coords[2] = x1_box + (line_coords[2] - xmin)*xscale;
-                  points->coords[3] = y2_box - (line_coords[3] - ymin)*yscale;
+                  points->coords[0] = x1_box + (line_coords[0] - lower[0])*xscale;
+                  points->coords[1] = y2_box - (line_coords[1] - lower[1])*yscale;
+                  points->coords[2] = x1_box + (line_coords[2] - lower[0])*xscale;
+                  points->coords[3] = y2_box - (line_coords[3] - lower[1])*yscale;
                   DrawLine (context, points, line_color, line_width, SOLID);
                   gse_cairo_points_unref(points);
                   }
@@ -380,15 +381,15 @@ void PlotLines (struct gse_ctx *context)
 
             else if ( context->plot_param.axis_type == AXIS_3d )
                {
-               if ( Clip3d(xmin, xmax, ymin, ymax, zmin, zmax, &line_coords[0]) == 1 )
+		 if ( Clip3d(lower, upper, line_coords) == 1 )
                   {
-                  r1[0] = (line_coords[0] - xmin)*xscale;
-                  r1[1] = (line_coords[1] - ymin)*yscale;
-                  r1[2] = (line_coords[2] - zmin)*zscale;
+                  r1[0] = (line_coords[0] - lower[0])*xscale;
+                  r1[1] = (line_coords[1] - lower[1])*yscale;
+                  r1[2] = (line_coords[2] - lower[2])*zscale;
 
-                  r2[0] = (line_coords[3] - xmin)*xscale;
-                  r2[1] = (line_coords[4] - ymin)*yscale;
-                  r2[2] = (line_coords[5] - zmin)*zscale;
+                  r2[0] = (line_coords[3] - lower[0])*xscale;
+                  r2[1] = (line_coords[4] - lower[1])*yscale;
+                  r2[2] = (line_coords[5] - lower[2])*zscale;
 
                   multiply_mv (Ryz, r1);
 		  multiply_mv (Ryz, r2);
@@ -412,13 +413,13 @@ void PlotLines (struct gse_ctx *context)
                  context->plot_param.axis_type == AXIS_semilogy ||
                  context->plot_param.axis_type == AXIS_loglog )
                {
-               if ( Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]) == 1 )
+		 if ( Clip2d(lower, upper, line_coords) == 1 )
                   {
                   points = gse_cairo_points_new(2);
-                  points->coords[0] = x1_box + (line_coords[0] - xmin)*xscale;
-                  points->coords[1] = y2_box - (line_coords[1] - ymin)*yscale;
-                  points->coords[2] = x1_box + (line_coords[2] - xmin)*xscale;
-                  points->coords[3] = y2_box - (line_coords[3] - ymin)*yscale;
+                  points->coords[0] = x1_box + (line_coords[0] - lower[0])*xscale;
+                  points->coords[1] = y2_box - (line_coords[1] - lower[1])*yscale;
+                  points->coords[2] = x1_box + (line_coords[2] - lower[0])*xscale;
+                  points->coords[3] = y2_box - (line_coords[3] - lower[1])*yscale;
                   DrawLine (context, points, line_color, line_width, DASHED);
                   gse_cairo_points_unref(points);
                   }
@@ -440,15 +441,15 @@ void PlotLines (struct gse_ctx *context)
 
             else if ( context->plot_param.axis_type == AXIS_3d )
                {
-               if ( Clip3d(xmin, xmax, ymin, ymax, zmin, zmax, &line_coords[0]) == 1 )
+		 if ( Clip3d (lower, upper, line_coords) == 1 )
                   {
-                  r1[0] = (line_coords[0] - xmin)*xscale;
-                  r1[1] = (line_coords[1] - ymin)*yscale;
-                  r1[2] = (line_coords[2] - zmin)*zscale;
+                  r1[0] = (line_coords[0] - lower[0])*xscale;
+                  r1[1] = (line_coords[1] - lower[1])*yscale;
+                  r1[2] = (line_coords[2] - lower[2])*zscale;
 
-                  r2[0] = (line_coords[3] - xmin)*xscale;
-                  r2[1] = (line_coords[4] - ymin)*yscale;
-                  r2[2] = (line_coords[5] - zmin)*zscale;
+                  r2[0] = (line_coords[3] - lower[0])*xscale;
+                  r2[1] = (line_coords[4] - lower[1])*yscale;
+                  r2[2] = (line_coords[5] - lower[2])*zscale;
 
                   multiply_mv (Ryz, r1);
 		  multiply_mv (Ryz, r2);
@@ -471,13 +472,13 @@ void PlotLines (struct gse_ctx *context)
                  context->plot_param.axis_type == AXIS_semilogy ||
                  context->plot_param.axis_type == AXIS_loglog )
                {
-               if ( Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]) == 1 )
+		 if ( Clip2d (lower, upper, line_coords))
                   {
                   points = gse_cairo_points_new(2);
-                  points->coords[0] = x1_box + (line_coords[0] - xmin)*xscale;
-                  points->coords[1] = y2_box - (line_coords[1] - ymin)*yscale;
-                  points->coords[2] = x1_box + (line_coords[2] - xmin)*xscale;
-                  points->coords[3] = y2_box - (line_coords[3] - ymin)*yscale;
+                  points->coords[0] = x1_box + (line_coords[0] - lower[0])*xscale;
+                  points->coords[1] = y2_box - (line_coords[1] - lower[1])*yscale;
+                  points->coords[2] = x1_box + (line_coords[2] - lower[0])*xscale;
+                  points->coords[3] = y2_box - (line_coords[3] - lower[1])*yscale;
                   DrawLine (context, points, line_color, line_width, DOTTED);
                   gse_cairo_points_unref(points);
                   }
@@ -499,15 +500,15 @@ void PlotLines (struct gse_ctx *context)
 
             else if ( context->plot_param.axis_type == AXIS_3d )
                {
-               if ( Clip3d(xmin, xmax, ymin, ymax, zmin, zmax, &line_coords[0]) == 1 )
+		 if ( Clip3d (lower, upper, line_coords) == 1)
                   {
-                  r1[0] = (line_coords[0] - xmin)*xscale;
-                  r1[1] = (line_coords[1] - ymin)*yscale;
-                  r1[2] = (line_coords[2] - zmin)*zscale;
+                  r1[0] = (line_coords[0] - lower[0])*xscale;
+                  r1[1] = (line_coords[1] - lower[1])*yscale;
+                  r1[2] = (line_coords[2] - lower[2])*zscale;
 
-                  r2[0] = (line_coords[3] - xmin)*xscale;
-                  r2[1] = (line_coords[4] - ymin)*yscale;
-                  r2[2] = (line_coords[5] - zmin)*zscale;
+                  r2[0] = (line_coords[3] - lower[0])*xscale;
+                  r2[1] = (line_coords[4] - lower[1])*yscale;
+                  r2[2] = (line_coords[5] - lower[2])*zscale;
 
 		  multiply_mv (Ryz, r1);
 		  multiply_mv (Ryz, r2);
