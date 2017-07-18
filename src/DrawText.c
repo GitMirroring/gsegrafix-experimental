@@ -51,23 +51,15 @@ DrawText (struct gse_ctx *context)
 {
    int i, nlines, index, text_anchor;
    unsigned int size, nchar;
-   long int file_position, file_position_1;
+   long int file_position_1;
    double xtext, ytext, ztext, xanchor, yanchor,
      plot_coords[3], window_coords[2];
    const char *string;
-   char *text_str = NULL, text_coords_flag[4];
-   FILE *fptr;
-
-   /* Get plot box minimum and maximum values */
-   double x1_box = context->plot_box_data.xmin;
-   double x2_box = context->plot_box_data.xmax;
-   double y1_box = context->plot_box_data.ymin;
-   double y2_box = context->plot_box_data.ymax;
-   
+   char text_coords_flag[4];
 
    /* Draw text */
-   fptr = fopen(context->p_param_file, "r");
-   file_position = ftell(fptr);
+   FILE *fptr = fopen(context->p_param_file, "r");
+   long int file_position = ftell(fptr);
    while ( fgets(context->line, context->maxline, fptr) != NULL )
       {
       /* Get number of text lines */
@@ -97,8 +89,7 @@ DrawText (struct gse_ctx *context)
 
          /* Read text lines */
          fseek(fptr, file_position_1, SEEK_SET);
-         text_str = NULL;
-         text_str = xzalloc(nchar);
+         char *text_str = xzalloc(nchar);
          index = 0;
          for ( i=1; i<= nlines; i++ )
             {
@@ -133,14 +124,9 @@ DrawText (struct gse_ctx *context)
 
                   else
                      {
-                     size = strlen("Invalid or incomplete text coordinates for text:\n") +
-                            strlen(text_str);
-                     char *string = xmalloc(size + 1);
-                     sprintf(string, "%s%s",
-                             "Invalid or incomplete text coordinates for text:\n",
-                             text_str);
-                     g_set_error_literal (&context->err, context->domain, 0, string);
-                     free(string);
+                     g_set_error (&context->err, context->domain, 0,
+				  _("Invalid or incomplete text coordinates for text \"%s\""), text_str);
+
                      free(text_str);
                      longjmp (context->finish, 1);
                      }
@@ -153,61 +139,57 @@ DrawText (struct gse_ctx *context)
 		    text_anchor = anchor_from_string (string);
 		  else
                      {
-		       g_set_error (&context->err, context->domain, 0, _("Invalid text anchor: %s"), string);
+		       g_set_error (&context->err, context->domain, 0,
+				    _("Invalid text anchor: %s"), string);
 		       free(text_str);
 		       longjmp (context->finish, 1);
                      }
                   }
-
                else
                   {
-                  size = strlen("Text coordinates or text anchor not found for text:\n") +
-                                strlen(text_str);
-                  char *string = xmalloc(size + 1);
-                  sprintf(string, "%s%s",
-                          "Text coordinates or text anchor not found for text:\n", text_str);
-                  g_set_error_literal (&context->err, context->domain, 0, string);
-                  free(string);
-                  free(text_str);
-                  longjmp (context->finish, 1);
+		    g_set_error (&context->err, context->domain, 0,
+				 _("Text coordinates or text anchor not found for text \"%s\""), text_str);
+		    free(text_str);
+		    longjmp (context->finish, 1);
                   }
                }
 
          /* Draw text */
          if ( text_str != NULL )
-            {
-            if ( strcmp(text_coords_flag, "abs") == 0 )
+	   {
+	     /* Get plot box minimum and maximum values */
+	     double x1_box = context->plot_box_data.xmin;
+	     double x2_box = context->plot_box_data.xmax;
+	     double y1_box = context->plot_box_data.ymin;
+	     double y2_box = context->plot_box_data.ymax;
+   
+	     if ( strcmp(text_coords_flag, "abs") == 0 )
                {
-               if ( context->plot_param.axis_type == AXIS_3d )
-                  {
-                  plot_coords[0] = xtext;
-                  plot_coords[1] = ytext;
-                  plot_coords[2] = ztext;
-                  }
-               else
-                  {
-                  plot_coords[0] = xtext;
-                  plot_coords[1] = ytext;
-                  }
-               GetWindowCoords(context, plot_coords, window_coords);
-               xanchor = window_coords[0];
-               yanchor = window_coords[1];
+		 plot_coords[0] = xtext;
+		 plot_coords[1] = ytext;
+		 if ( context->plot_param.axis_type == AXIS_3d )
+		   {
+		     plot_coords[2] = ztext;
+		   }
+		 GetWindowCoords(context, plot_coords, window_coords);
+		 xanchor = window_coords[0];
+		 yanchor = window_coords[1];
                }
-            else if ( strcmp(text_coords_flag, "rel") == 0 )
+	     else if ( strcmp(text_coords_flag, "rel") == 0 )
                {
-               xanchor = (1.0 - xtext)*x1_box + xtext*x2_box;
-               yanchor = (1.0 - ytext)*y2_box + ytext*y1_box;
+		 xanchor = (1.0 - xtext)*x1_box + xtext*x2_box;
+		 yanchor = (1.0 - ytext)*y2_box + ytext*y1_box;
                }
 
-            /* Check text is within plot box for absolute coordinates */
-            if ( strcmp(text_coords_flag, "abs") == 0 &&
-                 (xanchor < 0 || yanchor < 0) )
+	     /* Check text is within plot box for absolute coordinates */
+	     if ( strcmp(text_coords_flag, "abs") == 0 &&
+		  (xanchor < 0 || yanchor < 0) )
                continue;
 
-	    /* Draw text on a background of translucent rectangles */
-            background_text(context, text_str, xanchor, yanchor,
-			    text_anchor);
-            }
+	     /* Draw text on a background of translucent rectangles */
+	     background_text (context, text_str, xanchor, yanchor,
+			     text_anchor);
+	   }
 	 
          free(text_str);
          }
