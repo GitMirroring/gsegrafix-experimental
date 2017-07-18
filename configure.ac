@@ -1,59 +1,5 @@
 ################################################################################
 #
-# configure.ac file for GSEGrafix plotting program
-# Processing configure.ac with autoconf produces a configure script
-#
-# To create a configure script and Makefiles run the following commands:
-#    $ aclocal
-#         (gathers all necessary macros from the macro library into the
-#          aclocal.m4 file)
-#    $ autoheader
-#         (creates a config.h.in file, a template for the preprocessor macros
-#          necessary for the gsesgrafix package)
-#    $ automake --add-missing --gnu
-#         (builds a Makefile.in template from each Makefile.am file)
-#    $ autoconf
-#         (creates the configure script)
-#
-# To configure, compile, and install the gsegrafix package run the following
-# commands:
-#    $ ./configure --prefix=dir
-#         (dir is the desired installation prefix; the default is /usr/local;
-#          applications installed by GNU/Linux distributions usually use /usr;
-#          $HOME/usr can be used to keep the installation in the user's home
-#          directory)
-#    $ make -s
-#         (the -s option suppresses printing of the commands being run)
-#    $ su
-#    $ Password:
-#         (if not installing the program in the home directory)
-#    $ make install
-#         (installs the gsegrafix program files)
-#
-#   Most useful targets that the GNU Coding Standards specify (from GNU Automake
-#   Manual, section 2.2.2 Standard 'Makefile' Targets)
-#      make all:
-#         Build programs, libraries, documentation, etc. (same as make).
-#      make install:
-#         Install what needs to be installed, copying the files from the
-#         package’s tree to system-wide directories.
-#      make install-strip:
-#         Same as make install, then strip debugging symbols. Some users like to
-#         trade space for useful bug reports. . .
-#      make uninstall:
-#         The opposite of make install: erase the installed files. (This needs
-#         to be run from the same build tree that was installed.)
-#      make clean:
-#         Erase from the build tree the files built by make all.
-#      make distclean:
-#         Additionally erase anything ./configure created.
-#      make check:
-#         Run the test suite, if any.
-#      make installcheck:
-#         Check the installed programs or libraries, if supported.
-#
-################################################################################
-#
 # Copyright © 2008, 2009, 2010, 2011 Spencer A. Buckner
 # http://savannah.gnu.org/projects/gsegrafix
 #
@@ -78,13 +24,14 @@
 AC_PREREQ([2.63])
 AC_INIT([gsegrafix-experimental], [1.0.7.2], [http://savannah.gnu.org/projects/gsegrafix])
 AC_CONFIG_SRCDIR([src/DrawGraph.c])
+AC_CONFIG_MACRO_DIRS([m4])
 AC_CONFIG_HEADERS([config.h])
 AM_INIT_AUTOMAKE
+LT_INIT
 
 # Checks for programs
 AC_PROG_CC
 AC_PROG_INSTALL
-AC_PROG_RANLIB
 
 # Checks for libraries
 

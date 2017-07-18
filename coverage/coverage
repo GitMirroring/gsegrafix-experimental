@@ -111,4 +111,4 @@ function file_coverage ()
 }
 
 
-for f in src/*.o; do  file_coverage $f; done  | sort -k 2 -n
+for f in src/.libs/*.o; do  file_coverage $f; done  | sort -k 2 -n

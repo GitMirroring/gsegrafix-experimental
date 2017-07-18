@@ -29,13 +29,13 @@ noinst_PROGRAMS = nsa
 bin_PROGRAMS = gse
 
 
-noinst_LIBRARIES = libgsegrafix.a
+lib_LTLIBRARIES = libgsegrafix.la
 
-libgsegrafix_a_CFLAGS =  $(PANGO_CAIRO_CFLAGS) $(PANGO_CFLAGS) $(GLIB_CFLAGS) $(GDK_PIXBUF_CFLAGS) $(GDK_CFLAGS) \
+libgsegrafix_la_CFLAGS =  $(PANGO_CAIRO_CFLAGS) $(PANGO_CFLAGS) $(GLIB_CFLAGS) $(GDK_PIXBUF_CFLAGS) $(GDK_CFLAGS) \
 	-I $(top_srcdir)/src
 
 
-libgsegrafix_a_SOURCES = \
+libgsegrafix_la_SOURCES = \
 src/data-iterator.c \
 src/data-iterator.h \
 src/AutoScale.c \
@@ -151,7 +151,7 @@ src/gsegraf.h
 
 
 # New simple application
-nsa_LDADD = libgsegrafix.a
+nsa_LDADD = libgsegrafix.la
 
 nsa_CFLAGS = $(GTK_CFLAGS) \
 	-I $(top_srcdir)/src
@@ -162,7 +162,7 @@ nsa_SOURCES = src/nsa.c
 
 
 # Complicated Interactive Application
-gse_LDADD = libgsegrafix.a
+gse_LDADD = libgsegrafix.la
 
 gse_CFLAGS = $(GTK_CFLAGS) \
 	-I $(top_srcdir)/src
