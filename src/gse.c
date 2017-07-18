@@ -542,12 +542,12 @@ gse_app_activate (GApplication *app)
   
   g_signal_connect_swapped (gse->window, "destroy", G_CALLBACK (g_application_quit), app);
 
-  GtkWidget *vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 5);
+  GtkWidget *vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
   GtkWidget *menu_bar = gtk_menu_bar_new_from_model (G_MENU_MODEL (create_menu ()));
   gse->drawing_area = gtk_drawing_area_new ();
 
-  gtk_box_pack_start (GTK_BOX (vbox), menu_bar, FALSE, FALSE, 5);
-  gtk_box_pack_start (GTK_BOX (vbox), gse->drawing_area, TRUE, TRUE, 5);
+  gtk_box_pack_start (GTK_BOX (vbox), menu_bar, FALSE, FALSE, 0);
+  gtk_box_pack_start (GTK_BOX (vbox), gse->drawing_area, TRUE, TRUE, 0);
 
   gtk_container_add (GTK_CONTAINER (gse->window), vbox);
 
