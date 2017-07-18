@@ -116,7 +116,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
    Ryz[7] = 0.0;
    Ryz[8] = 1.0;
 
-   multiply_mm_in_place (Ry, Ryz);
+   multiply_mm (Ry, Ryz);
 
    /* Specify axis length */
    axis_length = axis_length_3d (context);
@@ -183,7 +183,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
 	      rstem[1] = (sample->y - ymin)*yscale;
 	      rstem[2] = stemz;
 
-	      multiply_mv_in_place (Ryz, rstem);
+	      multiply_mv (Ryz, rstem);
 
 	      x = origin[1] + rstem[1];
 	      y = origin[2] - rstem[2];
@@ -194,7 +194,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
 	      r[0] = (sample->x - xmin)*xscale;
 	      r[1] = (sample->y - ymin)*yscale;
 	      r[2] = (sample->z - zmin)*zscale;
-	      multiply_mv_in_place (Ryz, r);
+	      multiply_mv (Ryz, r);
 
 	      x = origin[1] + r[1];
 	      y = origin[2] - r[2];
@@ -232,7 +232,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
 	      r[1] = (sample->y - ymin)*yscale;
 	      r[2] = (sample->z - zmin)*zscale;
 
-	      multiply_mv_in_place (Ryz, r);
+	      multiply_mv (Ryz, r);
 
 	      x = origin[1] + r[1];
 	      y = origin[2] - r[2];
@@ -262,7 +262,7 @@ void PlotPoints3d (struct gse_ctx *context, int iplot)
 	       r[1] = (sample->y - ymin) * yscale;
 	       r[2] = (sample->z - zmin) * zscale;
 
-	       multiply_mv_in_place (Ryz, r);
+	       multiply_mv (Ryz, r);
 
 	       x = origin[1] + r[1];
 	       y = origin[2] - r[2];

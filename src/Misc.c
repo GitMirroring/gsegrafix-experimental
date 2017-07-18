@@ -120,7 +120,7 @@ double max ( int n, double *x )
    }
 
 void
-multiply_mv_in_place (const double *matrix, double *vector)
+multiply_mv (const double *matrix, double *vector)
 {
   /* Product of matrix and vector */
   /* Matrix elements labeled: [ 0 1 2; 3 4 5; 6 7 8 ] */
@@ -137,7 +137,7 @@ multiply_mv_in_place (const double *matrix, double *vector)
 
 /* Premultiply matrix2 by matrix 1 */
 void
-multiply_mm_in_place (const double *matrix1, double *matrix2)
+multiply_mm (const double *matrix1, double *matrix2)
 {
   /* Matrix elements labeled: [ 0 1 2; 3 4 5; 6 7 8 ] */
 

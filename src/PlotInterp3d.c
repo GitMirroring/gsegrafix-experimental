@@ -244,7 +244,7 @@ void  PlotInterp3d (struct gse_ctx *context, int iplot,
 
    /* Rotate polygon position vectors */
    for ( i=1; i<=npolygon; i++ )
-     multiply_mv_in_place (Ryz, r[i-1]);
+     multiply_mv (Ryz, r[i-1]);
 
    /* Specify points structure components */
    points_polygon = gse_cairo_points_new(npolygon);

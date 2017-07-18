@@ -66,7 +66,7 @@ void Initialize3d (struct gse_ctx *context)
     context->plot_param_3d.Ryz[7] = 0.0;
     context->plot_param_3d.Ryz[8] = 1.0;
 
-    multiply_mm_in_place (Ry, context->plot_param_3d.Ryz);
+    multiply_mm (Ry, context->plot_param_3d.Ryz);
   }
 
   {
@@ -127,23 +127,23 @@ void Initialize3d (struct gse_ctx *context)
     Ryz1[7] = 0.0;
     Ryz1[8] = 1.0;
 
-    multiply_mm_in_place (Ry1, Ryz1);
+    multiply_mm (Ry1, Ryz1);
 
     /* Calculate axes */
     axis1[0] = axis_length;
     axis1[1] = 0.0;
     axis1[2] = 0.0;
-    multiply_mv_in_place (Ryz1, axis1);
+    multiply_mv (Ryz1, axis1);
 
     axis2[0] = 0.0;
     axis2[1] = axis_length;
     axis2[2] = 0.0;
-    multiply_mv_in_place (Ryz1, axis2);
+    multiply_mv (Ryz1, axis2);
 
     axis3[0] = 0.0;
     axis3[1] = 0.0;
     axis3[2] = axis_length;
-    multiply_mv_in_place (Ryz1, axis3);
+    multiply_mv (Ryz1, axis3);
 
     /* Calculate origin and plot-box width and height */
     plot_width  = axis2[1] - axis1[1];

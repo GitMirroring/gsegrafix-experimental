@@ -346,8 +346,8 @@ void DrawContours3d (struct gse_ctx *context, int icontour, double *xpoints, dou
 
 
          /* Rotate contour-line position vectors */
-         multiply_mv_in_place (Ryz, r1);
-         multiply_mv_in_place (Ryz, r2);
+         multiply_mv (Ryz, r1);
+         multiply_mv (Ryz, r2);
 
 
          /* Draw contour line */

@@ -231,7 +231,7 @@ PlotSymbols (struct gse_ctx *context)
       Ryz[7] = 0.0;
       Ryz[8] = 1.0;
 
-      multiply_mm_in_place (Ry, Ryz);
+      multiply_mm (Ry, Ryz);
 
       /* Get axis length */
       axis_length = axis_length_3d (context);
@@ -373,7 +373,7 @@ PlotSymbols (struct gse_ctx *context)
                r[1] = (symbol_coords[1] - ymin)*yscale;
                r[2] = (symbol_coords[2] - zmin)*zscale;
 
-               multiply_mv_in_place (Ryz, r);
+               multiply_mv (Ryz, r);
 
                x = origin[1] + r[1];
                y = origin[2] - r[2];

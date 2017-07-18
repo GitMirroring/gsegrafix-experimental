@@ -337,7 +337,7 @@ DrawLines3d (struct gse_ctx *context, int npts,
          r[0] = (x1 - xmin)*xscale;
          r[1] = (y1 - ymin)*yscale;
          r[2] = (z1 - zmin)*zscale;
-         multiply_mv_in_place (Ryz, r);
+         multiply_mv (Ryz, r);
          ipoints = 0;
          points->coords[0] = origin[1] + r[1];
          points->coords[1] = origin[2] - r[2];
@@ -346,7 +346,7 @@ DrawLines3d (struct gse_ctx *context, int npts,
             r[0] = (data[j].x - xmin)*xscale;
             r[1] = (data[j].y - ymin)*yscale;
             r[2] = (data[j].z - zmin)*zscale;
-            multiply_mv_in_place (Ryz, r);
+            multiply_mv (Ryz, r);
             ipoints++;
             points->coords[2*ipoints]   = origin[1] + r[1];
             points->coords[2*ipoints+1] = origin[2] - r[2];
@@ -356,7 +356,7 @@ DrawLines3d (struct gse_ctx *context, int npts,
             r[0] = (x2 - xmin)*xscale;
             r[1] = (y2 - ymin)*yscale;
             r[2] = (z2 - zmin)*zscale;
-            multiply_mv_in_place (Ryz, r);
+            multiply_mv (Ryz, r);
             ipoints++;
             points->coords[2*ipoints]   = origin[1] + r[1];
             points->coords[2*ipoints+1] = origin[2] - r[2];
@@ -381,14 +381,14 @@ DrawLines3d (struct gse_ctx *context, int npts,
             r[0] = (line_coords[0] - xmin)*xscale;
             r[1] = (line_coords[1] - ymin)*yscale;
             r[2] = (line_coords[2] - zmin)*zscale;
-            multiply_mv_in_place (Ryz, r);
+            multiply_mv (Ryz, r);
             points->coords[0] = origin[1] + r[1];
             points->coords[1] = origin[2] - r[2];
 
             r[0] = (line_coords[3] - xmin)*xscale;
             r[1] = (line_coords[4] - ymin)*yscale;
             r[2] = (line_coords[5] - zmin)*zscale;
-            multiply_mv_in_place (Ryz, r);
+            multiply_mv (Ryz, r);
             points->coords[2] = origin[1] + r[1];
             points->coords[3] = origin[2] - r[2];
 

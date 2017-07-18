@@ -65,7 +65,7 @@ void PlotNormal3d (struct gse_ctx *context, int iplot,
    /* Rotate polygon position vectors */
    for ( i=1; i<=4; i++ )
       {
-	multiply_mv_in_place  (Ryz, r[i-1]);
+	multiply_mv  (Ryz, r[i-1]);
       }
 
 

@@ -212,7 +212,7 @@ GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_co
       Ryz[7] = 0.0;
       Ryz[8] = 1.0;
 
-      multiply_mm_in_place (Ry, Ryz);
+      multiply_mm (Ry, Ryz);
 
       /* Get axis length */
       axis_length = axis_length_3d (context);
@@ -281,7 +281,7 @@ GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_co
          r[1] = (plot_coords[1] - ymin)*yscale;
          r[2] = (plot_coords[2] - zmin)*zscale;
 
-         multiply_mv_in_place (Ryz, r);
+         multiply_mv (Ryz, r);
 
          window_coords[0] = origin[1] + r[1];
          window_coords[1] = origin[2] - r[2];

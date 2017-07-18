@@ -235,7 +235,7 @@ void PlotLines (struct gse_ctx *context)
       Ryz[7] = 0.0;
       Ryz[8] = 1.0;
 
-      multiply_mm_in_place (Ry, Ryz);
+      multiply_mm (Ry, Ryz);
 
       /* Get axis length */
       axis_length = axis_length_3d (context);
@@ -390,8 +390,8 @@ void PlotLines (struct gse_ctx *context)
                   r2[1] = (line_coords[4] - ymin)*yscale;
                   r2[2] = (line_coords[5] - zmin)*zscale;
 
-                  multiply_mv_in_place (Ryz, r1);
-		  multiply_mv_in_place (Ryz, r2);
+                  multiply_mv (Ryz, r1);
+		  multiply_mv (Ryz, r2);
 
                   points = gse_cairo_points_new(2);
                   points->coords[0] = origin[1] + r1[1];
@@ -450,8 +450,8 @@ void PlotLines (struct gse_ctx *context)
                   r2[1] = (line_coords[4] - ymin)*yscale;
                   r2[2] = (line_coords[5] - zmin)*zscale;
 
-                  multiply_mv_in_place (Ryz, r1);
-		  multiply_mv_in_place (Ryz, r2);
+                  multiply_mv (Ryz, r1);
+		  multiply_mv (Ryz, r2);
 
                   points = gse_cairo_points_new(2);
                   points->coords[0] = origin[1] + r1[1];
@@ -509,8 +509,8 @@ void PlotLines (struct gse_ctx *context)
                   r2[1] = (line_coords[4] - ymin)*yscale;
                   r2[2] = (line_coords[5] - zmin)*zscale;
 
-		  multiply_mv_in_place (Ryz, r1);
-		  multiply_mv_in_place (Ryz, r2);
+		  multiply_mv (Ryz, r1);
+		  multiply_mv (Ryz, r2);
 
                   points = gse_cairo_points_new(2);
                   points->coords[0] = origin[1] + r1[1];
