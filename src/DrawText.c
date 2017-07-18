@@ -49,7 +49,7 @@
 void
 DrawText (struct gse_ctx *context)
 {
-   int i, nlines, index, text_anchor;
+   int i, index, text_anchor;
    unsigned int size, nchar;
    long int file_position_1;
    double xtext, ytext, ztext, xanchor, yanchor,
@@ -59,100 +59,93 @@ DrawText (struct gse_ctx *context)
 
    /* Draw text */
    FILE *fptr = fopen(context->p_param_file, "r");
-   long int file_position = ftell(fptr);
    while ( fgets(context->line, context->maxline, fptr) != NULL )
       {
-      /* Get number of text lines */
-      nlines = 0;
-      if ( strncmp(context->line, "text_string", 11) == 0 )
-         {
-         nlines++;
-         file_position_1 = file_position;
-         while ( fgets(context->line, context->maxline, fptr) != NULL )
-            {
-            if ( strncmp(context->line, "text_string", 11) == 0 )
-               nlines++;
-            else
-               break;
-            }
+      char * text_str = NULL;
+      size_t text_capacity = 0;
 
-         /* Get text-line sizes */
-         fseek(fptr, file_position_1, SEEK_SET);
-         nchar = 0;
-         for ( i=1; i<= nlines; i++ )
-            {
-            fgets(context->line, context->maxline, fptr);
-            size = strlen(&context->line[11]);
-            if ( (string = get_string(context, &context->line[11], NULL, NULL, &size, 1)) != NULL )
-               nchar = nchar + size + 1;
-            }
+      while (strncmp(context->line, "text_string", 11) == 0)
+	{
+	  size = strlen (context->line + 11);
+	  const char *string = get_string(context, context->line + 11, NULL, NULL, &size, 1);
 
-         /* Read text lines */
-         fseek(fptr, file_position_1, SEEK_SET);
-         char *text_str = xzalloc(nchar);
-         index = 0;
-         for ( i=1; i<= nlines; i++ )
-            {
-            fgets(context->line, context->maxline, fptr);
-            size = strlen(&context->line[11]);
-            if ( (string = get_string(context, &context->line[11], NULL, NULL, &size, 1)) != NULL )
-               {
-               strcpy(&text_str[index], string);
-               index = index + size + 1;
-               text_str[index-1] = '\n';
-               }
-            }
-         text_str[index-1] = '\0';
+	  if (string)
+	    {
+	      text_str = realloc (text_str, text_capacity + size + 2);
+	      text_str[text_capacity] = '\0';
+	      text_capacity += size + 1;
+	    }
+	  else
+	    break;
 
-         /* Get text coordinates and anchor */
-         memset(text_coords_flag, 0, sizeof(text_coords_flag));
-         for ( i=1; i<=2; i++ )
-            if ( fgets(context->line, context->maxline, fptr) != NULL )
-               {
-               if ( strncmp(context->line, "text_coords_abs", 15) == 0 ||
-                    strncmp(context->line, "text_coords_rel", 15) == 0 )
-                  {
-                  if ( (context->plot_param.axis_type != AXIS_3d &&
-                        strncmp(context->line, "text_coords_abs", 15) == 0 &&
-                        sscanf(&context->line[15], "%lf %lf", &xtext, &ytext) == 2) ||
-                       (context->plot_param.axis_type == AXIS_3d &&
-                        strncmp(context->line, "text_coords_abs", 15) == 0 &&
-                        sscanf(&context->line[15], "%lf %lf %lf", &xtext, &ytext, &ztext) == 3) ||
-                       (strncmp(context->line, "text_coords_rel", 15) == 0 &&
-                        sscanf(&context->line[15], "%lf %lf", &xtext, &ytext) == 2) )
-                     strncpy(text_coords_flag, &context->line[12], 3);
-
+	  if (text_str[0] != '\0')
+	    strcat (text_str, "\n");
+	  strcat (text_str, string);
+	  
+	  fgets(context->line, context->maxline, fptr);
+	}
+      
+      if (text_str)
+	{
+	  /* Get text coordinates and anchor */
+	  memset(text_coords_flag, 0, sizeof(text_coords_flag));
+	  for ( i=1; i<=2; i++ )
+	    {
+	      if ( strncmp(context->line, "text_coords_abs", 15) == 0 ||
+		   strncmp(context->line, "text_coords_rel", 15) == 0 )
+		{
+                  if (
+		      (
+		       context->plot_param.axis_type != AXIS_3d &&
+		       strncmp(context->line, "text_coords_abs", 15) == 0 &&
+		       sscanf(&context->line[15], "%lf %lf", &xtext, &ytext) == 2
+		       )
+		      ||
+		      (
+		       context->plot_param.axis_type == AXIS_3d &&
+		       strncmp(context->line, "text_coords_abs", 15) == 0 &&
+		       sscanf(&context->line[15], "%lf %lf %lf", &xtext, &ytext, &ztext) == 3
+		       )
+		      ||
+		      (
+		       strncmp(context->line, "text_coords_rel", 15) == 0 &&
+		       sscanf(&context->line[15], "%lf %lf", &xtext, &ytext) == 2)
+		      )
+		    {
+		      strncpy(text_coords_flag, &context->line[12], 3);
+		    }
                   else
-                     {
-                     g_set_error (&context->err, context->domain, 0,
-				  _("Invalid or incomplete text coordinates for text \"%s\""), text_str);
+		    {
+		      g_set_error (&context->err, context->domain, 0,
+				   _("Invalid or incomplete text coordinates for text \"%s\""), text_str);
 
-                     free(text_str);
-                     longjmp (context->finish, 1);
-                     }
-                  }
+		      free(text_str);
+		      longjmp (context->finish, 1);
+		    }
+		}
 
-               else if ( strncmp(context->line, "text_anchor", 11) == 0 )
-                  {
+	      else if ( strncmp(context->line, "text_anchor", 11) == 0 )
+		{
                   size = strlen(&context->line[12]);
                   if ( (string = get_string(context, &context->line[11], NULL, NULL, &size, 0)) != NULL )
 		    text_anchor = anchor_from_string (string);
 		  else
-                     {
-		       g_set_error (&context->err, context->domain, 0,
-				    _("Invalid text anchor: %s"), string);
-		       free(text_str);
-		       longjmp (context->finish, 1);
-                     }
-                  }
-               else
-                  {
-		    g_set_error (&context->err, context->domain, 0,
-				 _("Text coordinates or text anchor not found for text \"%s\""), text_str);
-		    free(text_str);
-		    longjmp (context->finish, 1);
-                  }
-               }
+		    {
+		      g_set_error (&context->err, context->domain, 0,
+				   _("Invalid text anchor: %s"), string);
+		      free(text_str);
+		      longjmp (context->finish, 1);
+		    }
+		}
+	      else
+		{
+		  g_set_error (&context->err, context->domain, 0,
+			       _("Text coordinates or text anchor not found for text \"%s\""), text_str);
+		  free(text_str);
+		  longjmp (context->finish, 1);
+		}
+	      fgets(context->line, context->maxline, fptr);
+	    }
 
          /* Draw text */
          if ( text_str != NULL )
@@ -196,9 +189,6 @@ DrawText (struct gse_ctx *context)
       
       else if ( strncmp(context->line, "#####", 5) == 0 )
 	break;
-      
-      else
-	file_position = ftell(fptr);
       }
    
    fclose(fptr);
