@@ -46,17 +46,16 @@
 
 #define _(X) X
 
+enum gse_coords_ref
+  {
+    GSE_COORDS_INVALID,
+    GSE_COORDS_ABS,
+    GSE_COORDS_REL
+  };
+
 void
 DrawText (struct gse_ctx *context)
 {
-   int i, index, text_anchor;
-   unsigned int size, nchar;
-   long int file_position_1;
-   double xtext, ytext, ztext, xanchor, yanchor,
-     plot_coords[3], window_coords[2];
-   const char *string;
-   char text_coords_flag[4];
-
    /* Draw text */
    FILE *fptr = fopen(context->p_param_file, "r");
    while ( fgets(context->line, context->maxline, fptr) != NULL )
@@ -66,7 +65,7 @@ DrawText (struct gse_ctx *context)
 
       while (strncmp(context->line, "text_string", 11) == 0)
 	{
-	  size = strlen (context->line + 11);
+	  unsigned int size = strlen (context->line + 11);
 	  const char *string = get_string(context, context->line + 11, NULL, NULL, &size, 1);
 
 	  if (string)
@@ -87,46 +86,53 @@ DrawText (struct gse_ctx *context)
       
       if (text_str)
 	{
+	  int i, index, text_anchor;
+	  unsigned int nchar;
+	  double xtext, ytext, ztext, xanchor, yanchor,
+	    plot_coords[3], window_coords[2];
+	  const char *string;
+	  enum gse_coords_ref coords_ref = GSE_COORDS_INVALID;
+
 	  /* Get text coordinates and anchor */
-	  memset(text_coords_flag, 0, sizeof(text_coords_flag));
 	  for ( i=1; i<=2; i++ )
 	    {
-	      if ( strncmp(context->line, "text_coords_abs", 15) == 0 ||
-		   strncmp(context->line, "text_coords_rel", 15) == 0 )
+	      if (coords_ref == GSE_COORDS_INVALID)
 		{
-                  if (
-		      (
-		       context->plot_param.axis_type != AXIS_3d &&
-		       strncmp(context->line, "text_coords_abs", 15) == 0 &&
-		       sscanf(&context->line[15], "%lf %lf", &xtext, &ytext) == 2
-		       )
-		      ||
-		      (
-		       context->plot_param.axis_type == AXIS_3d &&
-		       strncmp(context->line, "text_coords_abs", 15) == 0 &&
-		       sscanf(&context->line[15], "%lf %lf %lf", &xtext, &ytext, &ztext) == 3
-		       )
-		      ||
-		      (
-		       strncmp(context->line, "text_coords_rel", 15) == 0 &&
-		       sscanf(&context->line[15], "%lf %lf", &xtext, &ytext) == 2)
-		      )
+		  if (strncmp(context->line, "text_coords_abs", 15) == 0)
+		    coords_ref = GSE_COORDS_ABS;
+		  else if (strncmp(context->line, "text_coords_rel", 15) == 0)
+		    coords_ref = GSE_COORDS_REL;
+		  if (coords_ref == GSE_COORDS_ABS || coords_ref == GSE_COORDS_REL)
 		    {
-		      strncpy(text_coords_flag, &context->line[12], 3);
-		    }
-                  else
-		    {
-		      g_set_error (&context->err, context->domain, 0,
-				   _("Invalid or incomplete text coordinates for text \"%s\""), text_str);
-
-		      free(text_str);
-		      longjmp (context->finish, 1);
+		      if (
+			  !(
+			   context->plot_param.axis_type != AXIS_3d &&
+			   (coords_ref == GSE_COORDS_ABS) &&
+			   sscanf(&context->line[15], "%lf %lf", &xtext, &ytext) == 2
+			   )
+			  &&
+			  !(
+			   context->plot_param.axis_type == AXIS_3d &&
+			   (coords_ref == GSE_COORDS_ABS) &&
+			   sscanf(&context->line[15], "%lf %lf %lf", &xtext, &ytext, &ztext) == 3
+			   )
+			  &&
+			  !(
+			   (coords_ref == GSE_COORDS_REL) &&
+			   sscanf(&context->line[15], "%lf %lf", &xtext, &ytext) == 2)
+			  )
+			{
+			  g_set_error (&context->err, context->domain, 0,
+				       _("Invalid or incomplete text coordinates for text \"%s\""), text_str);
+			  free(text_str);
+			  longjmp (context->finish, 1);
+			}
 		    }
 		}
 
 	      else if ( strncmp(context->line, "text_anchor", 11) == 0 )
 		{
-                  size = strlen(&context->line[12]);
+                  unsigned int size = strlen(&context->line[12]);
                   if ( (string = get_string(context, &context->line[11], NULL, NULL, &size, 0)) != NULL )
 		    text_anchor = anchor_from_string (string);
 		  else
@@ -156,7 +162,7 @@ DrawText (struct gse_ctx *context)
 	     double y1_box = context->plot_box_data.ymin;
 	     double y2_box = context->plot_box_data.ymax;
    
-	     if ( strcmp(text_coords_flag, "abs") == 0 )
+	     if (coords_ref == GSE_COORDS_ABS)
                {
 		 plot_coords[0] = xtext;
 		 plot_coords[1] = ytext;
@@ -168,14 +174,14 @@ DrawText (struct gse_ctx *context)
 		 xanchor = window_coords[0];
 		 yanchor = window_coords[1];
                }
-	     else if ( strcmp(text_coords_flag, "rel") == 0 )
+	     else if (coords_ref == GSE_COORDS_REL)
                {
 		 xanchor = (1.0 - xtext)*x1_box + xtext*x2_box;
 		 yanchor = (1.0 - ytext)*y2_box + ytext*y1_box;
                }
 
 	     /* Check text is within plot box for absolute coordinates */
-	     if ( strcmp(text_coords_flag, "abs") == 0 &&
+	     if ( coords_ref = GSE_COORDS_ABS &&
 		  (xanchor < 0 || yanchor < 0) )
                continue;
 
