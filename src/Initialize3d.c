@@ -37,9 +37,7 @@
 void Initialize3d (struct gse_ctx *context)
 {
   {
-    int i;
-    const double *p;
-    double Ry[9], Rz[9];
+    double Ry[9];
     /* Get view angles */
     double phi   = context->plot_param_3d.phi;     /* view-direction azimuth (deg) from x axis in x-y plane */
     double theta = context->plot_param_3d.theta;   /* view-direction elevation (deg) from x-y plane */
@@ -58,29 +56,24 @@ void Initialize3d (struct gse_ctx *context)
     Ry[7] = 0.0;
     Ry[8] = cos(-theta);
 
-    Rz[0] = cos(phi);
-    Rz[1] = sin(phi);
-    Rz[2] = 0.0;
-    Rz[3] = -sin(phi);
-    Rz[4] = cos(phi);
-    Rz[5] = 0.0;
-    Rz[6] = 0.0;
-    Rz[7] = 0.0;
-    Rz[8] = 1.0;
+    context->plot_param_3d.Ryz[0] = cos(phi);
+    context->plot_param_3d.Ryz[1] = sin(phi);
+    context->plot_param_3d.Ryz[2] = 0.0;
+    context->plot_param_3d.Ryz[3] = -sin(phi);
+    context->plot_param_3d.Ryz[4] = cos(phi);
+    context->plot_param_3d.Ryz[5] = 0.0;
+    context->plot_param_3d.Ryz[6] = 0.0;
+    context->plot_param_3d.Ryz[7] = 0.0;
+    context->plot_param_3d.Ryz[8] = 1.0;
 
-    p = multiply_mm(Ry, Rz);
-
-    /* Save rotation matrix for general case */
-    for ( i=1; i<=9; i++ )
-      context->plot_param_3d.Ryz[i-1] = p[i-1];
+    multiply_mm_in_place (Ry, context->plot_param_3d.Ryz);
   }
 
   {
     int i, quadrant;
     double phi, theta;
-    const double *p;
     double origin[3],
-      Ry1[9], Rz1[9], Ryz1[9],
+      Ry1[9], Ryz1[9],
       axis1[3], axis2[3], axis3[3],
       plot_width, plot_height;
 
@@ -124,19 +117,17 @@ void Initialize3d (struct gse_ctx *context)
     Ry1[7] = 0.0;
     Ry1[8] = cos(-theta);
 
-    Rz1[0] = cos(phi);
-    Rz1[1] = sin(phi);
-    Rz1[2] = 0.0;
-    Rz1[3] = -sin(phi);
-    Rz1[4] = cos(phi);
-    Rz1[5] = 0.0;
-    Rz1[6] = 0.0;
-    Rz1[7] = 0.0;
-    Rz1[8] = 1.0;
+    Ryz1[0] = cos(phi);
+    Ryz1[1] = sin(phi);
+    Ryz1[2] = 0.0;
+    Ryz1[3] = -sin(phi);
+    Ryz1[4] = cos(phi);
+    Ryz1[5] = 0.0;
+    Ryz1[6] = 0.0;
+    Ryz1[7] = 0.0;
+    Ryz1[8] = 1.0;
 
-    p = multiply_mm(Ry1, Rz1);
-    for ( i=1; i<=9; i++, p++ )
-      Ryz1[i-1] = *p;
+    multiply_mm_in_place (Ry1, Ryz1);
 
     /* Calculate axes */
     axis1[0] = axis_length;
