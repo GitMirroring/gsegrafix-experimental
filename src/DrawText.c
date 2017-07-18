@@ -46,13 +46,6 @@
 
 #define _(X) X
 
-enum gse_coords_ref
-  {
-    GSE_COORDS_INVALID,
-    GSE_COORDS_ABS,
-    GSE_COORDS_REL
-  };
-
 void
 DrawText (struct gse_ctx *context)
 {

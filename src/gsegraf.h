@@ -44,6 +44,13 @@ extern const char symbol_string1[] ;
 extern const char symbol_string2[] ;
 extern const char color_string[]   ;
 
+enum gse_coords_ref
+  {
+    GSE_COORDS_INVALID,
+    GSE_COORDS_ABS,
+    GSE_COORDS_REL
+  };
+
 enum line_texture
   {
     NONE,
