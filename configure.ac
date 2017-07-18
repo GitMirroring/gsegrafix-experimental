@@ -43,7 +43,14 @@ AC_TYPE_SIZE_T
 
 # Checks for library functions
 AC_FUNC_MALLOC
-AC_CHECK_FUNCS([atexit floor memset pow snprintf sqrt strchr strrchr])
+AC_CHECK_FUNCS([memset snprintf strchr strrchr])
+AC_SEARCH_LIBS([roundl], [m])
+AC_SEARCH_LIBS([floor], [m])
+AC_SEARCH_LIBS([ceil], [m])
+AC_SEARCH_LIBS([sin], [m])
+AC_SEARCH_LIBS([cos], [m])
+AC_SEARCH_LIBS([pow], [m])
+AC_SEARCH_LIBS([sqrt], [m])
 
 # Checks for GNOME et. al.
 GLIB_MODULES="glib-2.0 >= 2.42.0"
