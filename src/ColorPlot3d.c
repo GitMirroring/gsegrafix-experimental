@@ -47,7 +47,6 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
           xmin, xmax, ymin, ymax, zmin, zmax,
           xscale, yscale, zscale, axis_length, origin[3],
      *xi, *yi, *zi, dx, dy, *Ryz;
-   const double *p;
    double  r[3], zscale2, fraction;
    GdkPixbuf *pixbuf_color;
 

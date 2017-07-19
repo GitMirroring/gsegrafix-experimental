@@ -41,13 +41,12 @@ void
 GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_coords )
    {
    /* Declare variables */
-     int i, nx, ny, nz;
+     int nx, ny, nz;
    double x1_box, x2_box, y1_box, y2_box,
           xmin, xmax, ymin, ymax, zmin, zmax, rmin, rmax,
           xscale, yscale, zscale, 
           rscale, xorigin, yorigin, radius, theta, phi,
      axis_length;
-   const double *p;
    double origin[3], Ry[9], Ryz[9], r[3];
 
    /* Get minimum and maximum axis values */

@@ -545,7 +545,7 @@ DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int npts,
   it_begin (it);
   for (iseg=1; iseg <= the_plot->nlinebreaks; iseg++ )
     {
-      const struct datum *sample = it_get (it);
+      //      const struct datum *sample = it_get (it);
       if ( 0 < the_plot->nlinebreak[iseg-1] &&
 	   the_plot->nlinebreak[iseg-1] <  npts )
 	{

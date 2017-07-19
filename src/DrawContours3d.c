@@ -37,9 +37,8 @@
 void DrawContours3d (struct gse_ctx *context, int icontour, double *xpoints, double *ypoints, double *zpoints )
    {
    /* Declare variables */
-   int i, j, ic, nc, nxvalues, nyvalues, nzvalues, flag;
+   int i, ic, nc, nxvalues, nyvalues, nzvalues, flag;
    double axis_length;
-   const double *p;
    double origin[3], Ryz[9],
           xmin, xmax, ymin, ymax, zmin, zmax,
           xscale, yscale, zscale,

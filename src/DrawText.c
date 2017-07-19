@@ -79,8 +79,7 @@ DrawText (struct gse_ctx *context)
       
       if (text_str)
 	{
-	  int i, index, text_anchor;
-	  unsigned int nchar;
+	  int i, text_anchor;
 	  double xtext, ytext, ztext, xanchor, yanchor,
 	    plot_coords[3], window_coords[2];
 	  const char *string;
@@ -174,7 +173,7 @@ DrawText (struct gse_ctx *context)
                }
 
 	     /* Check text is within plot box for absolute coordinates */
-	     if ( coords_ref = GSE_COORDS_ABS &&
+	     if ( coords_ref == GSE_COORDS_ABS &&
 		  (xanchor < 0 || yanchor < 0) )
                continue;
 

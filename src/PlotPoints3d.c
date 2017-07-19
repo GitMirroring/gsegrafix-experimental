@@ -299,7 +299,7 @@ DrawLineSegments3d (struct gse_ctx *context,
   it_begin (it);
   for (iseg=1; iseg <= the_plot->nlinebreaks; iseg++ )
     {
-      const struct datum *sample = it_get (it);
+      //      const struct datum *sample = it_get (it);
 
       int npts_seg = the_plot->nlinebreak[iseg-1] - offset;
       DrawLines3d(context, npts_seg,

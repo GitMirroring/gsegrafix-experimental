@@ -71,7 +71,6 @@ DrawImage (struct gse_ctx *context)
 	    {
 	      if (coords_ref == GSE_COORDS_INVALID)
 		{
-		  FILE *fptr_image;
 		  if (strncmp(context->line, "image_coords_abs", 16) == 0)
 		    coords_ref = GSE_COORDS_ABS;
 		  else if (strncmp(context->line, "image_coords_rel", 16) == 0)

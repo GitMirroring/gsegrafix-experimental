@@ -53,7 +53,6 @@ void  PlotInterp3d (struct gse_ctx *context, int iplot,
    int flag_interp_min[] = { 0, 0, 0, 0 };   /* flag_interp_min =  1: interpolation for point < zmin */
    int flag_interp_max[] = { 0, 0, 0, 0 };   /* flag_interp_max =  1: interpolation for point > zmax */
    int npoints, ninterp_min, ninterp_max, npolygon, imin, imax;
-   const double *p;
    double cross_prod,
           xinterp_min[4], yinterp_min[4], zinterp_min[4],
           xinterp_max[4], yinterp_max[4], zinterp_max[4],
