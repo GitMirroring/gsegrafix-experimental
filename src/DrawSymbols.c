@@ -99,6 +99,24 @@ DrawLine (struct gse_ctx *context, GseCairoPoints *points, guint32 color,
   cairo_restore (context->cr);
 }
 
+void
+DrawLineWithTransformation (struct gse_ctx *context, GseCairoPoints *points, const cairo_matrix_t *tx,
+			    guint32 color,
+			    unsigned int line_width, enum line_texture texture)
+{
+  double dashes[4];
+  int n = 0;
+  cairo_save (context->cr);
+
+  texture_to_dash (context, texture, dashes, &n);
+  cairo_set_dash (context->cr, dashes, n, 0);
+  
+  gse_cairo_render_line_with_transformation (context->cr, points, points->num_points, tx, line_width,
+					     color);
+
+  cairo_restore (context->cr);
+}
+
 
 void
 DrawCircle (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,

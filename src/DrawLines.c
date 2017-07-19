@@ -101,14 +101,19 @@ DrawLines2d (struct gse_ctx *context, int npts,
 	      gse_cairo_points_unref (leader);
 	    }
 
+	  cairo_matrix_t tx;
+	  cairo_matrix_init_translate (&tx, x1_box, y2_box);
+	  cairo_matrix_scale (&tx, xscale, -yscale);
+	  cairo_matrix_translate (&tx, -lower[0], -lower[1]);
+
 	  GseCairoPoints *points = gse_cairo_points_new (i2 - istart -1);
-	  for (int zz = istart+1; zz < i2; ++zz)
+	  for (int zz = istart + 1; zz < i2; ++zz)
             {
 	      int j = zz - istart - 1;
-	      points->coords[2*j]   = x1_box + (data[zz].x - lower[0]) * xscale;
-	      points->coords[2*j+1] = y2_box - (data[zz].y - lower[1]) * yscale;
+	      points->coords[2*j]   =  data[zz].x; 
+	      points->coords[2*j+1] =  data[zz].y;
             }
-	  DrawLine (context, points, color, line_width, texture);
+	  DrawLineWithTransformation (context, points, &tx, color, line_width, texture);
 	  gse_cairo_points_unref(points);
 
 	  if ( i2 < npts )
