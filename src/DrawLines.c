@@ -69,8 +69,6 @@ DrawLines2d (struct gse_ctx *context, int npts,
   /* Draw continuous lines */
   int i1 = -1;
   int i2 = -1;
-  int i1p = -1;
-  int i2p = -1;
   for (int i = 0; i < npts; ++i)
     {
       /* Check if current point is in plotting area */
@@ -148,10 +146,8 @@ DrawLines2d (struct gse_ctx *context, int npts,
             }
 	}
 
-      i1p = i1;
       i1 = i;
     next:      
-      i2p = i2;
       i2 = i;
     }
 }
