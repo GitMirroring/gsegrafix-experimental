@@ -118,8 +118,8 @@ DrawLines2d (struct gse_ctx *context, int npts,
 	      double x2 = line_coords[2];
 	      double y2 = line_coords[3];
 	      GseCairoPoints *trailer = gse_cairo_points_new (2);
-	      trailer->coords[0] = x1_box + (data[i2p+1].x - lower[0])*xscale;
-	      trailer->coords[1] = y2_box - (data[i2p+1].y - lower[1])*yscale;
+	      trailer->coords[0] = x1_box + (data[i2].x - lower[0])*xscale;
+	      trailer->coords[1] = y2_box - (data[i2].y - lower[1])*yscale;
 	      trailer->coords[2] = x1_box + (x2 - lower[0])*xscale;
 	      trailer->coords[3] = y2_box - (y2 - lower[1])*yscale;
 	      DrawLine (context, trailer, color, line_width, texture);
