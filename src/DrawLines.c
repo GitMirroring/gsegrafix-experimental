@@ -67,61 +67,60 @@ DrawLines2d (struct gse_ctx *context, int npts,
   cairo_matrix_translate (&tx, -lower[0], -lower[1]);
 
   /* Draw continuous lines */
-  int i1 = 0;
-  int i2 = 0;
-  int i1p = 0;
-  int i2p = 0;
-  for (int i=1; i<=npts; i++ )
+  int i1 = -1;
+  int i2 = -1;
+  int i1p = -1;
+  int i2p = -1;
+  for (int i = 0; i < npts; ++i)
     {
       /* Check if current point is in plotting area */
-      if ( lower[0] <= data[i-1].x && data[i-1].x <= upper[0] &&
-           lower[1] <= data[i-1].y && data[i-1].y <= upper[1] )
+      if ( lower[0] <= data[i].x && data[i].x <= upper[0] &&
+           lower[1] <= data[i].y && data[i].y <= upper[1] )
 	{
-	  if ( i < npts )
+	  if (i < npts - 1)
 	    goto next;
 	}
 
-      g_assert (i2 >= i1);
       /* Draw lines between points within plotting area */
       if ( i2 > i1 )
 	{
 	  double line_coords[4];
-	  const int istart =  (i1 > 0) ? i1p : i1;
+	  const int istart =  (i1 != -1) ? i1p : i1;
 
 	  if (i2 - istart >= 2)
 	    {
-	      line_coords[0] = data[istart].x;
-	      line_coords[1] = data[istart].y;
-	      line_coords[2] = data[istart+1].x;
-	      line_coords[3] = data[istart+1].y;
+	      line_coords[0] = data[istart+1].x;
+	      line_coords[1] = data[istart+1].y;
+	      line_coords[2] = data[istart+2].x;
+	      line_coords[3] = data[istart+2].y;
 	      Clip2d (lower, upper, line_coords);
 	      double x1 = line_coords[0];
 	      double y1 = line_coords[1];
 	      GseCairoPoints *leader = gse_cairo_points_new (2);
 	      leader->coords[0] = x1_box + (x1 - lower[0])*xscale;
 	      leader->coords[1] = y2_box - (y1 - lower[1])*yscale;
-	      leader->coords[2] = x1_box + (data[istart+1].x - lower[0])*xscale;
-	      leader->coords[3] = y2_box - (data[istart+1].y - lower[1])*yscale;
+	      leader->coords[2] = x1_box + (data[istart+2].x - lower[0])*xscale;
+	      leader->coords[3] = y2_box - (data[istart+2].y - lower[1])*yscale;
 	      DrawLine (context, leader, color, line_width, texture);
 	      gse_cairo_points_unref (leader);
 	    }
 
-	  struct sample_iterator *itz = it_create_from_data (data + istart + 1, i2 - istart - 1);
+	  struct sample_iterator *itz = it_create_from_data (data + istart + 2, i2 - istart - 1);
 	  DrawLineWithTransformation (context, itz, &tx, color, line_width, texture);
 	  it_destroy (itz);
 
-	  if ( i2 < npts )
+	  if (i2 < npts - 1)
             {
-	      line_coords[0] = data[i2p].x;
-	      line_coords[1] = data[i2p].y;
-	      line_coords[2] = data[i2].x;
-	      line_coords[3] = data[i2].y;
+	      line_coords[0] = data[i2p+1].x;
+	      line_coords[1] = data[i2p+1].y;
+	      line_coords[2] = data[i2+1].x;
+	      line_coords[3] = data[i2+1].y;
 	      Clip2d (lower, upper, line_coords);
 	      double x2 = line_coords[2];
 	      double y2 = line_coords[3];
 	      GseCairoPoints *trailer = gse_cairo_points_new (2);
-	      trailer->coords[0] = x1_box + (data[i2p].x - lower[0])*xscale;
-	      trailer->coords[1] = y2_box - (data[i2p].y - lower[1])*yscale;
+	      trailer->coords[0] = x1_box + (data[i2p+1].x - lower[0])*xscale;
+	      trailer->coords[1] = y2_box - (data[i2p+1].y - lower[1])*yscale;
 	      trailer->coords[2] = x1_box + (x2 - lower[0])*xscale;
 	      trailer->coords[3] = y2_box - (y2 - lower[1])*yscale;
 	      DrawLine (context, trailer, color, line_width, texture);
@@ -130,13 +129,13 @@ DrawLines2d (struct gse_ctx *context, int npts,
 	}
 
       /* Draw lines between points outside plotting area if lines intersect plotting area */
-      else if (0 < i2 && i2 < npts )
+      else
 	{
 	  double line_coords[4];
-	  line_coords[0] = data[i2p].x;
-	  line_coords[1] = data[i2p].y;
-	  line_coords[2] = data[i2].x;
-	  line_coords[3] = data[i2].y;
+	  line_coords[0] = data[i2p+1].x;
+	  line_coords[1] = data[i2p+1].y;
+	  line_coords[2] = data[i2+1].x;
+	  line_coords[3] = data[i2+1].y;
 
 	  if ( Clip2d (lower, upper, line_coords))
             {
