@@ -50,9 +50,8 @@ DrawLineSegments (struct gse_ctx *context, int iplot, int npts,
 void
 PlotData2d (struct gse_ctx *context)
 {
-  int ifunc, nx, ny, iplot, npts;
+  int iplot;
   double lower[3], upper[3];
-  double x, y;
   char *pchar;
    
   /* Get plot box minimum and maximum values */
@@ -64,10 +63,10 @@ PlotData2d (struct gse_ctx *context)
   /* Get minimum and maximum axis values */
   if ( context->plot_param.axis_type == AXIS_linear )
     {
-      nx = context->xtick_labels.nvalues;
+      int nx = context->xtick_labels.nvalues;
       lower[0] = context->xtick_labels.values[0];
       upper[0] = context->xtick_labels.values[nx-1];
-      ny = context->ytick_labels.nvalues;
+      int ny = context->ytick_labels.nvalues;
       lower[1] = context->ytick_labels.values[0];
       upper[1] = context->ytick_labels.values[ny-1];
       lower[0] = lower[0] - context->xtick_labels.offset1;
@@ -78,11 +77,10 @@ PlotData2d (struct gse_ctx *context)
 
   else if ( context->plot_param.axis_type == AXIS_semilogx )
     {
-      nx = context->xtick_labels.nvalues;
+      int nx = context->xtick_labels.nvalues;
       lower[0] = floor(context->xtick_labels.values[0]);
       upper[0] = ceil(context->xtick_labels.values[nx-1]);
-      nx = roundl(upper[0] - lower[0] + 1.0);
-      ny = context->ytick_labels.nvalues;
+      int ny = context->ytick_labels.nvalues;
       lower[1] = context->ytick_labels.values[0];
       upper[1] = context->ytick_labels.values[ny-1];
       lower[1] = lower[1] - context->ytick_labels.offset1;
@@ -91,27 +89,24 @@ PlotData2d (struct gse_ctx *context)
 
   else if ( context->plot_param.axis_type == AXIS_semilogy )
     {
-      nx = context->xtick_labels.nvalues;
+      int nx = context->xtick_labels.nvalues;
       lower[0] = context->xtick_labels.values[0];
       upper[0] = context->xtick_labels.values[nx-1];
-      ny = context->ytick_labels.nvalues;
+      int ny = context->ytick_labels.nvalues;
       lower[1] = floor(context->ytick_labels.values[0]);
       upper[1] = ceil(context->ytick_labels.values[ny-1]);
-      ny = roundl(upper[1] - lower[1] + 1.0);
       lower[0] = lower[0] - context->xtick_labels.offset1;
       upper[0] = upper[0] + context->xtick_labels.offset2;
     }
 
   else if ( context->plot_param.axis_type == AXIS_loglog )
     {
-      nx = context->xtick_labels.nvalues;
+      int nx = context->xtick_labels.nvalues;
       lower[0] = floor(context->xtick_labels.values[0]);
       upper[0] = ceil(context->xtick_labels.values[nx-1]);
-      nx = roundl(upper[0] - lower[0] + 1.0);
-      ny = context->ytick_labels.nvalues;
+      int ny = context->ytick_labels.nvalues;
       lower[1] = floor(context->ytick_labels.values[0]);
       upper[1] = ceil(context->ytick_labels.values[ny-1]);
-      ny = roundl(upper[1] - lower[1] + 1.0);
     }
 
   /* Calculate axis scale factors */
@@ -127,14 +122,14 @@ PlotData2d (struct gse_ctx *context)
 
       if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
 	{
-	  npts = the_plot->ndata;
+	  int npts = the_plot->ndata;
 
 	  /* Draw stem lines */
 	  if ( strncmp (the_plot->stemflags,  "on", 4) == 0 ||
 	       strncmp (the_plot->stemflags, "num", 4) == 0 )
             {
-	      GseCairoPoints *points;
-	      points = gse_cairo_points_new(2);
+	      double y;
+	      GseCairoPoints *points = gse_cairo_points_new(2);
 
 	      /* Calculate y coordinate of stem point 1 */
 	      if ( strncmp (the_plot->stemflags, "on", 4) == 0 )
@@ -158,7 +153,7 @@ PlotData2d (struct gse_ctx *context)
 		       lower[1] <= sample->y && sample->y <= upper[1] )
 		    {
 		      /* Calculate x coordinate of stem point 1 */
-		      x = x1_box + (sample->x - lower[0])*xscale;
+		      double x = x1_box + (sample->x - lower[0])*xscale;
 		      points->coords[0] = x;
 
 		      /* Calculate x and y coordinates of stem point 2 */
@@ -185,7 +180,7 @@ PlotData2d (struct gse_ctx *context)
 	  /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
 	  else if ( (pchar = strchr(symbol_string1, the_plot->stylechar1)) != NULL )
             {
-	      ifunc = pchar - symbol_string1;
+	      int ifunc = pchar - symbol_string1;
 	      struct sample_iterator *it = it_create (the_plot);
 	      for (; ! it_last(it); it_next (it))
 		{
@@ -193,8 +188,8 @@ PlotData2d (struct gse_ctx *context)
 		  if ( lower[0] <= sample->x && sample->x <= upper[0] &&
 		       lower[1] <= sample->y && sample->y <= upper[1] )
 		    {
-		      x = x1_box + (sample->x - lower[0])*xscale;
-		      y = y2_box - (sample->y - lower[1])*yscale;
+		      double x = x1_box + (sample->x - lower[0])*xscale;
+		      double y = y2_box - (sample->y - lower[1])*yscale;
 		      context->symbol_func1[ifunc](context, x, y, the_plot->fill_colors_rgba,
 						   the_plot->outline_colors_rgba,
 						   the_plot->stylesizes);
@@ -203,11 +198,10 @@ PlotData2d (struct gse_ctx *context)
 	      it_destroy (it);
 	    }
 
-
 	  /* Draw symbols in symbol_string2 ("+xra") */
 	  else if ( (pchar = strchr(symbol_string2, the_plot->stylechar1)) != NULL )
             {
-	      ifunc = pchar - symbol_string2;
+	      int ifunc = pchar - symbol_string2;
 	      struct sample_iterator *it = it_create (the_plot);
 	      for (; ! it_last(it); it_next (it))
 		{
@@ -215,8 +209,8 @@ PlotData2d (struct gse_ctx *context)
 		  if ( lower[0] <= sample->x && sample->x <= upper[0] &&
 		       lower[1] <= sample->y && sample->y <= upper[1] )
 		    {
-		      x = x1_box + (sample->x - lower[0])*xscale;
-		      y = y2_box - (sample->y - lower[1])*yscale;
+		      double x = x1_box + (sample->x - lower[0])*xscale;
+		      double y = y2_box - (sample->y - lower[1])*yscale;
 		      context->symbol_func2[ifunc](context, x, y, the_plot->fill_colors_rgba,
 						   the_plot->outline_colors_rgba,
 						   the_plot->stylesizes);
