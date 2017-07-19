@@ -370,15 +370,15 @@ void DrawLegend (struct gse_ctx *context)
             if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )
                {
                index = pchar - &color_string[0];
-               DrawMesh(context, x1, y1, x2, y2, context->color_rgba[index], context->plot_parameters[iplot-1].meshcolors, the_plot->styleflags);
+               DrawMesh(context, x1, y1, x2, y2, context->color_rgba[index], the_plot->meshcolors, the_plot->styleflags);
                }
             }
 
          else if ( the_plot->styleflags == STYLE_HEX_CHAR || the_plot->styleflags == STYLE_HEX_HEX )
-	   DrawMesh(context, x1, y1, x2, y2, the_plot->stylecolor1, context->plot_parameters[iplot-1].meshcolors, the_plot->styleflags);
+	   DrawMesh(context, x1, y1, x2, y2, the_plot->stylecolor1, the_plot->meshcolors, the_plot->styleflags);
 
          else if ( the_plot->styleflags == STYLE_AUTO )
-	   DrawMesh(context, x1, y1, x2, y2, the_plot->alphacolor, context->plot_parameters[iplot-1].meshcolors, the_plot->styleflags);
+	   DrawMesh(context, x1, y1, x2, y2, the_plot->alphacolor, the_plot->meshcolors, the_plot->styleflags);
          }
 
       else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
@@ -416,14 +416,14 @@ void DrawLegend (struct gse_ctx *context)
             if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )
                {
                index = pchar - &color_string[0];
-               DrawContour(context, x1, y1, x2, y2, context->color_rgba[index], context->plot_parameters[iplot-1].contourcolors, the_plot->styleflags);
+               DrawContour(context, x1, y1, x2, y2, context->color_rgba[index], the_plot->contourcolors, the_plot->styleflags);
                }
             }
 
          else if ( the_plot->styleflags == STYLE_HEX_CHAR || the_plot->styleflags == STYLE_HEX_HEX )
             {
             /* 3d contour plot */
-	      DrawContour(context, x1, y1, x2, y2, the_plot->stylecolor1, context->plot_parameters[iplot-1].contourcolors, the_plot->styleflags);
+	      DrawContour(context, x1, y1, x2, y2, the_plot->stylecolor1, the_plot->contourcolors, the_plot->styleflags);
             }
          }
 
