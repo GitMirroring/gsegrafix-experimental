@@ -1,0 +1,36 @@
+# The command to run gsegraf from the directory where program files are
+# extracted is:
+#    ./src/gsegraf ./help_files/sinc_param.txt
+# If running gsegraf from another directory, then the argument for the keyword,
+# file_name, must be changed appropriately.
+
+locale                  1
+
+file_name               "coverage/sinc.txt"
+file_format             "%lf %lf"
+plot_type               "points"
+plot_style              pr
+
+axis_type               "linear"
+
+minor_ticks             "off"
+
+axis_limits             -2 1 0.2 2
+
+stems                   0.4
+
+grid                    ls
+
+xlabel                  "x axis"
+ylabel                  "y axis"
+title                   "y = sin(x)/x"
+
+legend_string           "sin(x)/x"
+legend_string           "data"
+legend_coords_rel       1 0.95
+legend_anchor           "northeast"
+
+
+# License:
+#    This document is released into the public domain.
+
