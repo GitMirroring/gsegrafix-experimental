@@ -89,17 +89,17 @@ it_create (const struct plot_parameters *plot)
   return it;
 }
 
-
 struct sample_iterator *
 it_clone (const struct sample_iterator *in)
 {
+  if (in == NULL)
+    return NULL;
   struct sample_iterator *it = xmalloc (sizeof *it);
   it->data = in->data;
   it->ndata = in->ndata;
   it->i = in->i;
   return it;
 }
-
 
 void
 it_destroy (struct sample_iterator *it)
