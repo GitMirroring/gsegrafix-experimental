@@ -44,6 +44,14 @@ extern const char symbol_string1[] ;
 extern const char symbol_string2[] ;
 extern const char color_string[]   ;
 
+enum {
+  CENTER,
+  FILL,
+  SCALE,
+  ZOOM
+};
+
+
 enum gse_coords_ref
   {
     GSE_COORDS_INVALID,

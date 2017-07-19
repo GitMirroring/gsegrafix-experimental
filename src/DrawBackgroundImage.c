@@ -45,7 +45,6 @@ DrawBackgroundImage (struct gse_ctx *context)
    int i, j, width_plot, height_plot, width_image, height_image,
        x_image, y_image, width_image_copied, height_image_copied,
        width_image_scaled, height_image_scaled, width, height;
-   int CENTER=1, FILL=2, SCALE=3, ZOOM=4;
    double x1_box, x2_box, y1_box, y2_box, xcenter, ycenter,
           radius, ratio_plot, ratio_image, i0, j0, rsq;
    GdkPixbuf *image_file, *image_copied, *image_scaled, *image;

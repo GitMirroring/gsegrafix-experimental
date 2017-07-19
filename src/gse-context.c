@@ -91,7 +91,7 @@ gse_context_create (const char *param_file_name)
   context->gridchar1 = 'l';                /* solid line */
   context->gridchar2 = 's';                /* silver */
   context->gridcolor = 0xC0C0C0FF;         /* silver */
-  context->background_image_style = 2;     /* fill */
+  context->background_image_style = FILL;     /* fill */
 
   context->data_min_max.xmin = 0.0;
   context->data_min_max.xmax = 1.0;

@@ -284,21 +284,20 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
          size = strlen(&context->line[16]);
          if ( (string = get_string (context, &context->line[16], NULL, &i2_str, &size, 0)) != NULL )
             {
-            context->background_image_file = xmalloc(size + 1);
-            strcpy(context->background_image_file, string);
+	      context->background_image_file = strdup (string);
             }
          index = 16 + i2_str + 2;
          size = strlen(&context->line[index]);
          if ( (string = get_string (context, &context->line[index], NULL, NULL, &size, 0)) != NULL )
             {
             if ( strcmp(string, "center") == 0 )
-               context->background_image_style = 1;
+               context->background_image_style = CENTER;
             else if ( strcmp(string, "fill") == 0 )
-               context->background_image_style = 2;
+               context->background_image_style = FILL;
             else if ( strcmp(string, "scale") == 0 )
-               context->background_image_style = 3;
+               context->background_image_style = SCALE;
             else if ( strcmp(string, "zoom") == 0 )
-               context->background_image_style = 4;
+               context->background_image_style = ZOOM;
             }
          }
 
