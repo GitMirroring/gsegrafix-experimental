@@ -67,37 +67,41 @@ DrawLines2d (struct gse_ctx *context, int npts,
   cairo_matrix_translate (&tx, -lower[0], -lower[1]);
 
   /* Draw continuous lines */
-  int i1 = -1;
-  int i2 = -1;
-  for (int i = 0; i < npts; ++i)
+  int i1 = -1; struct sample_iterator *it_1 = NULL;
+  int i2 = -1; struct sample_iterator *it_2 = NULL;
+  for (int i = 0; i < npts; ++i, it_next (it))
     {
+      const struct datum *sample = it_get (it);
+
       /* Check if current point is in plotting area */
-      if ( lower[0] <= data[i].x && data[i].x <= upper[0] &&
-           lower[1] <= data[i].y && data[i].y <= upper[1] )
+      if ( lower[0] <= sample->x && sample->x <= upper[0] &&
+           lower[1] <= sample->y && sample->y <= upper[1] )
 	{
 	  if (i < npts - 1)
 	    goto next;
 	}
 
       /* Draw lines between points within plotting area */
-      if ( i2 > i1 )
+      if (i2 > i1)
 	{
 	  double line_coords[4];
-	  
-	  if (i1 != -1)
+
+	  if (it_1)
 	    {
-	      line_coords[0] = data[i1].x;
-	      line_coords[1] = data[i1].y;
-	      line_coords[2] = data[i1+1].x;
-	      line_coords[3] = data[i1+1].y;
+	      const struct datum *sample0 = it_get (it_1);
+	      line_coords[0] = sample0->x;
+	      line_coords[1] = sample0->y;
+	      it_next (it_1);
+	      line_coords[2] = it_get (it_1)->x;
+	      line_coords[3] = it_get (it_1)->y;
 	      Clip2d (lower, upper, line_coords);
 	      double x1 = line_coords[0];
 	      double y1 = line_coords[1];
 	      GseCairoPoints *leader = gse_cairo_points_new (2);
 	      leader->coords[0] = x1_box + (x1 - lower[0])*xscale;
 	      leader->coords[1] = y2_box - (y1 - lower[1])*yscale;
-	      leader->coords[2] = x1_box + (data[i1+1].x - lower[0])*xscale;
-	      leader->coords[3] = y2_box - (data[i1+1].y - lower[1])*yscale;
+	      leader->coords[2] = x1_box + (it_get (it_1)->x - lower[0])*xscale;
+	      leader->coords[3] = y2_box - (it_get (it_1)->y - lower[1])*yscale;
 	      DrawLine (context, leader, color, line_width, texture);
 	      gse_cairo_points_unref (leader);
 	    }
@@ -108,16 +112,19 @@ DrawLines2d (struct gse_ctx *context, int npts,
 
 	  if (i2 < npts - 1)
             {
-	      line_coords[0] = data[i2].x;
-	      line_coords[1] = data[i2].y;
-	      line_coords[2] = data[i2+1].x;
-	      line_coords[3] = data[i2+1].y;
+	      g_assert (it_2);
+	      const struct datum sample0 = *it_get (it_2);
+	      line_coords[0] = sample0.x;
+	      line_coords[1] = sample0.y;
+	      it_next (it_2);
+	      line_coords[2] = it_get (it_2)->x;
+	      line_coords[3] = it_get (it_2)->y;
 	      Clip2d (lower, upper, line_coords);
 	      double x2 = line_coords[2];
 	      double y2 = line_coords[3];
 	      GseCairoPoints *trailer = gse_cairo_points_new (2);
-	      trailer->coords[0] = x1_box + (data[i2].x - lower[0])*xscale;
-	      trailer->coords[1] = y2_box - (data[i2].y - lower[1])*yscale;
+	      trailer->coords[0] = x1_box + (sample0.x - lower[0])*xscale;
+	      trailer->coords[1] = y2_box - (sample0.y - lower[1])*yscale;
 	      trailer->coords[2] = x1_box + (x2 - lower[0])*xscale;
 	      trailer->coords[3] = y2_box - (y2 - lower[1])*yscale;
 	      DrawLine (context, trailer, color, line_width, texture);
@@ -126,13 +133,14 @@ DrawLines2d (struct gse_ctx *context, int npts,
 	}
 
       /* Draw lines between points outside plotting area if lines intersect plotting area */
-      else if (i2 != -1)
+      else if (it_2)
 	{
 	  double line_coords[4];
-	  line_coords[0] = data[i2].x;
-	  line_coords[1] = data[i2].y;
-	  line_coords[2] = data[i2+1].x;
-	  line_coords[3] = data[i2+1].y;
+	  line_coords[0] = it_get (it_2)->x;
+	  line_coords[1] = it_get (it_2)->y;
+	  it_next (it_2);
+	  line_coords[2] = it_get (it_2)->x;
+	  line_coords[3] = it_get (it_2)->y;
 	  if ( Clip2d (lower, upper, line_coords))
             {
 	      GseCairoPoints *points = gse_cairo_points_new(2);
@@ -146,10 +154,14 @@ DrawLines2d (struct gse_ctx *context, int npts,
             }
 	}
 
-      i1 = i;
-    next:      
-      i2 = i;
+      it_destroy (it_1);
+      i1 = i; it_1 = it_clone (it);
+    next:
+      it_destroy (it_2);
+      i2 = i; it_2 = it_clone (it);
     }
+  it_destroy (it_1);
+  it_destroy (it_2);
 }
 
 
@@ -167,7 +179,6 @@ DrawLinesPolar (struct gse_ctx *context, int npts,
    /* Check for at least two points */
    if ( npts < 2 )
       return;
-
 
    /* Draw continuous lines */
    i1 = 0;
