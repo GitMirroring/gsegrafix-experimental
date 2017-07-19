@@ -47,13 +47,10 @@ DrawLineSegments (struct gse_ctx *context, int iplot, int npts,
 		  const double *lower, const double *upper,
 		  double xscale, double yscale, enum line_texture texture);
 
-void PlotData2d (struct gse_ctx *context)
+void
+PlotData2d (struct gse_ctx *context)
 {
-  /* Declare variables */
-  int ifunc, nx, ny, iplot, nplots, npts,
-    ipoints, icontour, icolor,
-    nxcontourplot, nycontourplot, xindex_contour, yindex_contour, zindex_contour,
-    nxcolorplot, nycolorplot, xindex_color, yindex_color, zindex_color;
+  int ifunc, nx, ny, iplot, npts;
   double lower[3], upper[3];
   double x, y;
   char *pchar;
@@ -122,16 +119,9 @@ void PlotData2d (struct gse_ctx *context)
   double yscale = (y2_box - y1_box)/(upper[1] - lower[1]);
 
   /* Plot data */
-  nplots = context->plot_param.nplots;
-  icontour = 0;
-  icolor = 0;
-  xindex_contour = 0;
-  yindex_contour = 0;
-  zindex_contour = 0;
-  xindex_color = 0;
-  yindex_color = 0;
-  zindex_color = 0;
-  for ( iplot=1; iplot<=nplots; iplot++ )
+  int icontour = 0;
+  int icolor = 0;
+  for (iplot=1; iplot <= context->plot_param.nplots; iplot++)
     {
       const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
@@ -236,39 +226,27 @@ void PlotData2d (struct gse_ctx *context)
             }
 	}
 
-
       else if ( strncmp (the_plot->plot_types, "histogram", 10) == 0 )
 	{
 	  PlotHistogram (context, iplot);
 	}
 
-
       else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
 	{
 	  icontour++;
-	  nxcontourplot = the_plot->samples3d.nx;
-	  nycontourplot = the_plot->samples3d.ny;
-	 
-	  ContourPlot2d(context, iplot, icontour, xindex_contour, yindex_contour, zindex_contour, nxcontourplot, nycontourplot);
-	  xindex_contour = xindex_contour + nxcontourplot;
-	  yindex_contour = yindex_contour + nycontourplot;
-	  zindex_contour = zindex_contour + nxcontourplot*nycontourplot;
+	  int nxcontourplot = the_plot->samples3d.nx;
+	  int nycontourplot = the_plot->samples3d.ny;
+	  ContourPlot2d(context, iplot, icontour, nxcontourplot, nycontourplot);
 	}
-
 
       else if ( strncmp (the_plot->plot_types, "color", 10)  == 0 )
 	{
 	  icolor++;
-	  nxcolorplot = the_plot->samples3d.nx;
-	  nycolorplot = the_plot->samples3d.ny;
-	  ColorPlot2d(context, iplot, icolor, xindex_color, yindex_color, zindex_color, nxcolorplot, nycolorplot);
-	  xindex_color = xindex_color + nxcolorplot;
-	  yindex_color = yindex_color + nycolorplot;
-	  zindex_color = zindex_color + nxcolorplot*nycolorplot;
+	  int nxcolorplot = the_plot->samples3d.nx;
+	  int nycolorplot = the_plot->samples3d.ny;
+	  ColorPlot2d(context, iplot, icolor, nxcolorplot, nycolorplot);
 	}
     }
-
-  return;
 }
 
 static void
@@ -283,7 +261,7 @@ DrawLineSegments (struct gse_ctx *context, int iplot, int npts,
   /* Draw all line segments except last */
   int offset = 0;
   struct sample_iterator *it = it_create (the_plot);
-  ;
+
   for (iseg=1; iseg <= the_plot->nlinebreaks; iseg++ )
     {
       if ( 0 < the_plot->nlinebreak[iseg-1] &&
