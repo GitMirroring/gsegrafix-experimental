@@ -103,27 +103,39 @@ DrawLines2d (struct gse_ctx *context, int npts,
 	  int n_points = i2 - i1;
 	  if ( i2 != npts )
 	    n_points++;
-	  GseCairoPoints *points = gse_cairo_points_new(n_points);
 
-	  int ipoints = 0;
-	  points->coords[0] = x1_box + (x1 - lower[0])*xscale;
-	  points->coords[1] = y2_box - (y1 - lower[1])*yscale;
-	  for (int j = i1+1; j<=i2-1; j++ )
+
+	  if (i2 - i1 >= 2)
+	    {
+	      GseCairoPoints *leader = gse_cairo_points_new (2);
+	      leader->coords[0] = x1_box + (x1 - lower[0])*xscale;
+	      leader->coords[1] = y2_box - (y1 - lower[1])*yscale;
+	      leader->coords[2] = x1_box + (data[i1+1].x - lower[0])*xscale;
+	      leader->coords[3] = y2_box - (data[i1+1].y - lower[1])*yscale;
+	      DrawLine (context, leader, color, line_width, texture);
+	      gse_cairo_points_unref (leader);
+	    }
+
+	  GseCairoPoints *points = gse_cairo_points_new (i2 - i1 -1);
+	  for (int zz = i1+1; zz < i2; ++zz)
             {
-	      ipoints++;
-	      points->coords[2*ipoints]   = x1_box + (data[j].x - lower[0])*xscale;
-	      points->coords[2*ipoints+1] = y2_box - (data[j].y - lower[1])*yscale;
+	      int j = zz - i1 - 1;
+	      points->coords[2*j]   = x1_box + (data[zz].x - lower[0]) * xscale;
+	      points->coords[2*j+1] = y2_box - (data[zz].y - lower[1]) * yscale;
             }
-	  if ( i2 < npts )
-            {
-	      ipoints++;
-	      points->coords[2*ipoints]   = x1_box + (x2 - lower[0])*xscale;
-	      points->coords[2*ipoints+1] = y2_box - (y2 - lower[1])*yscale;
-            }
-
-
 	  DrawLine (context, points, color, line_width, texture);
 	  gse_cairo_points_unref(points);
+
+	  if ( i2 < npts )
+            {
+	      GseCairoPoints *trailer = gse_cairo_points_new (2);
+	      trailer->coords[0] = x1_box + (data[i2-1].x - lower[0])*xscale;
+	      trailer->coords[1] = y2_box - (data[i2-1].y - lower[1])*yscale;
+	      trailer->coords[2] = x1_box + (x2 - lower[0])*xscale;
+	      trailer->coords[3] = y2_box - (y2 - lower[1])*yscale;
+	      DrawLine (context, trailer, color, line_width, texture);
+	      gse_cairo_points_unref (trailer);
+	    }
 	}
 
       /* Draw lines between points outside plotting area if lines intersect plotting area */
