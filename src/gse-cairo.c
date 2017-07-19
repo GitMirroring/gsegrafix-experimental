@@ -31,6 +31,7 @@
 #include <math.h>
 #include <stdlib.h>
 
+#include "data-iterator.h"
 
 void
 get_shift_for_anchor (GseAnchorType anchor, double width, double height,
@@ -248,7 +249,8 @@ gse_cairo_render_line (cairo_t *cr, GseCairoPoints *points, int n_points,
 
 
 void
-gse_cairo_render_line_with_transformation (cairo_t *cr, GseCairoPoints *points, int n_points,
+gse_cairo_render_line_with_transformation (cairo_t *cr, 
+					   struct sample_iterator *it,
 					   const cairo_matrix_t *tx,
 					   gint linewidth, guint32 color)
 {
@@ -257,13 +259,12 @@ gse_cairo_render_line_with_transformation (cairo_t *cr, GseCairoPoints *points, 
 	  
   gse_cairo_set_source_rgba (cr, color);
 	     
-  int x;
-  for (x = 0; x < n_points; ++x)
+  for (; !it_last (it); it_next (it))
     {
-      cairo_matrix_transform_point (tx, points->coords + x*2, points->coords + x*2 + 1);
-      cairo_line_to (cr,
-		     points->coords[x * 2],
-		     points->coords[x * 2 + 1]);
+      struct datum sample = *it_get (it);
+      
+      cairo_matrix_transform_point (tx, &sample.x, &sample.y);
+      cairo_line_to (cr, sample.x, sample.y);
     }
   cairo_stroke (cr);
 }

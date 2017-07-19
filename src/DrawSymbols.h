@@ -31,7 +31,10 @@ struct gse_ctx;
 void DrawLine (struct gse_ctx *context, GseCairoPoints *points, guint32 color,
 	       unsigned int line_width, enum line_texture texture);
 
-void DrawLineWithTransformation (struct gse_ctx *context, GseCairoPoints *points, const cairo_matrix_t *tx,
+
+void DrawLineWithTransformation (struct gse_ctx *context,
+			    struct sample_iterator *it,
+			    const cairo_matrix_t *tx,
 			    guint32 color,
 			    unsigned int line_width, enum line_texture texture);
 
