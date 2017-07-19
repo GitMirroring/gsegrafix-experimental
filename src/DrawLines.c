@@ -64,6 +64,7 @@ DrawLines2d (struct gse_ctx *context, int npts,
   /* Draw continuous lines */
   int i1 = 0;
   int i2 = 0;
+  int i1p = 0;
   for (int i=1; i<=npts; i++ )
     {
       /* Check if current point is in plotting area */
@@ -74,35 +75,35 @@ DrawLines2d (struct gse_ctx *context, int npts,
             continue;
 	}
 
+      g_assert (i2 >= i1);
       /* Draw lines between points within plotting area */
       if ( i2 > i1 )
 	{
 	  double line_coords[4];
-	  if ( i1 > 0 )
-            i1--;
+	  const int istart =  (i1 > 0) ? i1p : i1;
 
-	  if (i2 - i1 >= 2)
+	  if (i2 - istart >= 2)
 	    {
-	      line_coords[0] = data[i1].x;
-	      line_coords[1] = data[i1].y;
-	      line_coords[2] = data[i1+1].x;
-	      line_coords[3] = data[i1+1].y;
+	      line_coords[0] = data[istart].x;
+	      line_coords[1] = data[istart].y;
+	      line_coords[2] = data[istart+1].x;
+	      line_coords[3] = data[istart+1].y;
 	      Clip2d (lower, upper, line_coords);
 	      double x1 = line_coords[0];
 	      double y1 = line_coords[1];
 	      GseCairoPoints *leader = gse_cairo_points_new (2);
 	      leader->coords[0] = x1_box + (x1 - lower[0])*xscale;
 	      leader->coords[1] = y2_box - (y1 - lower[1])*yscale;
-	      leader->coords[2] = x1_box + (data[i1+1].x - lower[0])*xscale;
-	      leader->coords[3] = y2_box - (data[i1+1].y - lower[1])*yscale;
+	      leader->coords[2] = x1_box + (data[istart+1].x - lower[0])*xscale;
+	      leader->coords[3] = y2_box - (data[istart+1].y - lower[1])*yscale;
 	      DrawLine (context, leader, color, line_width, texture);
 	      gse_cairo_points_unref (leader);
 	    }
 
-	  GseCairoPoints *points = gse_cairo_points_new (i2 - i1 -1);
-	  for (int zz = i1+1; zz < i2; ++zz)
+	  GseCairoPoints *points = gse_cairo_points_new (i2 - istart -1);
+	  for (int zz = istart+1; zz < i2; ++zz)
             {
-	      int j = zz - i1 - 1;
+	      int j = zz - istart - 1;
 	      points->coords[2*j]   = x1_box + (data[zz].x - lower[0]) * xscale;
 	      points->coords[2*j+1] = y2_box - (data[zz].y - lower[1]) * yscale;
             }
@@ -129,7 +130,7 @@ DrawLines2d (struct gse_ctx *context, int npts,
 	}
 
       /* Draw lines between points outside plotting area if lines intersect plotting area */
-      else if ( i2 == i1 && 0 < i1 && i1 < npts )
+      else if (0 < i1 && i1 < npts )
 	{
 	  double line_coords[4];
 	  line_coords[0] = data[i1-1].x;
@@ -150,6 +151,7 @@ DrawLines2d (struct gse_ctx *context, int npts,
             }
 	}
 
+      i1p = i1;
       i1 = i;
       i2 = i;
     }
