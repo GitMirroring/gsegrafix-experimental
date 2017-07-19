@@ -129,14 +129,13 @@ DrawLines2d (struct gse_ctx *context, int npts,
 	}
 
       /* Draw lines between points outside plotting area if lines intersect plotting area */
-      else
+      else if (i2 != -1)
 	{
 	  double line_coords[4];
-	  line_coords[0] = data[i2p+1].x;
-	  line_coords[1] = data[i2p+1].y;
+	  line_coords[0] = data[i2].x;
+	  line_coords[1] = data[i2].y;
 	  line_coords[2] = data[i2+1].x;
 	  line_coords[3] = data[i2+1].y;
-
 	  if ( Clip2d (lower, upper, line_coords))
             {
 	      GseCairoPoints *points = gse_cairo_points_new(2);
