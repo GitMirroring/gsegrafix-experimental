@@ -9,6 +9,8 @@ file_format             "%lf %lf"
 plot_type               "points"
 plot_style              +b
 
+background_image        "coverage/small.png" "center"
+
 
 axis_type               "loglog"
 

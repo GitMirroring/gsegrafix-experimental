@@ -9,6 +9,7 @@ file_format             "%lf %lf"
 plot_type               "points"
 plot_style              sr
 
+background_image        "coverage/small.png" "scale"
 
 axis_type               "semilogx"
 

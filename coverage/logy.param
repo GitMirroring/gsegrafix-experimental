@@ -18,6 +18,7 @@ file_format             "%lf %lf"
 plot_type               "points"
 plot_style              pw
 
+background_image        "coverage/small.png" "zoom"
 
 axis_type               "semilogy"
 
