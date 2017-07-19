@@ -84,7 +84,6 @@ src/DrawLegend.c \
 src/DrawLegend.h \
 src/DrawLines.c \
 src/DrawLines.h \
-src/DrawLines2d.h \
 src/DrawSymbols.c \
 src/DrawSymbols.h \
 src/DrawText.c \
