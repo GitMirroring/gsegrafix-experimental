@@ -110,8 +110,8 @@ DrawLines2d (struct gse_ctx *context, int npts,
 
 	  if (i2 < npts - 1)
             {
-	      line_coords[0] = data[i2p+1].x;
-	      line_coords[1] = data[i2p+1].y;
+	      line_coords[0] = data[i2].x;
+	      line_coords[1] = data[i2].y;
 	      line_coords[2] = data[i2+1].x;
 	      line_coords[3] = data[i2+1].y;
 	      Clip2d (lower, upper, line_coords);
