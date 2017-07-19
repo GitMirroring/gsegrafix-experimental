@@ -58,6 +58,29 @@
 
 #include "gse-cairo.h"
 
+static void
+texture_to_dash (const struct gse_ctx *context, enum line_texture texture,
+		 double *dash, int *n_dash)
+{
+  switch (texture)
+    {
+    case SOLID:
+      *n_dash = 0;
+      break;
+    case DASHED:
+      dash[0] = context->dash;
+      dash[1] = context->space_dash;
+      *n_dash = 2;
+      break;
+    case DOTTED:
+      dash[0] = 1;
+      dash[1] = context->space_dot;
+      *n_dash = 2;
+      break;
+    default:
+      g_assert_not_reached ();
+    }
+}
 
 void
 DrawLine (struct gse_ctx *context, GseCairoPoints *points, guint32 color,
@@ -66,27 +89,10 @@ DrawLine (struct gse_ctx *context, GseCairoPoints *points, guint32 color,
   double dashes[4];
   int n = 0;
   cairo_save (context->cr);
-  
-  switch (texture)
-    {
-    case SOLID:
-      n = 0;
-      break;
-    case DASHED:
-      dashes[0] = context->dash;
-      dashes[1] = context->space_dash;
-      n = 2;
-      break;
-    case DOTTED:
-      dashes[0] = 1;
-      dashes[1] = context->space_dot;
-      n = 2;
-      break;
-    default:
-      g_assert_not_reached ();
-    }
 
+  texture_to_dash (context, texture, dashes, &n);
   cairo_set_dash (context->cr, dashes, n, 0);
+  
   gse_cairo_render_line (context->cr, points, points->num_points, line_width,
 			 color);
 
