@@ -85,27 +85,26 @@ DrawLines2d (struct gse_ctx *context, int npts,
       if ( i2 > i1 )
 	{
 	  double line_coords[4];
-	  const int istart =  (i1 != -1) ? i1p : i1;
-
-	  if (i2 - istart >= 2)
+	  
+	  if (i1 != -1)
 	    {
-	      line_coords[0] = data[istart+1].x;
-	      line_coords[1] = data[istart+1].y;
-	      line_coords[2] = data[istart+2].x;
-	      line_coords[3] = data[istart+2].y;
+	      line_coords[0] = data[i1].x;
+	      line_coords[1] = data[i1].y;
+	      line_coords[2] = data[i1+1].x;
+	      line_coords[3] = data[i1+1].y;
 	      Clip2d (lower, upper, line_coords);
 	      double x1 = line_coords[0];
 	      double y1 = line_coords[1];
 	      GseCairoPoints *leader = gse_cairo_points_new (2);
 	      leader->coords[0] = x1_box + (x1 - lower[0])*xscale;
 	      leader->coords[1] = y2_box - (y1 - lower[1])*yscale;
-	      leader->coords[2] = x1_box + (data[istart+2].x - lower[0])*xscale;
-	      leader->coords[3] = y2_box - (data[istart+2].y - lower[1])*yscale;
+	      leader->coords[2] = x1_box + (data[i1+1].x - lower[0])*xscale;
+	      leader->coords[3] = y2_box - (data[i1+1].y - lower[1])*yscale;
 	      DrawLine (context, leader, color, line_width, texture);
 	      gse_cairo_points_unref (leader);
 	    }
 
-	  struct sample_iterator *itz = it_create_from_data (data + istart + 2, i2 - istart - 1);
+	  struct sample_iterator *itz = it_create_from_data (data + i1 + 1, i2 - i1);
 	  DrawLineWithTransformation (context, itz, &tx, color, line_width, texture);
 	  it_destroy (itz);
 
