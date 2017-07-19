@@ -43,7 +43,7 @@
 #include "data-iterator.h"
 
 static void
-DrawLineSegments (struct gse_ctx *context, int iplot, int index, int npts,
+DrawLineSegments (struct gse_ctx *context, int iplot, int npts,
 		  const double *lower, const double *upper,
 		  double xscale, double yscale, enum line_texture texture);
 
@@ -51,21 +51,18 @@ void PlotData2d (struct gse_ctx *context)
 {
   /* Declare variables */
   int ifunc, nx, ny, iplot, nplots, npts,
-    index,
-    ipoints, ihist, icontour, icolor,
+    ipoints, icontour, icolor,
     nxcontourplot, nycontourplot, xindex_contour, yindex_contour, zindex_contour,
     nxcolorplot, nycolorplot, xindex_color, yindex_color, zindex_color;
-  double x1_box, x2_box, y1_box, y2_box;
   double lower[3], upper[3];
-  double xscale, yscale, x, y;
+  double x, y;
   char *pchar;
    
   /* Get plot box minimum and maximum values */
-  x1_box = context->plot_box_data.xmin;
-  x2_box = context->plot_box_data.xmax;
-  y1_box = context->plot_box_data.ymin;
-  y2_box = context->plot_box_data.ymax;
-
+  double x1_box = context->plot_box_data.xmin;
+  double x2_box = context->plot_box_data.xmax;
+  double y1_box = context->plot_box_data.ymin;
+  double y2_box = context->plot_box_data.ymax;
 
   /* Get minimum and maximum axis values */
   if ( context->plot_param.axis_type == AXIS_linear )
@@ -120,17 +117,12 @@ void PlotData2d (struct gse_ctx *context)
       ny = roundl(upper[1] - lower[1] + 1.0);
     }
 
-
   /* Calculate axis scale factors */
-  xscale = (x2_box - x1_box)/(upper[0] - lower[0]);
-  yscale = (y2_box - y1_box)/(upper[1] - lower[1]);
-
+  double xscale = (x2_box - x1_box)/(upper[0] - lower[0]);
+  double yscale = (y2_box - y1_box)/(upper[1] - lower[1]);
 
   /* Plot data */
   nplots = context->plot_param.nplots;
-  index = 0;
-  ipoints = 0;
-  ihist = 0;
   icontour = 0;
   icolor = 0;
   xindex_contour = 0;
@@ -143,10 +135,8 @@ void PlotData2d (struct gse_ctx *context)
     {
       const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
-	
       if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
 	{
-	  ipoints++;
 	  npts = the_plot->ndata;
 
 	  /* Draw stem lines */
@@ -198,7 +188,7 @@ void PlotData2d (struct gse_ctx *context)
 
 	  /* Draw lines */
 	  if (the_plot->texture != NONE)
-	    DrawLineSegments(context, iplot, index, npts,
+	    DrawLineSegments(context, iplot, npts,
 			     lower, upper,
                              xscale, yscale, the_plot->texture);
 
@@ -244,16 +234,12 @@ void PlotData2d (struct gse_ctx *context)
 		}
 	      it_destroy (it);
             }
-
-	  index = index + context->plot_parameters[ipoints+ihist-1].ndata;
 	}
 
 
       else if ( strncmp (the_plot->plot_types, "histogram", 10) == 0 )
 	{
-	  ihist++;
 	  PlotHistogram (context, iplot);
-	  index = index + context->plot_parameters[ipoints+ihist-1].ndata;
 	}
 
 
@@ -286,7 +272,7 @@ void PlotData2d (struct gse_ctx *context)
 }
 
 static void
-DrawLineSegments (struct gse_ctx *context, int iplot, int index, int npts,
+DrawLineSegments (struct gse_ctx *context, int iplot, int npts,
 		  const double *lower, const double *upper,
 		  double xscale, double yscale, enum line_texture texture)
 {
