@@ -34,13 +34,6 @@ it_destroy (struct sample_iterator *it)
 }
 
 void
-it_begin (struct sample_iterator *it)
-{
-  fseek (it->fp, 0, SEEK_SET);
-  it_next (it);
-}
-
-void
 it_advance_to (struct sample_iterator *it, int i)
 {
   g_assert_not_reached ();
@@ -112,12 +105,6 @@ void
 it_destroy (struct sample_iterator *it)
 {
   free (it);
-}
-
-void
-it_begin (struct sample_iterator *it)
-{
-  it->i = 0;
 }
 
 void

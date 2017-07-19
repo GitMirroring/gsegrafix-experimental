@@ -106,8 +106,7 @@ DrawLines2d (struct gse_ctx *context, int npts,
 	  cairo_matrix_scale (&tx, xscale, -yscale);
 	  cairo_matrix_translate (&tx, -lower[0], -lower[1]);
 
-	  struct sample_iterator *itz = it_create_from_data (data + istart + 1,
-							     i2 - istart - 1);
+	  struct sample_iterator *itz = it_create_from_data (data + istart + 1, i2 - istart - 1);
 	  DrawLineWithTransformation (context, itz, &tx, color, line_width, texture);
 	  it_destroy (itz);
 

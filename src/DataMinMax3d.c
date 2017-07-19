@@ -65,7 +65,7 @@ void DataMinMax3d (struct gse_ctx *context)
       if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
 	{
 	  struct sample_iterator *it = it_create (the_plot);
-	  for (it_begin(it); ! it_last(it); it_next (it))
+	  for (; ! it_last(it); it_next (it))
 	    {
 	      const struct datum *sample = it_get(it);
 	      minimize (&xmin, sample->x);

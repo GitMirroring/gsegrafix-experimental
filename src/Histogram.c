@@ -52,7 +52,7 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
 
   {
   struct sample_iterator *it = it_create (the_plot);
-  for (it_begin(it); ! it_last(it); it_next (it))
+  for (; ! it_last(it); it_next (it))
     {
       const struct datum *sample = it_get (it);
       sum += sample->x;
@@ -65,7 +65,7 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
   /* Calculate data quartile values */
   double q[5];
   struct sample_iterator *it = it_create (the_plot);
-  it_begin(it);
+  ;
   for (i=0; i < 5; i++)
     {
       int j = roundl(i*0.25*(the_plot->ndata - 1));
@@ -127,7 +127,7 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
   double bin2;
   double prev_sample = -DBL_MAX;
   it = it_create (the_plot);
-  it_begin(it);
+  ;
   for ( i=1; i<=the_plot->nbins; i++ )
     {
       double bin1 = the_plot->binmin + (i - 1.0)/(the_plot->nbins - 1.0)*(the_plot->binmax - the_plot->binmin - the_plot->bin_widths);

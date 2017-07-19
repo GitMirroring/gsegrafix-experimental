@@ -417,7 +417,7 @@ PolarPlot (struct gse_ctx *context)
             }
 
 	 struct sample_iterator *it = it_create (the_plot);
-	 for (it_begin(it); ! it_last(it); it_next (it))
+	 for (; ! it_last(it); it_next (it))
 	   {
 	     const struct datum *sample = it_get (it);
 	     theta = sample->x;
@@ -455,7 +455,7 @@ PolarPlot (struct gse_ctx *context)
 	{
 	  ifunc = pchar - symbol_string1;
 	  struct sample_iterator *it = it_create (the_plot);
-	  for (it_begin(it); ! it_last(it); it_next (it))
+	  for (; ! it_last(it); it_next (it))
 	    {
 	      const struct datum *sample = it_get (it);
 	      theta = sample->x;
@@ -479,7 +479,7 @@ PolarPlot (struct gse_ctx *context)
 	{
 	  ifunc = pchar - symbol_string2;
 	  struct sample_iterator *it = it_create (the_plot);
-	  for (it_begin(it); ! it_last(it); it_next (it))
+	  for (; ! it_last(it); it_next (it))
 	    {
 	      const struct datum *sample = it_get (it);
 	      theta = sample->x;
@@ -542,7 +542,7 @@ DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int npts,
   int offset = 0;
 
   struct sample_iterator *it = it_create (the_plot);
-  it_begin (it);
+  ;
   for (iseg=1; iseg <= the_plot->nlinebreaks; iseg++ )
     {
       //      const struct datum *sample = it_get (it);
