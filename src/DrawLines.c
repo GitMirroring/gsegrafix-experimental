@@ -100,11 +100,6 @@ DrawLines2d (struct gse_ctx *context, int npts,
 	      y2 = line_coords[3];
             }
 
-	  int n_points = i2 - i1;
-	  if ( i2 != npts )
-	    n_points++;
-
-
 	  if (i2 - i1 >= 2)
 	    {
 	      GseCairoPoints *leader = gse_cairo_points_new (2);
