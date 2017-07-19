@@ -47,7 +47,7 @@ DrawBackgroundImage (struct gse_ctx *context)
        width_image_scaled, height_image_scaled, width, height;
    double x1_box, x2_box, y1_box, y2_box, xcenter, ycenter,
           radius, ratio_plot, ratio_image, i0, j0, rsq;
-   GdkPixbuf *image_file, *image_copied, *image_scaled, *image;
+
 
    /* Check context->background_image_file */
    if ( context->background_image_file == NULL )
@@ -82,11 +82,9 @@ DrawBackgroundImage (struct gse_ctx *context)
 
 
    /* Draw background image */
-   image_file = NULL;
-   image_copied = NULL;
-   image_scaled = NULL;
+   GdkPixbuf *image = NULL;
    GError *err = NULL;
-   image_file = gdk_pixbuf_new_from_file(context->background_image_file, &err);
+   GdkPixbuf *image_file = gdk_pixbuf_new_from_file(context->background_image_file, &err);
    if (!image_file)
      {
        g_propagate_error (&context->err, err);
@@ -127,7 +125,7 @@ DrawBackgroundImage (struct gse_ctx *context)
          y_image = 0;
          }
 
-      image_copied = gdk_pixbuf_new(GDK_COLORSPACE_RGB,
+      image = gdk_pixbuf_new(GDK_COLORSPACE_RGB,
                                     TRUE,
                                     8,
                                     width_image_copied,
@@ -138,13 +136,12 @@ DrawBackgroundImage (struct gse_ctx *context)
                            y_image,
                            width_image_copied,
                            height_image_copied,
-                           image_copied,
+                           image,
                            0,
                            0);
 
       width = width_image_copied;
       height = height_image_copied;
-      image = image_copied;
       }
 
    else if ( context->background_image_style == FILL )
@@ -152,14 +149,13 @@ DrawBackgroundImage (struct gse_ctx *context)
       width_image_scaled = width_plot;
       height_image_scaled = height_plot;
 
-      image_scaled = gdk_pixbuf_scale_simple(image_file,
+      image = gdk_pixbuf_scale_simple(image_file,
                                              width_image_scaled,
                                              height_image_scaled,
                                              GDK_INTERP_BILINEAR);
 
       width = width_image_scaled;
       height = height_image_scaled;
-      image = image_scaled;
       }
 
    else if ( context->background_image_style == SCALE )
@@ -175,14 +171,13 @@ DrawBackgroundImage (struct gse_ctx *context)
          width_image_scaled = roundl(height_image_scaled/ratio_image);
          }
 
-      image_scaled = gdk_pixbuf_scale_simple(image_file,
+      image = gdk_pixbuf_scale_simple(image_file,
                                              width_image_scaled,
                                              height_image_scaled,
                                              GDK_INTERP_BILINEAR);
 
       width = width_image_scaled;
       height = height_image_scaled;
-      image = image_scaled;
       }
 
    else if ( context->background_image_style == ZOOM )
@@ -202,31 +197,31 @@ DrawBackgroundImage (struct gse_ctx *context)
          y_image = roundl((height_image - height_image_copied)/2.0);
          }
 
-      image_copied = gdk_pixbuf_new(GDK_COLORSPACE_RGB,
+      GdkPixbuf *image_o = gdk_pixbuf_new (GDK_COLORSPACE_RGB,
                                     TRUE,
                                     8,
                                     width_image_copied,
                                     height_image_copied);
 
-      gdk_pixbuf_copy_area(image_file,
-                           x_image,
-                           y_image,
-                           width_image_copied,
-                           height_image_copied,
-                           image_copied,
-                           0,
-                           0);
+      gdk_pixbuf_copy_area (image_file,
+			    x_image,
+			    y_image,
+			    width_image_copied,
+			    height_image_copied,
+			    image_o,
+			    0,
+			    0);
 
       width_image_scaled = width_plot;
       height_image_scaled = height_plot;
-      image_scaled = gdk_pixbuf_scale_simple(image_copied,
-                                             width_image_scaled,
-                                             height_image_scaled,
-                                             GDK_INTERP_BILINEAR);
+      image = gdk_pixbuf_scale_simple (image_o,
+				      width_image_scaled,
+				      height_image_scaled,
+				      GDK_INTERP_BILINEAR);
 
       width = width_image_scaled;
       height = height_image_scaled;
-      image = image_scaled;
+      g_object_unref (image_o);
       }
 
 
@@ -258,13 +253,7 @@ DrawBackgroundImage (struct gse_ctx *context)
 				 0xFFFFFF00);
      }
 
-   if ( G_IS_OBJECT(image_scaled) )
-      g_object_unref(image_scaled);
-   if ( G_IS_OBJECT(image_copied) )
-      g_object_unref(image_copied);
-   if ( G_IS_OBJECT(image_file) )
-      g_object_unref(image_file);
-
-   return;
+   g_object_unref (image);
+   g_object_unref (image_file);
    }
 
