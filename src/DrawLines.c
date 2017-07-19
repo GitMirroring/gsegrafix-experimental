@@ -80,28 +80,16 @@ DrawLines2d (struct gse_ctx *context, int npts,
 	  double line_coords[4];
 	  if ( i1 > 0 )
             i1--;
-	  line_coords[0] = data[i1].x;
-	  line_coords[1] = data[i1].y;
-	  line_coords[2] = data[i1+1].x;
-	  line_coords[3] = data[i1+1].y;
-	  Clip2d (lower, upper, line_coords);
-	  double x1 = line_coords[0];
-	  double y1 = line_coords[1];
-	  double x2, y2;
-
-	  if ( i2 < npts )
-            {
-	      line_coords[0] = data[i2-1].x;
-	      line_coords[1] = data[i2-1].y;
-	      line_coords[2] = data[i2].x;
-	      line_coords[3] = data[i2].y;
-	      Clip2d (lower, upper, line_coords);
-	      x2 = line_coords[2];
-	      y2 = line_coords[3];
-            }
 
 	  if (i2 - i1 >= 2)
 	    {
+	      line_coords[0] = data[i1].x;
+	      line_coords[1] = data[i1].y;
+	      line_coords[2] = data[i1+1].x;
+	      line_coords[3] = data[i1+1].y;
+	      Clip2d (lower, upper, line_coords);
+	      double x1 = line_coords[0];
+	      double y1 = line_coords[1];
 	      GseCairoPoints *leader = gse_cairo_points_new (2);
 	      leader->coords[0] = x1_box + (x1 - lower[0])*xscale;
 	      leader->coords[1] = y2_box - (y1 - lower[1])*yscale;
@@ -123,6 +111,13 @@ DrawLines2d (struct gse_ctx *context, int npts,
 
 	  if ( i2 < npts )
             {
+	      line_coords[0] = data[i2-1].x;
+	      line_coords[1] = data[i2-1].y;
+	      line_coords[2] = data[i2].x;
+	      line_coords[3] = data[i2].y;
+	      Clip2d (lower, upper, line_coords);
+	      double x2 = line_coords[2];
+	      double y2 = line_coords[3];
 	      GseCairoPoints *trailer = gse_cairo_points_new (2);
 	      trailer->coords[0] = x1_box + (data[i2-1].x - lower[0])*xscale;
 	      trailer->coords[1] = y2_box - (data[i2-1].y - lower[1])*yscale;
