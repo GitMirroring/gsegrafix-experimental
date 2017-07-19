@@ -61,6 +61,11 @@ DrawLines2d (struct gse_ctx *context, int npts,
   double x1_box = context->plot_box_data.xmin;
   double y2_box = context->plot_box_data.ymax;
 
+  cairo_matrix_t tx;
+  cairo_matrix_init_translate (&tx, x1_box, y2_box);
+  cairo_matrix_scale (&tx, xscale, -yscale);
+  cairo_matrix_translate (&tx, -lower[0], -lower[1]);
+
   /* Draw continuous lines */
   int i1 = 0;
   int i2 = 0;
@@ -100,11 +105,6 @@ DrawLines2d (struct gse_ctx *context, int npts,
 	      DrawLine (context, leader, color, line_width, texture);
 	      gse_cairo_points_unref (leader);
 	    }
-
-	  cairo_matrix_t tx;
-	  cairo_matrix_init_translate (&tx, x1_box, y2_box);
-	  cairo_matrix_scale (&tx, xscale, -yscale);
-	  cairo_matrix_translate (&tx, -lower[0], -lower[1]);
 
 	  struct sample_iterator *itz = it_create_from_data (data + istart + 1, i2 - istart - 1);
 	  DrawLineWithTransformation (context, itz, &tx, color, line_width, texture);
