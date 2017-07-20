@@ -42,8 +42,6 @@ guint32  interp_color_2 (struct gse_ctx *, double fraction );
 void find_indices (int index1, int index2, const double *x, double target,
 		   int *out1, int *out2);
 
-const char *   get_string (struct gse_ctx *context, const char *string, unsigned int *i1_str, unsigned int *i2_str,
-                      unsigned int *size, int flag );
 void     put_pixel ( GdkPixbuf *pixbuf, int i, int j, guint32 color );
 
 

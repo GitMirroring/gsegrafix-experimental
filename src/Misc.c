@@ -21,7 +21,6 @@
 *    interp_color_1
 *    interp_color_2
 *    find_indices
-*    get_string
 *    put_pixel
 *
 * Rotation matrices:
@@ -356,119 +355,6 @@ find_indices (int index1, int index2, const double *x, double target,
   else
     find_indices (cutpoint, index2, x, target, out1, out2);
 }
-
-
-const char *
-get_string (struct gse_ctx *context, const char *string,
-	    unsigned int *i1_str, unsigned int *i2_str,
-	    unsigned int *size, int flag )
-   {
-   /* Declare variables */
-   int i, i1, i2, j;
-   unsigned int strvalue;
-   char *pchar = NULL;
-   const char *error_str[] =
-      { "Invalid Unicode specification;\n"
-        "hexadecimal format is \\xhh;\n"
-        "octal format is \\ooo.",
-        "Invalid Unicode specification;\n"
-        "maximum value is:\n"
-        "   FF hexadecimal or\n"
-        "   377 octal." };
-
-
-   /* Get initial string */
-   free(context->string_get);
-   context->string_get = strdup (string);
-
-   /* Get string limits */
-   i = 0;
-   while ( (context->string_get[i] == ' ' || context->string_get[i] == '\t') && i < (int) *size )
-      i++;
-
-   if ( context->string_get[i] == '#' || context->string_get[i] != '\"' )
-      return NULL;
-
-   i1 = i + 1;
-   if ( (pchar = strchr(&context->string_get[i1], '\"')) == NULL )
-      return NULL;
-   *pchar = '\0';
-   i2 = i1 + pchar - &context->string_get[i1] - 1;
-
-
-   /************************************************************************
-   * Find escape sequences                                                 *
-   * Used for text which may contain escape sequences.                     *
-   * Not used for text which should not contain escape sequences.          *
-   * Not used for file names, which can contain any character except '\0'. *
-   ************************************************************************/
-   if ( flag == 1 )
-      for ( i=i1; i<=i2; i++ )
-         {
-         /* Find escaped instances of \ */
-         if ( context->string_get[i] == '\\' && context->string_get[i+1] == '\\' )
-            {
-            for ( j=i; j<=i2; j++ )
-               context->string_get[j] = context->string_get[j+1];
-            i2--;
-            }
-
-          /* Find newline escape sequences \n */
-         else if ( context->string_get[i] == '\\' && context->string_get[i+1] == 'n' )
-            {
-            context->string_get[i] = '\n';
-            for ( j=i+1; j<=i2; j++ )
-               context->string_get[j] = context->string_get[j+1];
-            i2--;
-            }
-
-         /* Find Unicode hexadecimal or octal escape sequences */
-         else if ( context->string_get[i] == '\\' && context->string_get[i+1] != 'n' )
-            {
-            /* Check for hexadecimal or octal format */
-            if ( context->string_get[i+1] == 'x' &&
-                 strchr("0123456789abcdefABCDEF", context->string_get[i+2]) != NULL &&
-                 strchr("0123456789abcdefABCDEF", context->string_get[i+3]) != NULL )
-               sscanf(&context->string_get[i+2], "%2x", &strvalue);
-
-            else if ( strchr("01234567", context->string_get[i+1]) != NULL &&
-                      strchr("01234567", context->string_get[i+2]) != NULL &&
-                      strchr("01234567", context->string_get[i+3]) != NULL )
-               sscanf(&context->string_get[i+1], "%3o", &strvalue);
-
-            else
-               {
-               g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
-               longjmp (context->finish, 1);
-               }
-
-            /* Check Unicode value */
-            if ( strvalue > 255 )
-               {
-               g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
-               longjmp (context->finish, 1);
-               }
-
-            /* Modify string */
-            context->string_get[i] = strvalue;
-            for ( j=i+1; j<=i2-3; j++ )
-               context->string_get[j] = context->string_get[j+3];
-            i2 = i2 - 3;
-            }
-         }
-   context->string_get[i2+1] = '\0';
-
-
-   /* Calculate return variables */
-   if (i1_str)
-     *i1_str = (unsigned int) i1;
-   if (i2_str)
-     *i2_str = (unsigned int) i2;
-   *size = (unsigned int) i2 - (unsigned int) i1 + 1;
-
-   return &context->string_get[i1];
-   }
-
 
 void
 put_pixel ( GdkPixbuf *pixbuf, int i, int j, guint32 color )
