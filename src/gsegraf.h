@@ -194,6 +194,15 @@ struct legend_spec
   enum GseAnchorType anchor_text;
 };
 
+enum plot_type
+  {
+    PLOT_points,
+    PLOT_contour,
+    PLOT_color,
+    PLOT_histogram,
+    PLOT_mesh
+  };
+
 struct plot_parameters
 {
   unsigned int stylesizes;
@@ -217,7 +226,7 @@ struct plot_parameters
   char bin_values[9];
   char bin_refs[9];
   char stemflags[4];
-  char plot_types[10];
+  enum plot_type plot_type;
 
   int    *nlinebreak;
   int nlinebreaks;
@@ -229,7 +238,6 @@ struct plot_parameters
   struct data3d samples3d;
 
   char *filename;
-
 };
 
 struct gse_ctx

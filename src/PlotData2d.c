@@ -120,7 +120,7 @@ PlotData2d (struct gse_ctx *context)
     {
       const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
-      if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
+      if ( the_plot->plot_type == PLOT_points )
 	{
 	  int npts = the_plot->ndata;
 
@@ -220,12 +220,12 @@ PlotData2d (struct gse_ctx *context)
             }
 	}
 
-      else if ( strncmp (the_plot->plot_types, "histogram", 10) == 0 )
+      else if ( the_plot->plot_type == PLOT_histogram )
 	{
 	  PlotHistogram (context, iplot);
 	}
 
-      else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
+      else if ( the_plot->plot_type == PLOT_contour )
 	{
 	  icontour++;
 	  int nxcontourplot = the_plot->samples3d.nx;
@@ -233,7 +233,7 @@ PlotData2d (struct gse_ctx *context)
 	  ContourPlot2d(context, iplot, icontour, nxcontourplot, nycontourplot);
 	}
 
-      else if ( strncmp (the_plot->plot_types, "color", 10)  == 0 )
+      else if ( the_plot->plot_type == PLOT_color )
 	{
 	  icolor++;
 	  int nxcolorplot = the_plot->samples3d.nx;

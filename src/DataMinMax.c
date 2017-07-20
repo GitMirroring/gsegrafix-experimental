@@ -74,7 +74,7 @@ void DataMinMax (struct gse_ctx *context)
       {
 	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
-      if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
+      if ( the_plot->plot_type == PLOT_points )
          {
 	 struct sample_iterator *it = it_create (the_plot);
 	 for ( ; ! it_last(it); it_next (it))
@@ -88,7 +88,7 @@ void DataMinMax (struct gse_ctx *context)
 	 it_destroy (it);
          }
 
-      else if ( strncmp (the_plot->plot_types, "histogram", 10) == 0 )
+      else if ( the_plot->plot_type == PLOT_histogram )
          {
 	   HistogramCalculate(context, iplot);
 	   
@@ -99,9 +99,9 @@ void DataMinMax (struct gse_ctx *context)
 	   maximize (&ymax, the_plot->histmax);
          }
 
-      else if ( (strncmp (the_plot->plot_types, "contour", 10) == 0)
+      else if ( (the_plot->plot_type == PLOT_contour)
 		||
-		(strncmp (the_plot->plot_types, "color", 10) == 0)
+		(the_plot->plot_type == PLOT_color)
 		)
          {
 	 nx = the_plot->samples3d.nx;

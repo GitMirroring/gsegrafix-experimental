@@ -92,7 +92,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
 	  }
 
       /* Get size of data file */
-      if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
+      if ( the_plot->plot_type == PLOT_points )
          {
          ipoints++;
          i = 0;
@@ -119,7 +119,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
          npts_total = npts_total + npts;
          }
 
-      else if ( strncmp (the_plot->plot_types, "mesh", 10) == 0 )
+      else if ( the_plot->plot_type == PLOT_mesh )
          {
          imesh++;
          if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
@@ -132,7 +132,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
          npts_total_zmesh = npts_total_zmesh + nx*ny;
          }
 
-      else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
+      else if ( the_plot->plot_type == PLOT_contour )
          {
          icontour++;
          if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
@@ -145,7 +145,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
          npts_total_zcontour = npts_total_zcontour + nx*ny;
          }
 
-      else if ( strncmp (the_plot->plot_types, "color", 10) == 0 )
+      else if ( the_plot->plot_type == PLOT_color )
          {
          icolor++;
          if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
@@ -187,7 +187,7 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
       fptr = fopen (the_plot->filename, "r");
 
       /* Read data file */
-      if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
+      if ( the_plot->plot_type == PLOT_points )
          {
          ipoints++;
 	 npts = the_plot->ndata;
@@ -216,11 +216,11 @@ void FileRead3d (struct gse_ctx *context, struct data_parser *parser)
          }
       
       else if (
-	       ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
+	       ( the_plot->plot_type == PLOT_contour )
 	       ||
-	       ( strncmp (the_plot->plot_types, "color", 10) == 0 )
+	       ( the_plot->plot_type == PLOT_color )
 	       ||
-	       ( strncmp (the_plot->plot_types, "mesh", 10) == 0 )
+	       ( the_plot->plot_type == PLOT_mesh )
 	       )
 	{
          icontour++;

@@ -77,8 +77,8 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
       for ( iplot=1; iplot<=nplots; iplot++ )
 	{
 	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-         if ( (strncmp (the_plot->plot_types, "contour", 10) == 0 ||
-               strncmp (the_plot->plot_types, "color", 10)   == 0) &&
+         if ( (the_plot->plot_type == PLOT_contour ||
+               the_plot->plot_type == PLOT_color) &&
               context->data_min_max.zmin >= context->data_min_max.zmax )
             {
             g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
@@ -108,12 +108,12 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
       for ( iplot=1; iplot<=nplots; iplot++ )
          {
 	   	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-         if ( strncmp (the_plot->plot_types, "color", 10) == 0 )
+         if ( the_plot->plot_type == PLOT_color )
             flag1 = 1;
-         else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 &&
+         else if ( the_plot->plot_type == PLOT_contour &&
                    the_plot->styleflags == STYLE_AUTO )
             flag1 = 1;
-         else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 &&
+         else if ( the_plot->plot_type == PLOT_contour &&
                    (the_plot->styleflags == STYLE_CHAR || the_plot->styleflags == STYLE_HEX) )
             flag2 = 1;
          }

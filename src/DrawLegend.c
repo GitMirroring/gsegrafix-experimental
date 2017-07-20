@@ -53,8 +53,8 @@ draw_legend_symbol (struct gse_ctx *context, const struct plot_parameters *the_p
   double dy_bar[] = { 0.0, 6.0, 0.0 };
   char *pchar;
 
-   if ( strncmp (the_plot->plot_types, "points", 10)    == 0 ||
-       strncmp (the_plot->plot_types, "histogram", 10) == 0 )
+   if ( the_plot->plot_type == PLOT_points ||
+       the_plot->plot_type == PLOT_histogram )
     {
       if (the_plot->texture != NONE)
 	{
@@ -112,7 +112,7 @@ draw_legend_symbol (struct gse_ctx *context, const struct plot_parameters *the_p
 	}
     }
 
-  else if ( strncmp (the_plot->plot_types, "mesh", 10) == 0 )
+  else if ( the_plot->plot_type == PLOT_mesh )
     {
       x1 = xanchor_symbol;
       y1 = yanchor_symbol + yoffset;
@@ -135,7 +135,7 @@ draw_legend_symbol (struct gse_ctx *context, const struct plot_parameters *the_p
 	DrawMesh(context, x1, y1, x2, y2, the_plot->alphacolor, the_plot->meshcolors, the_plot->styleflags);
     }
 
-  else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
+  else if ( the_plot->plot_type == PLOT_contour )
     {
       x1 = xanchor_symbol;
       y1 = yanchor_symbol + yoffset;
@@ -182,7 +182,7 @@ draw_legend_symbol (struct gse_ctx *context, const struct plot_parameters *the_p
     }
 
 
-  else if ( strncmp (the_plot->plot_types, "color", 10) == 0 )
+  else if ( the_plot->plot_type == PLOT_color )
     {
       x1 = xanchor_symbol;
       y1 = yanchor_symbol + yoffset;

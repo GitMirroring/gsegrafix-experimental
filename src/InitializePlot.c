@@ -188,8 +188,8 @@ PlotBox (struct gse_ctx *context)
 	{
 	   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
-         if ( strncmp (the_plot->plot_types, "color", 10) == 0 ||
-              (strncmp (the_plot->plot_types, "contour", 10) == 0 &&
+         if ( the_plot->plot_type == PLOT_color ||
+              (the_plot->plot_type == PLOT_contour &&
                the_plot->styleflags == STYLE_AUTO) )
             flag = 1;
 	}

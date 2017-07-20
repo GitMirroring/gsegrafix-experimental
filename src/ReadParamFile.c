@@ -535,7 +535,6 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
          break;
       }
 
-
    /* Read plot types */
    iplot = 0;
    int idx = 0;
@@ -550,7 +549,22 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
             size = strlen(&context->line[9]);
             if ( (string = get_string (context, &context->line[9], NULL, NULL, &size, 0)) != NULL )
                {
-	       strncpy (context->plot_parameters[idx].plot_types, string, 10);
+		 if (strcmp (string, "points") == 0)
+		   context->plot_parameters[idx].plot_type = PLOT_points;
+		 else if (strcmp (string, "contour") == 0)
+		   context->plot_parameters[idx].plot_type = PLOT_contour;
+		 else if (strcmp (string, "color") == 0)
+		   context->plot_parameters[idx].plot_type = PLOT_color;
+		 else if (strcmp (string, "histogram") == 0)
+		   context->plot_parameters[idx].plot_type = PLOT_histogram;
+		 else if (strcmp (string, "mesh") == 0)
+		   context->plot_parameters[idx].plot_type = PLOT_mesh;
+		 else
+		   {
+		     g_set_error (&context->err, context->domain, 0,
+				  _("Unknown plot type: %s"), string);
+		     longjmp (context->finish, 1);
+		   }
 	       idx++;
                }
             }
@@ -561,22 +575,6 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
       }
 
    idx = 0;
-   for ( iplot=1; iplot<=nplots; iplot++ )
-      {
-      if ( strncmp (context->plot_parameters[idx].plot_types, "points", 10)    != 0 &&
-           strncmp (context->plot_parameters[idx].plot_types, "histogram", 10) != 0 &&
-           strncmp (context->plot_parameters[idx].plot_types, "color", 10)     != 0 &&
-           strncmp (context->plot_parameters[idx].plot_types, "contour", 10)   != 0 &&
-           strncmp (context->plot_parameters[idx].plot_types, "mesh", 10)      != 0 )
-         {
-         g_set_error_literal (&context->err, context->domain, 0, error_str[3]);
-         longjmp (context->finish, 1);
-         }
-
-      /* Increment index */
-      idx = 0;
-      }
-
 
    /* Read plot styles */
    iplot = 0;
@@ -592,8 +590,8 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 	    struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
 	    
-            if ( strncmp (context->plot_parameters[idx].plot_types, "points", 10)    == 0 ||
-                 strncmp (context->plot_parameters[idx].plot_types, "histogram", 10) == 0 )
+            if ( context->plot_parameters[idx].plot_type == PLOT_points ||
+                 context->plot_parameters[idx].plot_type == PLOT_histogram )
                {
                if ( (sscanf(&context->line[10], " %c 0x%x", &the_plot->stylechar1, (unsigned int *) &the_plot->stylecolor2) == 2 ||
                      sscanf(&context->line[10], " %c 0X%x", &the_plot->stylechar1, (unsigned int *) &the_plot->stylecolor2) == 2) &&
@@ -645,7 +643,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   }
                }
 
-            else if ( strncmp (context->plot_parameters[idx].plot_types, "color", 10) == 0 &&
+            else if ( context->plot_parameters[idx].plot_type == PLOT_color &&
                       context->plot_param.axis_type == AXIS_linear )
                {
                size = strlen(&context->line[10]);
@@ -670,7 +668,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   }
                }
 
-            else if ( strncmp (context->plot_parameters[idx].plot_types, "contour", 10) == 0 &&
+            else if ( context->plot_parameters[idx].plot_type == PLOT_contour &&
                       context->plot_param.axis_type == AXIS_linear )
                {
                size = strlen(&context->line[10]);
@@ -721,14 +719,14 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                   }
                }
 
-            else if ( (strncmp (context->plot_parameters[idx].plot_types, "contour", 10) == 0 ||
-                       strncmp (context->plot_parameters[idx].plot_types, "color", 10)   == 0 ||
-                       strncmp (context->plot_parameters[idx].plot_types, "mesh", 10)    == 0) &&
+            else if ( (context->plot_parameters[idx].plot_type == PLOT_contour ||
+                       context->plot_parameters[idx].plot_type == PLOT_color ||
+                       context->plot_parameters[idx].plot_type == PLOT_mesh) &&
                       context->plot_param.axis_type == AXIS_3d )
                {
                size = strlen(&context->line[10]);
-               if ( (strncmp (context->plot_parameters[idx].plot_types, "color", 10) == 0 ||
-                     strncmp (context->plot_parameters[idx].plot_types, "mesh", 10)  == 0) &&
+               if ( (context->plot_parameters[idx].plot_type == PLOT_color ||
+                     context->plot_parameters[idx].plot_type == PLOT_mesh) &&
                     (string = get_string (context, &context->line[10], NULL, NULL, &size, 0)) != NULL )
                   {
                   /************************************************************

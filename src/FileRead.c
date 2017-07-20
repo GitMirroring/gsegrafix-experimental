@@ -90,7 +90,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
            context->plot_param.axis_type == AXIS_loglog ||
            context->plot_param.axis_type == AXIS_polar )
          {
-         if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
+         if ( the_plot->plot_type == PLOT_points )
             {
             ipoints++;
             ndouble = 0;
@@ -116,7 +116,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
             npts_total = npts_total + npts;
             }
 
-         else if ( strncmp (the_plot->plot_types, "histogram", 10) == 0 )
+         else if ( the_plot->plot_type == PLOT_histogram )
             {
             ihist++;
             while ( fscanf(fptr, &parser->formats[index_formats], &x) == 1 )
@@ -127,9 +127,9 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
             npts_total = npts_total + npts;
             }
 
-         else if ( (strncmp (the_plot->plot_types, "contour", 10) == 0)
+         else if ( (the_plot->plot_type == PLOT_contour)
 		   ||
-		   (strncmp (the_plot->plot_types, "color", 10) == 0))
+		   (the_plot->plot_type == PLOT_color))
 	   
             {
             if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
@@ -178,7 +178,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
            context->plot_param.axis_type == AXIS_loglog ||
            context->plot_param.axis_type == AXIS_polar )
          {
-	   if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
+	   if ( the_plot->plot_type == PLOT_points )
 	     {
 	       ipoints++;
 	       npts = the_plot->ndata;
@@ -233,7 +233,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 	       index = index + context->plot_parameters[ipoints+ihist-1].ndata;
 	     }
 
-         else if ( strncmp (the_plot->plot_types, "histogram", 10) == 0 )
+         else if ( the_plot->plot_type == PLOT_histogram )
             {
             ihist++;
 	    npts = the_plot->ndata;
@@ -249,9 +249,9 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
             index = index + context->plot_parameters[ipoints+ihist-1].ndata;
             }
 
-         else if (( strncmp (the_plot->plot_types, "contour", 10) == 0 )
+         else if (( the_plot->plot_type == PLOT_contour )
 		  ||
-		  ( strncmp (the_plot->plot_types, "color", 10) == 0 )
+		  ( the_plot->plot_type == PLOT_color )
 		  )
             {
 	    int nx, ny;
