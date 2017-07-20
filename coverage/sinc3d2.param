@@ -36,6 +36,9 @@ grid                    ls
 
 axis_limits             -10 10 -10 10 -0.2 1
 
+line_coords             0 10 0 5 0 0.4
+line_style              lr1
+
 symbol_coords           -5 5 0.8
 symbol_style            Ss20
 

@@ -24,6 +24,9 @@ minor_ticks             "on"
 grid                    ls
 
 
+line_coords             0 1 2 0 1 2
+line_style              .r1
+
 symbol_coords           -5 5 0.8
 symbol_style            Ss20
 

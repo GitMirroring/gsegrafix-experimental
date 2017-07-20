@@ -22,6 +22,10 @@ grid                    .s
 
 title                   "Cardiod"
 
+line_coords             0 300 1.5 1.5
+line_style              lb1
+
+
 
 font_size_date_time     12
 font_size_legend        12

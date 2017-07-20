@@ -18,6 +18,9 @@ minor_ticks             "on"
 
 grid                    ls
 
+line_coords             0.1 1 0.02 0.02
+line_style              lr2
+
 xlabel                  "x axis"
 ylabel                  "y axis"
 title                   "y = 1.001 + sin(x)"
