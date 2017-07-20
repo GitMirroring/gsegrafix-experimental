@@ -13,6 +13,7 @@
 *    or 0.2 0.4 0.6 ...   2  4  6 ...   20   40   60 ... etc.
 *    or 0.5 1.0 1.5 ...   5 10 15 ...   50  100  150 ... etc.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *

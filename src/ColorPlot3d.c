@@ -7,6 +7,7 @@
 *
 * Plots three-dimensional contour information as a function of color.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
