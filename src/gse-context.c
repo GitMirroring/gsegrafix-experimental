@@ -206,6 +206,10 @@ gse_context_create (const char *param_file_name)
   for ( i=1; i<= 192; i++ )
     context->color_spectrum_2[576+i] = 0xC0C000FF - 0x10000*i;     /* 0xC0BF00FF to 0xC00000FF; index = 577 to 768 */
 
+  for (i = 0; i < context->n_texts; ++i)
+    free (context->texts[i].text);
+  free (context->texts);
+  
   return context;
 }
 

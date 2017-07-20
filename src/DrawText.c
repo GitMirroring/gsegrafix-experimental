@@ -46,16 +46,6 @@
 
 #define _(X) X
 
-struct text_spec
-{
-  char *text;
-  enum gse_coords_ref coords_ref;
-  double x;
-  double y;
-  double z;
-  enum GseAnchorType anchor;
-};
-
 static void
 draw_text_string (struct gse_ctx *context,
 		  const struct text_spec *ts)
@@ -108,10 +98,10 @@ draw_text_string (struct gse_ctx *context,
 void
 DrawText (struct gse_ctx *context)
 {
-   /* Draw text */
-   FILE *fptr = fopen(context->p_param_file, "r");
-   while ( fgets(context->line, context->maxline, fptr) != NULL )
-      {
+  /* Draw text */
+  FILE *fptr = fopen(context->p_param_file, "r");
+  while ( fgets(context->line, context->maxline, fptr) != NULL )
+    {
       char * text_str = NULL;
       size_t text_capacity = 0;
 
@@ -138,7 +128,8 @@ DrawText (struct gse_ctx *context)
 
       if (text_str)
 	{
-	  struct text_spec *ts = xzalloc (sizeof *ts);
+	  context->texts = realloc (context->texts, sizeof (*context->texts) * ++context->n_texts);
+	  struct text_spec *ts = context->texts + (context->n_texts - 1);
 	  ts->text = text_str;
 	  
 	  int i;
@@ -158,20 +149,20 @@ DrawText (struct gse_ctx *context)
 		    {
 		      if (
 			  !(
-			   context->plot_param.axis_type != AXIS_3d &&
-			   (ts->coords_ref == GSE_COORDS_ABS) &&
-			   sscanf(&context->line[15], "%lf %lf", &ts->x, &ts->y) == 2
-			   )
+			    context->plot_param.axis_type != AXIS_3d &&
+			    (ts->coords_ref == GSE_COORDS_ABS) &&
+			    sscanf(&context->line[15], "%lf %lf", &ts->x, &ts->y) == 2
+			    )
 			  &&
 			  !(
-			   context->plot_param.axis_type == AXIS_3d &&
-			   (ts->coords_ref == GSE_COORDS_ABS) &&
-			   sscanf(&context->line[15], "%lf %lf %lf", &ts->x, &ts->y, &ts->z) == 3
-			   )
+			    context->plot_param.axis_type == AXIS_3d &&
+			    (ts->coords_ref == GSE_COORDS_ABS) &&
+			    sscanf(&context->line[15], "%lf %lf %lf", &ts->x, &ts->y, &ts->z) == 3
+			    )
 			  &&
 			  !(
 			    (ts->coords_ref == GSE_COORDS_REL) &&
-			   sscanf(&context->line[15], "%lf %lf", &ts->x, &ts->y) == 2)
+			    sscanf(&context->line[15], "%lf %lf", &ts->x, &ts->y) == 2)
 			  )
 			{
 			  g_set_error (&context->err, context->domain, 0,
@@ -206,17 +197,14 @@ DrawText (struct gse_ctx *context)
 	    }
 
 	  draw_text_string (context, ts);
-
-	  free (ts->text);
-	  free (ts);
 	}
 	  
       else if ( strncmp(context->line, "#####", 5) == 0 )
 	break;
-      }
+    }
    
-   fclose(fptr);
-   }
+  fclose(fptr);
+}
 
 
 void

@@ -164,6 +164,16 @@ struct data3d
   double *z ; // An array of nx*ny doubles, indexed x,y order
 };
 
+struct text_spec
+{
+  char *text;
+  enum gse_coords_ref coords_ref;
+  double x;
+  double y;
+  double z;
+  enum GseAnchorType anchor;
+};
+
 struct plot_parameters
 {
   unsigned int stylesizes;
@@ -199,6 +209,7 @@ struct plot_parameters
   struct data3d samples3d;
 
   char *filename;
+
 };
 
 struct gse_ctx
@@ -284,6 +295,9 @@ double font_size_date_time,
 
   char *background_image_file;
 
+  struct text_spec *texts;
+  int n_texts;
+  
   char *title;
 
   void     ( *symbol_func1[12] ) (struct gse_ctx *, double x, double y,
