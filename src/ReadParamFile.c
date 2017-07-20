@@ -1128,6 +1128,110 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
          break;
       }
 
+   /* Parse text strings: */
+  rewind(fptr);
+  while ( fgets(context->line, context->maxline, fptr) != NULL )
+    {
+      char * text_str = NULL;
+      size_t text_capacity = 0;
+
+      while (strncmp(context->line, "text_string", 11) == 0)
+	{
+	  unsigned int size = strlen (context->line + 11);
+	  const char *string = get_string(context, context->line + 11, NULL, NULL, &size, 1);
+
+	  if (string)
+	    {
+	      text_str = realloc (text_str, text_capacity + size + 2);
+	      text_str[text_capacity] = '\0';
+	      text_capacity += size + 1;
+	    }
+	  else
+	    break;
+
+	  if (text_str[0] != '\0')
+	    strcat (text_str, "\n");
+	  strcat (text_str, string);
+	  
+	  fgets(context->line, context->maxline, fptr);
+	}
+
+      if (text_str)
+	{
+	  context->texts = realloc (context->texts, sizeof (*context->texts) * ++context->n_texts);
+	  struct text_spec *ts = context->texts + (context->n_texts - 1);
+	  ts->text = text_str;
+	  
+	  int i;
+	  const char *string;
+	  ts->coords_ref = GSE_COORDS_INVALID;
+
+	  /* Get text coordinates and anchor */
+	  for ( i=1; i<=2; i++ )
+	    {
+	      if (ts->coords_ref == GSE_COORDS_INVALID)
+		{
+		  if (strncmp(context->line, "text_coords_abs", 15) == 0)
+		    ts->coords_ref = GSE_COORDS_ABS;
+		  else if (strncmp(context->line, "text_coords_rel", 15) == 0)
+		    ts->coords_ref = GSE_COORDS_REL;
+		  if (ts->coords_ref == GSE_COORDS_ABS || ts->coords_ref == GSE_COORDS_REL)
+		    {
+		      if (
+			  !(
+			    context->plot_param.axis_type != AXIS_3d &&
+			    (ts->coords_ref == GSE_COORDS_ABS) &&
+			    sscanf(&context->line[15], "%lf %lf", &ts->x, &ts->y) == 2
+			    )
+			  &&
+			  !(
+			    context->plot_param.axis_type == AXIS_3d &&
+			    (ts->coords_ref == GSE_COORDS_ABS) &&
+			    sscanf(&context->line[15], "%lf %lf %lf", &ts->x, &ts->y, &ts->z) == 3
+			    )
+			  &&
+			  !(
+			    (ts->coords_ref == GSE_COORDS_REL) &&
+			    sscanf(&context->line[15], "%lf %lf", &ts->x, &ts->y) == 2)
+			  )
+			{
+			  g_set_error (&context->err, context->domain, 0,
+				       _("Invalid or incomplete text coordinates for text \"%s\""), text_str);
+			  free(text_str);
+			  longjmp (context->finish, 1);
+			}
+		    }
+		}
+
+	      else if ( strncmp(context->line, "text_anchor", 11) == 0 )
+		{
+                  unsigned int size = strlen(&context->line[12]);
+                  if ( (string = get_string(context, &context->line[11], NULL, NULL, &size, 0)) != NULL )
+		    ts->anchor = anchor_from_string (string);
+		  else
+		    {
+		      g_set_error (&context->err, context->domain, 0,
+				   _("Invalid text anchor: %s"), string);
+		      free(text_str);
+		      longjmp (context->finish, 1);
+		    }
+		}
+	      else
+		{
+		  g_set_error (&context->err, context->domain, 0,
+			       _("Text coordinates or text anchor not found for text \"%s\""), text_str);
+		  free(text_str);
+		  longjmp (context->finish, 1);
+		}
+	      fgets(context->line, context->maxline, fptr);
+	    }
+	}
+	  
+      else if ( strncmp(context->line, "#####", 5) == 0 )
+	break;
+    }
+
+   
    fclose(fptr);
 
 
@@ -1192,6 +1296,9 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
    pango_font_description_set_absolute_size(context->font_axis_labels, context->font_size_axis_labels*PANGO_SCALE);
    pango_font_description_set_absolute_size(context->font_title,       context->font_size_title*PANGO_SCALE);
 
-   return;
+
+
+
+   
    }
 
