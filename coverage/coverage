@@ -83,7 +83,7 @@ if test $valgrind = yes; then
 fi    
 
 for p in coverage/*.param; do
-    payload="./nsa $opts $p"
+    payload="./gsetest $opts $p"
     if test $valgrind = yes; then
     G_SLICE=always-malloc DISPLAY=:1 \
 	   valgrind --leak-check=full --log-file=$p.log \

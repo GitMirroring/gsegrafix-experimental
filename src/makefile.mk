@@ -24,7 +24,7 @@
 ##
 ################################################################################
 
-noinst_PROGRAMS = nsa
+noinst_PROGRAMS = gsetest
 
 bin_PROGRAMS = gse
 
@@ -150,14 +150,14 @@ src/gsegraf.h
 
 
 # New simple application
-nsa_LDADD = libgsegrafix.la
+gsetest_LDADD = libgsegrafix.la
 
-nsa_CFLAGS = $(GTK_CFLAGS) \
+gsetest_CFLAGS = $(GTK_CFLAGS) \
 	-I $(top_srcdir)/src
 
-nsa_LDFLAGS = $(GTK_LIBS) -lm 
+gsetest_LDFLAGS = $(GTK_LIBS) -lm 
 
-nsa_SOURCES = src/nsa.c
+gsetest_SOURCES = src/gsetest.c
 
 
 # Complicated Interactive Application
