@@ -122,12 +122,9 @@ DrawLineWithTransformation (struct gse_ctx *context, //GseCairoPoints *points,
 
 void
 DrawCircle (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
-	    guint32 outline_color_rgba, unsigned int size )
+	    guint32 outline_color_rgba, int size )
 {
-  /* Draw circle */
-  if ( size == 0 )
-    return;
-
+  g_return_if_fail (size > 0);
   gse_cairo_render_circle (context->cr, x, y, 0.5 * size, 1, outline_color_rgba,
 		       fill_color_rgba);
 }
@@ -135,11 +132,10 @@ DrawCircle (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba
 
 void
 DrawTriangle (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
-	      guint32 outline_color_rgba, unsigned int size)
+	      guint32 outline_color_rgba, int size)
 {
   /* Draw triangle */
-  if ( size == 0 )
-    return;
+  g_return_if_fail (size > 0);
 
   double r = 0.666666667*size;
   double dx = 0.577350269*size;
@@ -161,11 +157,10 @@ DrawTriangle (struct gse_ctx *context, double x, double y, guint32 fill_color_rg
 
 void
 DrawSquare (struct gse_ctx *context, double x, double y, guint32 fill_color,
-	    guint32 outline_color, unsigned int size)
+	    guint32 outline_color, int size)
 {
   /* Draw square */
-  if ( size == 0 )
-    return;
+  g_return_if_fail (size > 0);
 
   gse_cairo_render_rectangle (context->cr, 
 			      x - 0.5 * size,
@@ -181,11 +176,10 @@ DrawSquare (struct gse_ctx *context, double x, double y, guint32 fill_color,
 
 void
 DrawDiamond (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
-	     guint32 outline_color_rgba, unsigned int size )
+	     guint32 outline_color_rgba, int size )
 {
   /* Draw diamond */
-  if ( size == 0 )
-    return;
+  g_return_if_fail (size > 0);
 
   double   r = 0.707106781*size;
   GseCairoPoints *      points = gse_cairo_points_new(4);
@@ -208,11 +202,10 @@ DrawDiamond (struct gse_ctx *context, double x, double y, guint32 fill_color_rgb
 
 void
 DrawPentagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
-	      guint32 outline_color_rgba, unsigned int size )
+	      guint32 outline_color_rgba, int size )
 {
   /* Draw pentagon */
-  if ( size == 0 )
-    return;
+  g_return_if_fail (size > 0);
 
   double r = 0.618033988*size;
   double dx1 = 0.587785252*size;
@@ -244,11 +237,10 @@ DrawPentagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rg
 
 void
 DrawHexagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
-	     guint32 outline_color_rgba, unsigned int size )
+	     guint32 outline_color_rgba, int size )
 {
   /* Draw hexagon */
-  if ( size == 0 )
-    return;
+  g_return_if_fail (size > 0);
 
   double r = 0.577350269*size;
   double dx = 0.288675134*size;
@@ -278,12 +270,10 @@ DrawHexagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rgb
 
 void
 DrawPlus (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
-	  guint32 dummy,
-	  unsigned int size )
+	  guint32 dummy,  int size )
 {
   /* Draw plus sign */
-  if ( size == 0 )
-    return;
+  g_return_if_fail (size > 0);
    
   double r = 0.707106781*size;
   GseCairoPoints *points = gse_cairo_points_new(2);
@@ -307,11 +297,10 @@ DrawPlus (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
 
 void
 DrawX (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
-       guint32 dummy, unsigned int size )
+       guint32 dummy, int size )
 {
+  g_return_if_fail (size > 0);
   /* Draw x */
-  if ( size == 0 )
-    return;
 
   double dx = 0.5*size;
   double dy = 0.5*size;
@@ -335,11 +324,10 @@ DrawX (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
 
 void
 DrawStar (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
-	  guint32 dummy, unsigned int size )
+	  guint32 dummy, int size )
 {
+  g_return_if_fail (size > 0);
   /* Draw star */
-  if ( size == 0 )
-    return;
 
   double r = 0.618033988*size;
   double      dx1 = 0.587785252*size;
@@ -383,11 +371,10 @@ DrawStar (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
 
 void
 DrawAsterisk (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
-	      guint32 color, unsigned int size )
+	      guint32 color, int size )
 {
+  g_return_if_fail (size > 0);
   /* Draw asterisk */
-  if ( size == 0 )
-    return;
 
   double r = 0.577350269*size;
   double dx = 0.5*size;
