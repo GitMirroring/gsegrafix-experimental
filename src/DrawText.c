@@ -46,6 +46,65 @@
 
 #define _(X) X
 
+struct text_spec
+{
+  char *text;
+  enum gse_coords_ref coords_ref;
+  double x;
+  double y;
+  double z;
+  enum GseAnchorType anchor;
+};
+
+static void
+draw_text_string (struct gse_ctx *context,
+		  const struct text_spec *ts)
+{
+  g_return_if_fail (ts);
+
+  if ( ts->text == NULL )
+    return;
+
+  double xanchor = -1;
+  double yanchor = -1;
+  /* Get plot box minimum and maximum values */
+  double x1_box = context->plot_box_data.xmin;
+  double x2_box = context->plot_box_data.xmax;
+  double y1_box = context->plot_box_data.ymin;
+  double y2_box = context->plot_box_data.ymax;
+
+  switch (ts->coords_ref)
+    {
+    case GSE_COORDS_ABS:
+      {
+	double plot_coords[3];
+	double window_coords[2];
+	plot_coords[0] = ts->x;
+	plot_coords[1] = ts->y;
+	plot_coords[2] = ts->z;
+	GetWindowCoords(context, plot_coords, window_coords);
+	xanchor = window_coords[0];
+	yanchor = window_coords[1];
+      }
+      break;
+    case GSE_COORDS_REL:
+      xanchor = (1.0 - ts->x)*x1_box + ts->x*x2_box;
+      yanchor = (1.0 - ts->y)*y2_box + ts->y*y1_box;
+      break;
+    default:
+      g_assert_not_reached ();
+    }
+
+  /* Check text is within plot box for absolute coordinates */
+  if ( ts->coords_ref == GSE_COORDS_ABS &&
+       (xanchor < 0 || yanchor < 0) )
+    return;
+
+  /* Draw text on a background of translucent rectangles */
+  background_text (context, ts->text, xanchor, yanchor,
+		   ts->anchor);
+}
+
 void
 DrawText (struct gse_ctx *context)
 {
@@ -76,42 +135,43 @@ DrawText (struct gse_ctx *context)
 	  
 	  fgets(context->line, context->maxline, fptr);
 	}
-      
+
       if (text_str)
 	{
-	  int i, text_anchor;
-	  double xtext, ytext, ztext, xanchor, yanchor,
-	    plot_coords[3], window_coords[2];
+	  struct text_spec *ts = xzalloc (sizeof *ts);
+	  ts->text = text_str;
+	  
+	  int i;
 	  const char *string;
-	  enum gse_coords_ref coords_ref = GSE_COORDS_INVALID;
+	  ts->coords_ref = GSE_COORDS_INVALID;
 
 	  /* Get text coordinates and anchor */
 	  for ( i=1; i<=2; i++ )
 	    {
-	      if (coords_ref == GSE_COORDS_INVALID)
+	      if (ts->coords_ref == GSE_COORDS_INVALID)
 		{
 		  if (strncmp(context->line, "text_coords_abs", 15) == 0)
-		    coords_ref = GSE_COORDS_ABS;
+		    ts->coords_ref = GSE_COORDS_ABS;
 		  else if (strncmp(context->line, "text_coords_rel", 15) == 0)
-		    coords_ref = GSE_COORDS_REL;
-		  if (coords_ref == GSE_COORDS_ABS || coords_ref == GSE_COORDS_REL)
+		    ts->coords_ref = GSE_COORDS_REL;
+		  if (ts->coords_ref == GSE_COORDS_ABS || ts->coords_ref == GSE_COORDS_REL)
 		    {
 		      if (
 			  !(
 			   context->plot_param.axis_type != AXIS_3d &&
-			   (coords_ref == GSE_COORDS_ABS) &&
-			   sscanf(&context->line[15], "%lf %lf", &xtext, &ytext) == 2
+			   (ts->coords_ref == GSE_COORDS_ABS) &&
+			   sscanf(&context->line[15], "%lf %lf", &ts->x, &ts->y) == 2
 			   )
 			  &&
 			  !(
 			   context->plot_param.axis_type == AXIS_3d &&
-			   (coords_ref == GSE_COORDS_ABS) &&
-			   sscanf(&context->line[15], "%lf %lf %lf", &xtext, &ytext, &ztext) == 3
+			   (ts->coords_ref == GSE_COORDS_ABS) &&
+			   sscanf(&context->line[15], "%lf %lf %lf", &ts->x, &ts->y, &ts->z) == 3
 			   )
 			  &&
 			  !(
-			   (coords_ref == GSE_COORDS_REL) &&
-			   sscanf(&context->line[15], "%lf %lf", &xtext, &ytext) == 2)
+			    (ts->coords_ref == GSE_COORDS_REL) &&
+			   sscanf(&context->line[15], "%lf %lf", &ts->x, &ts->y) == 2)
 			  )
 			{
 			  g_set_error (&context->err, context->domain, 0,
@@ -126,7 +186,7 @@ DrawText (struct gse_ctx *context)
 		{
                   unsigned int size = strlen(&context->line[12]);
                   if ( (string = get_string(context, &context->line[11], NULL, NULL, &size, 0)) != NULL )
-		    text_anchor = anchor_from_string (string);
+		    ts->anchor = anchor_from_string (string);
 		  else
 		    {
 		      g_set_error (&context->err, context->domain, 0,
@@ -145,46 +205,12 @@ DrawText (struct gse_ctx *context)
 	      fgets(context->line, context->maxline, fptr);
 	    }
 
-         /* Draw text */
-         if ( text_str != NULL )
-	   {
-	     /* Get plot box minimum and maximum values */
-	     double x1_box = context->plot_box_data.xmin;
-	     double x2_box = context->plot_box_data.xmax;
-	     double y1_box = context->plot_box_data.ymin;
-	     double y2_box = context->plot_box_data.ymax;
-   
-	     if (coords_ref == GSE_COORDS_ABS)
-               {
-		 plot_coords[0] = xtext;
-		 plot_coords[1] = ytext;
-		 if ( context->plot_param.axis_type == AXIS_3d )
-		   {
-		     plot_coords[2] = ztext;
-		   }
-		 GetWindowCoords(context, plot_coords, window_coords);
-		 xanchor = window_coords[0];
-		 yanchor = window_coords[1];
-               }
-	     else if (coords_ref == GSE_COORDS_REL)
-               {
-		 xanchor = (1.0 - xtext)*x1_box + xtext*x2_box;
-		 yanchor = (1.0 - ytext)*y2_box + ytext*y1_box;
-               }
+	  draw_text_string (context, ts);
 
-	     /* Check text is within plot box for absolute coordinates */
-	     if ( coords_ref == GSE_COORDS_ABS &&
-		  (xanchor < 0 || yanchor < 0) )
-               continue;
-
-	     /* Draw text on a background of translucent rectangles */
-	     background_text (context, text_str, xanchor, yanchor,
-			     text_anchor);
-	   }
-	 
-         free(text_str);
-         }
-      
+	  free (ts->text);
+	  free (ts);
+	}
+	  
       else if ( strncmp(context->line, "#####", 5) == 0 )
 	break;
       }
@@ -195,7 +221,7 @@ DrawText (struct gse_ctx *context)
 
 void
 background_text (struct gse_ctx *context, const char *text_str,
-		 double x1, double y1, GseAnchorType anchor)
+		 double x1, double y1, enum GseAnchorType anchor)
 {
   const char *start = text_str;
   double voffset = 0;

@@ -34,7 +34,7 @@
 #include "data-iterator.h"
 
 void
-get_shift_for_anchor (GseAnchorType anchor, double width, double height,
+get_shift_for_anchor (enum GseAnchorType anchor, double width, double height,
      double *xshift, double *yshift)
 {
   switch (anchor)
@@ -83,7 +83,7 @@ get_shift_for_anchor (GseAnchorType anchor, double width, double height,
 
 void
 gse_cairo_render_pixbuf (cairo_t *cr, GdkPixbuf *pixbuf,
-			 double x, double y, GseAnchorType anchor)
+			 double x, double y, enum GseAnchorType anchor)
 {
   double xshift = 0, yshift = 0;
   get_shift_for_anchor (anchor, gdk_pixbuf_get_width (pixbuf),
@@ -115,7 +115,7 @@ void
 gse_cairo_render_layout (cairo_t *cr, PangoLayout *layout,
 			 const PangoRectangle *rect,
 			 double x, double y,
-			 GseAnchorType anchor,
+			 enum GseAnchorType anchor,
 			 guint32 color)
 {
   gse_cairo_set_source_rgba (cr, color);
@@ -151,7 +151,7 @@ gse_cairo_render_layout (cairo_t *cr, PangoLayout *layout,
 			 
 void
 gse_cairo_render_text_with_extents (cairo_t *cr, const char *text, int x, int y,
-				    GseAnchorType anchor,
+				    enum GseAnchorType anchor,
 				    guint32 color,
 				    const PangoFontDescription *font_desc,
 				    gdouble angle,
@@ -211,11 +211,10 @@ gse_cairo_render_text_with_extents (cairo_t *cr, const char *text, int x, int y,
 
 void
 gse_cairo_render_text (cairo_t *cr, const char *text, int x, int y,
-		       GseAnchorType anchor,
+		       enum GseAnchorType anchor,
 		       guint32 color,
 		       const PangoFontDescription *font_desc)
 {
-
   gse_cairo_render_text_with_extents (cr, text, x, y,
 				      anchor, color,
 				      font_desc, 0,

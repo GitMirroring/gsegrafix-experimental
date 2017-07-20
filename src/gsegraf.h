@@ -79,7 +79,7 @@ enum line_texture
 
 
 /* Anchor types */
-typedef enum
+enum GseAnchorType
 {
   GSE_ANCHOR_INVALID = -2,
   GSE_ANCHOR_NONE = -1,
@@ -92,7 +92,7 @@ typedef enum
   GSE_ANCHOR_SOUTH_EAST,
   GSE_ANCHOR_WEST,
   GSE_ANCHOR_EAST,
-} GseAnchorType;
+};
 
 typedef struct
    {
@@ -118,7 +118,7 @@ typedef struct
    char minor_ticks[4];
    char axis_scale[6];
    double axis_limits[6];
-     GseAnchorType page_note_anchor;
+   enum GseAnchorType page_note_anchor;
    char plot_box[4];
    char x_tick_marks[4], y_tick_marks[4], z_tick_marks[4];
    char x_tick_labels[4], y_tick_labels[4], z_tick_labels[4];
@@ -286,11 +286,15 @@ double font_size_date_time,
 
   char *title;
 
-  void     ( *symbol_func1[12] ) (struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba,
-                                 unsigned int size );
+  void     ( *symbol_func1[12] ) (struct gse_ctx *, double x, double y,
+				  guint32 fill_color_rgba,
+				  guint32 outline_color_rgba,
+                                 int size );
   
-  void     ( *symbol_func2[4] ) (struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba,
-				 unsigned int size );
+  void     ( *symbol_func2[4] ) (struct gse_ctx *, double x, double y,
+				 guint32 fill_color_rgba,
+				 guint32 outline_color_rgba,
+				 int size );
 };
 
 

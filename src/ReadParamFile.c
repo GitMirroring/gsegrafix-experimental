@@ -49,10 +49,10 @@ const char symbol_string2[] = "+xra";
 const char color_string[]   = "kaswrylqbfmogtnpx";  
 
 
-GseAnchorType
+enum GseAnchorType
 anchor_from_string (const char *str)
 {
-  GseAnchorType anchor = GSE_ANCHOR_INVALID;
+  enum GseAnchorType anchor = GSE_ANCHOR_INVALID;
   
   if ( strcmp (str, "off") == 0 )
     anchor = GSE_ANCHOR_NONE;

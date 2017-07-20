@@ -39,14 +39,14 @@ void gse_cairo_points_unref (GseCairoPoints *pts);
 
 
 void gse_cairo_render_text_with_extents (cairo_t *cr, const char *text, int x, int y,
-					 GseAnchorType anchor,
+					 enum GseAnchorType anchor,
 					 guint32 color,
 					 const PangoFontDescription *font_desc,
 					 gdouble angle,
 					 double *x1, double *y1, double *x2, double *y2);
 
 void gse_cairo_render_text (cairo_t *cr, const char *text, int x, int y,
-			    GseAnchorType anchor,
+			    enum GseAnchorType anchor,
 			    guint32 color,
 			    const PangoFontDescription *font_desc);
 
@@ -56,7 +56,7 @@ void gse_cairo_render_circle (cairo_t *cr,
 			      guint32 outline_color, guint32 fill_color);
 
 void gse_cairo_render_pixbuf (cairo_t *cr, GdkPixbuf *pixbuf,
-			 double x, double y, GseAnchorType anchor);
+			 double x, double y, enum GseAnchorType anchor);
 
 
 void gse_cairo_render_ellipse (cairo_t *cr, double x, double y, double width, double height,
@@ -96,11 +96,11 @@ PangoLayout * gse_cairo_create_layout (cairo_t *cr,
 void gse_cairo_render_layout (cairo_t *cr, PangoLayout *layout,
 			      const PangoRectangle *rect,
 			      double x, double y,
-			      GseAnchorType anchor,
+			      enum GseAnchorType anchor,
 			      guint32 color);
 
 
-void get_shift_for_anchor (GseAnchorType anchor, double width, double height,
+void get_shift_for_anchor (enum GseAnchorType anchor, double width, double height,
 			   double *xshift, double *yshift);
 
 
