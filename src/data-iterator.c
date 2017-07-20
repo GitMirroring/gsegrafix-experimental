@@ -131,6 +131,8 @@ it_next (struct sample_iterator *it)
 const struct datum *
 it_get (const struct sample_iterator *it)
 {
+  if (it_last (it))
+    return NULL;
   return it->data + it->i;
 }
 

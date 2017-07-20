@@ -301,8 +301,6 @@ DrawLegend (struct gse_ctx *context)
 		    xanchor_text, yanchor_text,
 		    context->legend->anchor_text);
 
-   free(context->legend->legend_str);
-   
    /* Specify legend symbol coordinate parameters */
    double xanchor_symbol = xanchor + dx_symbol;
    double yanchor_symbol = yanchor + dy_symbol;

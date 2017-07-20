@@ -159,9 +159,12 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
       prev_sample = this_sample;
     }
   it_advance_to (it, j-1);
-  
-  if ( it_get(it)->x >= bin2 )
-    the_plot->yhist[the_plot->nbins-1] = the_plot->yhist[the_plot->nbins-1] + 1.0;
+
+  if (! it_last (it))
+    {
+      if (it_get (it)->x >= bin2 )
+	the_plot->yhist[the_plot->nbins-1] = the_plot->yhist[the_plot->nbins-1] + 1.0;
+    }
 
   it_destroy (it);
 
