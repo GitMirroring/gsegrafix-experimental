@@ -32,7 +32,6 @@
 #include "Misc.h"
 #include "DrawTickMarks.h"
 #include "DrawGrid2d.h"
-#include "DrawGridLog.h"
 #include <math.h>
 #include "gsegraf.h"
 
@@ -343,8 +342,6 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
 
    /* Draw grid */
    DrawGrid2d(context);
-   DrawGridLog(context);
-
 
    /* Free memory */
    free(xi);

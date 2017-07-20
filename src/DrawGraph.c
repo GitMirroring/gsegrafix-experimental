@@ -40,7 +40,6 @@
 #include "DrawGrid2d.h"
 #include "PlotRectangles.h"
 #include "PlotEllipses.h"
-#include "DrawGridLog.h"
 #include "PlotData2d.h"
 #include "PlotLines.h"
 #include "PlotSymbols.h"
@@ -61,7 +60,6 @@ DrawCartesian (struct gse_ctx *context)
 {
   DrawBackgroundImage(context);
   DrawGrid2d(context);
-  DrawGridLog(context);
   PlotData2d(context);
   if ( context->plot_param.axis_type == AXIS_linear )
     {

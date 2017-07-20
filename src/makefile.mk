@@ -74,8 +74,6 @@ src/DrawGrid2d.c \
 src/DrawGrid2d.h \
 src/DrawGrid3d.c \
 src/DrawGrid3d.h \
-src/DrawGridLog.c \
-src/DrawGridLog.h \
 src/DrawImage.c \
 src/DrawImage.h \
 src/DrawLabels3d.c \

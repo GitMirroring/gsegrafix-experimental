@@ -33,7 +33,6 @@
 #include "AxesEqual.h"
 #include "DrawBackgroundImage.h"
 #include "DrawGrid2d.h"
-#include "DrawGridLog.h"
 #include "PlotRectangles.h"
 #include "PlotEllipses.h"
 #include "DrawLegend.h"
