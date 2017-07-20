@@ -195,6 +195,7 @@ anchor_from_string (const char *str)
 void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
    {
      int locale = 0;
+     double legend_font_size = 14;
    /* Declare variables */
    int i, j, ch, iplot, nplots, iformat, nformat, nformats_total,
        index, index_formats, index_bin_values,
@@ -228,6 +229,22 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
         "Invalid y-axis limit.",
         "Invalid axis limit." };
    FILE *fptr;
+
+
+   /* Set font family */
+   pango_font_description_set_family(context->font_date_time,   context->font_name);
+   pango_font_description_set_family(context->font_text,        context->font_name);
+   pango_font_description_set_family(context->font_tick_labels, context->font_name);
+   pango_font_description_set_family(context->font_axis_labels, context->font_name);
+   pango_font_description_set_family(context->font_title,       context->font_name);
+
+
+   /* Set font sizes */
+   pango_font_description_set_absolute_size(context->font_date_time,   context->font_size_date_time*PANGO_SCALE);
+   pango_font_description_set_absolute_size(context->font_text,        context->font_size_text*PANGO_SCALE);
+   pango_font_description_set_absolute_size(context->font_tick_labels, context->font_size_tick_labels*PANGO_SCALE);
+   pango_font_description_set_absolute_size(context->font_axis_labels, context->font_size_axis_labels*PANGO_SCALE);
+   pango_font_description_set_absolute_size(context->font_title,       context->font_size_title*PANGO_SCALE);
 
 
    /* Open plot-parameter file */
@@ -1192,11 +1209,11 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 
       else if ( strncmp(context->line, "font_size_legend", 16) == 0 )
          {
-         if ( sscanf(&context->line[16], "%lf", &context->font_size_legend) != 1 )
-            {
-            g_set_error_literal (&context->err, context->domain, 0, error_str[14]);
-            longjmp (context->finish, 1);
-            }
+	   if ( sscanf(&context->line[16], "%lf", &legend_font_size) != 1 )
+	     {
+	       g_set_error_literal (&context->err, context->domain, 0, error_str[14]);
+	       longjmp (context->finish, 1);
+	     }
          }
 
       else if ( strncmp(context->line, "font_size_text", 14) == 0 )
@@ -1464,7 +1481,15 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
      if ( nlines == 0 )
        return;
 
+
      context->legend = xzalloc (sizeof *context->legend);
+     context->legend->font = pango_font_description_new();
+     pango_font_description_set_family (context->legend->font,     context->font_name);
+     pango_font_description_set_style (context->legend->font, PANGO_STYLE_NORMAL);
+     pango_font_description_set_weight (context->legend->font, PANGO_WEIGHT_NORMAL);
+     context->legend->font_size = legend_font_size;
+     pango_font_description_set_absolute_size (context->legend->font, context->legend->font_size * PANGO_SCALE);
+
      context->legend->nlines = nlines;
 
      /* Get legend-line sizes */
@@ -1608,21 +1633,5 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
       }
 
 
-   /* Set font family */
-   pango_font_description_set_family(context->font_date_time,   context->font_name);
-   pango_font_description_set_family(context->font_legend,      context->font_name);
-   pango_font_description_set_family(context->font_text,        context->font_name);
-   pango_font_description_set_family(context->font_tick_labels, context->font_name);
-   pango_font_description_set_family(context->font_axis_labels, context->font_name);
-   pango_font_description_set_family(context->font_title,       context->font_name);
-
-
-   /* Set font sizes */
-   pango_font_description_set_absolute_size(context->font_date_time,   context->font_size_date_time*PANGO_SCALE);
-   pango_font_description_set_absolute_size(context->font_legend,      context->font_size_legend*PANGO_SCALE);
-   pango_font_description_set_absolute_size(context->font_text,        context->font_size_text*PANGO_SCALE);
-   pango_font_description_set_absolute_size(context->font_tick_labels, context->font_size_tick_labels*PANGO_SCALE);
-   pango_font_description_set_absolute_size(context->font_axis_labels, context->font_size_axis_labels*PANGO_SCALE);
-   pango_font_description_set_absolute_size(context->font_title,       context->font_size_title*PANGO_SCALE);
    }
 

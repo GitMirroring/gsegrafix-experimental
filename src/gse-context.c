@@ -110,15 +110,10 @@ gse_context_create (const char *param_file_name)
   context->font_name = xmalloc(size + 1);
   strcpy(context->font_name, "FreeSans");
    
-
   /* Specify font style and weight */
   context->font_date_time = pango_font_description_new();
   pango_font_description_set_style(context->font_date_time, PANGO_STYLE_NORMAL);
   pango_font_description_set_weight(context->font_date_time, PANGO_WEIGHT_NORMAL);
-
-  context->font_legend = pango_font_description_new();
-  pango_font_description_set_style(context->font_legend, PANGO_STYLE_NORMAL);
-  pango_font_description_set_weight(context->font_legend, PANGO_WEIGHT_NORMAL);
 
   context->font_text = pango_font_description_new();
   pango_font_description_set_style(context->font_text, PANGO_STYLE_NORMAL);
@@ -139,7 +134,6 @@ gse_context_create (const char *param_file_name)
 
   /* Specify default font point sizes */
   context->font_size_date_time   = 12;
-  context->font_size_legend      = 14;
   context->font_size_text        = 14;
   context->font_size_tick_labels = 14;
   context->font_size_axis_labels = 16;
@@ -244,7 +238,9 @@ gse_context_destroy (struct gse_ctx *context)
    free(context->plot_parameters);
    
    pango_font_description_free(context->font_date_time);
-   pango_font_description_free(context->font_legend);
+
+   if (context->legend)
+     pango_font_description_free(context->legend->font);
    pango_font_description_free(context->font_text);
    pango_font_description_free(context->font_tick_labels);
    pango_font_description_free(context->font_axis_labels);

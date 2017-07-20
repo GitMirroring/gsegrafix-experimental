@@ -212,7 +212,7 @@ DrawLegend (struct gse_ctx *context)
    
    PangoRectangle rect;
    PangoLayout *layout =
-     gse_cairo_create_layout (context->cr, context->legend->legend_str, -1, context->font_legend,
+     gse_cairo_create_layout (context->cr, context->legend->legend_str, -1, context->legend->font,
 			      &rect);
 
    double width_text = rect.width / PANGO_SCALE;

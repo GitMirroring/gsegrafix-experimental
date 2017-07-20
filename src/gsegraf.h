@@ -191,6 +191,8 @@ struct legend_spec
   char legend_coords_flag[4];
   char *legend_str;
   int nlines;
+  PangoFontDescription *font;
+  double font_size;
   enum GseAnchorType anchor_text;
 };
 
@@ -280,14 +282,13 @@ struct gse_ctx
   
 /* Declare pango font-description pointers and font-size variables */
 PangoFontDescription *font_date_time,
-                     *font_legend,
                      *font_text,
                      *font_tick_labels,
                      *font_axis_labels,
                      *font_title;
 
 double font_size_date_time,
-       font_size_legend,
+
        font_size_text,
        font_size_tick_labels,
        font_size_axis_labels,
