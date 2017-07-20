@@ -41,8 +41,6 @@
 
 void PlotRectangles (struct gse_ctx *context)
    {
-   /* Declare variables */
-   int nx, ny;
    unsigned int index, line_width;
    guint32 line_color;
    double x1_box, x2_box, y1_box, y2_box;
@@ -60,12 +58,11 @@ void PlotRectangles (struct gse_ctx *context)
         "Invalid rectangle color character.",
         "Invalid or missing rectangle line or color specification.",
         "Invalid rectangle line character." };
-   FILE *fptr;
 
 
    {
    /* Return if no rectangles to plot */
-   fptr = fopen(context->p_param_file, "r");
+   FILE *fptr = fopen(context->p_param_file, "r");
    int i = 0;
    while ( fgets(context->line, context->maxline, fptr) != NULL )
       if ( strncmp(context->line, "rect_coords", 11) == 0 )
@@ -87,18 +84,18 @@ void PlotRectangles (struct gse_ctx *context)
 
    /* Get minimum and maximum axis values */
    if ( context->plot_param.axis_type == AXIS_linear )
-      {
-      nx = context->xtick_labels.nvalues;
-      lower[0] = context->xtick_labels.values[0];
-      upper[0] = context->xtick_labels.values[nx-1];
-      ny = context->ytick_labels.nvalues;
-      lower[1] = context->ytick_labels.values[0];
-      upper[1] = context->ytick_labels.values[ny-1];
-      lower[0] = lower[0] - context->xtick_labels.offset1;
-      upper[0] = upper[0] + context->xtick_labels.offset2;
-      lower[1] = lower[1] - context->ytick_labels.offset1;
-      upper[1] = upper[1] + context->ytick_labels.offset2;
-      }
+     {
+       int nx = context->xtick_labels.nvalues;
+       lower[0] = context->xtick_labels.values[0];
+       upper[0] = context->xtick_labels.values[nx-1];
+       int ny = context->ytick_labels.nvalues;
+       lower[1] = context->ytick_labels.values[0];
+       upper[1] = context->ytick_labels.values[ny-1];
+       lower[0] = lower[0] - context->xtick_labels.offset1;
+       upper[0] = upper[0] + context->xtick_labels.offset2;
+       lower[1] = lower[1] - context->ytick_labels.offset1;
+       upper[1] = upper[1] + context->ytick_labels.offset2;
+     }
 
 
    /* Calculate axis scale factors */
@@ -110,7 +107,7 @@ void PlotRectangles (struct gse_ctx *context)
 
 
    /* Draw rectangles */
-   fptr = fopen(context->p_param_file, "r");
+   FILE *fptr = fopen(context->p_param_file, "r");
    while ( fgets(context->line, context->maxline, fptr) != NULL )
       {
       /* Get rectangle shape parameters */
@@ -231,7 +228,5 @@ void PlotRectangles (struct gse_ctx *context)
       }
 
    fclose(fptr);
-
-   return;
    }
 

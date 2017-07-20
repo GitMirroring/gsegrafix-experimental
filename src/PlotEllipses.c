@@ -41,13 +41,13 @@
 void PlotEllipses (struct gse_ctx *context)
    {
    /* Declare variables */
-   int i, nx, ny, npts;
+   int i, npts;
    unsigned int index, line_width;
    guint32 line_color;
    double x1_box, x2_box, y1_box, y2_box;
    double lower[3], upper[3];
    double xscale, yscale,
-          x0, y0, width, height, angle, a, b, t,
+          x0, y0, width, height, angle, a, b,
      R[4];
 
    struct datum data[361];
@@ -58,11 +58,9 @@ void PlotEllipses (struct gse_ctx *context)
         "Invalid ellipse color character.",
         "Invalid or missing ellipse line or color specification.",
         "Invalid ellipse line character." };
-   FILE *fptr;
-
 
    /* Return if no ellipses to plot */
-   fptr = fopen(context->p_param_file, "r");
+   FILE *fptr = fopen(context->p_param_file, "r");
    i = 0;
    while ( fgets(context->line, context->maxline, fptr) != NULL )
       if ( strncmp(context->line, "ellipse_coords", 14) == 0 )
@@ -84,18 +82,18 @@ void PlotEllipses (struct gse_ctx *context)
 
    /* Get minimum and maximum axis values */
    if ( context->plot_param.axis_type == AXIS_linear )
-      {
-      nx = context->xtick_labels.nvalues;
-      lower[0] = context->xtick_labels.values[0];
-      upper[0] = context->xtick_labels.values[nx-1];
-      ny = context->ytick_labels.nvalues;
-      lower[1] = context->ytick_labels.values[0];
-      upper[1] = context->ytick_labels.values[ny-1];
-      lower[0] = lower[0] - context->xtick_labels.offset1;
-      upper[0] = upper[0] + context->xtick_labels.offset2;
-      lower[1] = lower[1] - context->ytick_labels.offset1;
-      upper[1] = upper[1] + context->ytick_labels.offset2;
-      }
+     {
+       int nx = context->xtick_labels.nvalues;
+       lower[0] = context->xtick_labels.values[0];
+       upper[0] = context->xtick_labels.values[nx-1];
+       int ny = context->ytick_labels.nvalues;
+       lower[1] = context->ytick_labels.values[0];
+       upper[1] = context->ytick_labels.values[ny-1];
+       lower[0] = lower[0] - context->xtick_labels.offset1;
+       upper[0] = upper[0] + context->xtick_labels.offset2;
+       lower[1] = lower[1] - context->ytick_labels.offset1;
+       upper[1] = upper[1] + context->ytick_labels.offset2;
+     }
 
 
    /* Calculate axis scale factors */
@@ -171,7 +169,7 @@ void PlotEllipses (struct gse_ctx *context)
             /* Calculate unrotated ellipse */
             for ( i=1; i<=npts; i++ )
                {
-               t = 2.0*M_PI*(i - 1)/(npts - 1);
+               double t = 2.0*M_PI*(i - 1)/(npts - 1);
                data[i-1].x = x0 + a*cos(t);
                data[i-1].y = y0 - b*sin(t);
                }
@@ -189,7 +187,7 @@ void PlotEllipses (struct gse_ctx *context)
             /* Calculate rotated ellipse */
             for ( i=1; i<=npts; i++ )
                {
-               t = 2.0*M_PI*(i - 1)/(npts - 1);
+               double t = 2.0*M_PI*(i - 1)/(npts - 1);
                data[i-1].x = x0 + (R[0]*a*cos(t) + R[1]*b*sin(t));
                data[i-1].y = y0 - (R[2]*a*cos(t) + R[3]*b*sin(t));
                }
@@ -223,7 +221,5 @@ void PlotEllipses (struct gse_ctx *context)
       }
 
    fclose(fptr);
-
-   return;
    }
 
