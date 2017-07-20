@@ -72,25 +72,13 @@ PlotPoints3d (struct gse_ctx *context, int iplot)
    phi = phi*deg2rad;
    theta = theta*deg2rad;
 
-   Ry[0] = cos(-theta);
-   Ry[1] = 0.0;
-   Ry[2] = -sin(-theta);
-   Ry[3] = 0.0;
-   Ry[4] = 1.0;
-   Ry[5] = 0.0;
-   Ry[6] = sin(-theta);
-   Ry[7] = 0.0;
-   Ry[8] = cos(-theta);
+   Ry[0] = cos(-theta); Ry[1] = 0.0; Ry[2] = -sin(-theta);
+   Ry[3] = 0.0; Ry[4] = 1.0; Ry[5] = 0.0;
+   Ry[6] = sin(-theta); Ry[7] = 0.0; Ry[8] = cos(-theta);
 
-   Ryz[0] = cos(phi);
-   Ryz[1] = sin(phi);
-   Ryz[2] = 0.0;
-   Ryz[3] = -sin(phi);
-   Ryz[4] = cos(phi);
-   Ryz[5] = 0.0;
-   Ryz[6] = 0.0;
-   Ryz[7] = 0.0;
-   Ryz[8] = 1.0;
+   Ryz[0] = cos(phi); Ryz[1] = sin(phi); Ryz[2] = 0.0;
+   Ryz[3] = -sin(phi); Ryz[4] = cos(phi); Ryz[5] = 0.0;
+   Ryz[6] = 0.0; Ryz[7] = 0.0; Ryz[8] = 1.0;
 
    multiply_mm (Ry, Ryz);
 
@@ -268,11 +256,9 @@ DrawLineSegments3d (struct gse_ctx *context,
   int offset = 0;
 
   struct sample_iterator *it = it_create (the_plot);
-  ;
+
   for (iseg=1; iseg <= the_plot->nlinebreaks; iseg++ )
     {
-      //      const struct datum *sample = it_get (it);
-
       int npts_seg = the_plot->nlinebreak[iseg-1] - offset;
       DrawLines3d(context, npts_seg,
 		  it_get (it),
