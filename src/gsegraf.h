@@ -174,6 +174,17 @@ struct text_spec
   enum GseAnchorType anchor;
 };
 
+struct image_spec
+{
+  char *filename;
+  enum gse_coords_ref coords_ref;
+  double x;
+  double y;
+  double z;
+  enum GseAnchorType anchor;
+};
+
+
 struct plot_parameters
 {
   unsigned int stylesizes;
@@ -297,6 +308,10 @@ double font_size_date_time,
 
   struct text_spec *texts;
   int n_texts;
+
+  struct image_spec *images;
+  int n_images;
+
   
   char *title;
 

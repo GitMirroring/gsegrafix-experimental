@@ -1231,7 +1231,97 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 	break;
     }
 
-   
+  rewind (fptr);
+  while ( fgets(context->line, context->maxline, fptr) != NULL )
+    {
+      /* Get image filename */
+      if ( strncmp(context->line, "image_filename", 14) == 0 )
+	{
+	  double plot_coords[3];
+	  char *image_file = NULL;
+	  const char *string;
+	  unsigned int size = strlen(&context->line[14]);
+	  if ( (string = get_string(context, &context->line[14], NULL, NULL, &size, 0)) != NULL )
+	    {
+	      image_file = strdup (string);
+	      fgets(context->line, context->maxline, fptr);
+	    }
+
+	  if (!image_file)
+	    continue;
+	    
+	  context->images = realloc (context->images, sizeof *context->images * ++context->n_images);
+	  struct image_spec *is = context->images + context->n_images - 1;
+	  is->filename = image_file;
+	  
+	  is->coords_ref = GSE_COORDS_INVALID;
+	  /* Get image coordinates and anchor */
+	  for (int i=1; i<=2; i++ )
+	    {
+	      if (is->coords_ref == GSE_COORDS_INVALID)
+		{
+		  if (strncmp(context->line, "image_coords_abs", 16) == 0)
+		    is->coords_ref = GSE_COORDS_ABS;
+		  else if (strncmp(context->line, "image_coords_rel", 16) == 0)
+		    is->coords_ref = GSE_COORDS_REL;
+		  if (is->coords_ref == GSE_COORDS_ABS || is->coords_ref == GSE_COORDS_REL)
+		    {
+		      if (
+			  !(
+			   context->plot_param.axis_type != AXIS_3d &&
+			   (is->coords_ref == GSE_COORDS_ABS) &&
+			   sscanf(&context->line[16], "%lf %lf", &is->x, &is->y) == 2
+			   )
+			  &&
+			  !(
+			   context->plot_param.axis_type == AXIS_3d &&
+			   (is->coords_ref == GSE_COORDS_ABS) &&
+			   sscanf(&context->line[16], "%lf %lf %lf", &is->x, &is->y, &is->z) == 3
+			   )
+			  &&
+			  !(
+			    (is->coords_ref == GSE_COORDS_REL) &&
+			    sscanf(&context->line[16], "%lf %lf", &is->x, &is->y) == 2)
+			  )
+			{
+			  g_set_error (&context->err, context->domain, 0,
+				       _("Invalid or incomplete image coordinates for image \"%s\""),
+				       is->filename);
+			  free(image_file);
+			  longjmp (context->finish, 1);
+			}
+		    }
+		}
+		else if ( strncmp(context->line, "image_anchor", 12) == 0 )
+                  {
+		    unsigned int size = strlen(&context->line[12]);
+		    if ( (string = get_string(context, &context->line[12], NULL, NULL, &size, 0)) != NULL )
+		      is->anchor = anchor_from_string (string);
+		    else
+		      {
+			g_set_error (&context->err, context->domain, 0, _("Invalid image anchor: %s"), string);
+			free(image_file);
+			longjmp (context->finish, 1);
+		      }
+                  }
+
+		else
+                  {
+		    g_set_error (&context->err, context->domain, 0,
+				 _("Image coordinates or image anchor not found for image file \"%s\""), image_file);
+		    free(image_file);
+		    longjmp (context->finish, 1);
+                  }
+	      fgets(context->line, context->maxline, fptr);
+	    }
+	}
+
+      else if ( strncmp(context->line, "#####", 5) == 0 )
+	break;
+    }
+
+
+  
    fclose(fptr);
 
 
