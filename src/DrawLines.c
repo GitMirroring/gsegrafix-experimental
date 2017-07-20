@@ -83,7 +83,7 @@ DrawLines2d (struct gse_ctx *context, int npts,
 	}
 
       /* Draw lines between points within plotting area */
-      if (i2 > i1)
+      if (it_leads (it_2, it_1))
 	{
 	  double line_coords[4];
 

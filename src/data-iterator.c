@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdbool.h>
+#include <assert.h>
 
 #if 0
 
@@ -132,5 +133,19 @@ it_get (const struct sample_iterator *it)
 {
   return it->data + it->i;
 }
+
+bool
+it_leads (const struct sample_iterator *i1, const struct sample_iterator *i2)
+{
+  if (i1 == NULL)
+    return false;
+
+  if (i2 == NULL)
+    return true;
+
+  assert (i1->data == i2->data);
+  return i1->i > i2->i;
+}
+
 
 #endif

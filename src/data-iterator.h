@@ -20,6 +20,8 @@ void it_next (struct sample_iterator *it);
 
 const struct datum *it_get (const struct sample_iterator *it);
 
+bool it_leads (const struct sample_iterator *i1, const struct sample_iterator *i2);
+
 struct sample_iterator *it_create_from_data (const struct datum *data, int ndata);
 
 
