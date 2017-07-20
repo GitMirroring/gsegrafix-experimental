@@ -185,6 +185,15 @@ struct image_spec
 };
 
 
+struct legend_spec
+{
+  double    xlegend, ylegend, zlegend;
+  char legend_coords_flag[4];
+  char *legend_str;
+  int nlines;
+  enum GseAnchorType anchor_text;
+};
+
 struct plot_parameters
 {
   unsigned int stylesizes;
@@ -312,6 +321,7 @@ double font_size_date_time,
   struct image_spec *images;
   int n_images;
 
+  struct legend_spec *legend;
   
   char *title;
 

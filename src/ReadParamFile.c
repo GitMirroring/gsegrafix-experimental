@@ -1237,7 +1237,6 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
       /* Get image filename */
       if ( strncmp(context->line, "image_filename", 14) == 0 )
 	{
-	  double plot_coords[3];
 	  char *image_file = NULL;
 	  const char *string;
 	  unsigned int size = strlen(&context->line[14]);
@@ -1319,7 +1318,136 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
       else if ( strncmp(context->line, "#####", 5) == 0 )
 	break;
     }
+  rewind (fptr);
+       {
+    int i;
+     int index;
+     unsigned int size, nchar;
+     long int file_position_1;
+     const char *string;
+     int nlines = 0;
+     /* Get number of legend lines */
 
+
+     long int file_position = ftell(fptr);
+     while ( fgets(context->line, context->maxline, fptr) != NULL )
+       {
+	 if ( strncmp(context->line, "legend_string", 13) == 0 )
+	   {
+	     nlines++;
+	     file_position_1 = file_position;
+	     while ( fgets(context->line, context->maxline, fptr) != NULL )
+	       {
+		 if ( strncmp(context->line, "legend_string", 13) == 0 )
+		   nlines++;
+		 else
+		   break;
+	       }
+	     break;
+	   }
+	 else if ( strncmp(context->line, "#####", 5) == 0 )
+	   break;
+	 else
+	   file_position = ftell(fptr);
+       }
+     if ( nlines == 0 )
+       return;
+
+     context->legend = xzalloc (sizeof *context->legend);
+     context->legend->nlines = nlines;
+
+     /* Get legend-line sizes */
+     fseek(fptr, file_position_1, SEEK_SET);
+     nchar = 0;
+     for ( i=1; i<= context->legend->nlines; i++ )
+       {
+	 fgets(context->line, context->maxline, fptr);
+	 size = strlen(&context->line[13]);
+	 if ( (string = get_string(context, &context->line[13], NULL, NULL, &size, 1)) != NULL )
+	   nchar = nchar + size + 1;
+       }
+
+     /* Read legend lines */
+     fseek(fptr, file_position_1, SEEK_SET);
+     context->legend->legend_str = xzalloc(nchar);
+     index = 0;
+     for ( i=1; i<= context->legend->nlines; i++ )
+       {
+	 fgets(context->line, context->maxline, fptr);
+	 size = strlen(&context->line[13]);
+	 if ( (string = get_string(context, &context->line[13], NULL, NULL, &size, 1)) != NULL )
+	   {
+	     strcpy(context->legend->legend_str + index, string);
+	     index = index + size + 1;
+	     context->legend->legend_str[index-1] = '\n';
+	   }
+       }
+     context->legend->legend_str[index-1] = '\0';
+
+
+     /* Get legend coordinates and anchor */
+     memset(context->legend->legend_coords_flag, 0, sizeof(context->legend->legend_coords_flag));
+     for ( i=1; i<=2; i++ )
+       {
+	 if ( fgets(context->line, context->maxline, fptr) != NULL )
+	   {
+	     if ( strncmp(context->line, "legend_coords_abs", 17) == 0 ||
+		  strncmp(context->line, "legend_coords_rel", 17) == 0 )
+	       {
+		 if ( (context->plot_param.axis_type != AXIS_3d &&
+		       strncmp(context->line, "legend_coords_abs", 17) == 0 &&
+		       sscanf(&context->line[17], "%lf %lf", &context->legend->xlegend, &context->legend->ylegend) == 2) ||
+		      (context->plot_param.axis_type == AXIS_3d &&
+		       strncmp(context->line, "legend_coords_abs", 17) == 0 &&
+		       sscanf(&context->line[17], "%lf %lf %lf", &context->legend->xlegend, &context->legend->ylegend, &context->legend->zlegend) == 3) ||
+		      (strncmp(context->line, "legend_coords_rel", 17) == 0 &&
+		       sscanf(&context->line[17], "%lf %lf", &context->legend->xlegend, &context->legend->ylegend) == 2) )
+		   strncpy(context->legend->legend_coords_flag, &context->line[14], 3);
+
+		 else
+		   {
+		     g_set_error_literal (&context->err, context->domain, 0,
+					  _("Invalid or incomplete legend coordinates"));
+		     free(context->legend->legend_str);
+		     fclose(fptr);
+		     longjmp (context->finish, 1);
+		   }
+	       }
+
+	     else if ( strncmp(context->line, "legend_anchor", 13) == 0 )
+	       {
+		 size = strlen(&context->line[13]);
+		 if ( (string = get_string(context, &context->line[13], NULL, NULL, &size, 0)) != NULL )
+		   {
+		     context->legend->anchor_text = anchor_from_string (string);
+		     if (context->legend->anchor_text <= GSE_ANCHOR_NONE)
+		       {
+			 g_set_error (&context->err, context->domain, 0, _("Invalid legend anchor: %s"), string);
+			 free(context->legend->legend_str);
+			 fclose(fptr);
+			 longjmp (context->finish, 1);
+		       }
+		   }
+		 else
+		   {
+		     g_set_error_literal (&context->err, context->domain, 0,  _("Legend anchor not found."));
+		     free(context->legend->legend_str);
+		     fclose(fptr);
+		     longjmp (context->finish, 1);
+		   }
+	       }
+
+	     else
+	       {
+		 g_set_error_literal (&context->err, context->domain, 0,
+				      _("Legend coordinates or legend anchor not found"));
+		 free(context->legend->legend_str);
+		 fclose(fptr);
+		 longjmp (context->finish, 1);
+	       }
+	   }
+       }
+     }
 
   
    fclose(fptr);
@@ -1385,10 +1513,5 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
    pango_font_description_set_absolute_size(context->font_tick_labels, context->font_size_tick_labels*PANGO_SCALE);
    pango_font_description_set_absolute_size(context->font_axis_labels, context->font_size_axis_labels*PANGO_SCALE);
    pango_font_description_set_absolute_size(context->font_title,       context->font_size_title*PANGO_SCALE);
-
-
-
-
-   
    }
 

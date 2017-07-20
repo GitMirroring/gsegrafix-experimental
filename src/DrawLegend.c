@@ -43,164 +43,183 @@
 #include <string.h>
 #include <stdlib.h>
 
-#define _(X) X
+static void
+draw_legend_symbol (struct gse_ctx *context, const struct plot_parameters *the_plot,
+      double yoffset,
+      double xanchor_symbol, double yanchor_symbol)
+{
+  int i, index;
+  double x, y, x1, y1, x2, y2;
+  double dy_bar[] = { 0.0, 6.0, 0.0 };
+  char *pchar;
 
-void DrawLegend (struct gse_ctx *context)
-   {
-     int i, iplot, nplots, index, anchor_text;
-   unsigned int size, nchar;
-   long int file_position_1;
-   double x, y, x1, y1, x2, y2,
-          xlegend, ylegend, zlegend, xanchor, yanchor,
-          xanchor_text, yanchor_text, xanchor_symbol, yanchor_symbol,
-          width_text, height_text, width_legend, height_legend,
-          dx_text, dx_symbol, dy_symbol,
-          yinc1, yinc2, plot_coords[3], window_coords[2];
-   double dy_bar[] = { 0.0, 6.0, 0.0 };
-   const char *string;
-   char *legend_str=NULL, *pchar,
-        legend_coords_flag[4];
+   if ( strncmp (the_plot->plot_types, "points", 10)    == 0 ||
+       strncmp (the_plot->plot_types, "histogram", 10) == 0 )
+    {
+      if (the_plot->texture != NONE)
+	{
+	  GseCairoPoints *points = gse_cairo_points_new(2);
+	  points->coords[0] = xanchor_symbol;
+	  points->coords[1] = yanchor_symbol + yoffset;
+	  points->coords[2] = xanchor_symbol + 60.0;
+	  points->coords[3] = yanchor_symbol + yoffset;
+	  DrawLine (context, points, the_plot->fill_colors_rgba, the_plot->stylesizes, the_plot->texture);
+	  gse_cairo_points_unref(points);
+	}
 
+      /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
+      else if ( (pchar = strchr(symbol_string1, the_plot->stylechar1)) != NULL )
+	{
+	  int ifunc = pchar - symbol_string1;
+	  for ( i=1; i<=3; i++ )
+	    {
+	      x = xanchor_symbol + 10.0 + (i-1)*20.0;
+	      y = yanchor_symbol + yoffset;
+	      context->symbol_func1[ifunc](context, x, y, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba,
+					   the_plot->stylesizes);
+	    }
+	}
+
+      /* Draw symbols in symbol_string2 ("+xra") */
+      else if ( (pchar = strchr(symbol_string2, the_plot->stylechar1)) != NULL )
+	{
+	  int ifunc = pchar - symbol_string2;
+	  for ( i=1; i<=3; i++ )
+	    {
+	      x = xanchor_symbol + 10.0 + (i-1)*20.0;
+	      y = yanchor_symbol + yoffset;
+	      context->symbol_func2[ifunc](context, x, y, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba,
+					   the_plot->stylesizes);
+	    }
+	}
+
+      /* Draw bars */
+      else if ( the_plot->stylechar1 == 'b' || the_plot->stylechar1 == 'B' )
+	{
+	  for ( i=1; i<=3; i++ )
+	    {
+	      x = xanchor_symbol + 10.0 + (i-1)*20.0;
+	      y = yanchor_symbol + yoffset;
+
+	      x1 = x - 10.0;
+	      x2 = x + 10.0;
+	      y1 = y + 6.0;
+	      y2 = y - dy_bar[i-1];
+
+	      DrawBar(context, x1+1.0, y1, x2-1.0, y2, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba);
+	      DrawBar(context, x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, context->canvas_bg_color);
+	    }
+	}
+    }
+
+  else if ( strncmp (the_plot->plot_types, "mesh", 10) == 0 )
+    {
+      x1 = xanchor_symbol;
+      y1 = yanchor_symbol + yoffset;
+      x2 = xanchor_symbol + 60.0;
+      y2 = yanchor_symbol + yoffset;
+
+      if ( the_plot->styleflags == STYLE_CHAR_CHAR || the_plot->styleflags == STYLE_CHAR_HEX )
+	{
+	  if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )
+	    {
+	      index = pchar - &color_string[0];
+	      DrawMesh(context, x1, y1, x2, y2, context->color_rgba[index], the_plot->meshcolors, the_plot->styleflags);
+	    }
+	}
+
+      else if ( the_plot->styleflags == STYLE_HEX_CHAR || the_plot->styleflags == STYLE_HEX_HEX )
+	DrawMesh(context, x1, y1, x2, y2, the_plot->stylecolor1, the_plot->meshcolors, the_plot->styleflags);
+
+      else if ( the_plot->styleflags == STYLE_AUTO )
+	DrawMesh(context, x1, y1, x2, y2, the_plot->alphacolor, the_plot->meshcolors, the_plot->styleflags);
+    }
+
+  else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
+    {
+      x1 = xanchor_symbol;
+      y1 = yanchor_symbol + yoffset;
+      x2 = xanchor_symbol + 60.0;
+      y2 = yanchor_symbol + yoffset;
+
+      if ( the_plot->styleflags == STYLE_CHAR )
+	{
+	  /* 2d contour plot */
+	  if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )
+	    {
+	      index = pchar - &color_string[0];
+	      DrawContour(context, x1, y1, x2, y2, context->color_rgba[index], 0xFFFFFF00, the_plot->styleflags);
+	    }
+	}
+
+      else if ( the_plot->styleflags == STYLE_HEX )
+	{
+	  /* 2d contour plot */
+	  DrawContour(context, x1, y1, x2, y2, the_plot->stylecolor1, 0xFFFFFF00, the_plot->styleflags);
+	}
+
+      else if ( the_plot->styleflags == STYLE_AUTO )
+	{
+	  /* 2d contour plot */
+	  DrawContour(context, x1, y1, x2, y2, context->color_rgba[3], 0xFFFFFF00, the_plot->styleflags);
+	}
+
+      else if ( the_plot->styleflags == STYLE_CHAR_CHAR || the_plot->styleflags == STYLE_CHAR_HEX )
+	{
+	  /* 3d contour plot */
+	  if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )
+	    {
+	      index = pchar - &color_string[0];
+	      DrawContour(context, x1, y1, x2, y2, context->color_rgba[index], the_plot->contourcolors, the_plot->styleflags);
+	    }
+	}
+
+      else if ( the_plot->styleflags == STYLE_HEX_CHAR || the_plot->styleflags == STYLE_HEX_HEX )
+	{
+	  /* 3d contour plot */
+	  DrawContour(context, x1, y1, x2, y2, the_plot->stylecolor1, the_plot->contourcolors, the_plot->styleflags);
+	}
+    }
+
+
+  else if ( strncmp (the_plot->plot_types, "color", 10) == 0 )
+    {
+      x1 = xanchor_symbol;
+      y1 = yanchor_symbol + yoffset;
+      x2 = xanchor_symbol + 60.0;
+      y2 = yanchor_symbol + yoffset;
+      DrawColorPlot(context, x1, y1, x2, y2);                                            /* 2d color plot */
+    }
+}
+
+void
+DrawLegend (struct gse_ctx *context)
+{
+  if (context->legend == NULL)
+    return;
+  
    /* Get plot box minimum and maximum values */
    double x1_box = context->plot_box_data.xmin;
    double x2_box = context->plot_box_data.xmax;
    double y1_box = context->plot_box_data.ymin;
    double y2_box = context->plot_box_data.ymax;
-
-   /* Get number of legend lines */
-   int nlines = 0;
-   FILE *fptr = fopen(context->p_param_file, "r");
-   long int file_position = ftell(fptr);
-   while ( fgets(context->line, context->maxline, fptr) != NULL )
-      {
-      if ( strncmp(context->line, "legend_string", 13) == 0 )
-         {
-         nlines++;
-         file_position_1 = file_position;
-         while ( fgets(context->line, context->maxline, fptr) != NULL )
-            {
-            if ( strncmp(context->line, "legend_string", 13) == 0 )
-               nlines++;
-            else
-               break;
-            }
-         break;
-         }
-      else if ( strncmp(context->line, "#####", 5) == 0 )
-          break;
-      else
-         file_position = ftell(fptr);
-      }
-   if ( nlines == 0 )
-      return;
-
-
-   /* Get legend-line sizes */
-   fseek(fptr, file_position_1, SEEK_SET);
-   nchar = 0;
-   for ( i=1; i<= nlines; i++ )
-      {
-      fgets(context->line, context->maxline, fptr);
-      size = strlen(&context->line[13]);
-      if ( (string = get_string(context, &context->line[13], NULL, NULL, &size, 1)) != NULL )
-         nchar = nchar + size + 1;
-      }
-
-
-   /* Read legend lines */
-   fseek(fptr, file_position_1, SEEK_SET);
-   legend_str = xzalloc(nchar);
-   index = 0;
-   for ( i=1; i<= nlines; i++ )
-      {
-      fgets(context->line, context->maxline, fptr);
-      size = strlen(&context->line[13]);
-      if ( (string = get_string(context, &context->line[13], NULL, NULL, &size, 1)) != NULL )
-         {
-         strcpy(&legend_str[index], string);
-         index = index + size + 1;
-         legend_str[index-1] = '\n';
-         }
-      }
-   legend_str[index-1] = '\0';
-
-
-   /* Get legend coordinates and anchor */
-   memset(legend_coords_flag, 0, sizeof(legend_coords_flag));
-   for ( i=1; i<=2; i++ )
-      {
-      if ( fgets(context->line, context->maxline, fptr) != NULL )
-         {
-         if ( strncmp(context->line, "legend_coords_abs", 17) == 0 ||
-              strncmp(context->line, "legend_coords_rel", 17) == 0 )
-            {
-            if ( (context->plot_param.axis_type != AXIS_3d &&
-                  strncmp(context->line, "legend_coords_abs", 17) == 0 &&
-                  sscanf(&context->line[17], "%lf %lf", &xlegend, &ylegend) == 2) ||
-                 (context->plot_param.axis_type == AXIS_3d &&
-                  strncmp(context->line, "legend_coords_abs", 17) == 0 &&
-                  sscanf(&context->line[17], "%lf %lf %lf", &xlegend, &ylegend, &zlegend) == 3) ||
-                 (strncmp(context->line, "legend_coords_rel", 17) == 0 &&
-                  sscanf(&context->line[17], "%lf %lf", &xlegend, &ylegend) == 2) )
-               strncpy(legend_coords_flag, &context->line[14], 3);
-
-            else
-               {
-               g_set_error_literal (&context->err, context->domain, 0,
-				    _("Invalid or incomplete legend coordinates"));
-               free(legend_str);
-               fclose(fptr);
-               longjmp (context->finish, 1);
-               }
-            }
-
-         else if ( strncmp(context->line, "legend_anchor", 13) == 0 )
-            {
-            size = strlen(&context->line[13]);
-            if ( (string = get_string(context, &context->line[13], NULL, NULL, &size, 0)) != NULL )
-	      {
-		anchor_text = anchor_from_string (string);
-		if (anchor_text <= GSE_ANCHOR_NONE)
-		  {
-		    g_set_error (&context->err, context->domain, 0, _("Invalid legend anchor: %s"), string);
-		    free(legend_str);
-		    fclose(fptr);
-		    longjmp (context->finish, 1);
-		  }
-	      }
-            else
-               {
-               g_set_error_literal (&context->err, context->domain, 0,  _("Legend anchor not found."));
-               free(legend_str);
-               fclose(fptr);
-               longjmp (context->finish, 1);
-               }
-            }
-
-         else
-            {
-	      g_set_error_literal (&context->err, context->domain, 0,
-				   _("Legend coordinates or legend anchor not found"));
-            free(legend_str);
-            fclose(fptr);
-            longjmp (context->finish, 1);
-            }
-         }
-      }
-
-   fclose (fptr);
-
+   double dx_text, dx_symbol, dy_symbol;
+   double plot_coords[3], window_coords[2];
+   double xanchor_text, yanchor_text;
+   double xanchor, yanchor;
+   int iplot;
+   
    PangoRectangle rect;
    PangoLayout *layout =
-     gse_cairo_create_layout (context->cr, legend_str, -1, context->font_legend,
+     gse_cairo_create_layout (context->cr, context->legend->legend_str, -1, context->font_legend,
 			      &rect);
-   
-   width_text = rect.width / PANGO_SCALE;
-   height_text = rect.height / PANGO_SCALE;
-   width_legend = 70.0 + width_text;
-   height_legend = height_text;
 
-   switch (anchor_text)
+   double width_text = rect.width / PANGO_SCALE;
+   double height_text = rect.height / PANGO_SCALE;
+   double width_legend = 70.0 + width_text;
+   double height_legend = height_text;
+
+   switch (context->legend->anchor_text)
      {
      case GSE_ANCHOR_CENTER:
      case GSE_ANCHOR_NORTH:
@@ -222,9 +241,11 @@ void DrawLegend (struct gse_ctx *context)
        dx_text = 0.0;
        dx_symbol = -width_legend;
        break;
+     default:
+       g_assert_not_reached ();
      }
 
-   switch (anchor_text)
+   switch (context->legend->anchor_text)
      {
      case GSE_ANCHOR_CENTER:
      case GSE_ANCHOR_EAST:
@@ -243,37 +264,30 @@ void DrawLegend (struct gse_ctx *context)
      case GSE_ANCHOR_NORTH_WEST:
        dy_symbol = 0.0;
        break;
+     default:
+       g_assert_not_reached ();
      }
    
-   if ( strcmp(legend_coords_flag, "abs") == 0 )
+   if ( strcmp(context->legend->legend_coords_flag, "abs") == 0 )
       {
-      if ( context->plot_param.axis_type == AXIS_3d )
-         {
-         plot_coords[0] = xlegend;
-         plot_coords[1] = ylegend;
-         plot_coords[2] = zlegend;
-         }
-      else
-         {
-         plot_coords[0] = xlegend;
-         plot_coords[1] = ylegend;
-         }
-      GetWindowCoords(context, plot_coords, window_coords);
-      xanchor = window_coords[0];
-      yanchor = window_coords[1];
+	plot_coords[0] = context->legend->xlegend;
+	plot_coords[1] = context->legend->ylegend;
+	plot_coords[2] = context->legend->zlegend;
+	GetWindowCoords(context, plot_coords, window_coords);
+	xanchor = window_coords[0];
+	yanchor = window_coords[1];
       }
-   else if ( strcmp(legend_coords_flag, "rel") == 0 )
-      {
-      xanchor = (1.0 - xlegend)*x1_box + xlegend*x2_box;
-      yanchor = (1.0 - ylegend)*y2_box + ylegend*y1_box;
+   else if ( strcmp(context->legend->legend_coords_flag, "rel") == 0 )
+     {
+       xanchor = (1.0 - context->legend->xlegend)*x1_box + context->legend->xlegend*x2_box;
+       yanchor = (1.0 - context->legend->ylegend)*y2_box + context->legend->ylegend*y1_box;
       }
-
 
    /* Check legend is within plot box for absolute coordinates */
-   if ( strcmp(legend_coords_flag, "abs") == 0 &&
+   if ( strcmp(context->legend->legend_coords_flag, "abs") == 0 &&
         (xanchor < 0 || yanchor < 0) )
       {
-      free(legend_str);
+      free(context->legend->legend_str);
       return;
       }
 
@@ -282,161 +296,23 @@ void DrawLegend (struct gse_ctx *context)
 
    g_object_unref (layout);
 
-   background_text (context, legend_str,
+   background_text (context, context->legend->legend_str,
 		    xanchor_text, yanchor_text,
-		    anchor_text);
+		    context->legend->anchor_text);
 
+   free(context->legend->legend_str);
+   
    /* Specify legend symbol coordinate parameters */
-   xanchor_symbol = xanchor + dx_symbol;
-   yanchor_symbol = yanchor + dy_symbol;
-   yinc1 = height_legend/nlines;
-   yinc2 = yinc1/2.0;
+   double xanchor_symbol = xanchor + dx_symbol;
+   double yanchor_symbol = yanchor + dy_symbol;
+   double yinc1 = height_legend/context->legend->nlines;
+   double yinc2 = yinc1/2.0;
 
-
-   /* Draw symbols */
-   nplots = context->plot_param.nplots;
-   for ( iplot=1; iplot<=nplots; iplot++ )
+   for ( iplot=1; iplot <= context->plot_param.nplots; iplot++ )
       {
 	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-
-      if ( strncmp (the_plot->plot_types, "points", 10)    == 0 ||
-           strncmp (the_plot->plot_types, "histogram", 10) == 0 )
-         {
-	    if (the_plot->texture != NONE)
-	      {
-		GseCairoPoints *points = gse_cairo_points_new(2);
-		points->coords[0] = xanchor_symbol;
-		points->coords[1] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-		points->coords[2] = xanchor_symbol + 60.0;
-		points->coords[3] = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-		DrawLine (context, points, the_plot->fill_colors_rgba, the_plot->stylesizes, the_plot->texture);
-		gse_cairo_points_unref(points);
-	      }
-
-	    /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
-	    else if ( (pchar = strchr(symbol_string1, the_plot->stylechar1)) != NULL )
-	      {
-		int ifunc = pchar - symbol_string1;
-		for ( i=1; i<=3; i++ )
-		  {
-		    x = xanchor_symbol + 10.0 + (i-1)*20.0;
-		    y = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-		    context->symbol_func1[ifunc](context, x, y, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba,
-						 the_plot->stylesizes);
-		  }
-	      }
-
-	    /* Draw symbols in symbol_string2 ("+xra") */
-	    else if ( (pchar = strchr(symbol_string2, the_plot->stylechar1)) != NULL )
-	      {
-		int ifunc = pchar - symbol_string2;
-		for ( i=1; i<=3; i++ )
-		  {
-		    x = xanchor_symbol + 10.0 + (i-1)*20.0;
-		    y = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-		    context->symbol_func2[ifunc](context, x, y, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba,
-						 the_plot->stylesizes);
-		  }
-	      }
-
-         /* Draw bars */
-         else if ( the_plot->stylechar1 == 'b' || the_plot->stylechar1 == 'B' )
-            {
-            for ( i=1; i<=3; i++ )
-               {
-               x = xanchor_symbol + 10.0 + (i-1)*20.0;
-               y = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-
-               x1 = x - 10.0;
-               x2 = x + 10.0;
-               y1 = y + 6.0;
-               y2 = y - dy_bar[i-1];
-
-               DrawBar(context, x1+1.0, y1, x2-1.0, y2, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba);
-               DrawBar(context, x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, context->canvas_bg_color);
-               }
-            }
-         }
-
-      else if ( strncmp (the_plot->plot_types, "mesh", 10) == 0 )
-         {
-         x1 = xanchor_symbol;
-         y1 = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-         x2 = xanchor_symbol + 60.0;
-         y2 = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-
-         if ( the_plot->styleflags == STYLE_CHAR_CHAR || the_plot->styleflags == STYLE_CHAR_HEX )
-            {
-            if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )
-               {
-               index = pchar - &color_string[0];
-               DrawMesh(context, x1, y1, x2, y2, context->color_rgba[index], the_plot->meshcolors, the_plot->styleflags);
-               }
-            }
-
-         else if ( the_plot->styleflags == STYLE_HEX_CHAR || the_plot->styleflags == STYLE_HEX_HEX )
-	   DrawMesh(context, x1, y1, x2, y2, the_plot->stylecolor1, the_plot->meshcolors, the_plot->styleflags);
-
-         else if ( the_plot->styleflags == STYLE_AUTO )
-	   DrawMesh(context, x1, y1, x2, y2, the_plot->alphacolor, the_plot->meshcolors, the_plot->styleflags);
-         }
-
-      else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
-         {
-         x1 = xanchor_symbol;
-         y1 = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-         x2 = xanchor_symbol + 60.0;
-         y2 = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-
-         if ( the_plot->styleflags == STYLE_CHAR )
-            {
-            /* 2d contour plot */
-            if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )
-               {
-               index = pchar - &color_string[0];
-               DrawContour(context, x1, y1, x2, y2, context->color_rgba[index], 0xFFFFFF00, the_plot->styleflags);
-               }
-            }
-
-         else if ( the_plot->styleflags == STYLE_HEX )
-            {
-            /* 2d contour plot */
-	      DrawContour(context, x1, y1, x2, y2, the_plot->stylecolor1, 0xFFFFFF00, the_plot->styleflags);
-            }
-
-         else if ( the_plot->styleflags == STYLE_AUTO )
-            {
-            /* 2d contour plot */
-	      DrawContour(context, x1, y1, x2, y2, context->color_rgba[3], 0xFFFFFF00, the_plot->styleflags);
-            }
-
-         else if ( the_plot->styleflags == STYLE_CHAR_CHAR || the_plot->styleflags == STYLE_CHAR_HEX )
-            {
-            /* 3d contour plot */
-            if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )
-               {
-               index = pchar - &color_string[0];
-               DrawContour(context, x1, y1, x2, y2, context->color_rgba[index], the_plot->contourcolors, the_plot->styleflags);
-               }
-            }
-
-         else if ( the_plot->styleflags == STYLE_HEX_CHAR || the_plot->styleflags == STYLE_HEX_HEX )
-            {
-            /* 3d contour plot */
-	      DrawContour(context, x1, y1, x2, y2, the_plot->stylecolor1, the_plot->contourcolors, the_plot->styleflags);
-            }
-         }
-
-
-      else if ( strncmp (the_plot->plot_types, "color", 10) == 0 )
-         {
-         x1 = xanchor_symbol;
-         y1 = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-         x2 = xanchor_symbol + 60.0;
-         y2 = yanchor_symbol + yinc1*(iplot - 1) + yinc2;
-         DrawColorPlot(context, x1, y1, x2, y2);                                            /* 2d color plot */
-         }
+	draw_legend_symbol (context, the_plot,
+	      yinc1*(iplot - 1) + yinc2,
+	      xanchor_symbol, yanchor_symbol);
       }
-
-   free(legend_str);
    }
