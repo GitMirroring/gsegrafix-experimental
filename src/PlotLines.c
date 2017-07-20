@@ -32,7 +32,7 @@
 #include "Misc.h"
 #include "Clip.h"
 #include "DrawSymbols.h"
-
+#include "Initialize3d.h"
 #include <math.h>
 #include "gsegraf.h"
 
@@ -184,34 +184,7 @@ void PlotLines (struct gse_ctx *context)
       phi = context->plot_param_3d.phi;
       theta = context->plot_param_3d.theta;
 
-      /* Get origin */
-      if ( phi >= 0.0 && phi < 90.0 )
-         {
-         origin[0] = context->plot_param_3d.origin[0];
-         origin[1] = context->plot_param_3d.origin[1];
-         origin[2] = context->plot_param_3d.origin[2];
-         }
-
-      else if ( phi >= 90.0 && phi < 180.0 )
-         {
-         origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis2[0];
-         origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis2[1];
-         origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis2[2];
-         }
-
-      else if ( phi >= 180.0 && phi < 270.0 )
-         {
-         origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0] + context->plot_param_3d.axis2[0];
-         origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1] + context->plot_param_3d.axis2[1];
-         origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2] - context->plot_param_3d.axis2[2];
-         }
-
-      else if ( phi >= 270.0 && phi < 360.0 )
-         {
-         origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0];
-         origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1];
-         origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2];
-         }
+      get_origin (context, (int) (phi/90.0) + 1, origin);
 
       /* Calculate rotation matrices */
       phi = phi*deg2rad;

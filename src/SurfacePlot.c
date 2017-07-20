@@ -31,7 +31,7 @@
 #include "PlotNormal3d.h"
 #include "DrawContours3d.h"
 #include "PlotInterp3d.h"
-
+#include "Initialize3d.h"
 #include <string.h> //for strchr
 
 #include "gsegraf.h"
@@ -100,33 +100,7 @@ SurfacePlot (struct gse_ctx *context, int iplot, int nx, int ny, fill_surface_fu
   yscale = axis_length/(ymax - ymin);
   zscale = axis_length/(zmax - zmin);
 
-
-  /* Get origin */
-  if ( context->plot_param_3d.quadrant == 1 )
-    {
-      origin[0] = context->plot_param_3d.origin[0];
-      origin[1] = context->plot_param_3d.origin[1];
-      origin[2] = context->plot_param_3d.origin[2];
-    }
-  else if ( context->plot_param_3d.quadrant == 2 )
-    {
-      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis2[0];
-      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis2[1];
-      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis2[2];
-    }
-  else if ( context->plot_param_3d.quadrant == 3 )
-    {
-      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0] + context->plot_param_3d.axis2[0];
-      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1] + context->plot_param_3d.axis2[1];
-      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2] - context->plot_param_3d.axis2[2];
-    }
-  else
-    {
-      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0];
-      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1];
-      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2];
-    }
-
+  get_origin (context, context->plot_param_3d.quadrant, origin);
 
   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 

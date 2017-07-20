@@ -179,3 +179,36 @@ void Initialize3d (struct gse_ctx *context)
     context->plot_param_3d.plot_height = plot_height;
   }
 }
+
+void
+get_origin (const struct gse_ctx *context, int quadrant, double *origin)
+{
+  switch (quadrant)
+    {
+    case 1:
+      origin[0] = context->plot_param_3d.origin[0];
+      origin[1] = context->plot_param_3d.origin[1];
+      origin[2] = context->plot_param_3d.origin[2];
+      break;
+    case 2:
+      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis2[0];
+      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis2[1];
+      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis2[2];
+      break;
+    case 3:
+      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0] + context->plot_param_3d.axis2[0];
+      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1] + context->plot_param_3d.axis2[1];
+      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2] - context->plot_param_3d.axis2[2];
+	  
+      break;
+    case 0:
+    case 4:
+      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0];
+      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1];
+      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2];
+      break;
+    default:
+      g_assert_not_reached ();
+      break;
+    }
+}

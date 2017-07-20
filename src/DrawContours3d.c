@@ -32,7 +32,7 @@
 #include "Misc.h"
 #include <math.h>
 #include "gsegraf.h"
-
+#include "Initialize3d.h"
 #include "gse-cairo.h"
 
 void DrawContours3d (struct gse_ctx *context, int icontour, double *xpoints, double *ypoints, double *zpoints )
@@ -49,35 +49,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour, double *xpoints, dou
           length, dx, dy;
    GseCairoPoints *points;
 
-   /* Get origin */
-   if ( context->plot_param_3d.quadrant == 1 )
-      {
-      origin[0] = context->plot_param_3d.origin[0];
-      origin[1] = context->plot_param_3d.origin[1];
-      origin[2] = context->plot_param_3d.origin[2];
-      }
-
-   else if ( context->plot_param_3d.quadrant == 2 )
-      {
-      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis2[0];
-      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis2[1];
-      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis2[2];
-      }
-
-   else if ( context->plot_param_3d.quadrant == 3 )
-      {
-      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0] + context->plot_param_3d.axis2[0];
-      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1] + context->plot_param_3d.axis2[1];
-      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2] - context->plot_param_3d.axis2[2];
-      }
-
-   else
-      {
-      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0];
-      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1];
-      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2];
-      }
-
+   get_origin (context, context->plot_param_3d.quadrant, origin);
 
    /* Get rotation matrix */
    for ( i=1; i<=9; i++ )

@@ -22,4 +22,5 @@
 */
 struct gse_ctx;
 void     Initialize3d (struct gse_ctx *);
+void get_origin (const struct gse_ctx *context, int quadrant, double *origin);
 

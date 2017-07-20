@@ -37,7 +37,7 @@
 #include "gsegraf.h"
 
 #include <string.h>
-
+#include "Initialize3d.h"
 #include "data-iterator.h"
 
 static void DrawLineSegments3d (struct gse_ctx *context,
@@ -66,36 +66,7 @@ PlotPoints3d (struct gse_ctx *context, int iplot)
    phi = context->plot_param_3d.phi;       /* view-direction azimuth (deg) from x axis in x-y plane */
    theta = context->plot_param_3d.theta;   /* view-direction elevation (deg) from x-y plane */
 
-
-   /* Specify origin */
-   if ( phi >= 0.0 && phi < 90.0 )
-      {
-      origin[0] = context->plot_param_3d.origin[0];
-      origin[1] = context->plot_param_3d.origin[1];
-      origin[2] = context->plot_param_3d.origin[2];
-      }
-
-   else if ( phi >= 90.0 && phi < 180.0 )
-      {
-      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis2[0];
-      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis2[1];
-      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis2[2];
-      }
-
-   else if ( phi >= 180.0 && phi < 270.0 )
-      {
-      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0] + context->plot_param_3d.axis2[0];
-      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1] + context->plot_param_3d.axis2[1];
-      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2] - context->plot_param_3d.axis2[2];
-      }
-
-   else if ( phi >= 270.0 && phi < 360.0 )
-      {
-      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0];
-      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1];
-      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2];
-      }
-
+   get_origin (context, (int) (phi/90.0) + 1, origin);
 
    /* Calculate rotation matrices */
    phi = phi*deg2rad;

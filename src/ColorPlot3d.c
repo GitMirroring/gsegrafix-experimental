@@ -34,7 +34,7 @@
 #include "gsegraf.h"
 
 #include <stdlib.h>  // for free
-
+#include "Initialize3d.h"
 #include "gse-cairo.h"
 
 void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
@@ -87,34 +87,8 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
    yscale = axis_length/(ymax - ymin);
    zscale = axis_length/(zmax - zmin);
 
-
-   /* Get origin */
    quadrant = context->plot_param_3d.quadrant;
-   if ( quadrant == 1 )
-      {
-      origin[0] = context->plot_param_3d.origin[0];
-      origin[1] = context->plot_param_3d.origin[1];
-      origin[2] = context->plot_param_3d.origin[2];
-      }
-   else if ( quadrant == 2 )
-      {
-      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis2[0];
-      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis2[1];
-      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis2[2];
-      }
-   else if ( quadrant == 3 )
-      {
-      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0] + context->plot_param_3d.axis2[0];
-      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1] + context->plot_param_3d.axis2[1];
-      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2] - context->plot_param_3d.axis2[2];
-      }
-   else if ( quadrant == 4 )
-      {
-      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0];
-      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1];
-      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2];
-      }
-
+   get_origin (context, context->plot_param_3d.quadrant, origin);
 
    /* Find data indices in range */
    for ( i=1; i<=nx; i++ )
