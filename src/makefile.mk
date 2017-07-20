@@ -92,8 +92,6 @@ src/DrawTickLabels.c \
 src/DrawTickLabels.h \
 src/DrawTickLabels2d.c \
 src/DrawTickLabels2d.h \
-src/DrawTickLabelsLog.c \
-src/DrawTickLabelsLog.h \
 src/DrawTickMarks.c \
 src/DrawTickMarks.h \
 src/DrawTickMarks3d.c \

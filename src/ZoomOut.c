@@ -44,7 +44,6 @@
 #include "PlotData3d.h"
 #include "DrawLabels3d.h"
 #include "DrawTickLabels2d.h"
-#include "DrawTickLabelsLog.h"
 #include "DrawAxisLabels.h"
 #include "DrawGrid3d.h"
 #include "DrawTickMarks3d.h"

@@ -44,7 +44,6 @@
 #include "PlotSymbols.h"
 #include "PlotData2d.h"
 #include "DrawTickLabels2d.h"
-#include "DrawTickLabelsLog.h"
 #include "DrawAxisLabels.h"
 #include "DrawGraph.h"
 

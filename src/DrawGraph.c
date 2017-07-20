@@ -45,7 +45,6 @@
 #include "PlotLines.h"
 #include "PlotSymbols.h"
 #include "DrawTickLabels2d.h"
-#include "DrawTickLabelsLog.h"
 #include "DrawAxisLabels.h"
 #include "DrawLegend.h"
 #include "DrawText.h"
@@ -72,7 +71,6 @@ DrawCartesian (struct gse_ctx *context)
   PlotLines(context);
   PlotSymbols(context);
   DrawTickLabels2d(context);
-  DrawTickLabelsLog(context);
   DrawAxisLabels(context);
   DrawLegend(context);
   DrawText(context);
