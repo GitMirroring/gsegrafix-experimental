@@ -56,8 +56,6 @@ src/ContourPlot2d.c \
 src/ContourPlot2d.h \
 src/DataMinMax.c \
 src/DataMinMax.h \
-src/DataMinMax3d.c \
-src/DataMinMax3d.h \
 src/DrawAxisLabels.c \
 src/DrawAxisLabels.h \
 src/DrawBackgroundImage.c \

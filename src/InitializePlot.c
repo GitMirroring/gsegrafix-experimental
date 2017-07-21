@@ -41,7 +41,6 @@
 #include "FileRead.h"
 #include "FileRead3d.h"
 #include "DataMinMax.h"
-#include "DataMinMax3d.h"
 #include "AxisLimits.h"
 #include "AxesEqual.h"
 #include "Misc.h"
@@ -158,7 +157,7 @@ InitializePlot (struct gse_ctx *context)
 	FileRead3d(context, parser);
 
       /* Find minimum and maximum values of plot data */
-      DataMinMax3d(context);
+      DataMinMax(context);
 
       /* Adjust axes */
       AxisLimits(context, 1);

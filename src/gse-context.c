@@ -93,12 +93,12 @@ gse_context_create (const char *param_file_name)
   context->gridcolor = 0xC0C0C0FF;         /* silver */
   context->background_image_style = FILL;     /* fill */
 
-  context->data_min_max.xmin = 0.0;
-  context->data_min_max.xmax = 1.0;
-  context->data_min_max.ymin = 0.0;
-  context->data_min_max.ymax = 1.0;
-  context->data_min_max.zmin = 0.0;
-  context->data_min_max.zmax = 1.0;
+  context->data_min_max.xmin = DBL_MAX;
+  context->data_min_max.xmax = -DBL_MAX;
+  context->data_min_max.ymin = DBL_MAX;
+  context->data_min_max.ymax = -DBL_MAX;
+  context->data_min_max.zmin = DBL_MAX;
+  context->data_min_max.zmax = -DBL_MAX;
 
   context->plot_param_3d.phi   = 30.0;
   context->plot_param_3d.theta = 30.0;
