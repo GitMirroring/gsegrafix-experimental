@@ -1649,7 +1649,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 	if ( strncmp(context->line, "ellipse_coords", 14) == 0 )
 	  {
 	    context->ellipses = realloc (context->ellipses, sizeof (*context->ellipses) * ++context->n_ellipses);
-	    struct ellipse_spec *es = context->ellipses + context->n_ellipses - 1;
+	    struct shape_spec *es = context->ellipses + context->n_ellipses - 1;
 	    
 	    if ( sscanf(&context->line[14], "%lf %lf %lf %lf %lf",
 			&es->x0, &es->y0, &es->width, &es->height, &es->angle) != 5 )
@@ -1716,7 +1716,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 	  {
 	    context->rectangles = realloc (context->rectangles,
 					   (sizeof *context->rectangles) * ++context->n_rectangles);
-	    struct rectangle_spec *rs = context->rectangles + context->n_rectangles - 1;
+	    struct shape_spec *rs = context->rectangles + context->n_rectangles - 1;
 	    if ( sscanf(&context->line[11], "%lf %lf %lf %lf %lf",
 			&rs->x0, &rs->y0, &rs->width, &rs->height, &rs->angle) != 5 )
 	      {

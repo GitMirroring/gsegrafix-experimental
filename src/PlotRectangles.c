@@ -66,7 +66,7 @@ PlotRectangles (const struct gse_ctx *context)
   int i;
   for (i = 0; i < context->n_rectangles; ++i)
     {
-      const struct rectangle_spec *rs = context->rectangles + i;
+      const struct shape_spec *rs = context->rectangles + i;
       double R[4];
       struct datum data[5];
 	      

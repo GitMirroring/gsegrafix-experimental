@@ -61,7 +61,7 @@ PlotEllipses (const struct gse_ctx *context)
 
   for (int i = 0; i < context->n_ellipses; ++i)
     {
-      const struct ellipse_spec *es = context->ellipses + i;
+      const struct shape_spec *es = context->ellipses + i;
       struct datum data[361];
       const int npts = 361;
       /* Calculate ellipse centered at offset point;   */
