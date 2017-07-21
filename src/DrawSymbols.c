@@ -84,7 +84,7 @@ texture_to_dash (const struct gse_ctx *context, enum line_texture texture,
 }
 
 void
-DrawLine (struct gse_ctx *context, GseCairoPoints *points, guint32 color,
+DrawLine (const struct gse_ctx *context, GseCairoPoints *points, guint32 color,
 	  unsigned int line_width, enum line_texture texture)
 {
   double dashes[4];
@@ -101,7 +101,7 @@ DrawLine (struct gse_ctx *context, GseCairoPoints *points, guint32 color,
 }
 
 void
-DrawLineWithTransformation (struct gse_ctx *context, //GseCairoPoints *points,
+DrawLineWithTransformation (const struct gse_ctx *context,
 			    struct sample_iterator *it,
 			    const cairo_matrix_t *tx,
 			    guint32 color,
@@ -122,7 +122,7 @@ DrawLineWithTransformation (struct gse_ctx *context, //GseCairoPoints *points,
 
 
 void
-DrawCircle (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+DrawCircle (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
 	    guint32 outline_color_rgba, int size )
 {
   g_return_if_fail (size > 0);
@@ -132,7 +132,7 @@ DrawCircle (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba
 
 
 void
-DrawTriangle (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+DrawTriangle (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
 	      guint32 outline_color_rgba, int size)
 {
   /* Draw triangle */
@@ -157,7 +157,7 @@ DrawTriangle (struct gse_ctx *context, double x, double y, guint32 fill_color_rg
 }
 
 void
-DrawSquare (struct gse_ctx *context, double x, double y, guint32 fill_color,
+DrawSquare (const struct gse_ctx *context, double x, double y, guint32 fill_color,
 	    guint32 outline_color, int size)
 {
   /* Draw square */
@@ -176,7 +176,7 @@ DrawSquare (struct gse_ctx *context, double x, double y, guint32 fill_color,
 
 
 void
-DrawDiamond (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+DrawDiamond (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
 	     guint32 outline_color_rgba, int size )
 {
   /* Draw diamond */
@@ -202,7 +202,7 @@ DrawDiamond (struct gse_ctx *context, double x, double y, guint32 fill_color_rgb
 
 
 void
-DrawPentagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+DrawPentagon (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
 	      guint32 outline_color_rgba, int size )
 {
   /* Draw pentagon */
@@ -237,7 +237,7 @@ DrawPentagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rg
 
 
 void
-DrawHexagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+DrawHexagon (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
 	     guint32 outline_color_rgba, int size )
 {
   /* Draw hexagon */
@@ -270,7 +270,7 @@ DrawHexagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rgb
 
 
 void
-DrawPlus (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+DrawPlus (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
 	  guint32 dummy,  int size )
 {
   /* Draw plus sign */
@@ -297,7 +297,7 @@ DrawPlus (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
 
 
 void
-DrawX (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+DrawX (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
        guint32 dummy, int size )
 {
   g_return_if_fail (size > 0);
@@ -324,7 +324,7 @@ DrawX (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
 
 
 void
-DrawStar (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+DrawStar (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
 	  guint32 dummy, int size )
 {
   g_return_if_fail (size > 0);
@@ -371,7 +371,7 @@ DrawStar (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
 
 
 void
-DrawAsterisk (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+DrawAsterisk (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
 	      guint32 color, int size )
 {
   g_return_if_fail (size > 0);
@@ -409,7 +409,7 @@ DrawAsterisk (struct gse_ctx *context, double x, double y, guint32 fill_color_rg
 
 
 void
-DrawBar (struct gse_ctx *context, double x1, double y1, double x2, double y2,
+DrawBar (const struct gse_ctx *context, double x1, double y1, double x2, double y2,
 	 guint32 fill_color, guint32 outline_color )
 {
   /* Note: y1 >= y2 !! Hence the arguments are in the other
@@ -423,7 +423,7 @@ DrawBar (struct gse_ctx *context, double x1, double y1, double x2, double y2,
 }
 
 
-void DrawMesh (struct gse_ctx *context, double x1, double y1, double x2, double y2,
+void DrawMesh (const struct gse_ctx *context, double x1, double y1, double x2, double y2,
                 guint32 fill_color_rgba, guint32 outline_color_rgba, int flag )
    {
    /* Declare variables */
@@ -490,7 +490,7 @@ void DrawMesh (struct gse_ctx *context, double x1, double y1, double x2, double 
 
 
 void
-DrawContour (struct gse_ctx *context, double x1, double y1, double x2, double y2,
+DrawContour (const struct gse_ctx *context, double x1, double y1, double x2, double y2,
                    guint32 fill_color_rgba, guint32 outline_color_rgba, int flag )
    {
    /* Draw filled rectangle */
@@ -545,7 +545,7 @@ DrawContour (struct gse_ctx *context, double x1, double y1, double x2, double y2
    }
 
 
-void DrawColorPlot (struct gse_ctx *context, double x1, double y1, double x2, double y2 )
+void DrawColorPlot (const struct gse_ctx *context, double x1, double y1, double x2, double y2 )
    {
    int i, j, nx = 11, ny = 3;
    guint32 color;

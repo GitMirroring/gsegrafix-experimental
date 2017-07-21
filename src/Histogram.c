@@ -180,7 +180,7 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
 }
 
 void
-PlotHistogram (struct gse_ctx *context, int iplot)
+PlotHistogram (const struct gse_ctx *context, int iplot)
 {
   struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 

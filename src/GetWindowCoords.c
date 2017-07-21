@@ -39,7 +39,7 @@
 #include "PolarPlot.h"
 
 void
-GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_coords )
+GetWindowCoords (const struct gse_ctx *context, double *plot_coords, double *window_coords )
    {
    /* Declare variables */
      int nx, ny, nz;

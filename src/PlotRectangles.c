@@ -35,7 +35,7 @@
 #include "gsegraf.h"
 
 void
-PlotRectangles (struct gse_ctx *context)
+PlotRectangles (const struct gse_ctx *context)
 {
   if (context->plot_param.axes_type != AXES_linear)
     return;

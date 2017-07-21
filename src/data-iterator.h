@@ -23,6 +23,6 @@ const struct datum *it_get (const struct sample_iterator *it);
 bool it_leads (const struct sample_iterator *i1, const struct sample_iterator *i2);
 
 struct sample_iterator *it_create_from_data (const struct datum *data, int ndata);
-
+struct sample_iterator *it_create_with_segment (const struct plot_parameters *plot, int segment);
 
 #endif

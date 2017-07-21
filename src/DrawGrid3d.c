@@ -35,13 +35,14 @@
 #include <string.h> // for strcmp
 
 
-void DrawGrid3d (struct gse_ctx *context)
+void DrawGrid3d (const struct gse_ctx *context)
    {
    /* Declare variables */
    int quadrant, i, nticks;
    double origin[3], axis1[3], axis2[3], axis3[3],
-          offset1, offset2, *tickvalues,
-          x1, x2, x3, y1, y2, y3, 
+     offset1, offset2;
+   const double *tickvalues;
+   double x1, x2, x3, y1, y2, y3, 
      x11, y11, x22, y22, x33, y33;
 
 

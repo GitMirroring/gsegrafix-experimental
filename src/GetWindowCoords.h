@@ -21,4 +21,4 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_coords );
+void GetWindowCoords (const struct gse_ctx *context, double *plot_coords, double *window_coords );
