@@ -76,7 +76,7 @@ void PlotLines (struct gse_ctx *context)
 
 
    /* Get minimum and maximum axis values */
-   if ( context->plot_param.axis_type == AXIS_linear )
+   if ( context->plot_param.axes_type == AXES_linear )
       {
       nx = context->xtick_labels.nvalues;
       lower[0] = context->xtick_labels.values[0];
@@ -90,7 +90,7 @@ void PlotLines (struct gse_ctx *context)
       upper[1] = upper[1] + context->ytick_labels.offset2;
       }
 
-   else if ( context->plot_param.axis_type == AXIS_semilogx )
+   else if ( context->plot_param.axes_type == AXES_semilogx )
       {
       nx = context->xtick_labels.nvalues;
       lower[0] = floor(context->xtick_labels.values[0]);
@@ -103,7 +103,7 @@ void PlotLines (struct gse_ctx *context)
       upper[1] = upper[1] + context->ytick_labels.offset2;
       }
 
-   else if ( context->plot_param.axis_type == AXIS_semilogy )
+   else if ( context->plot_param.axes_type == AXES_semilogy )
       {
       nx = context->xtick_labels.nvalues;
       lower[0] = context->xtick_labels.values[0];
@@ -116,7 +116,7 @@ void PlotLines (struct gse_ctx *context)
       ny = roundl(upper[1] - lower[1] + 1.0);
       }
 
-   else if ( context->plot_param.axis_type == AXIS_loglog )
+   else if ( context->plot_param.axes_type == AXES_loglog )
       {
       nx = context->xtick_labels.nvalues;
       lower[0] = floor(context->xtick_labels.values[0]);
@@ -128,7 +128,7 @@ void PlotLines (struct gse_ctx *context)
       ny = roundl(upper[1] - lower[1] + 1.0);
       }
 
-   else if ( context->plot_param.axis_type == AXIS_polar )
+   else if ( context->plot_param.axes_type == AXES_polar )
       {
       ny = context->ytick_labels.nvalues;
       rmin = context->ytick_labels.values[0];
@@ -137,7 +137,7 @@ void PlotLines (struct gse_ctx *context)
       rmax = rmax + context->ytick_labels.offset2;
       }
 
-   else if ( context->plot_param.axis_type == AXIS_3d )
+   else if ( context->plot_param.axes_type == AXES_3d )
       {
       nx = context->xtick_labels.nvalues;
       ny = context->ytick_labels.nvalues;
@@ -158,10 +158,10 @@ void PlotLines (struct gse_ctx *context)
 
 
    /* Calculate axis scale factors */
-   if ( context->plot_param.axis_type == AXIS_linear ||
-        context->plot_param.axis_type == AXIS_semilogx ||
-        context->plot_param.axis_type == AXIS_semilogy ||
-        context->plot_param.axis_type == AXIS_loglog )
+   if ( context->plot_param.axes_type == AXES_linear ||
+        context->plot_param.axes_type == AXES_semilogx ||
+        context->plot_param.axes_type == AXES_semilogy ||
+        context->plot_param.axes_type == AXES_loglog )
       {
       x1_box = context->plot_box_data.xmin;
       x2_box = context->plot_box_data.xmax;
@@ -171,14 +171,14 @@ void PlotLines (struct gse_ctx *context)
       yscale = (y2_box - y1_box)/(upper[1] - lower[1]);
       }
 
-   else if ( context->plot_param.axis_type == AXIS_polar )
+   else if ( context->plot_param.axes_type == AXES_polar )
       {
 	polar_get_geometry (context, &xorigin, &yorigin, &radius);
 	
 	rscale = radius/(rmax - rmin);
       }
 
-   else if ( context->plot_param.axis_type == AXIS_3d )
+   else if ( context->plot_param.axes_type == AXES_3d )
       {
       /* Get view angles */
       phi = context->plot_param_3d.phi;
@@ -211,14 +211,14 @@ void PlotLines (struct gse_ctx *context)
 
 
    /* Specify number of line coordinates */
-   if ( context->plot_param.axis_type == AXIS_linear ||
-        context->plot_param.axis_type == AXIS_semilogx ||
-        context->plot_param.axis_type == AXIS_semilogy ||
-        context->plot_param.axis_type == AXIS_loglog ||
-        context->plot_param.axis_type == AXIS_polar )
+   if ( context->plot_param.axes_type == AXES_linear ||
+        context->plot_param.axes_type == AXES_semilogx ||
+        context->plot_param.axes_type == AXES_semilogy ||
+        context->plot_param.axes_type == AXES_loglog ||
+        context->plot_param.axes_type == AXES_polar )
       ncoords = 4;
 
-   else if ( context->plot_param.axis_type == AXIS_3d )
+   else if ( context->plot_param.axes_type == AXES_3d )
       ncoords = 6;
 
 
@@ -253,19 +253,19 @@ void PlotLines (struct gse_ctx *context)
             }
 
          /* Modify line coordinates for logarithmic and polar axes */
-         if ( context->plot_param.axis_type == AXIS_semilogx )
+         if ( context->plot_param.axes_type == AXES_semilogx )
             for ( i=1; i<=3; i=i+2 )
                line_coords[i-1] = log10(fabs(line_coords[i-1]));
 
-         else if ( context->plot_param.axis_type == AXIS_semilogy )
+         else if ( context->plot_param.axes_type == AXES_semilogy )
             for ( i=2; i<=4; i=i+2 )
                line_coords[i-1] = log10(fabs(line_coords[i-1]));
 
-         else if ( context->plot_param.axis_type == AXIS_loglog )
+         else if ( context->plot_param.axes_type == AXES_loglog )
             for ( i=1; i<=4; i++ )
                line_coords[i-1] = log10(fabs(line_coords[i-1]));
 
-         else if ( context->plot_param.axis_type == AXIS_polar )
+         else if ( context->plot_param.axes_type == AXES_polar )
             for ( i=1; i<=3; i=i+2 )
                line_coords[i-1] = line_coords[i-1]*deg2rad;
 
@@ -310,10 +310,10 @@ void PlotLines (struct gse_ctx *context)
          /* Draw line */
          if ( line_char == 'l' )
             {
-            if ( context->plot_param.axis_type == AXIS_linear ||
-                 context->plot_param.axis_type == AXIS_semilogx ||
-                 context->plot_param.axis_type == AXIS_semilogy ||
-                 context->plot_param.axis_type == AXIS_loglog )
+            if ( context->plot_param.axes_type == AXES_linear ||
+                 context->plot_param.axes_type == AXES_semilogx ||
+                 context->plot_param.axes_type == AXES_semilogy ||
+                 context->plot_param.axes_type == AXES_loglog )
                {
 		 if ( Clip2d(lower, upper, line_coords) == 1 )
                   {
@@ -327,7 +327,7 @@ void PlotLines (struct gse_ctx *context)
                   }
                }
 
-            else if ( context->plot_param.axis_type == AXIS_polar )
+            else if ( context->plot_param.axes_type == AXES_polar )
                {
                if ( ClipPolar(rmin, rmax, &line_coords[0]) == 1 )
                   {
@@ -341,7 +341,7 @@ void PlotLines (struct gse_ctx *context)
                   }
                }
 
-            else if ( context->plot_param.axis_type == AXIS_3d )
+            else if ( context->plot_param.axes_type == AXES_3d )
                {
 		 if ( Clip3d(lower, upper, line_coords) == 1 )
                   {
@@ -370,10 +370,10 @@ void PlotLines (struct gse_ctx *context)
          /* Draw dashed line */
          else if ( line_char == 'd' )
             {
-            if ( context->plot_param.axis_type == AXIS_linear ||
-                 context->plot_param.axis_type == AXIS_semilogx ||
-                 context->plot_param.axis_type == AXIS_semilogy ||
-                 context->plot_param.axis_type == AXIS_loglog )
+            if ( context->plot_param.axes_type == AXES_linear ||
+                 context->plot_param.axes_type == AXES_semilogx ||
+                 context->plot_param.axes_type == AXES_semilogy ||
+                 context->plot_param.axes_type == AXES_loglog )
                {
 		 if ( Clip2d(lower, upper, line_coords) == 1 )
                   {
@@ -387,7 +387,7 @@ void PlotLines (struct gse_ctx *context)
                   }
                }
 
-            else if ( context->plot_param.axis_type == AXIS_polar )
+            else if ( context->plot_param.axes_type == AXES_polar )
                {
                if ( ClipPolar(rmin, rmax, &line_coords[0]) == 1 )
                   {
@@ -401,7 +401,7 @@ void PlotLines (struct gse_ctx *context)
                   }
                }
 
-            else if ( context->plot_param.axis_type == AXIS_3d )
+            else if ( context->plot_param.axes_type == AXES_3d )
                {
 		 if ( Clip3d (lower, upper, line_coords) == 1 )
                   {
@@ -429,10 +429,10 @@ void PlotLines (struct gse_ctx *context)
 
          else if ( line_char == '.' )
             {
-            if ( context->plot_param.axis_type == AXIS_linear ||
-                 context->plot_param.axis_type == AXIS_semilogx ||
-                 context->plot_param.axis_type == AXIS_semilogy ||
-                 context->plot_param.axis_type == AXIS_loglog )
+            if ( context->plot_param.axes_type == AXES_linear ||
+                 context->plot_param.axes_type == AXES_semilogx ||
+                 context->plot_param.axes_type == AXES_semilogy ||
+                 context->plot_param.axes_type == AXES_loglog )
                {
 		 if ( Clip2d (lower, upper, line_coords))
                   {
@@ -446,7 +446,7 @@ void PlotLines (struct gse_ctx *context)
                   }
                }
 
-            else if ( context->plot_param.axis_type == AXIS_polar )
+            else if ( context->plot_param.axes_type == AXES_polar )
                {
                if ( ClipPolar(rmin, rmax, &line_coords[0]) == 1 )
                   {
@@ -460,7 +460,7 @@ void PlotLines (struct gse_ctx *context)
                   }
                }
 
-            else if ( context->plot_param.axis_type == AXIS_3d )
+            else if ( context->plot_param.axes_type == AXES_3d )
                {
 		 if ( Clip3d (lower, upper, line_coords) == 1)
                   {

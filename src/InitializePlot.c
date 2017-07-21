@@ -92,17 +92,17 @@ InitializePlot (struct gse_ctx *context)
    flag_polar = 0;
    flag_3d = 0;
    flag_2d_rect = 0;
-   if ( context->plot_param.axis_type == AXIS_linear )
+   if ( context->plot_param.axes_type == AXES_linear )
       flag_linear = 1;
-   else if ( context->plot_param.axis_type == AXIS_semilogx )
+   else if ( context->plot_param.axes_type == AXES_semilogx )
       flag_logx = 1;
-   else if ( context->plot_param.axis_type == AXIS_semilogy )
+   else if ( context->plot_param.axes_type == AXES_semilogy )
       flag_logy = 1;
-   else if ( context->plot_param.axis_type == AXIS_loglog )
+   else if ( context->plot_param.axes_type == AXES_loglog )
       flag_loglog = 1;
-   else if ( context->plot_param.axis_type == AXIS_polar )
+   else if ( context->plot_param.axes_type == AXES_polar )
       flag_polar = 1;
-   else if ( context->plot_param.axis_type == AXIS_3d )
+   else if ( context->plot_param.axes_type == AXES_3d )
       flag_3d = 1;
 
    if ( flag_linear == 1 ||
@@ -167,7 +167,7 @@ InitializePlot (struct gse_ctx *context)
    PlotBox(context);
    
    /* Adjust axes */
-   if ( context->plot_param.axis_type == AXIS_linear &&
+   if ( context->plot_param.axes_type == AXES_linear &&
 	strcmp(context->plot_param.axis_scale, "equal") == 0 )
      AxesEqual(context, 1);
 
@@ -183,7 +183,7 @@ PlotBox (struct gse_ctx *context)
    /* Specify plot box screen coordinates */
    int nplots = context->plot_param.nplots;
    gboolean flag = 0;
-   if ( context->plot_param.axis_type == AXIS_linear )
+   if ( context->plot_param.axes_type == AXES_linear )
       for ( iplot=1; iplot<=nplots; iplot++ )
 	{
 	   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];

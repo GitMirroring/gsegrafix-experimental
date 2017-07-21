@@ -55,10 +55,10 @@
 void ZoomOut (struct gse_ctx *context)
    {
    /* Draw original plot */
-   if ( context->plot_param.axis_type == AXIS_linear ||
-        context->plot_param.axis_type == AXIS_semilogx ||
-        context->plot_param.axis_type == AXIS_semilogy ||
-        context->plot_param.axis_type == AXIS_loglog )
+   if ( context->plot_param.axes_type == AXES_linear ||
+        context->plot_param.axes_type == AXES_semilogx ||
+        context->plot_param.axes_type == AXES_semilogy ||
+        context->plot_param.axes_type == AXES_loglog )
       {
 	/* Get tick-mark reference values */
 	context->xtick_labels = context->xtick_labels_ref;
@@ -66,14 +66,14 @@ void ZoomOut (struct gse_ctx *context)
 	context->ztick_labels = context->ztick_labels_ref;
       }
 
-   else if ( context->plot_param.axis_type == AXIS_polar )
+   else if ( context->plot_param.axes_type == AXES_polar )
       {
 	/* Get tick-mark reference values */
 	context->xtick_labels = context->xtick_labels_ref;
 	context->ytick_labels = context->ytick_labels_ref;
       }
 
-   else if ( context->plot_param.axis_type == AXIS_3d )
+   else if ( context->plot_param.axes_type == AXES_3d )
       {
       /* Get tick-mark reference values */
 	context->xtick_labels = context->xtick_labels_ref;

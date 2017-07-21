@@ -61,7 +61,7 @@ DrawCartesian (struct gse_ctx *context)
   DrawBackgroundImage(context);
   DrawGrid2d(context);
   PlotData2d(context);
-  if ( context->plot_param.axis_type == AXIS_linear )
+  if ( context->plot_param.axes_type == AXES_linear )
     {
       PlotRectangles(context);
       PlotEllipses(context);
@@ -112,20 +112,20 @@ DrawGraph (struct gse_ctx *context)
   cairo_fill (context->cr);
 
   /* Draw graph */
-  if ( context->plot_param.axis_type == AXIS_linear ||
-       context->plot_param.axis_type == AXIS_semilogx ||
-       context->plot_param.axis_type == AXIS_semilogy ||
-       context->plot_param.axis_type == AXIS_loglog )
+  if ( context->plot_param.axes_type == AXES_linear ||
+       context->plot_param.axes_type == AXES_semilogx ||
+       context->plot_param.axes_type == AXES_semilogy ||
+       context->plot_param.axes_type == AXES_loglog )
     {
       PlotBox (context);
       /* Draw Plot */
       DrawCartesian (context);
     }
-  else if ( context->plot_param.axis_type == AXIS_polar )
+  else if ( context->plot_param.axes_type == AXES_polar )
     {
       DrawPolar (context);
     }
-  else if ( context->plot_param.axis_type == AXIS_3d )
+  else if ( context->plot_param.axes_type == AXES_3d )
     {
       /* Draw Plot */
       DrawCartesian3d (context);

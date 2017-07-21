@@ -37,7 +37,7 @@
 void
 PlotRectangles (struct gse_ctx *context)
 {
-  if (context->plot_param.axis_type != AXIS_linear)
+  if (context->plot_param.axes_type != AXES_linear)
     return;
 
   double lower[3], upper[3];

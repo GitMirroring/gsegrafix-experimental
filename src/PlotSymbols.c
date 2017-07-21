@@ -72,7 +72,7 @@ PlotSymbols (struct gse_ctx *context)
       return;
 
    /* Get minimum and maximum axis values */
-   if ( context->plot_param.axis_type == AXIS_linear )
+   if ( context->plot_param.axes_type == AXES_linear )
       {
       nx = context->xtick_labels.nvalues;
       xmin = context->xtick_labels.values[0];
@@ -86,7 +86,7 @@ PlotSymbols (struct gse_ctx *context)
       ymax = ymax + context->ytick_labels.offset2;
       }
 
-   else if ( context->plot_param.axis_type == AXIS_semilogx )
+   else if ( context->plot_param.axes_type == AXES_semilogx )
       {
       nx = context->xtick_labels.nvalues;
       xmin = floor(context->xtick_labels.values[0]);
@@ -99,7 +99,7 @@ PlotSymbols (struct gse_ctx *context)
       ymax = ymax + context->ytick_labels.offset2;
       }
 
-   else if ( context->plot_param.axis_type == AXIS_semilogy )
+   else if ( context->plot_param.axes_type == AXES_semilogy )
       {
       nx = context->xtick_labels.nvalues;
       xmin = context->xtick_labels.values[0];
@@ -112,7 +112,7 @@ PlotSymbols (struct gse_ctx *context)
       ny = roundl(ymax - ymin + 1.0);
       }
 
-   else if ( context->plot_param.axis_type == AXIS_loglog )
+   else if ( context->plot_param.axes_type == AXES_loglog )
       {
       nx = context->xtick_labels.nvalues;
       xmin = floor(context->xtick_labels.values[0]);
@@ -124,7 +124,7 @@ PlotSymbols (struct gse_ctx *context)
       ny = roundl(ymax - ymin + 1.0);
       }
 
-   else if ( context->plot_param.axis_type == AXIS_polar )
+   else if ( context->plot_param.axes_type == AXES_polar )
       {
       ny = context->ytick_labels.nvalues;
       rmin = context->ytick_labels.values[0];
@@ -133,7 +133,7 @@ PlotSymbols (struct gse_ctx *context)
       rmax = rmax + context->ytick_labels.offset2;
       }
 
-   else if ( context->plot_param.axis_type == AXIS_3d )
+   else if ( context->plot_param.axes_type == AXES_3d )
       {
       nx = context->xtick_labels.nvalues;
       ny = context->ytick_labels.nvalues;
@@ -154,10 +154,10 @@ PlotSymbols (struct gse_ctx *context)
 
 
    /* Calculate axis scale factors */
-   if ( context->plot_param.axis_type == AXIS_linear ||
-        context->plot_param.axis_type == AXIS_semilogx ||
-        context->plot_param.axis_type == AXIS_semilogy ||
-        context->plot_param.axis_type == AXIS_loglog )
+   if ( context->plot_param.axes_type == AXES_linear ||
+        context->plot_param.axes_type == AXES_semilogx ||
+        context->plot_param.axes_type == AXES_semilogy ||
+        context->plot_param.axes_type == AXES_loglog )
       {
       x1_box = context->plot_box_data.xmin;
       x2_box = context->plot_box_data.xmax;
@@ -167,13 +167,13 @@ PlotSymbols (struct gse_ctx *context)
       yscale = (y2_box - y1_box)/(ymax - ymin);
       }
 
-   else if ( context->plot_param.axis_type == AXIS_polar )
+   else if ( context->plot_param.axes_type == AXES_polar )
       {
 	polar_get_geometry (context, &xorigin, &yorigin, &radius);
 	rscale = radius/(rmax - rmin);
       }
 
-   else if ( context->plot_param.axis_type == AXIS_3d )
+   else if ( context->plot_param.axes_type == AXES_3d )
       {
       /* Get view angles */
       phi = context->plot_param_3d.phi;
@@ -206,14 +206,14 @@ PlotSymbols (struct gse_ctx *context)
 
 
    /* Specify number of symbol coordinates */
-   if ( context->plot_param.axis_type == AXIS_linear ||
-        context->plot_param.axis_type == AXIS_semilogx ||
-        context->plot_param.axis_type == AXIS_semilogy ||
-        context->plot_param.axis_type == AXIS_loglog ||
-        context->plot_param.axis_type == AXIS_polar )
+   if ( context->plot_param.axes_type == AXES_linear ||
+        context->plot_param.axes_type == AXES_semilogx ||
+        context->plot_param.axes_type == AXES_semilogy ||
+        context->plot_param.axes_type == AXES_loglog ||
+        context->plot_param.axes_type == AXES_polar )
       ncoords = 2;
 
-   else if ( context->plot_param.axis_type == AXIS_3d )
+   else if ( context->plot_param.axes_type == AXES_3d )
       ncoords = 3;
 
 
@@ -244,19 +244,19 @@ PlotSymbols (struct gse_ctx *context)
             }
 
          /* Modify symbol coordinates for logarithmic and polar axes */
-         if ( context->plot_param.axis_type == AXIS_semilogx )
+         if ( context->plot_param.axes_type == AXES_semilogx )
             symbol_coords[0] = log10(fabs(symbol_coords[0]));
 
-         else if ( context->plot_param.axis_type == AXIS_semilogy )
+         else if ( context->plot_param.axes_type == AXES_semilogy )
             symbol_coords[1] = log10(fabs(symbol_coords[1]));
 
-         else if ( context->plot_param.axis_type == AXIS_loglog )
+         else if ( context->plot_param.axes_type == AXES_loglog )
             {
             symbol_coords[0] = log10(fabs(symbol_coords[0]));
             symbol_coords[1] = log10(fabs(symbol_coords[1]));
             }
 
-         else if ( context->plot_param.axis_type == AXIS_polar )
+         else if ( context->plot_param.axes_type == AXES_polar )
             symbol_coords[0] = symbol_coords[0]*deg2rad;
 
          /* Get symbol type and color */
@@ -299,10 +299,10 @@ PlotSymbols (struct gse_ctx *context)
                }
 
          /* Draw symbol */
-         if ( context->plot_param.axis_type == AXIS_linear ||
-              context->plot_param.axis_type == AXIS_semilogx ||
-              context->plot_param.axis_type == AXIS_semilogy ||
-              context->plot_param.axis_type == AXIS_loglog )
+         if ( context->plot_param.axes_type == AXES_linear ||
+              context->plot_param.axes_type == AXES_semilogx ||
+              context->plot_param.axes_type == AXES_semilogy ||
+              context->plot_param.axes_type == AXES_loglog )
             {
             if ( xmin <= symbol_coords[0] && symbol_coords[0] <= xmax &&
                  ymin <= symbol_coords[1] && symbol_coords[1] <= ymax )
@@ -314,7 +314,7 @@ PlotSymbols (struct gse_ctx *context)
                continue;
             }
 
-         else if ( context->plot_param.axis_type == AXIS_polar )
+         else if ( context->plot_param.axes_type == AXES_polar )
             {
             if ( rmin <= symbol_coords[1] && symbol_coords[1] <= rmax )
                {
@@ -325,7 +325,7 @@ PlotSymbols (struct gse_ctx *context)
                continue;
             }
 
-         else if ( context->plot_param.axis_type == AXIS_3d )
+         else if ( context->plot_param.axes_type == AXES_3d )
             {
             if ( xmin <= symbol_coords[0] && symbol_coords[0] <= xmax &&
                  ymin <= symbol_coords[1] && symbol_coords[1] <= ymax &&

@@ -494,7 +494,7 @@ DrawContour (struct gse_ctx *context, double x1, double y1, double x2, double y2
                    guint32 fill_color_rgba, guint32 outline_color_rgba, int flag )
    {
    /* Draw filled rectangle */
-   if ( context->plot_param.axis_type == AXIS_3d )
+   if ( context->plot_param.axes_type == AXES_3d )
      {
        gse_cairo_render_rectangle (context->cr, x1, y1 - 6.0,
 			     x2 - x1, y2 - y1 + 12.0,

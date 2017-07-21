@@ -56,10 +56,10 @@ DrawBackgroundImage (struct gse_ctx *context)
 
 
    /* Get plot box minimum and maximum values */
-   if ( context->plot_param.axis_type == AXIS_linear ||
-        context->plot_param.axis_type == AXIS_semilogx ||
-        context->plot_param.axis_type == AXIS_semilogy ||
-        context->plot_param.axis_type == AXIS_loglog )
+   if ( context->plot_param.axes_type == AXES_linear ||
+        context->plot_param.axes_type == AXES_semilogx ||
+        context->plot_param.axes_type == AXES_semilogy ||
+        context->plot_param.axes_type == AXES_loglog )
       {
       x1_box = context->plot_box_data.xmin;
       x2_box = context->plot_box_data.xmax;
@@ -72,7 +72,7 @@ DrawBackgroundImage (struct gse_ctx *context)
       ratio_plot = (y2_box - y1_box)/(x2_box - x1_box);
       }
 
-   else if ( context->plot_param.axis_type == AXIS_polar )
+   else if ( context->plot_param.axes_type == AXES_polar )
       {
 	polar_get_geometry (context, &xcenter, &ycenter, &radius);
 	
@@ -226,7 +226,7 @@ DrawBackgroundImage (struct gse_ctx *context)
       }
 
 
-   if ( context->plot_param.axis_type == AXIS_polar )
+   if ( context->plot_param.axes_type == AXES_polar )
       {
       /* Make image pixels outside plot circle transparent */
       i0 = (double) width/2.0;
@@ -243,7 +243,7 @@ DrawBackgroundImage (struct gse_ctx *context)
    gse_cairo_render_pixbuf (context->cr, image, xcenter, ycenter,
 			    GSE_ANCHOR_CENTER);
    
-   if ( context->plot_param.axis_type == AXIS_polar )
+   if ( context->plot_param.axes_type == AXES_polar )
      {
      gse_cairo_render_rectangle (context->cr, 
 				 xcenter - radius,

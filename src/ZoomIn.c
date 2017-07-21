@@ -92,15 +92,15 @@ ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double x2_w
    zmin = zmin - context->ztick_labels.offset1;
    zmax = zmax + context->ztick_labels.offset2;
 
-   if ( context->plot_param.axis_type == AXIS_semilogx ||
-        context->plot_param.axis_type == AXIS_loglog )
+   if ( context->plot_param.axes_type == AXES_semilogx ||
+        context->plot_param.axes_type == AXES_loglog )
       {
       xmin = floor(xmin);
       xmax = ceil(xmax);
       }
 
-   if ( context->plot_param.axis_type == AXIS_semilogy ||
-        context->plot_param.axis_type == AXIS_loglog )
+   if ( context->plot_param.axes_type == AXES_semilogy ||
+        context->plot_param.axes_type == AXES_loglog )
       {
       ymin = floor(ymin);
       ymax = ceil(ymax);
@@ -160,13 +160,13 @@ ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double x2_w
 
 
    /* Draw plot */
-   if ( context->plot_param.axis_type == AXIS_linear ||
-        context->plot_param.axis_type == AXIS_semilogx ||
-        context->plot_param.axis_type == AXIS_semilogy ||
-        context->plot_param.axis_type == AXIS_loglog )
+   if ( context->plot_param.axes_type == AXES_linear ||
+        context->plot_param.axes_type == AXES_semilogx ||
+        context->plot_param.axes_type == AXES_semilogy ||
+        context->plot_param.axes_type == AXES_loglog )
       {
 	AxisLimits(context, 0);
-	if ( context->plot_param.axis_type == AXIS_linear &&
+	if ( context->plot_param.axes_type == AXES_linear &&
 	     strcmp(context->plot_param.axis_scale, "equal") == 0 )
 	  AxesEqual(context, 0);
       }

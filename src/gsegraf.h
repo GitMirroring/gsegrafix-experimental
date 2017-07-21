@@ -100,20 +100,20 @@ typedef struct
    } plot_box_data_type;
 
 
-enum axis_type
+enum axes_type
   {
-    AXIS_semilogx,
-    AXIS_semilogy,
-    AXIS_loglog,
-    AXIS_polar,
-    AXIS_linear,
-    AXIS_3d
+    AXES_semilogx,
+    AXES_semilogy,
+    AXES_loglog,
+    AXES_polar,
+    AXES_linear,
+    AXES_3d
   };
 
 typedef struct
    {
    int  nplots;
-   enum axis_type axis_type;
+   enum axes_type axes_type;
    char grid[4];
    char minor_ticks[4];
    char axis_scale[6];

@@ -85,11 +85,11 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 
       /* Get size of data file */
       i = 0;
-      if ( context->plot_param.axis_type == AXIS_linear ||
-           context->plot_param.axis_type == AXIS_semilogx ||
-           context->plot_param.axis_type == AXIS_semilogy ||
-           context->plot_param.axis_type == AXIS_loglog ||
-           context->plot_param.axis_type == AXIS_polar )
+      if ( context->plot_param.axes_type == AXES_linear ||
+           context->plot_param.axes_type == AXES_semilogx ||
+           context->plot_param.axes_type == AXES_semilogy ||
+           context->plot_param.axes_type == AXES_loglog ||
+           context->plot_param.axes_type == AXES_polar )
          {
          if ( the_plot->plot_type == PLOT_points )
             {
@@ -173,11 +173,11 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 
 	
       /* Read data file */
-      if ( context->plot_param.axis_type == AXIS_linear ||
-           context->plot_param.axis_type == AXIS_semilogx ||
-           context->plot_param.axis_type == AXIS_semilogy ||
-           context->plot_param.axis_type == AXIS_loglog ||
-           context->plot_param.axis_type == AXIS_polar )
+      if ( context->plot_param.axes_type == AXES_linear ||
+           context->plot_param.axes_type == AXES_semilogx ||
+           context->plot_param.axes_type == AXES_semilogy ||
+           context->plot_param.axes_type == AXES_loglog ||
+           context->plot_param.axes_type == AXES_polar )
          {
 	   if ( the_plot->plot_type == PLOT_points )
 	     {
@@ -209,8 +209,8 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 
 	       {
 		 /* Modify data for logarithmic axes */
-		 if ( context->plot_param.axis_type == AXIS_semilogx ||
-		      context->plot_param.axis_type == AXIS_loglog )
+		 if ( context->plot_param.axes_type == AXES_semilogx ||
+		      context->plot_param.axes_type == AXES_loglog )
 		   for ( i=1; i<=npts; i++ )
 		     {
 		       if ( the_plot->samples[i-1].x != 0.0 )
@@ -219,8 +219,8 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 			 the_plot->samples[i-1].x = log10(DBL_MIN);
 		     }
 
-		 if ( context->plot_param.axis_type == AXIS_semilogy ||
-		      context->plot_param.axis_type == AXIS_loglog )
+		 if ( context->plot_param.axes_type == AXES_semilogy ||
+		      context->plot_param.axes_type == AXES_loglog )
 		   for ( i=1; i<=npts; i++ )
 		     {
 		       if ( the_plot->samples[i-1].y != 0.0 )

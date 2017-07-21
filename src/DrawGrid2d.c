@@ -57,8 +57,8 @@ DrawGrid2d (struct gse_ctx *context)
     {
       if ( strcmp(context->plot_param.x_tick_marks, "on") == 0)
 	{
-	  if (context->plot_param.axis_type == AXIS_linear ||
-	      context->plot_param.axis_type == AXIS_semilogy)
+	  if (context->plot_param.axes_type == AXES_linear ||
+	      context->plot_param.axes_type == AXES_semilogy)
 	    {
 	      DrawGrid(context, "linear",
 		       x1_box, y2_box, x2_box, y2_box, x1_box, y1_box,
@@ -66,8 +66,8 @@ DrawGrid2d (struct gse_ctx *context)
 		       context->xtick_labels.offset1, context->xtick_labels.offset2);
 	    }
 	    
-	  if (context->plot_param.axis_type == AXIS_semilogx ||
-	      context->plot_param.axis_type == AXIS_loglog)
+	  if (context->plot_param.axes_type == AXES_semilogx ||
+	      context->plot_param.axes_type == AXES_loglog)
 	    {
 	      DrawGrid(context, "log",
 		       x1_box, y2_box, x2_box, y2_box, x1_box, y1_box,
@@ -78,8 +78,8 @@ DrawGrid2d (struct gse_ctx *context)
 
       if ( strcmp(context->plot_param.y_tick_marks, "on") == 0)
 	{
-	  if (context->plot_param.axis_type == AXIS_linear ||
-	      context->plot_param.axis_type == AXIS_semilogx)
+	  if (context->plot_param.axes_type == AXES_linear ||
+	      context->plot_param.axes_type == AXES_semilogx)
 	    {
 	      DrawGrid(context, "linear",
 		       x1_box, y2_box, x1_box, y1_box, x2_box, y2_box,
@@ -87,8 +87,8 @@ DrawGrid2d (struct gse_ctx *context)
 		       context->ytick_labels.offset1, context->ytick_labels.offset2);
 	    }
 	    
-	  if (context->plot_param.axis_type == AXIS_semilogy ||
-	      context->plot_param.axis_type == AXIS_loglog)
+	  if (context->plot_param.axes_type == AXES_semilogy ||
+	      context->plot_param.axes_type == AXES_loglog)
 	    {
 	      DrawGrid(context, "log",
 		       x1_box, y2_box, x1_box, y1_box, x2_box, y2_box,
@@ -101,8 +101,8 @@ DrawGrid2d (struct gse_ctx *context)
   /* Draw x-axis tick marks */
   if ( strcmp(context->plot_param.x_tick_marks, "on") == 0)
     {
-      if (context->plot_param.axis_type == AXIS_linear ||
-	  context->plot_param.axis_type == AXIS_semilogy)
+      if (context->plot_param.axes_type == AXES_linear ||
+	  context->plot_param.axes_type == AXES_semilogy)
 	{
 	  DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
 			x1_box, y2_box, x2_box, y2_box,
@@ -117,8 +117,8 @@ DrawGrid2d (struct gse_ctx *context)
 			-90.0*deg2rad);   /* upper x-axis */
 	}
 
-      if (context->plot_param.axis_type == AXIS_semilogx ||
-	  context->plot_param.axis_type == AXIS_loglog)
+      if (context->plot_param.axes_type == AXES_semilogx ||
+	  context->plot_param.axes_type == AXES_loglog)
 	{
 	  DrawTickMarks(context, "log", context->minor_ticks_flag, 0,
 			x1_box, y2_box, x2_box, y2_box,
@@ -137,8 +137,8 @@ DrawGrid2d (struct gse_ctx *context)
   /* Draw y-axis tick marks */
   if ( strcmp(context->plot_param.y_tick_marks, "on") == 0)
     {
-      if  (context->plot_param.axis_type == AXIS_linear ||
-	   context->plot_param.axis_type == AXIS_semilogx)
+      if  (context->plot_param.axes_type == AXES_linear ||
+	   context->plot_param.axes_type == AXES_semilogx)
 	{
 	  DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
 			x1_box, y2_box, x1_box, y1_box,
@@ -153,8 +153,8 @@ DrawGrid2d (struct gse_ctx *context)
 			180.0*deg2rad);   /* right y-axis */
 	}
 
-      if (context->plot_param.axis_type == AXIS_semilogy ||
-	  context->plot_param.axis_type == AXIS_loglog)
+      if (context->plot_param.axes_type == AXES_semilogy ||
+	  context->plot_param.axes_type == AXES_loglog)
 	{
 	  DrawTickMarks(context, "log", context->minor_ticks_flag, 0,
 			x1_box, y2_box, x1_box, y1_box,

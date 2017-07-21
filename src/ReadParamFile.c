@@ -542,17 +542,17 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
          if ( (string = get_string (context, &context->line[9], NULL, NULL, &size, 0)) != NULL )
 	   {
 	     if (strcmp (string, "semilogy") == 0)
-	       context->plot_param.axis_type = AXIS_semilogy;
+	       context->plot_param.axes_type = AXES_semilogy;
 	     else if (strcmp (string, "semilogx") == 0)
-	       context->plot_param.axis_type = AXIS_semilogx;
+	       context->plot_param.axes_type = AXES_semilogx;
 	     else if (strcmp (string, "loglog") == 0)
-	       context->plot_param.axis_type = AXIS_loglog;
+	       context->plot_param.axes_type = AXES_loglog;
 	     else if (strcmp (string, "linear") == 0)
-	       context->plot_param.axis_type = AXIS_linear;
+	       context->plot_param.axes_type = AXES_linear;
 	     else if (strcmp (string, "polar") == 0)
-	       context->plot_param.axis_type = AXIS_polar;
+	       context->plot_param.axes_type = AXES_polar;
 	     else if (strcmp (string, "3d") == 0)
-	       context->plot_param.axis_type = AXIS_3d;
+	       context->plot_param.axes_type = AXES_3d;
 	     else
 	       {
 		 g_set_error (&context->err, context->domain, 0,
@@ -676,7 +676,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                }
 
             else if ( context->plot_parameters[idx].plot_type == PLOT_color &&
-                      context->plot_param.axis_type == AXIS_linear )
+                      context->plot_param.axes_type == AXES_linear )
                {
                size = strlen(&context->line[10]);
                if ( (string = get_string (context, &context->line[10], NULL, NULL, &size, 0)) != NULL )
@@ -701,7 +701,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                }
 
             else if ( context->plot_parameters[idx].plot_type == PLOT_contour &&
-                      context->plot_param.axis_type == AXIS_linear )
+                      context->plot_param.axes_type == AXES_linear )
                {
                size = strlen(&context->line[10]);
                if ( (string = get_string (context, &context->line[10], NULL, NULL, &size, 0)) != NULL )
@@ -754,7 +754,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
             else if ( (context->plot_parameters[idx].plot_type == PLOT_contour ||
                        context->plot_parameters[idx].plot_type == PLOT_color ||
                        context->plot_parameters[idx].plot_type == PLOT_mesh) &&
-                      context->plot_param.axis_type == AXIS_3d )
+                      context->plot_param.axes_type == AXES_3d )
                {
                size = strlen(&context->line[10]);
                if ( (context->plot_parameters[idx].plot_type == PLOT_color ||
@@ -1088,8 +1088,8 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
             if ( sscanf(&context->line[5], "%lf", &context->plot_parameters[istemflag-1].stemvalues) == 1 )
                {
 		 strncpy (context->plot_parameters[index_stemflags].stemflags, "num", 4);
-               if ( context->plot_param.axis_type == AXIS_semilogy ||
-                    context->plot_param.axis_type == AXIS_loglog )
+               if ( context->plot_param.axes_type == AXES_semilogy ||
+                    context->plot_param.axes_type == AXES_loglog )
                   {
                   if ( context->plot_parameters[istemflag-1].stemvalues != 0.0 )
                      context->plot_parameters[istemflag-1].stemvalues = log10(fabs(context->plot_parameters[istemflag-1].stemvalues));
@@ -1315,13 +1315,13 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 		    {
 		      if (
 			  !(
-			    context->plot_param.axis_type != AXIS_3d &&
+			    context->plot_param.axes_type != AXES_3d &&
 			    (ts->coords_ref == GSE_COORDS_ABS) &&
 			    sscanf(&context->line[15], "%lf %lf", &ts->x, &ts->y) == 2
 			    )
 			  &&
 			  !(
-			    context->plot_param.axis_type == AXIS_3d &&
+			    context->plot_param.axes_type == AXES_3d &&
 			    (ts->coords_ref == GSE_COORDS_ABS) &&
 			    sscanf(&context->line[15], "%lf %lf %lf", &ts->x, &ts->y, &ts->z) == 3
 			    )
@@ -1403,13 +1403,13 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 		    {
 		      if (
 			  !(
-			   context->plot_param.axis_type != AXIS_3d &&
+			   context->plot_param.axes_type != AXES_3d &&
 			   (is->coords_ref == GSE_COORDS_ABS) &&
 			   sscanf(&context->line[16], "%lf %lf", &is->x, &is->y) == 2
 			   )
 			  &&
 			  !(
-			   context->plot_param.axis_type == AXIS_3d &&
+			   context->plot_param.axes_type == AXES_3d &&
 			   (is->coords_ref == GSE_COORDS_ABS) &&
 			   sscanf(&context->line[16], "%lf %lf %lf", &is->x, &is->y, &is->z) == 3
 			   )
@@ -1538,10 +1538,10 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 	     if ( strncmp(context->line, "legend_coords_abs", 17) == 0 ||
 		  strncmp(context->line, "legend_coords_rel", 17) == 0 )
 	       {
-		 if ( (context->plot_param.axis_type != AXIS_3d &&
+		 if ( (context->plot_param.axes_type != AXES_3d &&
 		       strncmp(context->line, "legend_coords_abs", 17) == 0 &&
 		       sscanf(&context->line[17], "%lf %lf", &context->legend->xlegend, &context->legend->ylegend) == 2) ||
-		      (context->plot_param.axis_type == AXIS_3d &&
+		      (context->plot_param.axes_type == AXES_3d &&
 		       strncmp(context->line, "legend_coords_abs", 17) == 0 &&
 		       sscanf(&context->line[17], "%lf %lf %lf", &context->legend->xlegend, &context->legend->ylegend, &context->legend->zlegend) == 3) ||
 		      (strncmp(context->line, "legend_coords_rel", 17) == 0 &&
@@ -1598,7 +1598,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 
 
    /* Modify data for logarithmic axes */
-   if ( context->plot_param.axis_type == AXIS_semilogx )
+   if ( context->plot_param.axes_type == AXES_semilogx )
       {
       for ( i=1; i<=2; i++ )
          if ( context->axis_limits[i-1])
@@ -1612,7 +1612,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
             }
       }
 
-   else if ( context->plot_param.axis_type == AXIS_semilogy )
+   else if ( context->plot_param.axes_type == AXES_semilogy )
       {
       for ( i=3; i<=4; i++ )
          if ( context->axis_limits[i-1])
@@ -1626,7 +1626,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
             }
       }
 
-   else if ( context->plot_param.axis_type == AXIS_loglog )
+   else if ( context->plot_param.axes_type == AXES_loglog )
       {
       for ( i=1; i<=4; i++ )
          if ( context->axis_limits[i-1])
@@ -1715,7 +1715,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
   }
 
      {
-    const int DIM = (context->plot_param.axis_type == AXIS_3d) ? 3 : 2;
+    const int DIM = (context->plot_param.axes_type == AXES_3d) ? 3 : 2;
     /* Find minimum and maximum values of line data */
     FILE *fptr = fopen(context->p_param_file, "r");
     int nlines = 0;
@@ -1740,19 +1740,19 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 	      }
 
 	    /* Modify line coordinates for logarithmic and polar axes */
-	    if ( context->plot_param.axis_type == AXIS_semilogx )
+	    if ( context->plot_param.axes_type == AXES_semilogx )
 	      for (i = 0; i < 2; ++i)
 		line_coords[i] = log10(fabs(line_coords[i]));
 
-	    else if ( context->plot_param.axis_type == AXIS_semilogy )
+	    else if ( context->plot_param.axes_type == AXES_semilogy )
 	      for (i = 2; i < 4; ++i)
 		line_coords[i] = log10(fabs(line_coords[i]));
 
-	    else if ( context->plot_param.axis_type == AXIS_loglog )
+	    else if ( context->plot_param.axes_type == AXES_loglog )
 	      for (i = 0; i < 4; ++i)
 		line_coords[i] = log10(fabs(line_coords[i]));
 
-	    else if ( context->plot_param.axis_type == AXIS_polar )
+	    else if ( context->plot_param.axes_type == AXES_polar )
 	      for (i = 0; i < 2; ++i)
 		line_coords[i] = line_coords[i]*deg2rad;
 
@@ -1780,7 +1780,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
   }
 
   {
-    const int DIM = (context->plot_param.axis_type == AXIS_3d) ? 3 : 2;
+    const int DIM = (context->plot_param.axes_type == AXES_3d) ? 3 : 2;
     /* Find minimum and maximum values of symbol data */
     FILE *fptr = fopen(context->p_param_file, "r");
     int nsymbols = 0;
@@ -1802,19 +1802,19 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 	      }
 
 	    /* Modify symbol coordinates for logarithmic and polar axes */
-	    if ( context->plot_param.axis_type == AXIS_semilogx )
+	    if ( context->plot_param.axes_type == AXES_semilogx )
 	      symbol_coords[0] = log10(fabs(symbol_coords[0]));
 
-	    else if ( context->plot_param.axis_type == AXIS_semilogy )
+	    else if ( context->plot_param.axes_type == AXES_semilogy )
 	      symbol_coords[1] = log10(fabs(symbol_coords[1]));
 
-	    else if ( context->plot_param.axis_type == AXIS_loglog )
+	    else if ( context->plot_param.axes_type == AXES_loglog )
 	      {
 		symbol_coords[0] = log10(fabs(symbol_coords[0]));
 		symbol_coords[1] = log10(fabs(symbol_coords[1]));
 	      }
 
-	    else if ( context->plot_param.axis_type == AXIS_polar )
+	    else if ( context->plot_param.axes_type == AXES_polar )
 	      symbol_coords[0] = symbol_coords[0]*deg2rad;
 
 	    /* Modify axis minimum and maximum values */

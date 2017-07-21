@@ -62,7 +62,7 @@ PlotData2d (struct gse_ctx *context)
   double y2_box = context->plot_box_data.ymax;
 
   /* Get minimum and maximum axis values */
-  if ( context->plot_param.axis_type == AXIS_linear )
+  if ( context->plot_param.axes_type == AXES_linear )
     {
       int nx = context->xtick_labels.nvalues;
       lower[0] = context->xtick_labels.values[0];
@@ -76,7 +76,7 @@ PlotData2d (struct gse_ctx *context)
       upper[1] = upper[1] + context->ytick_labels.offset2;
     }
 
-  else if ( context->plot_param.axis_type == AXIS_semilogx )
+  else if ( context->plot_param.axes_type == AXES_semilogx )
     {
       int nx = context->xtick_labels.nvalues;
       lower[0] = floor(context->xtick_labels.values[0]);
@@ -88,7 +88,7 @@ PlotData2d (struct gse_ctx *context)
       upper[1] = upper[1] + context->ytick_labels.offset2;
     }
 
-  else if ( context->plot_param.axis_type == AXIS_semilogy )
+  else if ( context->plot_param.axes_type == AXES_semilogy )
     {
       int nx = context->xtick_labels.nvalues;
       lower[0] = context->xtick_labels.values[0];
@@ -100,7 +100,7 @@ PlotData2d (struct gse_ctx *context)
       upper[0] = upper[0] + context->xtick_labels.offset2;
     }
 
-  else if ( context->plot_param.axis_type == AXIS_loglog )
+  else if ( context->plot_param.axes_type == AXES_loglog )
     {
       int nx = context->xtick_labels.nvalues;
       lower[0] = floor(context->xtick_labels.values[0]);
