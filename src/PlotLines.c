@@ -63,18 +63,6 @@ void PlotLines (struct gse_ctx *context)
    FILE *fptr;
    GseCairoPoints *points;
 
-
-   /* Return if no lines to plot */
-   fptr = fopen(context->p_param_file, "r");
-   i = 0;
-   while ( fgets(context->line, context->maxline, fptr) != NULL )
-      if ( strncmp(context->line, "line_coords", 11) == 0 )
-         i++;
-   fclose(fptr);
-   if ( i == 0 )
-      return;
-
-
    /* Get minimum and maximum axis values */
    if ( context->plot_param.axes_type == AXES_linear )
       {
