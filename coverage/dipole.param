@@ -7,6 +7,9 @@ axis_type               "polar"
 
 axis_limits             * * -40 0
 
+line_coords             293 343 20 -20
+line_style              db1
+
 minor_ticks             "on"
 
 background_image        "coverage/small.png" fill
@@ -24,6 +27,7 @@ text_anchor             "northwest"
 
 symbol_coords           0 -20
 symbol_style            Sq9
+
 
 
 font_size_date_time     12
