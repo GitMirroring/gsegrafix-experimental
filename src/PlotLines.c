@@ -40,20 +40,25 @@
 
 #include "PolarPlot.h"
 
+struct line_spec
+{
+  double coords[6];
+  enum line_texture texture;
+  guint32 line_color;
+  int line_width;
+};
+
 void
 PlotLines (struct gse_ctx *context)
 {
-   int i, nx, ny, nz, ncoords;
-   unsigned int index, line_width;
-   guint32 line_color;
-   double  lower[3], upper[3];
-   double x1_box, x2_box, y1_box, y2_box,
-          rmin, rmax,
-          xscale, yscale, zscale,
-          rscale, xorigin, yorigin, radius, phi, theta,
-     axis_length;
-   double origin[3], Ry[9], Ryz[9], r1[3], r2[3], 
-          line_coords[6] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+  int i, nx, ny, nz;
+  unsigned int index;
+  double  lower[3], upper[3];
+  double x1_box, x2_box, y1_box, y2_box,
+    rmin, rmax,
+    xscale, yscale, zscale,
+    rscale, xorigin, yorigin, radius, phi, theta;
+   double origin[3], Ry[9], Ryz[9], r1[3], r2[3];
 
    /* Get minimum and maximum axis values */
    if ( context->plot_param.axes_type == AXES_linear )
@@ -181,7 +186,7 @@ PlotLines (struct gse_ctx *context)
       multiply_mm (Ry, Ryz);
 
       /* Get axis length */
-      axis_length = axis_length_3d (context);
+      double axis_length = axis_length_3d (context);
 
       /* Calculate axis scale factors */
       xscale = axis_length/(upper[0] - lower[0]);
@@ -190,6 +195,7 @@ PlotLines (struct gse_ctx *context)
       }
 
 
+   int ncoords;
    /* Specify number of line coordinates */
    if ( context->plot_param.axes_type == AXES_linear ||
         context->plot_param.axes_type == AXES_semilogx ||
@@ -217,11 +223,12 @@ PlotLines (struct gse_ctx *context)
       /* Get line coordinates */
       if ( strncmp(context->line, "line_coords", 11) == 0 )
          {
+	   struct line_spec ls;
          if ( ncoords == 4 )
             {
             if ( sscanf(&context->line[11], " %lf %lf %lf %lf",
-                        &line_coords[0], &line_coords[2],
-                        &line_coords[1], &line_coords[3]) != 4 )
+                        &ls.coords[0], &ls.coords[2],
+                        &ls.coords[1], &ls.coords[3]) != 4 )
                {
                g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                longjmp (context->finish, 1);
@@ -231,9 +238,9 @@ PlotLines (struct gse_ctx *context)
          else if ( ncoords == 6 )
             {
             if ( sscanf(&context->line[11], " %lf %lf %lf %lf %lf %lf",
-                        &line_coords[0], &line_coords[3],
-                        &line_coords[1], &line_coords[4],
-                        &line_coords[2], &line_coords[5]) != 6 )
+                        &ls.coords[0], &ls.coords[3],
+                        &ls.coords[1], &ls.coords[4],
+                        &ls.coords[2], &ls.coords[5]) != 6 )
                {
                g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
                longjmp (context->finish, 1);
@@ -243,28 +250,28 @@ PlotLines (struct gse_ctx *context)
          /* Modify line coordinates for logarithmic and polar axes */
          if ( context->plot_param.axes_type == AXES_semilogx )
             for ( i=1; i<=3; i=i+2 )
-               line_coords[i-1] = log10(fabs(line_coords[i-1]));
+               ls.coords[i-1] = log10(fabs(ls.coords[i-1]));
 
          else if ( context->plot_param.axes_type == AXES_semilogy )
             for ( i=2; i<=4; i=i+2 )
-               line_coords[i-1] = log10(fabs(line_coords[i-1]));
+               ls.coords[i-1] = log10(fabs(ls.coords[i-1]));
 
          else if ( context->plot_param.axes_type == AXES_loglog )
             for ( i=1; i<=4; i++ )
-               line_coords[i-1] = log10(fabs(line_coords[i-1]));
+               ls.coords[i-1] = log10(fabs(ls.coords[i-1]));
 
          else if ( context->plot_param.axes_type == AXES_polar )
             for ( i=1; i<=3; i=i+2 )
-               line_coords[i-1] = line_coords[i-1]*deg2rad;
+               ls.coords[i-1] = ls.coords[i-1]*deg2rad;
 
          /* Get line type and color */
-         line_width = 1;
+         ls.line_width = 1;
          if ( fgets(context->line, context->maxline, fptr) != NULL )
             if ( strncmp(context->line, "line_style", 10) == 0 )
                {
-               if ( sscanf(&context->line[10], " %c 0x%x", &line_char, (unsigned int *) &line_color) == 2 ||
-                    sscanf(&context->line[10], " %c 0X%x", &line_char, (unsigned int *) &line_color) == 2 )
-                  sscanf(&context->line[10], " %*c %*s %u", &line_width);
+               if ( sscanf(&context->line[10], " %c 0x%x", &line_char, (unsigned int *) &ls.line_color) == 2 ||
+                    sscanf(&context->line[10], " %c 0X%x", &line_char, (unsigned int *) &ls.line_color) == 2 )
+                  sscanf(&context->line[10], " %*c %*s %u", &ls.line_width);
 
                else if ( sscanf(&context->line[10], " %c %c", &line_char, &color_char) == 2 )
                   {
@@ -277,8 +284,8 @@ PlotLines (struct gse_ctx *context)
                   else
                      {
                      index = pchar - &color_string[0];   /* get index to color character */
-                     line_color = context->color_rgba[index];
-                     sscanf(context->line, "%*s %*c %*c %u", &line_width);
+                     ls.line_color = context->color_rgba[index];
+                     sscanf(context->line, "%*s %*c %*c %u", &ls.line_width);
                      }
                   }
                else
@@ -296,50 +303,51 @@ PlotLines (struct gse_ctx *context)
                }
 
          /* Draw line */
-	 enum line_texture tex = char_to_texture (line_char);
+	 ls.texture = char_to_texture (line_char);
 	 
 	 if ( context->plot_param.axes_type == AXES_linear ||
 	      context->plot_param.axes_type == AXES_semilogx ||
 	      context->plot_param.axes_type == AXES_semilogy ||
 	      context->plot_param.axes_type == AXES_loglog )
 	   {
-	     if ( Clip2d(lower, upper, line_coords) == 1 )
+	     if ( Clip2d(lower, upper, ls.coords) == 1 )
 	       {
 		 GseCairoPoints *points = gse_cairo_points_new(2);
-		 points->coords[0] = x1_box + (line_coords[0] - lower[0])*xscale;
-		 points->coords[1] = y2_box - (line_coords[1] - lower[1])*yscale;
-		 points->coords[2] = x1_box + (line_coords[2] - lower[0])*xscale;
-		 points->coords[3] = y2_box - (line_coords[3] - lower[1])*yscale;
-		 DrawLine (context, points, line_color, line_width, tex);
+		 points->coords[0] = x1_box + (ls.coords[0] - lower[0])*xscale;
+		 points->coords[1] = y2_box - (ls.coords[1] - lower[1])*yscale;
+		 points->coords[2] = x1_box + (ls.coords[2] - lower[0])*xscale;
+		 points->coords[3] = y2_box - (ls.coords[3] - lower[1])*yscale;
+		 DrawLine (context, points,
+			   ls.line_color, ls.line_width, ls.texture);
 		 gse_cairo_points_unref(points);
 	       }
 	   }
 
 	 else if ( context->plot_param.axes_type == AXES_polar )
 	   {
-	     if ( ClipPolar(rmin, rmax, &line_coords[0]) == 1 )
+	     if ( ClipPolar(rmin, rmax, &ls.coords[0]) == 1 )
 	       {
 		 GseCairoPoints *points = gse_cairo_points_new(2);
-		 points->coords[0] = xorigin + (line_coords[1] - rmin)*cos(line_coords[0])*rscale;
-		 points->coords[1] = yorigin - (line_coords[1] - rmin)*sin(line_coords[0])*rscale;
-		 points->coords[2] = xorigin + (line_coords[3] - rmin)*cos(line_coords[2])*rscale;
-		 points->coords[3] = yorigin - (line_coords[3] - rmin)*sin(line_coords[2])*rscale;
-		 DrawLine (context, points, line_color, line_width, tex);
+		 points->coords[0] = xorigin + (ls.coords[1] - rmin)*cos(ls.coords[0])*rscale;
+		 points->coords[1] = yorigin - (ls.coords[1] - rmin)*sin(ls.coords[0])*rscale;
+		 points->coords[2] = xorigin + (ls.coords[3] - rmin)*cos(ls.coords[2])*rscale;
+		 points->coords[3] = yorigin - (ls.coords[3] - rmin)*sin(ls.coords[2])*rscale;
+		 DrawLine (context, points, ls.line_color, ls.line_width, ls.texture);
 		 gse_cairo_points_unref(points);
 	       }
 	   }
 
 	 else if ( context->plot_param.axes_type == AXES_3d )
 	   {
-	     if ( Clip3d(lower, upper, line_coords) == 1 )
+	     if ( Clip3d(lower, upper, ls.coords) == 1 )
 	       {
-		 r1[0] = (line_coords[0] - lower[0])*xscale;
-		 r1[1] = (line_coords[1] - lower[1])*yscale;
-		 r1[2] = (line_coords[2] - lower[2])*zscale;
+		 r1[0] = (ls.coords[0] - lower[0])*xscale;
+		 r1[1] = (ls.coords[1] - lower[1])*yscale;
+		 r1[2] = (ls.coords[2] - lower[2])*zscale;
 
-		 r2[0] = (line_coords[3] - lower[0])*xscale;
-		 r2[1] = (line_coords[4] - lower[1])*yscale;
-		 r2[2] = (line_coords[5] - lower[2])*zscale;
+		 r2[0] = (ls.coords[3] - lower[0])*xscale;
+		 r2[1] = (ls.coords[4] - lower[1])*yscale;
+		 r2[2] = (ls.coords[5] - lower[2])*zscale;
 
 		 multiply_mv (Ryz, r1);
 		 multiply_mv (Ryz, r2);
@@ -349,7 +357,7 @@ PlotLines (struct gse_ctx *context)
 		 points->coords[1] = origin[2] - r1[2];
 		 points->coords[2] = origin[1] + r2[1];
 		 points->coords[3] = origin[2] - r2[2];
-		 DrawLine (context, points, line_color, line_width, tex);
+		 DrawLine (context, points, ls.line_color, ls.line_width, ls.texture);
 		 gse_cairo_points_unref(points);
 	       }
 	   }
