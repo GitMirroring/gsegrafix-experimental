@@ -35,8 +35,8 @@
 #include "Initialize3d.h"
 #include "gse-cairo.h"
 
-void DrawContours3d (const struct gse_ctx *context, int icontour,
-		     const double *xpoints, const double *ypoints, const double *zpoints )
+void DrawContours3d (struct gse_ctx *context, int icontour,
+		     double *xpoints, double *ypoints, double *zpoints )
    {
    /* Declare variables */
    int i, ic, nc, nxvalues, nyvalues, nzvalues, flag;

@@ -21,5 +21,5 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void DrawContours3d (const struct gse_ctx *context, int icontour,
-		     const double *xpoints, const double *ypoints, const double *zpoints);
+void DrawContours3d (struct gse_ctx *context, int icontour,
+		     double *xpoints, double *ypoints, double *zpoints);
