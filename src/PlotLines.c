@@ -40,14 +40,6 @@
 
 #include "PolarPlot.h"
 
-struct line_spec
-{
-  double coords[6];
-  enum line_texture texture;
-  guint32 line_color;
-  int line_width;
-};
-
 #define _(X) X
 
 void

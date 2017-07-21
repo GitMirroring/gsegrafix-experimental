@@ -207,6 +207,14 @@ struct legend_spec
   enum GseAnchorType anchor_text;
 };
 
+struct line_spec
+{
+  double coords[6];
+  enum line_texture texture;
+  guint32 line_color;
+  int line_width;
+};
+
 enum plot_type
   {
     PLOT_points,
@@ -346,6 +354,9 @@ double font_size_date_time,
 
   struct shape_spec *ellipses;
   int n_ellipses;
+
+  struct line_spec *lines;
+  int n_lines;
   
   struct legend_spec *legend;
   
