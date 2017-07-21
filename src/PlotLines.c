@@ -48,6 +48,8 @@ struct line_spec
   int line_width;
 };
 
+#define _(X) X
+
 void
 PlotLines (struct gse_ctx *context)
 {
@@ -216,13 +218,6 @@ PlotLines (struct gse_ctx *context)
    FILE *fptr = fopen(context->p_param_file, "r");
    while ( fgets(context->line, context->maxline, fptr) != NULL )
       {
-	const char *error_str[] =
-	  { "Invalid or missing line coordinates.",
-	    "Invalid line color character.",
-	    "Invalid or missing line or color specification.",
-	    "Invalid line character."
-	  };
-
       /* Get line coordinates */
       if ( strncmp(context->line, "line_coords", 11) == 0 )
          {
@@ -233,7 +228,8 @@ PlotLines (struct gse_ctx *context)
                         &ls.coords[0], &ls.coords[2],
                         &ls.coords[1], &ls.coords[3]) != 4 )
                {
-               g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
+               g_set_error_literal (&context->err, context->domain, 0,
+				    _("Invalid or missing line coordinates"));
                longjmp (context->finish, 1);
                }
             }
@@ -245,7 +241,8 @@ PlotLines (struct gse_ctx *context)
                         &ls.coords[1], &ls.coords[4],
                         &ls.coords[2], &ls.coords[5]) != 6 )
                {
-               g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
+               g_set_error_literal (&context->err, context->domain, 0,
+				    _("Invalid line color character"));
                longjmp (context->finish, 1);
                }
             }
@@ -284,7 +281,8 @@ PlotLines (struct gse_ctx *context)
                   {
                   if ( (pchar = strchr(color_string, color_char)) == NULL )
                      {
-                     g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
+                     g_set_error_literal (&context->err, context->domain, 0,
+					  _("Invalid line color character."));
                      longjmp (context->finish, 1);
                      }
 
@@ -297,14 +295,16 @@ PlotLines (struct gse_ctx *context)
                   }
                else
                   {
-                  g_set_error_literal (&context->err, context->domain, 0, error_str[2]);
+                  g_set_error_literal (&context->err, context->domain, 0,
+				       _("Invalid or missing line or color specification"));
                   longjmp (context->finish, 1);
                   }
 
                /* Check line type */
                if ( line_char != 'l' && line_char != 'd' && line_char != '.' )
                   {
-                  g_set_error_literal (&context->err, context->domain, 0, error_str[3]);
+                  g_set_error_literal (&context->err, context->domain, 0,
+				       _("Invalid line character"));
                   longjmp (context->finish, 1);
                   }
                }
