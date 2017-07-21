@@ -37,8 +37,9 @@
 #include "gsegraf.h"
 
 #include <string.h>
-
+#include "ReadParamFile.h"
 #include "PolarPlot.h"
+#include <stdlib.h>
 
 #define _(X) X
 
@@ -304,69 +305,76 @@ PlotLines (struct gse_ctx *context)
 
          /* Draw line */
 	 ls->texture = char_to_texture (line_char);
-	 
-	 if ( context->plot_param.axes_type == AXES_linear ||
-	      context->plot_param.axes_type == AXES_semilogx ||
-	      context->plot_param.axes_type == AXES_semilogy ||
-	      context->plot_param.axes_type == AXES_loglog )
-	   {
-	     if ( Clip2d(lower, upper, ls->coords) == 1 )
-	       {
-		 GseCairoPoints *points = gse_cairo_points_new(2);
-		 points->coords[0] = x1_box + (ls->coords[0] - lower[0])*xscale;
-		 points->coords[1] = y2_box - (ls->coords[1] - lower[1])*yscale;
-		 points->coords[2] = x1_box + (ls->coords[2] - lower[0])*xscale;
-		 points->coords[3] = y2_box - (ls->coords[3] - lower[1])*yscale;
-		 DrawLine (context, points,
-			   ls->line_color, ls->line_width, ls->texture);
-		 gse_cairo_points_unref(points);
-	       }
-	   }
-
-	 else if ( context->plot_param.axes_type == AXES_polar )
-	   {
-	     if ( ClipPolar(rmin, rmax, &ls->coords[0]) == 1 )
-	       {
-		 GseCairoPoints *points = gse_cairo_points_new(2);
-		 points->coords[0] = xorigin + (ls->coords[1] - rmin)*cos(ls->coords[0])*rscale;
-		 points->coords[1] = yorigin - (ls->coords[1] - rmin)*sin(ls->coords[0])*rscale;
-		 points->coords[2] = xorigin + (ls->coords[3] - rmin)*cos(ls->coords[2])*rscale;
-		 points->coords[3] = yorigin - (ls->coords[3] - rmin)*sin(ls->coords[2])*rscale;
-		 DrawLine (context, points, ls->line_color, ls->line_width, ls->texture);
-		 gse_cairo_points_unref(points);
-	       }
-	   }
-
-	 else if ( context->plot_param.axes_type == AXES_3d )
-	   {
-	     if ( Clip3d(lower, upper, ls->coords) == 1 )
-	       {
-		 double r1[3], r2[3];
-		 r1[0] = (ls->coords[0] - lower[0])*xscale;
-		 r1[1] = (ls->coords[1] - lower[1])*yscale;
-		 r1[2] = (ls->coords[2] - lower[2])*zscale;
-
-		 r2[0] = (ls->coords[3] - lower[0])*xscale;
-		 r2[1] = (ls->coords[4] - lower[1])*yscale;
-		 r2[2] = (ls->coords[5] - lower[2])*zscale;
-
-		 multiply_mv (Ryz, r1);
-		 multiply_mv (Ryz, r2);
-
-		 GseCairoPoints *points = gse_cairo_points_new(2);
-		 points->coords[0] = origin[1] + r1[1];
-		 points->coords[1] = origin[2] - r1[2];
-		 points->coords[2] = origin[1] + r2[1];
-		 points->coords[3] = origin[2] - r2[2];
-		 DrawLine (context, points, ls->line_color, ls->line_width, ls->texture);
-		 gse_cairo_points_unref(points);
-	       }
-	   }
-         }
-
+	 }
       else if ( strncmp(context->line, "#####", 5) == 0 )
          break;
       }
 
    fclose(fptr);
-   }
+
+
+   for (i = 0; i < context->n_lines; ++i)
+     {
+       const struct line_spec *ls = context->lines + i;
+       double coords[6];
+       memcpy (coords, ls->coords, 6 * sizeof (double));
+       
+       if ( context->plot_param.axes_type == AXES_linear ||
+	    context->plot_param.axes_type == AXES_semilogx ||
+	    context->plot_param.axes_type == AXES_semilogy ||
+	    context->plot_param.axes_type == AXES_loglog )
+	 {
+	   if ( Clip2d(lower, upper, coords) == 1 )
+	     {
+	       GseCairoPoints *points = gse_cairo_points_new(2);
+	       points->coords[0] = x1_box + (coords[0] - lower[0])*xscale;
+	       points->coords[1] = y2_box - (coords[1] - lower[1])*yscale;
+	       points->coords[2] = x1_box + (coords[2] - lower[0])*xscale;
+	       points->coords[3] = y2_box - (coords[3] - lower[1])*yscale;
+	       DrawLine (context, points,
+			 ls->line_color, ls->line_width, ls->texture);
+	       gse_cairo_points_unref(points);
+	     }
+	 }
+
+       else if ( context->plot_param.axes_type == AXES_polar )
+	 {
+	   if ( ClipPolar(rmin, rmax, &coords[0]) == 1 )
+	     {
+	       GseCairoPoints *points = gse_cairo_points_new(2);
+	       points->coords[0] = xorigin + (coords[1] - rmin)*cos(coords[0])*rscale;
+	       points->coords[1] = yorigin - (coords[1] - rmin)*sin(coords[0])*rscale;
+	       points->coords[2] = xorigin + (coords[3] - rmin)*cos(coords[2])*rscale;
+	       points->coords[3] = yorigin - (coords[3] - rmin)*sin(coords[2])*rscale;
+	       DrawLine (context, points, ls->line_color, ls->line_width, ls->texture);
+	       gse_cairo_points_unref(points);
+	     }
+	 }
+
+       else if ( context->plot_param.axes_type == AXES_3d )
+	 {
+	   if ( Clip3d(lower, upper, coords) == 1 )
+	     {
+	       double r1[3], r2[3];
+	       r1[0] = (coords[0] - lower[0])*xscale;
+	       r1[1] = (coords[1] - lower[1])*yscale;
+	       r1[2] = (coords[2] - lower[2])*zscale;
+
+	       r2[0] = (coords[3] - lower[0])*xscale;
+	       r2[1] = (coords[4] - lower[1])*yscale;
+	       r2[2] = (coords[5] - lower[2])*zscale;
+
+	       multiply_mv (Ryz, r1);
+	       multiply_mv (Ryz, r2);
+
+	       GseCairoPoints *points = gse_cairo_points_new(2);
+	       points->coords[0] = origin[1] + r1[1];
+	       points->coords[1] = origin[2] - r1[2];
+	       points->coords[2] = origin[1] + r2[1];
+	       points->coords[3] = origin[2] - r2[2];
+	       DrawLine (context, points, ls->line_color, ls->line_width, ls->texture);
+	       gse_cairo_points_unref(points);
+	     }
+	 }
+     }
+}
