@@ -1640,6 +1640,72 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
             }
       }
 
+     {
+    /* Draw ellipses */
+    FILE *fptr = fopen(context->p_param_file, "r");
+    while ( fgets(context->line, context->maxline, fptr) != NULL )
+      {
+	/* Get ellipse shape parameters */
+	if ( strncmp(context->line, "ellipse_coords", 14) == 0 )
+	  {
+	    context->ellipses = realloc (context->ellipses, sizeof (*context->ellipses) * ++context->n_ellipses);
+	    struct ellipse_spec *es = context->ellipses + context->n_ellipses - 1;
+	    
+	    if ( sscanf(&context->line[14], "%lf %lf %lf %lf %lf",
+			&es->x0, &es->y0, &es->width, &es->height, &es->angle) != 5 )
+	      {
+		g_set_error_literal (&context->err, context->domain, 0,
+				     _("Invalid or missing ellipse coordinates"));
+		longjmp (context->finish, 1);
+	      }
+	    es->angle *= deg2rad;
+	    es->line_width = 1;
+	    if ( fgets(context->line, context->maxline, fptr) != NULL )
+	      if ( strncmp(context->line, "ellipse_style", 13) == 0 )
+		{
+		  char line_char, color_char;
+		  if ( sscanf(&context->line[13], " %c 0x%x", &line_char, (unsigned int *) &es->line_color) == 2 ||
+		       sscanf(&context->line[13], " %c 0X%x", &line_char, (unsigned int *) &es->line_color) == 2 )
+		    sscanf(&context->line[13], " %*c %*s %u", &es->line_width);
+
+		  else if ( sscanf(&context->line[13], " %c %c", &line_char, &color_char) == 2 )
+		    {
+		      const char *pchar;
+		      if ( (pchar = strchr(color_string, color_char)) == NULL )
+			{
+			  g_set_error_literal (&context->err, context->domain, 0, _("Invalid ellipse color character"));
+			  longjmp (context->finish, 1);
+			}
+		      else
+			{
+			  int index = pchar - &color_string[0];   /* get index to color character */
+			  es->line_color = context->color_rgba[index];
+			  sscanf(&context->line[13], " %*c %*c %u", &es->line_width);
+			}
+		    }
+
+		  else
+		    {
+		      g_set_error_literal (&context->err, context->domain, 0, _("Invalid or missing ellipse line or color specification"));
+		      longjmp (context->finish, 1);
+		    }
+
+		  /* Check line character */
+		  if ( line_char != 'l' && line_char != 'd' && line_char != '.' )
+		    {
+		      g_set_error_literal (&context->err, context->domain, 0, _("Invalid ellipse line character"));
+		      longjmp (context->finish, 1);
+		    }
+		  es->texture = char_to_texture (line_char);
+		}
+	  }
+
+	else if ( strncmp(context->line, "#####", 5) == 0 )
+	  break;
+      }
+
+    fclose(fptr);
+  }
 
      {
     FILE *fptr = fopen(context->p_param_file, "r");
