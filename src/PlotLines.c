@@ -194,20 +194,10 @@ PlotLines (struct gse_ctx *context)
       zscale = axis_length/(upper[2] - lower[2]);
       }
 
-   int ncoords;
-   /* Specify number of line coordinates */
-   if ( context->plot_param.axes_type == AXES_linear ||
-        context->plot_param.axes_type == AXES_semilogx ||
-        context->plot_param.axes_type == AXES_semilogy ||
-        context->plot_param.axes_type == AXES_loglog ||
-        context->plot_param.axes_type == AXES_polar )
-      ncoords = 4;
-
-   else if ( context->plot_param.axes_type == AXES_3d )
-      ncoords = 6;
-
+   int ncoords = ( context->plot_param.axes_type == AXES_3d ) ? 6 : 4;
 
    /* Draw lines */
+   {
    FILE *fptr = fopen(context->p_param_file, "r");
    while ( fgets(context->line, context->maxline, fptr) != NULL )
       {
@@ -311,7 +301,7 @@ PlotLines (struct gse_ctx *context)
       }
 
    fclose(fptr);
-
+}
 
    for (i = 0; i < context->n_lines; ++i)
      {
