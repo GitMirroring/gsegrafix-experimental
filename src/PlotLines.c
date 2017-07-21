@@ -54,11 +54,15 @@ PlotLines (struct gse_ctx *context)
   int i, nx, ny, nz;
   unsigned int index;
   double  lower[3], upper[3];
-  double x1_box, x2_box, y1_box, y2_box,
-    rmin, rmax,
-    xscale, yscale, zscale,
-    rscale, xorigin, yorigin, radius, phi, theta;
-   double origin[3], Ry[9], Ryz[9], r1[3], r2[3];
+  double x1_box, x2_box, y1_box, y2_box;
+  double  rmin, rmax;
+  double xscale, yscale, zscale;
+  double rscale, xorigin, yorigin;
+  double radius, phi, theta;
+
+  double Ryz[9];
+
+  double origin[3];
 
    /* Get minimum and maximum axis values */
    if ( context->plot_param.axes_type == AXES_linear )
@@ -165,6 +169,7 @@ PlotLines (struct gse_ctx *context)
 
    else if ( context->plot_param.axes_type == AXES_3d )
       {
+	double Ry[9];
       /* Get view angles */
       phi = context->plot_param_3d.phi;
       theta = context->plot_param_3d.theta;
@@ -194,7 +199,6 @@ PlotLines (struct gse_ctx *context)
       zscale = axis_length/(upper[2] - lower[2]);
       }
 
-
    int ncoords;
    /* Specify number of line coordinates */
    if ( context->plot_param.axes_type == AXES_linear ||
@@ -212,7 +216,6 @@ PlotLines (struct gse_ctx *context)
    FILE *fptr = fopen(context->p_param_file, "r");
    while ( fgets(context->line, context->maxline, fptr) != NULL )
       {
-	char *pchar, line_char, color_char;
 	const char *error_str[] =
 	  { "Invalid or missing line coordinates.",
 	    "Invalid line color character.",
@@ -264,11 +267,15 @@ PlotLines (struct gse_ctx *context)
             for ( i=1; i<=3; i=i+2 )
                ls.coords[i-1] = ls.coords[i-1]*deg2rad;
 
+	 char line_char;
          /* Get line type and color */
          ls.line_width = 1;
          if ( fgets(context->line, context->maxline, fptr) != NULL )
             if ( strncmp(context->line, "line_style", 10) == 0 )
                {
+		 char *pchar;
+		 char color_char;
+
                if ( sscanf(&context->line[10], " %c 0x%x", &line_char, (unsigned int *) &ls.line_color) == 2 ||
                     sscanf(&context->line[10], " %c 0X%x", &line_char, (unsigned int *) &ls.line_color) == 2 )
                   sscanf(&context->line[10], " %*c %*s %u", &ls.line_width);
@@ -341,6 +348,7 @@ PlotLines (struct gse_ctx *context)
 	   {
 	     if ( Clip3d(lower, upper, ls.coords) == 1 )
 	       {
+		 double r1[3], r2[3];
 		 r1[0] = (ls.coords[0] - lower[0])*xscale;
 		 r1[1] = (ls.coords[1] - lower[1])*yscale;
 		 r1[2] = (ls.coords[2] - lower[2])*zscale;
