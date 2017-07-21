@@ -184,6 +184,17 @@ struct image_spec
   enum GseAnchorType anchor;
 };
 
+struct rectangle_spec
+{
+  double x0;
+  double y0;
+  double width;
+  double height;
+  double angle; /* Angle in radians! */
+  guint32 line_color;
+  int line_width;
+  enum line_texture texture;
+};
 
 struct legend_spec
 {
@@ -330,6 +341,9 @@ double font_size_date_time,
   struct image_spec *images;
   int n_images;
 
+  struct rectangle_spec *rectangles;
+  int n_rectangles;
+  
   struct legend_spec *legend;
   
   char *title;

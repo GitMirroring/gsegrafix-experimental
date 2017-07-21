@@ -26,3 +26,4 @@ struct data_parser;
 void     ReadParamFile (struct gse_ctx *, struct data_parser *);
 enum GseAnchorType anchor_from_string (const char *str);
 
+enum line_texture char_to_texture (char c);

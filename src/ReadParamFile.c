@@ -44,6 +44,20 @@
 
 #define _(X) X
 
+enum line_texture
+char_to_texture (char c)
+{
+  enum line_texture tex = NONE;
+  switch (c)
+    {
+    case 'l':	tex = SOLID;     break;
+    case 'd':	tex = DASHED;    break;
+    case '.':	tex = DOTTED;    break;
+    }
+  return tex;
+}
+
+
 const char *
 get_string (struct gse_ctx *context, const char *string,
 	    unsigned int *i1_str, unsigned int *i2_str,
@@ -817,13 +831,7 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 
             /* Increment index */
 	    idx++;
-	    switch (the_plot->stylechar1)
-	      {
-	      case 'l':	the_plot->texture = SOLID;     break;
-	      case 'd':	the_plot->texture = DASHED;    break;
-	      case '.':	the_plot->texture = DOTTED;    break;
- 	      default:  the_plot->texture = NONE;      break;
-	      }
+	    the_plot->texture = char_to_texture (the_plot->stylechar1);
             }
 
          else if ( strncmp(context->line, "#####", 5) == 0 )
@@ -1631,6 +1639,80 @@ void ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
             context->plot_param.axis_limits[i-1] = log10(fabs(context->plot_param.axis_limits[i-1]));
             }
       }
+
+
+     {
+    FILE *fptr = fopen(context->p_param_file, "r");
+    while ( fgets(context->line, context->maxline, fptr) != NULL )
+      {
+	/* Get rectangle shape parameters */
+	if ( strncmp(context->line, "rect_coords", 11) == 0 )
+	  {
+	    context->rectangles = realloc (context->rectangles,
+					   (sizeof *context->rectangles) * ++context->n_rectangles);
+	    struct rectangle_spec *rs = context->rectangles + context->n_rectangles - 1;
+	    if ( sscanf(&context->line[11], "%lf %lf %lf %lf %lf",
+			&rs->x0, &rs->y0, &rs->width, &rs->height, &rs->angle) != 5 )
+	      {
+		g_set_error_literal (&context->err, context->domain, 0,
+				     _("Invalid or missing rectangle coordinates."));
+		longjmp (context->finish, 1);
+	      }
+	    rs->angle *= deg2rad;
+	    char line_char;
+	    char color_char;
+	    int index;
+	    rs->line_width = 1;
+	    if ( fgets(context->line, context->maxline, fptr) != NULL )
+	      if ( strncmp(context->line, "rect_style", 10) == 0 )
+		{
+		  if ( sscanf(&context->line[10], " %c 0x%x", &line_char, (unsigned int *) &rs->line_color) == 2 ||
+		       sscanf(&context->line[10], " %c 0X%x", &line_char, (unsigned int *) &rs->line_color) == 2 )
+		    sscanf(&context->line[10], " %*c %*s %u", &rs->line_width);
+
+		  else if ( sscanf(&context->line[10], " %c %c", &line_char, &color_char) == 2 )
+		    {
+		      char *pchar;
+		      if ( (pchar = strchr(color_string, color_char)) == NULL )
+			{
+			  g_set_error_literal (&context->err, context->domain, 0,
+					       _("Invalid rectanle color character"));
+			  longjmp (context->finish, 1);
+			}
+
+		      else
+			{
+			  index = pchar - &color_string[0];   /* get index to color character */
+			  rs->line_color = context->color_rgba[index];
+			  sscanf(&context->line[13], " %*c %*c %u", &rs->line_width);
+			}
+		    }
+
+		  else
+		    {
+		      g_set_error_literal (&context->err, context->domain, 0,
+					   _("Invalid or missing rectangle line or color specification"));
+		      longjmp (context->finish, 1);
+		    }
+
+		  /* Check line character */
+		  if ( line_char != 'l' && line_char != 'd' && line_char != '.' )
+		    {
+		      g_set_error_literal (&context->err, context->domain, 0,
+					   _("Invalid rectangle line character"));
+		      longjmp (context->finish, 1);
+		    }
+		}
+
+	    rs->texture = char_to_texture (line_char);
+	  }
+
+	else if ( strncmp(context->line, "#####", 5) == 0 )
+	  break;
+      }
+
+    fclose(fptr);
+  }
 
      {
     const int DIM = (context->plot_param.axis_type == AXIS_3d) ? 3 : 2;

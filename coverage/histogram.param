@@ -14,7 +14,7 @@ rect_coords             2.5 6 1.5 2.5 0
 rect_style              db
 
 rect_coords             -3.0 5 1.1 0.7 0
-rect_style              .k
+rect_style              .k4
 
 
 grid                    ls
