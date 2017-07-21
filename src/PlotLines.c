@@ -213,7 +213,8 @@ PlotLines (struct gse_ctx *context)
       /* Get line coordinates */
       if ( strncmp(context->line, "line_coords", 11) == 0 )
          {
-	   struct line_spec *ls = xzalloc (sizeof *ls);
+	   context->lines = realloc (context->lines, (sizeof *context->lines) * ++context->n_lines);
+	   struct line_spec *ls = context->lines + context->n_lines - 1;
          if ( ncoords == 4 )
             {
             if ( sscanf(&context->line[11], " %lf %lf %lf %lf",
