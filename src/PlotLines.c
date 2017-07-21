@@ -40,10 +40,10 @@
 
 #include "PolarPlot.h"
 
-void PlotLines (struct gse_ctx *context)
-   {
-   /* Declare variables */
-     int i, nx, ny, nz, ncoords;
+void
+PlotLines (struct gse_ctx *context)
+{
+   int i, nx, ny, nz, ncoords;
    unsigned int index, line_width;
    guint32 line_color;
    double  lower[3], upper[3];
@@ -60,8 +60,6 @@ void PlotLines (struct gse_ctx *context)
         "Invalid line color character.",
         "Invalid or missing line or color specification.",
         "Invalid line character." };
-   FILE *fptr;
-   GseCairoPoints *points;
 
    /* Get minimum and maximum axis values */
    if ( context->plot_param.axes_type == AXES_linear )
@@ -211,7 +209,7 @@ void PlotLines (struct gse_ctx *context)
 
 
    /* Draw lines */
-   fptr = fopen(context->p_param_file, "r");
+   FILE *fptr = fopen(context->p_param_file, "r");
    while ( fgets(context->line, context->maxline, fptr) != NULL )
       {
       /* Get line coordinates */
@@ -305,7 +303,7 @@ void PlotLines (struct gse_ctx *context)
 	   {
 	     if ( Clip2d(lower, upper, line_coords) == 1 )
 	       {
-		 points = gse_cairo_points_new(2);
+		 GseCairoPoints *points = gse_cairo_points_new(2);
 		 points->coords[0] = x1_box + (line_coords[0] - lower[0])*xscale;
 		 points->coords[1] = y2_box - (line_coords[1] - lower[1])*yscale;
 		 points->coords[2] = x1_box + (line_coords[2] - lower[0])*xscale;
@@ -319,7 +317,7 @@ void PlotLines (struct gse_ctx *context)
 	   {
 	     if ( ClipPolar(rmin, rmax, &line_coords[0]) == 1 )
 	       {
-		 points = gse_cairo_points_new(2);
+		 GseCairoPoints *points = gse_cairo_points_new(2);
 		 points->coords[0] = xorigin + (line_coords[1] - rmin)*cos(line_coords[0])*rscale;
 		 points->coords[1] = yorigin - (line_coords[1] - rmin)*sin(line_coords[0])*rscale;
 		 points->coords[2] = xorigin + (line_coords[3] - rmin)*cos(line_coords[2])*rscale;
@@ -344,7 +342,7 @@ void PlotLines (struct gse_ctx *context)
 		 multiply_mv (Ryz, r1);
 		 multiply_mv (Ryz, r2);
 
-		 points = gse_cairo_points_new(2);
+		 GseCairoPoints *points = gse_cairo_points_new(2);
 		 points->coords[0] = origin[1] + r1[1];
 		 points->coords[1] = origin[2] - r1[2];
 		 points->coords[2] = origin[1] + r2[1];
