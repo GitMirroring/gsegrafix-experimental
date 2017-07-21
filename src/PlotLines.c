@@ -54,12 +54,6 @@ PlotLines (struct gse_ctx *context)
      axis_length;
    double origin[3], Ry[9], Ryz[9], r1[3], r2[3], 
           line_coords[6] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
-   char *pchar, line_char, color_char;
-   const char *error_str[] =
-      { "Invalid or missing line coordinates.",
-        "Invalid line color character.",
-        "Invalid or missing line or color specification.",
-        "Invalid line character." };
 
    /* Get minimum and maximum axis values */
    if ( context->plot_param.axes_type == AXES_linear )
@@ -212,6 +206,14 @@ PlotLines (struct gse_ctx *context)
    FILE *fptr = fopen(context->p_param_file, "r");
    while ( fgets(context->line, context->maxline, fptr) != NULL )
       {
+	char *pchar, line_char, color_char;
+	const char *error_str[] =
+	  { "Invalid or missing line coordinates.",
+	    "Invalid line color character.",
+	    "Invalid or missing line or color specification.",
+	    "Invalid line character."
+	  };
+
       /* Get line coordinates */
       if ( strncmp(context->line, "line_coords", 11) == 0 )
          {
