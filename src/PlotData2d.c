@@ -255,30 +255,30 @@ DrawLineSegments (struct gse_ctx *context, int iplot, int npts,
 
   /* Draw all line segments except last */
   int offset = 0;
-  struct sample_iterator *it = it_create (the_plot);
-
   for (iseg=1; iseg <= the_plot->nlinebreaks; iseg++ )
     {
       if ( 0 < the_plot->nlinebreak[iseg-1] &&
 	   the_plot->nlinebreak[iseg-1] < npts )
 	{
 	  int npts_seg = the_plot->nlinebreak[iseg-1] - offset;
-	  DrawLines2d(context, npts_seg,
+	  struct sample_iterator *it = it_create_with_segment (the_plot, iseg-1);
+  	  DrawLines2d(context, npts_seg,
 		      it,
 		      lower, upper,
 		      xscale, yscale, the_plot->fill_colors_rgba,
 		      the_plot->stylesizes,
 		      texture);
-	  it_advance_to (it, the_plot->nlinebreak[iseg-1]);
 	  offset = the_plot->nlinebreak[iseg-1];
+	  it_destroy (it);
 	}
     }
+
   /* Draw last line segment */
+  struct sample_iterator *it = it_create_with_segment (the_plot, iseg-1);
   DrawLines2d (context, npts - offset,
 	       it,
 	       lower, upper,
 	       xscale, yscale, the_plot->fill_colors_rgba, the_plot->stylesizes,
 	       texture);
-
   it_destroy (it);
 }

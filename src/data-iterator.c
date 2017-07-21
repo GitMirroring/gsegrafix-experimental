@@ -79,13 +79,23 @@ it_create_from_data (const struct datum *data, int ndata)
   return it;
 }
 
-
 struct sample_iterator *
 it_create (const struct plot_parameters *plot)
 {
   struct sample_iterator *it = xmalloc (sizeof *it);
   it->data = plot->samples;
   it->ndata = plot->ndata;
+  it->i = 0;
+  return it;
+}
+
+struct sample_iterator *
+it_create_with_segment (const struct plot_parameters *plot, int segment)
+{
+  struct sample_iterator *it = xmalloc (sizeof *it);
+  int offset = (segment > 0) ? plot->nlinebreak[segment - 1] : 0;
+  it->data = plot->samples + offset;
+  it->ndata = (plot->nlinebreak ?  plot->nlinebreak[segment] : plot->ndata) - offset;
   it->i = 0;
   return it;
 }

@@ -73,6 +73,8 @@ DrawLines2d (struct gse_ctx *context, int npts,
   for (int i = 0; i < npts; ++i, it_next (it))
     {
       const struct datum *sample = it_get (it);
+      if (sample == NULL)
+	break;
 
       /* Check if current point is in plotting area */
       if ( lower[0] <= sample->x && sample->x <= upper[0] &&
