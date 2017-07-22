@@ -41,8 +41,6 @@ gse_context_create (const char *param_file_name)
 
   context->domain = g_quark_from_string ("GSE");
 
-  context->p_param_file = param_file_name;
-  
   /* Define function arrays */
   context->symbol_func1[0]  = DrawCircle;
   context->symbol_func1[1]  = DrawCircle;

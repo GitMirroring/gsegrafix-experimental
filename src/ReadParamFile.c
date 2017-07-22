@@ -263,12 +263,12 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 
 
    /* Open plot-parameter file */
-   if ( (fptr = fopen(context->p_param_file, "r")) == NULL )
+   if ( (fptr = fopen(parser->param_file, "r")) == NULL )
      {
        const char *diag = strerror (errno);
        g_set_error (&context->err, context->domain, 0,
 		    _("Cannot open plot-parameter file \"%s\": %s"),
-		    context->p_param_file, diag);
+		    parser->param_file, diag);
        longjmp (context->finish, 1);
      }
 
@@ -1643,7 +1643,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 
      {
     const int ncoords = ( context->plot_param.axes_type == AXES_3d ) ? 3 : 2;
-    FILE *fptr = fopen(context->p_param_file, "r");
+    FILE *fptr = fopen(parser->param_file, "r");
     while ( fgets(context->line, context->maxline, fptr) != NULL )
       {
 	if ( strncmp(context->line, "symbol_coords", 13) == 0 )
@@ -1744,7 +1744,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 
    {
      int ncoords = ( context->plot_param.axes_type == AXES_3d ) ? 6 : 4;
-     FILE *fptr = fopen(context->p_param_file, "r");
+     FILE *fptr = fopen(parser->param_file, "r");
      while ( fgets(context->line, context->maxline, fptr) != NULL )
        {
 	 /* Get line coordinates */
@@ -1852,7 +1852,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
    
      {
     /* Draw ellipses */
-    FILE *fptr = fopen(context->p_param_file, "r");
+    FILE *fptr = fopen(parser->param_file, "r");
     while ( fgets(context->line, context->maxline, fptr) != NULL )
       {
 	/* Get ellipse shape parameters */
@@ -1918,7 +1918,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
   }
 
      {
-    FILE *fptr = fopen(context->p_param_file, "r");
+    FILE *fptr = fopen(parser->param_file, "r");
     while ( fgets(context->line, context->maxline, fptr) != NULL )
       {
 	/* Get rectangle shape parameters */
@@ -1993,7 +1993,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
      {
     const int DIM = (context->plot_param.axes_type == AXES_3d) ? 3 : 2;
     /* Find minimum and maximum values of line data */
-    FILE *fptr = fopen(context->p_param_file, "r");
+    FILE *fptr = fopen(parser->param_file, "r");
     int nlines = 0;
     while ( fgets(context->line, context->maxline, fptr) != NULL )
       {
@@ -2058,7 +2058,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
   {
     const int DIM = (context->plot_param.axes_type == AXES_3d) ? 3 : 2;
     /* Find minimum and maximum values of symbol data */
-    FILE *fptr = fopen(context->p_param_file, "r");
+    FILE *fptr = fopen(parser->param_file, "r");
     int nsymbols = 0;
     while ( fgets(context->line, context->maxline, fptr) != NULL )
       {

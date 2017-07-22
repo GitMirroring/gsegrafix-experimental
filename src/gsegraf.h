@@ -340,7 +340,6 @@ double font_size_date_time,
   guint32 canvas_fg_color, canvas_bg_color, gridcolor;
 
   char *line, *string_get;
-  const char*p_param_file;
 
   struct plot_parameters *plot_parameters;
 

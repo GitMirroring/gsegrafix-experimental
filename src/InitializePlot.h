@@ -28,6 +28,8 @@ struct gse_ctx;
 
 struct data_parser
 {
+  char *param_file;
+  
   /* A scanf format string to parse numeric data */
   char  *formats;
 
@@ -41,7 +43,7 @@ struct data_parser
 };
 
 
-struct data_parser * InitializePlot (struct gse_ctx *context);
+struct data_parser * InitializePlot (struct gse_ctx *context, const char *filename);
 void destroy_parser (struct data_parser *p);
 
 
