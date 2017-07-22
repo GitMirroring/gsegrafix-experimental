@@ -70,7 +70,7 @@ DrawLines2d (const struct gse_ctx *context, int npts,
   /* Draw continuous lines */
   int i1 = -1; struct sample_iterator *it_1 = NULL;
   int i2 = -1; struct sample_iterator *it_2 = NULL;
-  for (int i = 0; i < npts; ++i, it_next (it))
+  for (int i = 0; !it_last (it); ++i, it_next (it))
     {
       const struct datum *sample = it_get (it);
       g_assert (sample);
@@ -79,7 +79,8 @@ DrawLines2d (const struct gse_ctx *context, int npts,
       if ( lower[0] <= sample->x && sample->x <= upper[0] &&
            lower[1] <= sample->y && sample->y <= upper[1] )
 	{
-	  if (i < npts - 1)
+	  //	  if (i < npts - 1)
+	  if (!it_2 || it_last (it_2))
 	    goto next;
 	}
 
@@ -112,7 +113,8 @@ DrawLines2d (const struct gse_ctx *context, int npts,
 	  DrawLineWithTransformation (context, itz, &tx, color, line_width, texture);
 	  it_destroy (itz);
 
-	  if (i2 < npts - 1)
+	  //	  if (i2 < npts - 1)
+	  if (! it_last (it_2))
             {
 	      g_assert (it_2);
 	      const struct datum sample0 = *it_get (it_2);
