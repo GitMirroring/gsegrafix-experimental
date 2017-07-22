@@ -54,8 +54,8 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
        index_formats, index,
        nx, ny, 
      ndouble, nchar;
-   double x, y;
-   char ast1, ast2;
+   double x, y, z;
+   char ast1, ast2, ast3;
    const char *error_str[] =
       { "Error reading contour-plot data file.",
         "Error reading color-plot data file.",
@@ -67,9 +67,12 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
    index_formats = 0;
    ipoints = 0;
    ihist = 0;
+   const int dimensions = (context->plot_param.axes_type == AXES_3d) ? 3 : 2;
+
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
 	struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+
 
 	FILE *fptr;
    
@@ -89,6 +92,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
            context->plot_param.axes_type == AXES_semilogx ||
            context->plot_param.axes_type == AXES_semilogy ||
            context->plot_param.axes_type == AXES_loglog ||
+	   context->plot_param.axes_type == AXES_3d ||
            context->plot_param.axes_type == AXES_polar )
          {
          if ( the_plot->plot_type == PLOT_points )
@@ -96,20 +100,21 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
             ipoints++;
             ndouble = 0;
             nchar = 0;
-            while ( (ndouble = fscanf(fptr, &parser->formats[index_formats], &x, &y)) == 2 ||
-                    ((nchar = fscanf(fptr, &parser->formats_mod[index_formats], &ast1, &ast2)) == 2 &&
-                      ast1 == '*' && ast2 == '*') )
+            while ( (ndouble = fscanf(fptr, &parser->formats[index_formats], &x, &y, &z)) == dimensions ||
+                    ((nchar = fscanf(fptr, &parser->formats_mod[index_formats], &ast1, &ast2, &ast3)) == dimensions &&
+                      ast1 == '*' && ast2 == '*' && ast3 == '*') )
                {
-               if ( ndouble == 2 )
+               if ( ndouble == dimensions )
                   {
                   i++;
                   ndouble = 0;
                   }
-               else if ( nchar == 2 )
+               else if ( nchar == dimensions )
                   {
 		  the_plot->nlinebreaks++;
                   nchar = 0;
                   }
+	       ast3 = '*';
                }
             index_formats = index_formats + parser->nformats[ipoints+ihist-1];
             npts = i;
@@ -177,6 +182,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
            context->plot_param.axes_type == AXES_semilogx ||
            context->plot_param.axes_type == AXES_semilogy ||
            context->plot_param.axes_type == AXES_loglog ||
+           context->plot_param.axes_type == AXES_3d ||
            context->plot_param.axes_type == AXES_polar )
          {
 	   if ( the_plot->plot_type == PLOT_points )
@@ -188,15 +194,16 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 		 {
 		   int ndouble = fscanf (fptr, &parser->formats[index_formats],
 					 &the_plot->samples[i-1].x,
-					 &the_plot->samples[i-1].y);
+					 &the_plot->samples[i-1].y,
+					 &the_plot->samples[i-1].z);
 
-		   if (ndouble != 2)
+		   if (ndouble != dimensions)
 		     {
 		       int nchar = fscanf (fptr,
 					   &parser->formats_mod[index_formats],
-					   &ast1, &ast2);
+					   &ast1, &ast2, &ast3);
 
-		       if (nchar == 2)
+		       if (nchar == dimensions)
 			 {
 			   ichar++;
 			   the_plot->nlinebreak[ichar-1] = i - 1;
