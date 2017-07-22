@@ -38,6 +38,7 @@
 #include <string.h>
 #include "Initialize3d.h"
 #include "PolarPlot.h"
+#include <stdlib.h>
 
 #define _(X) X
 
@@ -192,10 +193,11 @@ PlotSymbols (struct gse_ctx *context)
     FILE *fptr = fopen(context->p_param_file, "r");
     while ( fgets(context->line, context->maxline, fptr) != NULL )
       {
-	context->symbols = realloc (context->symbols, sizeof (*context->symbols) * ++context->n_symbols);
-	struct symbol_spec *ss = context->symbols + context->n_symbols - 1;
 	if ( strncmp(context->line, "symbol_coords", 13) == 0 )
 	  {
+	    context->symbols = realloc (context->symbols, sizeof (*context->symbols) * ++context->n_symbols);
+	    struct symbol_spec *ss = context->symbols + context->n_symbols - 1;
+	    ss->symbol_size = 6;
 	    if ( ncoords == 2 )
 	      {
 		if ( sscanf(&context->line[13], " %lf %lf",
@@ -235,8 +237,6 @@ PlotSymbols (struct gse_ctx *context)
 	      ss->symbol_coords[0] = ss->symbol_coords[0]*deg2rad;
 
 	    /* Get symbol type and color */
-	    ss->symbol_size = 6;
-
 	    if ( fgets(context->line, context->maxline, fptr) != NULL )
 	      if ( strncmp(context->line, "symbol_style", 12) == 0 )
 		{
@@ -281,80 +281,80 @@ PlotSymbols (struct gse_ctx *context)
 		      longjmp (context->finish, 1);
 		    }
 		}
-
-	    /* Draw symbol */
-	    {
-	      double x, y;
-	      char *pchar;
-	      if ( context->plot_param.axes_type == AXES_linear ||
-		   context->plot_param.axes_type == AXES_semilogx ||
-		   context->plot_param.axes_type == AXES_semilogy ||
-		   context->plot_param.axes_type == AXES_loglog )
-		{
-		  if ( xmin <= ss->symbol_coords[0] && ss->symbol_coords[0] <= xmax &&
-		       ymin <= ss->symbol_coords[1] && ss->symbol_coords[1] <= ymax )
-		    {
-		      x = x1_box + (ss->symbol_coords[0] - xmin)*xscale;
-		      y = y2_box - (ss->symbol_coords[1] - ymin)*yscale;
-		    }
-		  else
-		    continue;
-		}
-
-	      else if ( context->plot_param.axes_type == AXES_polar )
-		{
-		  if ( rmin <= ss->symbol_coords[1] && ss->symbol_coords[1] <= rmax )
-		    {
-		      x = xorigin + (ss->symbol_coords[1] - rmin)*cos(ss->symbol_coords[0])*rscale;
-		      y = yorigin - (ss->symbol_coords[1] - rmin)*sin(ss->symbol_coords[0])*rscale;
-		    }
-		  else
-		    continue;
-		}
-
-	      else if ( context->plot_param.axes_type == AXES_3d )
-		{
-		  if ( xmin <= ss->symbol_coords[0] && ss->symbol_coords[0] <= xmax &&
-		       ymin <= ss->symbol_coords[1] && ss->symbol_coords[1] <= ymax &&
-		       zmin <= ss->symbol_coords[2] && ss->symbol_coords[2] <= zmax )
-		    {
-		      r[0] = (ss->symbol_coords[0] - xmin)*xscale;
-		      r[1] = (ss->symbol_coords[1] - ymin)*yscale;
-		      r[2] = (ss->symbol_coords[2] - zmin)*zscale;
-
-		      multiply_mv (Ryz, r);
-
-		      x = origin[1] + r[1];
-		      y = origin[2] - r[2];
-		    }
-		  else
-		    continue;
-		}
-
-	      /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
-	      if ( (pchar = strchr(symbol_string1, ss->symbol_char)) != NULL )
-		{
-		  int ifunc = pchar - symbol_string1;
-		  if ( isupper(*pchar) == 0 )
-		    context->symbol_func1[ifunc](context, x, y, context->color_rgba[3], ss->symbol_color, ss->symbol_size);
-		  else
-		    context->symbol_func1[ifunc](context, x, y, ss->symbol_color, ss->symbol_color, ss->symbol_size);
-		}
-
-	      /* Draw symbols in symbol_string2 ("+xra") */
-	      else if ( (pchar = strchr(symbol_string2, ss->symbol_char)) != NULL )
-		{
-		  int ifunc = pchar - symbol_string2;
-		  context->symbol_func2[ifunc](context, x, y, ss->symbol_color,
-					       ss->symbol_color, ss->symbol_size);
-		}
-	    }
+	      
+	      else if ( strncmp(context->line, "#####", 5) == 0 )
+		break;
 	  }
-
-	else if ( strncmp(context->line, "#####", 5) == 0 )
-	  break;
       }
-
     fclose(fptr);
   }
+
+  for (int i = 0; i < context->n_symbols; ++i)
+    {
+      const struct symbol_spec *ss = context->symbols + i;
+      double x, y;
+      char *pchar;
+      if ( context->plot_param.axes_type == AXES_linear ||
+	   context->plot_param.axes_type == AXES_semilogx ||
+	   context->plot_param.axes_type == AXES_semilogy ||
+	   context->plot_param.axes_type == AXES_loglog )
+	{
+	  if ( xmin <= ss->symbol_coords[0] && ss->symbol_coords[0] <= xmax &&
+	       ymin <= ss->symbol_coords[1] && ss->symbol_coords[1] <= ymax )
+	    {
+	      x = x1_box + (ss->symbol_coords[0] - xmin)*xscale;
+	      y = y2_box - (ss->symbol_coords[1] - ymin)*yscale;
+	    }
+	  else
+	    continue;
+	}
+
+      else if ( context->plot_param.axes_type == AXES_polar )
+	{
+	  if ( rmin <= ss->symbol_coords[1] && ss->symbol_coords[1] <= rmax )
+	    {
+	      x = xorigin + (ss->symbol_coords[1] - rmin)*cos(ss->symbol_coords[0])*rscale;
+	      y = yorigin - (ss->symbol_coords[1] - rmin)*sin(ss->symbol_coords[0])*rscale;
+	    }
+	  else
+	    continue;
+	}
+
+      else if ( context->plot_param.axes_type == AXES_3d )
+	{
+	  if ( xmin <= ss->symbol_coords[0] && ss->symbol_coords[0] <= xmax &&
+	       ymin <= ss->symbol_coords[1] && ss->symbol_coords[1] <= ymax &&
+	       zmin <= ss->symbol_coords[2] && ss->symbol_coords[2] <= zmax )
+	    {
+	      r[0] = (ss->symbol_coords[0] - xmin)*xscale;
+	      r[1] = (ss->symbol_coords[1] - ymin)*yscale;
+	      r[2] = (ss->symbol_coords[2] - zmin)*zscale;
+
+	      multiply_mv (Ryz, r);
+
+	      x = origin[1] + r[1];
+	      y = origin[2] - r[2];
+	    }
+	  else
+	    continue;
+	}
+
+      /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
+      if ( (pchar = strchr(symbol_string1, ss->symbol_char)) != NULL )
+	{
+	  int ifunc = pchar - symbol_string1;
+	  if ( isupper(*pchar) == 0 )
+	    context->symbol_func1[ifunc](context, x, y, context->color_rgba[3], ss->symbol_color, ss->symbol_size);
+	  else
+	    context->symbol_func1[ifunc](context, x, y, ss->symbol_color, ss->symbol_color, ss->symbol_size);
+	}
+
+      /* Draw symbols in symbol_string2 ("+xra") */
+      else if ( (pchar = strchr(symbol_string2, ss->symbol_char)) != NULL )
+	{
+	  int ifunc = pchar - symbol_string2;
+	  context->symbol_func2[ifunc](context, x, y, ss->symbol_color,
+				       ss->symbol_color, ss->symbol_size);
+	}
+    }
 }
