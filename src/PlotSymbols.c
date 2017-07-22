@@ -192,7 +192,8 @@ PlotSymbols (struct gse_ctx *context)
     FILE *fptr = fopen(context->p_param_file, "r");
     while ( fgets(context->line, context->maxline, fptr) != NULL )
       {
-	struct symbol_spec *ss = xzalloc (sizeof *ss);
+	context->symbols = realloc (context->symbols, sizeof (*context->symbols) * ++context->n_symbols);
+	struct symbol_spec *ss = context->symbols + context->n_symbols - 1;
 	if ( strncmp(context->line, "symbol_coords", 13) == 0 )
 	  {
 	    if ( ncoords == 2 )
