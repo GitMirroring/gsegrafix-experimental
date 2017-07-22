@@ -329,7 +329,6 @@ double font_size_date_time,
     width_axis3_tick_labels;
 
   /* Declare plot-parameter variables and pointers */
-  int maxline;
   gboolean axis_limits[6];
   int minor_ticks_flag;
   int ncontours;
@@ -338,8 +337,6 @@ double font_size_date_time,
   char gridchar1, gridchar2;
 
   guint32 canvas_fg_color, canvas_bg_color, gridcolor;
-
-  char *line, *string_get;
 
   struct plot_parameters *plot_parameters;
 

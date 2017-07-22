@@ -22,12 +22,22 @@
 */
 
 #include <stdbool.h>
+#include <glib.h>
+#include <setjmp.h>
 
 struct gse_ctx;
 
 
 struct data_parser
 {
+  GError *err;
+  GQuark domain;
+  jmp_buf finish;
+
+  int maxline;
+  char *line;
+  char *string_get;
+
   char *param_file;
   
   /* A scanf format string to parse numeric data */
