@@ -46,7 +46,7 @@ PlotSymbols (struct gse_ctx *context)
 {
   int nx, ny, nz;
   double origin[3], Ry[9], Ryz[9], r[3];
-  guint32 symbol_color;
+
   double x1_box, x2_box, y1_box, y2_box;
   double xmin, xmax, ymin, ymax, zmin, zmax, rmin, rmax;
   double xscale, yscale, zscale;
@@ -192,12 +192,11 @@ PlotSymbols (struct gse_ctx *context)
     FILE *fptr = fopen(context->p_param_file, "r");
     while ( fgets(context->line, context->maxline, fptr) != NULL )
       {
-	double symbol_coords[3] = { 0.0, 0.0, 0.0 }, x, y;
+	double symbol_coords[3] = { 0.0, 0.0, 0.0 };
 	int symbol_size;
-	int ifunc;
-	char symbol_char, color_char;
-
-
+	char symbol_char;
+	guint32 symbol_color;
+  
 	if ( strncmp(context->line, "symbol_coords", 13) == 0 )
 	  {
 	    if ( ncoords == 2 )
@@ -244,6 +243,7 @@ PlotSymbols (struct gse_ctx *context)
 	    if ( fgets(context->line, context->maxline, fptr) != NULL )
 	      if ( strncmp(context->line, "symbol_style", 12) == 0 )
 		{
+		  char color_char;
 		  char *pchar;
 		  if ( sscanf(&context->line[12], " %c 0x%x", &symbol_char, (unsigned int *) &symbol_color) == 2 ||
 		       sscanf(&context->line[12], " %c 0X%x", &symbol_char, (unsigned int *) &symbol_color) == 2 )
@@ -285,6 +285,7 @@ PlotSymbols (struct gse_ctx *context)
 
 	    /* Draw symbol */
 	    {
+	      double x, y;
 	      char *pchar;
 	      if ( context->plot_param.axes_type == AXES_linear ||
 		   context->plot_param.axes_type == AXES_semilogx ||
@@ -334,7 +335,7 @@ PlotSymbols (struct gse_ctx *context)
 	      /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
 	      if ( (pchar = strchr(symbol_string1, symbol_char)) != NULL )
 		{
-		  ifunc = pchar - symbol_string1;
+		  int ifunc = pchar - symbol_string1;
 		  if ( isupper(*pchar) == 0 )
 		    context->symbol_func1[ifunc](context, x, y, context->color_rgba[3], symbol_color, symbol_size);
 		  else
@@ -344,7 +345,7 @@ PlotSymbols (struct gse_ctx *context)
 	      /* Draw symbols in symbol_string2 ("+xra") */
 	      else if ( (pchar = strchr(symbol_string2, symbol_char)) != NULL )
 		{
-		  ifunc = pchar - symbol_string2;
+		  int ifunc = pchar - symbol_string2;
 		  context->symbol_func2[ifunc](context, x, y, symbol_color, symbol_color, symbol_size);
 		}
 	    }
