@@ -61,16 +61,6 @@ PlotSymbols (struct gse_ctx *context)
         "Invalid or missing symbol or color specification.",
         "Invalid symbol character." };
 
-   /* Return if no symbols to plot */
-   FILE *fptr = fopen(context->p_param_file, "r");
-   i = 0;
-   while ( fgets(context->line, context->maxline, fptr) != NULL )
-      if ( strncmp(context->line, "symbol_coords", 13) == 0 )
-         i++;
-   fclose(fptr);
-   if ( i == 0 )
-      return;
-
    /* Get minimum and maximum axis values */
    if ( context->plot_param.axes_type == AXES_linear )
       {
@@ -218,7 +208,7 @@ PlotSymbols (struct gse_ctx *context)
 
 
    /* Draw symbols */
-   fptr = fopen(context->p_param_file, "r");
+   FILE *fptr = fopen(context->p_param_file, "r");
    while ( fgets(context->line, context->maxline, fptr) != NULL )
       {
       if ( strncmp(context->line, "symbol_coords", 13) == 0 )
