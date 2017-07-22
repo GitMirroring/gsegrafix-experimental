@@ -46,134 +46,117 @@
 
 static int      compare_datum_by_x ( const void *p1, const void *p2 );
 
-
 void
 FileRead (struct gse_ctx *context, struct data_parser *parser)
-   {
-     int i, j, iplot;
-     int index;
-     /* Get sizes of data files */
-     int index_formats = 0;
-     int ipoints = 0;
-     int ihist = 0;
-	 const char *error_str[] =
-	   { "Error reading contour-plot data file.",
-	     "Error reading color-plot data file.",
-	     "Not enough memory for data.",
-	     "Not enough memory for line-break data."
-	   };
+{
+  int i, iplot;
+  int index_formats = 0;
+  int ipoints = 0;
+  int ihist = 0;
 
-     const int dimensions = (context->plot_param.axes_type == AXES_3d) ? 3 : 2;
+  const int dimensions = (context->plot_param.axes_type == AXES_3d) ? 3 : 2;
 
-     for (int iplot=1; iplot<= context->plot_param.nplots; iplot++ )
-       {
-	 double x, y, z;
-	 char ast1, ast2, ast3;
-	 int nx, ny;
-	 int ndouble, nchar;
-	 int npts, npts_total;
+  for (int iplot=1; iplot<= context->plot_param.nplots; iplot++ )
+    {
+      double x, y, z;
+      int nx, ny;
 	 
-	 struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-	/* Open the data file */
-	FILE *fptr = fopen(the_plot->filename, "r");
-	if ( fptr == NULL )
-	  {
-	    char *reason = strerror (errno);
-	    g_set_error (&context->err, context->domain, 0,
-			 _("Cannot open data file \"%s\": %s"),
-			 the_plot->filename, reason);
-	    longjmp (context->finish, 1);
-	  }
+      struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+      /* Open the data file */
+      FILE *fptr = fopen(the_plot->filename, "r");
+      if ( fptr == NULL )
+	{
+	  char *reason = strerror (errno);
+	  g_set_error (&context->err, context->domain, 0,
+		       _("Cannot open data file \"%s\": %s"),
+		       the_plot->filename, reason);
+	  longjmp (context->finish, 1);
+	}
 
       /* Get size of data file */
-      i = 0;
       if ( context->plot_param.axes_type == AXES_linear ||
            context->plot_param.axes_type == AXES_semilogx ||
            context->plot_param.axes_type == AXES_semilogy ||
            context->plot_param.axes_type == AXES_loglog ||
 	   context->plot_param.axes_type == AXES_3d ||
            context->plot_param.axes_type == AXES_polar )
-         {
-         if ( the_plot->plot_type == PLOT_points )
+	{
+	  if ( the_plot->plot_type == PLOT_points )
             {
-            ipoints++;
-            ndouble = 0;
-            nchar = 0;
-            while ( (ndouble = fscanf(fptr, &parser->formats[index_formats], &x, &y, &z)) == dimensions ||
-                    ((nchar = fscanf(fptr, &parser->formats_mod[index_formats], &ast1, &ast2, &ast3)) == dimensions &&
-                      ast1 == '*' && ast2 == '*' && ast3 == '*') )
-               {
-               if ( ndouble == dimensions )
-                  {
-                  i++;
-                  ndouble = 0;
-                  }
-               else if ( nchar == dimensions )
-                  {
-		  the_plot->nlinebreaks++;
-                  nchar = 0;
-                  }
-	       ast3 = '*';
-               }
-            index_formats = index_formats + parser->nformats[ipoints+ihist-1];
-            npts = i;
-	    the_plot->ndata = npts;
-            npts_total = npts_total + npts;
+	      char ast1, ast2, ast3;
+	      int i = 0;
+	      ipoints++;
+	      int ndouble = 0;
+	      int nchar = 0;
+	      while ( (ndouble = fscanf(fptr, &parser->formats[index_formats], &x, &y, &z)) == dimensions ||
+		      ((nchar = fscanf(fptr, &parser->formats_mod[index_formats], &ast1, &ast2, &ast3)) == dimensions &&
+		       ast1 == '*' && ast2 == '*' && ast3 == '*') )
+		{
+		  if ( ndouble == dimensions )
+		    {
+		      i++;
+		      ndouble = 0;
+		    }
+		  else if ( nchar == dimensions )
+		    {
+		      the_plot->nlinebreaks++;
+		      nchar = 0;
+		    }
+		  ast3 = '*';
+		}
+	      index_formats = index_formats + parser->nformats[ipoints+ihist-1];
+	      the_plot->ndata = i;
             }
+	 
+	  else if ( the_plot->plot_type == PLOT_histogram )
+	    {
+	      int i = 0;
+	      ihist++;
+	      while ( fscanf(fptr, &parser->formats[index_formats], &x) == 1 )
+		i++;
+	      index_formats = index_formats + parser->nformats[ipoints+ihist-1];
+	      the_plot->ndata = i;
+	    }
 
-         else if ( the_plot->plot_type == PLOT_histogram )
-            {
-            ihist++;
-            while ( fscanf(fptr, &parser->formats[index_formats], &x) == 1 )
-               i++;
-            index_formats = index_formats + parser->nformats[ipoints+ihist-1];
-            npts = i;
-            context->plot_parameters[ipoints+ihist-1].ndata = npts;
-            npts_total = npts_total + npts;
-            }
-
-         else if ( (the_plot->plot_type == PLOT_contour)
-		   ||
-		   (the_plot->plot_type == PLOT_color))
+	  else if ( (the_plot->plot_type == PLOT_contour)
+		    ||
+		    (the_plot->plot_type == PLOT_color))
 	   
             {
-            if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
-               {
-               g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
-               longjmp (context->finish, 1);
-               }
-	    the_plot->samples3d.nx = nx;
-	    the_plot->samples3d.ny = ny;
-	    the_plot->samples3d.x = xmalloc (nx * sizeof (double));
-	    the_plot->samples3d.y = xmalloc (ny * sizeof (double));
-	    the_plot->samples3d.z = xmalloc (ny * nx * sizeof (double));
+	      if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
+		{
+		  g_set_error_literal (&context->err, context->domain, 0, _("Error reading data file"));
+		  longjmp (context->finish, 1);
+		}
+	      the_plot->samples3d.nx = nx;
+	      the_plot->samples3d.ny = ny;
+	      the_plot->samples3d.x = xmalloc (nx * sizeof (double));
+	      the_plot->samples3d.y = xmalloc (ny * sizeof (double));
+	      the_plot->samples3d.z = xmalloc (ny * nx * sizeof (double));
             }
-         }
+	}
 
       /* Increment indices */
       fclose(fptr);
-      }
+    }
 
+  /* Read data files */
+  index_formats = 0;
+  ipoints = 0;
+  ihist = 0;
+  for ( iplot=1; iplot <= context->plot_param.nplots; iplot++ )
+    {
+      struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
-   /* Read data files */
-   index_formats = 0;
-   index = 0;
-   ipoints = 0;
-   ihist = 0;
+      int ichar = 0;
+      /* Open data file */
+      FILE *fptr = fopen(the_plot->filename, "r");
 
-   for ( iplot=1; iplot <= context->plot_param.nplots; iplot++ )
-      {
-	struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+      the_plot->nlinebreak =
+	xmalloc (the_plot->nlinebreaks * sizeof (int));
 
-	int ichar = 0;
-	/* Open data file */
-	FILE *fptr = fopen(the_plot->filename, "r");
-
-	the_plot->nlinebreak =
-	  xmalloc (the_plot->nlinebreaks * sizeof (int));
-
-	the_plot->samples =
-	  xmalloc (the_plot->ndata * sizeof (*the_plot->samples));
+      the_plot->samples =
+	xmalloc (the_plot->ndata * sizeof (*the_plot->samples));
 
 	
       /* Read data file */
@@ -183,134 +166,133 @@ FileRead (struct gse_ctx *context, struct data_parser *parser)
            context->plot_param.axes_type == AXES_loglog ||
            context->plot_param.axes_type == AXES_3d ||
            context->plot_param.axes_type == AXES_polar )
-         {
-	   if ( the_plot->plot_type == PLOT_points )
-	     {
-	       ipoints++;
-	       int npts = the_plot->ndata;
-	       char ast1, ast2, ast3;
+	{
+	  if ( the_plot->plot_type == PLOT_points )
+	    {
+	      ipoints++;
+	      int npts = the_plot->ndata;
+	      char ast1, ast2, ast3;
 
-	       for ( i=1; i<=npts; i++ )
-		 {
-		   int ndouble = fscanf (fptr, &parser->formats[index_formats],
-					 &the_plot->samples[i-1].x,
-					 &the_plot->samples[i-1].y,
-					 &the_plot->samples[i-1].z);
+	      for ( i=1; i<=npts; i++ )
+		{
+		  int ndouble = fscanf (fptr, &parser->formats[index_formats],
+					&the_plot->samples[i-1].x,
+					&the_plot->samples[i-1].y,
+					&the_plot->samples[i-1].z);
 
-		   if (ndouble != dimensions)
-		     {
-		       int nchar = fscanf (fptr,
-					   &parser->formats_mod[index_formats],
-					   &ast1, &ast2, &ast3);
+		  if (ndouble != dimensions)
+		    {
+		      int nchar = fscanf (fptr,
+					  &parser->formats_mod[index_formats],
+					  &ast1, &ast2, &ast3);
 
-		       if (nchar == dimensions)
-			 {
-			   ichar++;
-			   the_plot->nlinebreak[ichar-1] = i - 1;
-			   i--;
-			 }
-		     }
-		 }
-	       if (ichar < the_plot->nlinebreaks)
-		 the_plot->nlinebreak[ichar] = i - 1;
+		      if (nchar == dimensions)
+			{
+			  ichar++;
+			  the_plot->nlinebreak[ichar-1] = i - 1;
+			  i--;
+			}
+		    }
+		}
+	      if (ichar < the_plot->nlinebreaks)
+		the_plot->nlinebreak[ichar] = i - 1;
 
-	       {
-		 /* Modify data for logarithmic axes */
-		 if ( context->plot_param.axes_type == AXES_semilogx ||
-		      context->plot_param.axes_type == AXES_loglog )
-		   for ( i=1; i<=npts; i++ )
-		     {
-		       if ( the_plot->samples[i-1].x != 0.0 )
-			 the_plot->samples[i-1].x = log10(fabs(the_plot->samples[i-1].x));
-		       else
-			 the_plot->samples[i-1].x = log10(DBL_MIN);
-		     }
+	      {
+		/* Modify data for logarithmic axes */
+		if ( context->plot_param.axes_type == AXES_semilogx ||
+		     context->plot_param.axes_type == AXES_loglog )
+		  for ( i=1; i<=npts; i++ )
+		    {
+		      if ( the_plot->samples[i-1].x != 0.0 )
+			the_plot->samples[i-1].x = log10(fabs(the_plot->samples[i-1].x));
+		      else
+			the_plot->samples[i-1].x = log10(DBL_MIN);
+		    }
 
-		 if ( context->plot_param.axes_type == AXES_semilogy ||
-		      context->plot_param.axes_type == AXES_loglog )
-		   for ( i=1; i<=npts; i++ )
-		     {
-		       if ( the_plot->samples[i-1].y != 0.0 )
-			 the_plot->samples[i-1].y = log10(fabs(the_plot->samples[i-1].y));
-		       else
-			 the_plot->samples[i-1].y = log10(DBL_MIN);
-		     }
-	       }
+		if ( context->plot_param.axes_type == AXES_semilogy ||
+		     context->plot_param.axes_type == AXES_loglog )
+		  for ( i=1; i<=npts; i++ )
+		    {
+		      if ( the_plot->samples[i-1].y != 0.0 )
+			the_plot->samples[i-1].y = log10(fabs(the_plot->samples[i-1].y));
+		      else
+			the_plot->samples[i-1].y = log10(DBL_MIN);
+		    }
+	      }
 
-	       index_formats = index_formats + parser->nformats[ipoints+ihist-1];
-	       index = index + context->plot_parameters[ipoints+ihist-1].ndata;
-	     }
+	      index_formats = index_formats + parser->nformats[ipoints+ihist-1];
+	    }
 
-         else if ( the_plot->plot_type == PLOT_histogram )
+	  else if ( the_plot->plot_type == PLOT_histogram )
             {
-            ihist++;
-	    int npts = the_plot->ndata;
-            for ( i=1; i<=npts; i++ )
-               {
-		 fscanf(fptr, &parser->formats[index_formats],
-			&the_plot->samples[i-1].x);
-		 the_plot->samples[i-1].y = 0.0;
-               }
+	      ihist++;
+	      int npts = the_plot->ndata;
+	      for ( i=1; i<=npts; i++ )
+		{
+		  fscanf(fptr, &parser->formats[index_formats],
+			 &the_plot->samples[i-1].x);
+		  the_plot->samples[i-1].y = 0.0;
+		}
 
-	    qsort(the_plot->samples, npts, sizeof(*the_plot->samples), compare_datum_by_x);
-            index_formats = index_formats + parser->nformats[ipoints+ihist-1];
-            index = index + context->plot_parameters[ipoints+ihist-1].ndata;
+	      qsort(the_plot->samples, npts, sizeof(*the_plot->samples), compare_datum_by_x);
+	      index_formats = index_formats + parser->nformats[ipoints+ihist-1];
             }
 
-         else if (( the_plot->plot_type == PLOT_contour )
-		  ||
-		  ( the_plot->plot_type == PLOT_color )
-		  )
+	  else if (( the_plot->plot_type == PLOT_contour )
+		   ||
+		   ( the_plot->plot_type == PLOT_color )
+		   )
             {
-	    int nx, ny;
-            if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
-               {
-               g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
-               longjmp (context->finish, 1);
-               }
-	    g_assert (nx == the_plot->samples3d.nx);
-	    g_assert (ny == the_plot->samples3d.ny);
+	      int nx, ny;
+	      int j;
+	      if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
+		{
+		  g_set_error_literal (&context->err, context->domain, 0, _("Error reading data file"));
+		  longjmp (context->finish, 1);
+		}
+	      g_assert (nx == the_plot->samples3d.nx);
+	      g_assert (ny == the_plot->samples3d.ny);
 	    
-            for ( i=1; i<=nx; i++ )
-	      {
-		double x;
-               if ( fscanf(fptr, "%lf", &x) != 1 )
-                  {
-                  g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
-                  longjmp (context->finish, 1);
-                  }
-	       the_plot->samples3d.x[i-1] = x;
-	      }
+	      for ( i=1; i<=nx; i++ )
+		{
+		  double x;
+		  if ( fscanf(fptr, "%lf", &x) != 1 )
+		    {
+		      g_set_error_literal (&context->err, context->domain, 0, _("Error reading data file"));
+		      longjmp (context->finish, 1);
+		    }
+		  the_plot->samples3d.x[i-1] = x;
+		}
 
-            for ( j=1; j<=ny; j++ )
-	      {
-		double y;
-               if ( fscanf(fptr, "%lf", &y) != 1 )
-                  {
-                  g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
-                  longjmp (context->finish, 1);
-                  }
-	       the_plot->samples3d.y[j-1] = y;
-	      }
+	      for ( j=1; j<=ny; j++ )
+		{
+		  double y;
+		  if ( fscanf(fptr, "%lf", &y) != 1 )
+		    {
+		      g_set_error_literal (&context->err, context->domain, 0, _("Error reading data file"));
+		      longjmp (context->finish, 1);
+		    }
+		  the_plot->samples3d.y[j-1] = y;
+		}
 
-            for ( i=1; i<=nx; i++ )
-               for ( j=1; j<=ny; j++ )
-		 {
-		   double z;
-                  if ( fscanf(fptr, "%lf", &z) != 1 )
-                     {
-                     g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
-                     longjmp (context->finish, 1);
-                     }
-		  the_plot->samples3d.z[ny*(i-1)+j-1] = z;
-		 }
+	      for ( i=1; i<=nx; i++ )
+		for ( j=1; j<=ny; j++ )
+		  {
+		    double z;
+		    if ( fscanf(fptr, "%lf", &z) != 1 )
+		      {
+			g_set_error_literal (&context->err, context->domain, 0, _("Error reading data file"));
+			longjmp (context->finish, 1);
+		      }
+		    the_plot->samples3d.z[ny*(i-1)+j-1] = z;
+		  }
             }
-	 }
+	}
 
       /* Increment indices */
       fclose(fptr);
-      }
-   }
+    }
+}
 
 static int
 compare_datum_by_x (const void *p1_, const void *p2_)
