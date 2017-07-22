@@ -42,25 +42,17 @@
 void
 PlotSymbols (struct gse_ctx *context)
 {
-  int i, ifunc, nx, ny, nz;
-   unsigned int index, symbol_size;
-   guint32 symbol_color;
-   double x1_box, x2_box, y1_box, y2_box,
-          xmin, xmax, ymin, ymax, zmin, zmax, rmin, rmax,
-          xscale, yscale, zscale, 
-          rscale, xorigin, yorigin, radius, theta, phi,
-     axis_length;
-   double origin[3], Ry[9], Ryz[9], r[3],
-          symbol_coords[3] = { 0.0, 0.0, 0.0 }, x, y;
-   char *pchar, symbol_char, color_char;
-
-   const char *error_str[] =
-      { "Invalid or missing symbol coordinates.",
-        "Invalid symbol color character.",
-        "Invalid or missing symbol or color specification.",
-        "Invalid symbol character." };
-
-   /* Get minimum and maximum axis values */
+  int i;
+  double axis_length;
+  int nx, ny, nz;
+  double origin[3], Ry[9], Ryz[9], r[3];
+  guint32 symbol_color;
+  double x1_box, x2_box, y1_box, y2_box;
+  double xmin, xmax, ymin, ymax, zmin, zmax, rmin, rmax;
+  double xscale, yscale, zscale;
+  double rscale, xorigin, yorigin, radius, theta, phi;
+  
+  /* Get minimum and maximum axis values */
    if ( context->plot_param.axes_type == AXES_linear )
       {
       nx = context->xtick_labels.nvalues;
@@ -195,6 +187,20 @@ PlotSymbols (struct gse_ctx *context)
 
 
       /* Draw symbols */
+   {
+  double symbol_coords[3] = { 0.0, 0.0, 0.0 }, x, y;
+  unsigned int index, symbol_size;
+  int ifunc;
+
+     char *pchar, symbol_char, color_char;
+
+   const char *error_str[] =
+      { "Invalid or missing symbol coordinates.",
+        "Invalid symbol color character.",
+        "Invalid or missing symbol or color specification.",
+        "Invalid symbol character." };
+
+
    int ncoords = ( context->plot_param.axes_type == AXES_3d ) ? 3 : 2;
    FILE *fptr = fopen(context->p_param_file, "r");
    while ( fgets(context->line, context->maxline, fptr) != NULL )
@@ -345,6 +351,5 @@ PlotSymbols (struct gse_ctx *context)
       }
 
    fclose(fptr);
-
-   return;
    }
+}
