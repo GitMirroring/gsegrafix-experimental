@@ -207,6 +207,15 @@ struct legend_spec
   enum GseAnchorType anchor_text;
 };
 
+
+struct symbol_spec
+{
+  double symbol_coords[3];
+  int symbol_size;
+  char symbol_char;
+  guint32 symbol_color;
+};
+
 struct line_spec
 {
   double coords[6];
@@ -357,6 +366,9 @@ double font_size_date_time,
 
   struct line_spec *lines;
   int n_lines;
+
+  struct symbol_spec *symbols;
+  int n_symbols;
   
   struct legend_spec *legend;
   

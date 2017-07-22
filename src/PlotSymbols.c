@@ -41,15 +41,6 @@
 
 #define _(X) X
 
-
-struct symbol_spec
-{
-  double symbol_coords[3];
-  int symbol_size;
-  char symbol_char;
-  guint32 symbol_color;
-};
-
 void
 PlotSymbols (struct gse_ctx *context)
 {
