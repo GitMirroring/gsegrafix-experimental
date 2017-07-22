@@ -39,7 +39,7 @@
 #include <math.h>
 
 void
-DrawGrid2d (struct gse_ctx *context)
+DrawGrid2d (const struct gse_ctx *context)
 {
   /* Check plot_box parameter */
   if ( strcmp(context->plot_param.plot_box, "off") == 0 )
