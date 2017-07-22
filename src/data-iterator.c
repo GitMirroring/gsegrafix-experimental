@@ -93,9 +93,20 @@ struct sample_iterator *
 it_create_with_segment (const struct plot_parameters *plot, int segment)
 {
   struct sample_iterator *it = xmalloc (sizeof *it);
+  if (plot->nlinebreak == NULL)
+    {
+      g_assert (segment == 0);
+      g_assert (plot->nlinebreaks == 0);
+      return it_create (plot);
+    }
+
   int offset = (segment > 0) ? plot->nlinebreak[segment - 1] : 0;
   it->data = plot->samples + offset;
-  it->ndata = (plot->nlinebreak ?  plot->nlinebreak[segment] : plot->ndata) - offset;
+
+  if (segment >= plot->nlinebreaks)
+    it->ndata = plot->ndata - offset;
+  else
+    it->ndata = plot->nlinebreak[segment] - offset;
   it->i = 0;
   return it;
 }
