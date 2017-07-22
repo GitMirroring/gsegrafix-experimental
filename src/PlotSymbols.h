@@ -21,5 +21,5 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void PlotSymbols (struct gse_ctx *context);
+void PlotSymbols (const struct gse_ctx *context);
 

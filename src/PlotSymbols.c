@@ -29,25 +29,20 @@
  *******************************************************************************/
 
 #include "PlotSymbols.h"
-#include "Misc.h"
 
+#include "Misc.h"
 #include <ctype.h>
 #include <math.h>
 #include "gsegraf.h"
-
 #include <string.h>
 #include "Initialize3d.h"
 #include "PolarPlot.h"
-#include <stdlib.h>
-
-#define _(X) X
 
 void
-PlotSymbols (struct gse_ctx *context)
+PlotSymbols (const struct gse_ctx *context)
 {
   int nx, ny, nz;
   double origin[3], Ry[9], Ryz[9], r[3];
-
   double x1_box, x2_box, y1_box, y2_box;
   double xmin, xmax, ymin, ymax, zmin, zmax, rmin, rmax;
   double xscale, yscale, zscale;
@@ -188,7 +183,6 @@ PlotSymbols (struct gse_ctx *context)
 
 
   /* Draw symbols */
-
   for (int i = 0; i < context->n_symbols; ++i)
     {
       const struct symbol_spec *ss = context->symbols + i;
