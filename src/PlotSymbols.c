@@ -41,6 +41,15 @@
 
 #define _(X) X
 
+
+struct symbol_spec
+{
+  double symbol_coords[3];
+  int symbol_size;
+  char symbol_char;
+  guint32 symbol_color;
+};
+
 void
 PlotSymbols (struct gse_ctx *context)
 {
@@ -192,17 +201,13 @@ PlotSymbols (struct gse_ctx *context)
     FILE *fptr = fopen(context->p_param_file, "r");
     while ( fgets(context->line, context->maxline, fptr) != NULL )
       {
-	double symbol_coords[3] = { 0.0, 0.0, 0.0 };
-	int symbol_size;
-	char symbol_char;
-	guint32 symbol_color;
-  
+	struct symbol_spec *ss = xzalloc (sizeof *ss);
 	if ( strncmp(context->line, "symbol_coords", 13) == 0 )
 	  {
 	    if ( ncoords == 2 )
 	      {
 		if ( sscanf(&context->line[13], " %lf %lf",
-			    &symbol_coords[0], &symbol_coords[1]) != 2 )
+			    &ss->symbol_coords[0], &ss->symbol_coords[1]) != 2 )
 		  {
 		    g_set_error_literal (&context->err, context->domain, 0,
 					 _("Invalid or missing symbol coordinates"));
@@ -213,7 +218,7 @@ PlotSymbols (struct gse_ctx *context)
 	    else if ( ncoords == 3 )
 	      {
 		if ( sscanf(&context->line[13], " %lf %lf %lf",
-			    &symbol_coords[0], &symbol_coords[1], &symbol_coords[2]) != 3 )
+			    &ss->symbol_coords[0], &ss->symbol_coords[1], &ss->symbol_coords[2]) != 3 )
 		  {
 		    g_set_error_literal (&context->err, context->domain, 0,
 					 _("Invalid or missing symbol coordinates"));
@@ -223,33 +228,35 @@ PlotSymbols (struct gse_ctx *context)
 
 	    /* Modify symbol coordinates for logarithmic and polar axes */
 	    if ( context->plot_param.axes_type == AXES_semilogx )
-	      symbol_coords[0] = log10(fabs(symbol_coords[0]));
+	      ss->symbol_coords[0] = log10(fabs(ss->symbol_coords[0]));
 
 	    else if ( context->plot_param.axes_type == AXES_semilogy )
-	      symbol_coords[1] = log10(fabs(symbol_coords[1]));
+	      ss->symbol_coords[1] = log10(fabs(ss->symbol_coords[1]));
 
 	    else if ( context->plot_param.axes_type == AXES_loglog )
 	      {
-		symbol_coords[0] = log10(fabs(symbol_coords[0]));
-		symbol_coords[1] = log10(fabs(symbol_coords[1]));
+		ss->symbol_coords[0] = log10(fabs(ss->symbol_coords[0]));
+		ss->symbol_coords[1] = log10(fabs(ss->symbol_coords[1]));
 	      }
 
 	    else if ( context->plot_param.axes_type == AXES_polar )
-	      symbol_coords[0] = symbol_coords[0]*deg2rad;
+	      ss->symbol_coords[0] = ss->symbol_coords[0]*deg2rad;
 
 	    /* Get symbol type and color */
-	    symbol_size = 6;
+	    ss->symbol_size = 6;
 
 	    if ( fgets(context->line, context->maxline, fptr) != NULL )
 	      if ( strncmp(context->line, "symbol_style", 12) == 0 )
 		{
 		  char color_char;
 		  char *pchar;
-		  if ( sscanf(&context->line[12], " %c 0x%x", &symbol_char, (unsigned int *) &symbol_color) == 2 ||
-		       sscanf(&context->line[12], " %c 0X%x", &symbol_char, (unsigned int *) &symbol_color) == 2 )
-		    sscanf(&context->line[12], " %*c %*s %u", &symbol_size);
+		  if ( sscanf(&context->line[12], " %c 0x%x", &ss->symbol_char,
+			      (unsigned int *) &ss->symbol_color) == 2 ||
+		       sscanf(&context->line[12], " %c 0X%x", &ss->symbol_char,
+			      (unsigned int *) &ss->symbol_color) == 2 )
+		    sscanf(&context->line[12], " %*c %*s %u", &ss->symbol_size);
 
-		  else if ( sscanf(&context->line[12], " %c %c", &symbol_char, &color_char) == 2 )
+		  else if ( sscanf(&context->line[12], " %c %c", &ss->symbol_char, &color_char) == 2 )
 		    {
 
 		      if ( (pchar = strchr(color_string, color_char)) == NULL )
@@ -262,8 +269,8 @@ PlotSymbols (struct gse_ctx *context)
 		      else
 			{
 			  int index = pchar - &color_string[0];   /* get index to color character */
-			  symbol_color = context->color_rgba[index];
-			  sscanf(&context->line[12], " %*c %*c %u", &symbol_size);
+			  ss->symbol_color = context->color_rgba[index];
+			  sscanf(&context->line[12], " %*c %*c %u", &ss->symbol_size);
 			}
 		    }
 
@@ -275,7 +282,7 @@ PlotSymbols (struct gse_ctx *context)
 		    }
 
 		  /* Check symbol type */
-		  if ( (pchar = strchr("cCtTsSiIpPhH+xra", symbol_char)) == NULL )
+		  if ( (pchar = strchr("cCtTsSiIpPhH+xra", ss->symbol_char)) == NULL )
 		    {
 		      g_set_error_literal (&context->err, context->domain, 0,
 					   _("Invalid symbol character"));
@@ -292,11 +299,11 @@ PlotSymbols (struct gse_ctx *context)
 		   context->plot_param.axes_type == AXES_semilogy ||
 		   context->plot_param.axes_type == AXES_loglog )
 		{
-		  if ( xmin <= symbol_coords[0] && symbol_coords[0] <= xmax &&
-		       ymin <= symbol_coords[1] && symbol_coords[1] <= ymax )
+		  if ( xmin <= ss->symbol_coords[0] && ss->symbol_coords[0] <= xmax &&
+		       ymin <= ss->symbol_coords[1] && ss->symbol_coords[1] <= ymax )
 		    {
-		      x = x1_box + (symbol_coords[0] - xmin)*xscale;
-		      y = y2_box - (symbol_coords[1] - ymin)*yscale;
+		      x = x1_box + (ss->symbol_coords[0] - xmin)*xscale;
+		      y = y2_box - (ss->symbol_coords[1] - ymin)*yscale;
 		    }
 		  else
 		    continue;
@@ -304,10 +311,10 @@ PlotSymbols (struct gse_ctx *context)
 
 	      else if ( context->plot_param.axes_type == AXES_polar )
 		{
-		  if ( rmin <= symbol_coords[1] && symbol_coords[1] <= rmax )
+		  if ( rmin <= ss->symbol_coords[1] && ss->symbol_coords[1] <= rmax )
 		    {
-		      x = xorigin + (symbol_coords[1] - rmin)*cos(symbol_coords[0])*rscale;
-		      y = yorigin - (symbol_coords[1] - rmin)*sin(symbol_coords[0])*rscale;
+		      x = xorigin + (ss->symbol_coords[1] - rmin)*cos(ss->symbol_coords[0])*rscale;
+		      y = yorigin - (ss->symbol_coords[1] - rmin)*sin(ss->symbol_coords[0])*rscale;
 		    }
 		  else
 		    continue;
@@ -315,13 +322,13 @@ PlotSymbols (struct gse_ctx *context)
 
 	      else if ( context->plot_param.axes_type == AXES_3d )
 		{
-		  if ( xmin <= symbol_coords[0] && symbol_coords[0] <= xmax &&
-		       ymin <= symbol_coords[1] && symbol_coords[1] <= ymax &&
-		       zmin <= symbol_coords[2] && symbol_coords[2] <= zmax )
+		  if ( xmin <= ss->symbol_coords[0] && ss->symbol_coords[0] <= xmax &&
+		       ymin <= ss->symbol_coords[1] && ss->symbol_coords[1] <= ymax &&
+		       zmin <= ss->symbol_coords[2] && ss->symbol_coords[2] <= zmax )
 		    {
-		      r[0] = (symbol_coords[0] - xmin)*xscale;
-		      r[1] = (symbol_coords[1] - ymin)*yscale;
-		      r[2] = (symbol_coords[2] - zmin)*zscale;
+		      r[0] = (ss->symbol_coords[0] - xmin)*xscale;
+		      r[1] = (ss->symbol_coords[1] - ymin)*yscale;
+		      r[2] = (ss->symbol_coords[2] - zmin)*zscale;
 
 		      multiply_mv (Ryz, r);
 
@@ -333,20 +340,21 @@ PlotSymbols (struct gse_ctx *context)
 		}
 
 	      /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
-	      if ( (pchar = strchr(symbol_string1, symbol_char)) != NULL )
+	      if ( (pchar = strchr(symbol_string1, ss->symbol_char)) != NULL )
 		{
 		  int ifunc = pchar - symbol_string1;
 		  if ( isupper(*pchar) == 0 )
-		    context->symbol_func1[ifunc](context, x, y, context->color_rgba[3], symbol_color, symbol_size);
+		    context->symbol_func1[ifunc](context, x, y, context->color_rgba[3], ss->symbol_color, ss->symbol_size);
 		  else
-		    context->symbol_func1[ifunc](context, x, y, symbol_color, symbol_color, symbol_size);
+		    context->symbol_func1[ifunc](context, x, y, ss->symbol_color, ss->symbol_color, ss->symbol_size);
 		}
 
 	      /* Draw symbols in symbol_string2 ("+xra") */
-	      else if ( (pchar = strchr(symbol_string2, symbol_char)) != NULL )
+	      else if ( (pchar = strchr(symbol_string2, ss->symbol_char)) != NULL )
 		{
 		  int ifunc = pchar - symbol_string2;
-		  context->symbol_func2[ifunc](context, x, y, symbol_color, symbol_color, symbol_size);
+		  context->symbol_func2[ifunc](context, x, y, ss->symbol_color,
+					       ss->symbol_color, ss->symbol_size);
 		}
 	    }
 	  }
