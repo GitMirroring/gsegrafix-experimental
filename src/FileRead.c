@@ -47,44 +47,43 @@
 static int      compare_datum_by_x ( const void *p1, const void *p2 );
 
 
-void FileRead (struct gse_ctx *context, struct data_parser *parser)
+void
+FileRead (struct gse_ctx *context, struct data_parser *parser)
    {
-   /* Declare variables */
-   int i, j, iplot, ipoints, ihist, nplots, npts, npts_total,
-       index_formats, index,
-       nx, ny, 
-     ndouble, nchar;
-   double x, y, z;
-   char ast1, ast2, ast3;
-   const char *error_str[] =
-      { "Error reading contour-plot data file.",
-        "Error reading color-plot data file.",
-        "Not enough memory for data.",
-        "Not enough memory for line-break data." };
-   /* Get sizes of data files */
-   nplots = context->plot_param.nplots;
-   npts_total = 0;
-   index_formats = 0;
-   ipoints = 0;
-   ihist = 0;
-   const int dimensions = (context->plot_param.axes_type == AXES_3d) ? 3 : 2;
+     int i, j, iplot;
+     int index;
+     /* Get sizes of data files */
+     int index_formats = 0;
+     int ipoints = 0;
+     int ihist = 0;
+	 const char *error_str[] =
+	   { "Error reading contour-plot data file.",
+	     "Error reading color-plot data file.",
+	     "Not enough memory for data.",
+	     "Not enough memory for line-break data."
+	   };
 
-   for ( iplot=1; iplot<=nplots; iplot++ )
-      {
-	struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+     const int dimensions = (context->plot_param.axes_type == AXES_3d) ? 3 : 2;
 
-
-	FILE *fptr;
-   
-	/* Open data file */
-      if ( (fptr = fopen(the_plot->filename, "r")) == NULL )
-         {
-	   char *reason = strerror (errno);
-	   g_set_error (&context->err, context->domain, 0,
-			_("Cannot open data file \"%s\": %s"),
-			the_plot->filename, reason);
-	   longjmp (context->finish, 1);
-         }
+     for (int iplot=1; iplot<= context->plot_param.nplots; iplot++ )
+       {
+	 double x, y, z;
+	 char ast1, ast2, ast3;
+	 int nx, ny;
+	 int ndouble, nchar;
+	 int npts, npts_total;
+	 
+	 struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+	/* Open the data file */
+	FILE *fptr = fopen(the_plot->filename, "r");
+	if ( fptr == NULL )
+	  {
+	    char *reason = strerror (errno);
+	    g_set_error (&context->err, context->domain, 0,
+			 _("Cannot open data file \"%s\": %s"),
+			 the_plot->filename, reason);
+	    longjmp (context->finish, 1);
+	  }
 
       /* Get size of data file */
       i = 0;
@@ -162,7 +161,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
    ipoints = 0;
    ihist = 0;
 
-   for ( iplot=1; iplot<=nplots; iplot++ )
+   for ( iplot=1; iplot <= context->plot_param.nplots; iplot++ )
       {
 	struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
@@ -188,8 +187,9 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
 	   if ( the_plot->plot_type == PLOT_points )
 	     {
 	       ipoints++;
-	       npts = the_plot->ndata;
-	       nchar = 0;
+	       int npts = the_plot->ndata;
+	       char ast1, ast2, ast3;
+
 	       for ( i=1; i<=npts; i++ )
 		 {
 		   int ndouble = fscanf (fptr, &parser->formats[index_formats],
@@ -244,7 +244,7 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
          else if ( the_plot->plot_type == PLOT_histogram )
             {
             ihist++;
-	    npts = the_plot->ndata;
+	    int npts = the_plot->ndata;
             for ( i=1; i<=npts; i++ )
                {
 		 fscanf(fptr, &parser->formats[index_formats],
@@ -310,8 +310,6 @@ void FileRead (struct gse_ctx *context, struct data_parser *parser)
       /* Increment indices */
       fclose(fptr);
       }
-
-   return;
    }
 
 static int
