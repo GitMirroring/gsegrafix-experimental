@@ -21,4 +21,5 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void     DrawBackgroundImage (struct gse_ctx *context);
+#include <glib.h>
+gboolean DrawBackgroundImage (const struct gse_ctx *context, GError **err);

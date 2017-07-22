@@ -51,14 +51,20 @@
 #include "DrawDateTime.h"
 #include "InitializePlot.h"
 
-#include <string.h> // for strcmp
-
 #include "gsegraf.h"
+
+#define _(X) X
 
 void
 DrawCartesian (struct gse_ctx *context)
 {
-  DrawBackgroundImage(context);
+  GError *err = NULL;
+  if (!DrawBackgroundImage (context, &err))
+    {
+      g_message (_("Cannot render background image: %s"), err->message);
+      g_clear_error (&err);
+    }
+  
   DrawGrid2d(context);
   PlotData2d(context);
   if ( context->plot_param.axes_type == AXES_linear )
@@ -80,7 +86,13 @@ void
 DrawPolar (struct gse_ctx *context)
 {
   /* Draw Plot */
-  DrawBackgroundImage(context);
+  GError *err = NULL;
+  if (!DrawBackgroundImage (context, &err))
+    {
+      g_message (_("Cannot render background image: %s"), err->message);
+      g_clear_error (&err);
+    }
+
   PolarPlot(context);
   DrawLegend(context);
   DrawText(context);

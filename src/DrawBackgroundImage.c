@@ -39,8 +39,8 @@
 
 #include "PolarPlot.h"
 
-void
-DrawBackgroundImage (struct gse_ctx *context)
+gboolean
+DrawBackgroundImage (const struct gse_ctx *context, GError **err)
    {
    /* Declare variables */
    int i, j, width_plot, height_plot, width_image, height_image,
@@ -52,7 +52,7 @@ DrawBackgroundImage (struct gse_ctx *context)
 
    /* Check context->background_image_file */
    if ( context->background_image_file == NULL )
-      return;
+      return TRUE;
 
 
    /* Get plot box minimum and maximum values */
@@ -84,13 +84,13 @@ DrawBackgroundImage (struct gse_ctx *context)
 
    /* Draw background image */
    GdkPixbuf *image = NULL;
-   GError *err = NULL;
-   GdkPixbuf *image_file = gdk_pixbuf_new_from_file(context->background_image_file, &err);
+   GdkPixbuf *image_file = gdk_pixbuf_new_from_file(context->background_image_file, err);
    if (!image_file)
      {
-       g_propagate_error (&context->err, err);
-       longjmp (context->finish, 1);
+       g_assert (err == NULL || *err != NULL);
+       return FALSE;
      }
+   g_assert (err == NULL || *err == NULL);
    width_image = gdk_pixbuf_get_width(image_file);
    height_image = gdk_pixbuf_get_height(image_file);
    ratio_image = (double) height_image/(double) width_image;
@@ -256,5 +256,6 @@ DrawBackgroundImage (struct gse_ctx *context)
 
    g_object_unref (image);
    g_object_unref (image_file);
+   return TRUE;
    }
 
