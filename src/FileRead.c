@@ -88,6 +88,7 @@ FileRead (struct gse_ctx *context, struct data_parser *parser)
 	      ipoints++;
 	      int ndouble = 0;
 	      int nchar = 0;
+	      int trailing_breaks = 0;
 	      while ( (ndouble = fscanf(fptr, &parser->formats[index_formats], &x, &y, &z)) == dimensions ||
 		      ((nchar = fscanf(fptr, &parser->formats_mod[index_formats], &ast1, &ast2, &ast3)) == dimensions &&
 		       ast1 == '*' && ast2 == '*' && ast3 == '*') )
@@ -96,16 +97,19 @@ FileRead (struct gse_ctx *context, struct data_parser *parser)
 		    {
 		      i++;
 		      ndouble = 0;
+		      trailing_breaks = 0;
 		    }
 		  else if ( nchar == dimensions )
 		    {
 		      the_plot->nlinebreaks++;
 		      nchar = 0;
+		      trailing_breaks++;
 		    }
 		  ast3 = '*';
 		}
 	      index_formats = index_formats + parser->nformats[ipoints+ihist-1];
 	      the_plot->ndata = i;
+	      the_plot->nlinebreaks -= trailing_breaks;
             }
 	 
 	  else if ( the_plot->plot_type == PLOT_histogram )
