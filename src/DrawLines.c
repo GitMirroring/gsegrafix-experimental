@@ -52,92 +52,15 @@ DrawLines2d (const struct gse_ctx *context, int npts,
 	     double xscale, double yscale,
 	     guint32 color, unsigned int line_width, enum line_texture texture)
 {
-  /* Check for at least two points */
-  if ( npts < 2 )
-    return;
-
-  const struct datum *data = it_get (it);
-
   /* Specify plot box minimum and maximum values */
   double x1_box = context->plot_box_data.xmin;
   double y2_box = context->plot_box_data.ymax;
 
-  cairo_matrix_t tx;
-  cairo_matrix_init_translate (&tx, x1_box, y2_box);
-  cairo_matrix_scale (&tx, xscale, -yscale);
-  cairo_matrix_translate (&tx, -lower[0], -lower[1]);
-
   /* Draw continuous lines */
-  int i1 = -1; struct sample_iterator *it_1 = NULL;
-  int i2 = -1; struct sample_iterator *it_2 = NULL;
-  for (int i = 0; !it_last (it); ++i, it_next (it))
+  struct sample_iterator *it_2 = NULL;
+  for (; !it_last (it); it_next (it))
     {
-      const struct datum *sample = it_get (it);
-      g_assert (sample);
-
-      /* Check if current point is in plotting area */
-      if ( lower[0] <= sample->x && sample->x <= upper[0] &&
-           lower[1] <= sample->y && sample->y <= upper[1] )
-	{
-	  //	  if (i < npts - 1)
-	  if (!it_2 || it_last (it_2))
-	    goto next;
-	}
-
-      /* Draw lines between points within plotting area */
-      if (it_leads (it_2, it_1))
-	{
-	  double line_coords[4];
-
-	  if (it_1)
-	    {
-	      const struct datum *sample0 = it_get (it_1);
-	      line_coords[0] = sample0->x;
-	      line_coords[1] = sample0->y;
-	      it_next (it_1);
-	      line_coords[2] = it_get (it_1)->x;
-	      line_coords[3] = it_get (it_1)->y;
-	      Clip2d (lower, upper, line_coords);
-	      double x1 = line_coords[0];
-	      double y1 = line_coords[1];
-	      GseCairoPoints *leader = gse_cairo_points_new (2);
-	      leader->coords[0] = x1_box + (x1 - lower[0])*xscale;
-	      leader->coords[1] = y2_box - (y1 - lower[1])*yscale;
-	      leader->coords[2] = x1_box + (it_get (it_1)->x - lower[0])*xscale;
-	      leader->coords[3] = y2_box - (it_get (it_1)->y - lower[1])*yscale;
-	      DrawLine (context, leader, color, line_width, texture);
-	      gse_cairo_points_unref (leader);
-	    }
-
-	  struct sample_iterator *itz = it_create_from_data (data + i1 + 1, i2 - i1);
-	  DrawLineWithTransformation (context, itz, &tx, color, line_width, texture);
-	  it_destroy (itz);
-
-	  //	  if (i2 < npts - 1)
-	  if (! it_last (it_2))
-            {
-	      g_assert (it_2);
-	      const struct datum sample0 = *it_get (it_2);
-	      line_coords[0] = sample0.x;
-	      line_coords[1] = sample0.y;
-	      it_next (it_2);
-	      line_coords[2] = it_get (it_2)->x;
-	      line_coords[3] = it_get (it_2)->y;
-	      Clip2d (lower, upper, line_coords);
-	      double x2 = line_coords[2];
-	      double y2 = line_coords[3];
-	      GseCairoPoints *trailer = gse_cairo_points_new (2);
-	      trailer->coords[0] = x1_box + (sample0.x - lower[0])*xscale;
-	      trailer->coords[1] = y2_box - (sample0.y - lower[1])*yscale;
-	      trailer->coords[2] = x1_box + (x2 - lower[0])*xscale;
-	      trailer->coords[3] = y2_box - (y2 - lower[1])*yscale;
-	      DrawLine (context, trailer, color, line_width, texture);
-	      gse_cairo_points_unref (trailer);
-	    }
-	}
-
-      /* Draw lines between points outside plotting area if lines intersect plotting area */
-      else if (it_2)
+      if (it_2)
 	{
 	  double line_coords[4];
 	  line_coords[0] = it_get (it_2)->x;
@@ -147,7 +70,7 @@ DrawLines2d (const struct gse_ctx *context, int npts,
 	  line_coords[3] = it_get (it_2)->y;
 	  if ( Clip2d (lower, upper, line_coords))
             {
-	      GseCairoPoints *points = gse_cairo_points_new(2);
+	      GseCairoPoints *points = gse_cairo_points_new (2);
 	      points->coords[0] = x1_box + (line_coords[0] - lower[0])*xscale;
 	      points->coords[1] = y2_box - (line_coords[1] - lower[1])*yscale;
 	      points->coords[2] = x1_box + (line_coords[2] - lower[0])*xscale;
@@ -158,13 +81,9 @@ DrawLines2d (const struct gse_ctx *context, int npts,
             }
 	}
 
-      it_destroy (it_1);
-      i1 = i; it_1 = it_clone (it);
-    next:
       it_destroy (it_2);
-      i2 = i; it_2 = it_clone (it);
+      it_2 = it_clone (it);
     }
-  it_destroy (it_1);
   it_destroy (it_2);
 }
 
