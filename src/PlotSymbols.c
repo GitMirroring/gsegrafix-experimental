@@ -42,8 +42,7 @@
 void
 PlotSymbols (struct gse_ctx *context)
 {
-   /* Declare variables */
-  int i, ifunc, nx, ny, nz, ncoords;
+  int i, ifunc, nx, ny, nz;
    unsigned int index, symbol_size;
    guint32 symbol_color;
    double x1_box, x2_box, y1_box, y2_box,
@@ -195,19 +194,8 @@ PlotSymbols (struct gse_ctx *context)
       }
 
 
-   /* Specify number of symbol coordinates */
-   if ( context->plot_param.axes_type == AXES_linear ||
-        context->plot_param.axes_type == AXES_semilogx ||
-        context->plot_param.axes_type == AXES_semilogy ||
-        context->plot_param.axes_type == AXES_loglog ||
-        context->plot_param.axes_type == AXES_polar )
-      ncoords = 2;
-
-   else if ( context->plot_param.axes_type == AXES_3d )
-      ncoords = 3;
-
-
-   /* Draw symbols */
+      /* Draw symbols */
+   int ncoords = ( context->plot_param.axes_type == AXES_3d ) ? 3 : 2;
    FILE *fptr = fopen(context->p_param_file, "r");
    while ( fgets(context->line, context->maxline, fptr) != NULL )
       {
