@@ -94,7 +94,7 @@ PlotRectangles (const struct gse_ctx *context)
       data[4].y = data[0].y;
 
       struct sample_iterator *it = it_create_from_data (data, 5);
-      DrawLines2d(context, 5,
+      DrawLines2d(context, 
 		  it,
 		  lower, upper,
 		  xscale, yscale,

@@ -44,7 +44,7 @@
 #include "data-iterator.h"
 
 static void
-DrawLineSegments (struct gse_ctx *context, int iplot, int npts,
+DrawLineSegments (struct gse_ctx *context, int iplot,
 		  const double *lower, const double *upper,
 		  double xscale, double yscale, enum line_texture texture);
 
@@ -123,8 +123,6 @@ PlotData2d (struct gse_ctx *context)
 
       if ( the_plot->plot_type == PLOT_points )
 	{
-	  int npts = the_plot->ndata;
-
 	  /* Draw stem lines */
 	  if ( strncmp (the_plot->stemflags,  "on", 4) == 0 ||
 	       strncmp (the_plot->stemflags, "num", 4) == 0 )
@@ -174,7 +172,7 @@ PlotData2d (struct gse_ctx *context)
 
 	  /* Draw lines */
 	  if (the_plot->texture != NONE)
-	    DrawLineSegments(context, iplot, npts,
+	    DrawLineSegments(context, iplot,
 			     lower, upper,
                              xscale, yscale, the_plot->texture);
 
@@ -245,7 +243,7 @@ PlotData2d (struct gse_ctx *context)
 }
 
 static void
-DrawLineSegments (struct gse_ctx *context, int iplot, int npts,
+DrawLineSegments (struct gse_ctx *context, int iplot,
 		  const double *lower, const double *upper,
 		  double xscale, double yscale, enum line_texture texture)
 {
@@ -254,28 +252,21 @@ DrawLineSegments (struct gse_ctx *context, int iplot, int npts,
   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
   /* Draw all line segments except last */
-  int offset = 0;
   for (iseg=1; iseg <= the_plot->nlinebreaks; iseg++ )
     {
-      if ( 0 < the_plot->nlinebreak[iseg-1] &&
-	   the_plot->nlinebreak[iseg-1] < npts )
-	{
-	  int npts_seg = the_plot->nlinebreak[iseg-1] - offset;
-	  struct sample_iterator *it = it_create_with_segment (the_plot, iseg-1);
-  	  DrawLines2d(context, npts_seg,
-		      it,
-		      lower, upper,
-		      xscale, yscale, the_plot->fill_colors_rgba,
-		      the_plot->stylesizes,
-		      texture);
-	  offset = the_plot->nlinebreak[iseg-1];
-	  it_destroy (it);
-	}
+      struct sample_iterator *it = it_create_with_segment (the_plot, iseg-1);
+      DrawLines2d(context,
+		  it,
+		  lower, upper,
+		  xscale, yscale, the_plot->fill_colors_rgba,
+		  the_plot->stylesizes,
+		  texture);
+      it_destroy (it);
     }
 
   /* Draw last line segment */
   struct sample_iterator *it = it_create_with_segment (the_plot, iseg-1);
-  DrawLines2d (context, npts - offset,
+  DrawLines2d (context,
 	       it,
 	       lower, upper,
 	       xscale, yscale, the_plot->fill_colors_rgba, the_plot->stylesizes,

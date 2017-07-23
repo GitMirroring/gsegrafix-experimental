@@ -88,7 +88,7 @@ PlotEllipses (const struct gse_ctx *context)
 	}
 
       struct sample_iterator *it = it_create_from_data (data, npts);
-      DrawLines2d (context, npts,
+      DrawLines2d (context, 
 		   it,
 		   lower, upper, 
 		   xscale, yscale,
