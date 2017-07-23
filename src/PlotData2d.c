@@ -44,9 +44,24 @@
 #include "data-iterator.h"
 
 static void
-DrawLineSegments (struct gse_ctx *context, int iplot,
+DrawLineSegments (struct gse_ctx *context, const struct plot_parameters *the_plot,
 		  const double *lower, const double *upper,
-		  double xscale, double yscale, enum line_texture texture);
+		  double xscale, double yscale, enum line_texture texture)
+{
+  /* Draw all line segments except last */
+  for (int iseg=0; iseg < the_plot->nlinebreaks + 1; ++iseg)
+    {
+      struct sample_iterator *it = it_create_with_segment (the_plot, iseg);
+      DrawLines2d(context,
+		  it,
+		  lower, upper,
+		  xscale, yscale, the_plot->fill_colors_rgba,
+		  the_plot->stylesizes,
+		  texture);
+      it_destroy (it);
+    }
+}
+
 
 void
 PlotData2d (struct gse_ctx *context)
@@ -172,7 +187,7 @@ PlotData2d (struct gse_ctx *context)
 
 	  /* Draw lines */
 	  if (the_plot->texture != NONE)
-	    DrawLineSegments(context, iplot,
+	    DrawLineSegments(context, the_plot,
 			     lower, upper,
                              xscale, yscale, the_plot->texture);
 
@@ -242,34 +257,3 @@ PlotData2d (struct gse_ctx *context)
     }
 }
 
-static void
-DrawLineSegments (struct gse_ctx *context, int iplot,
-		  const double *lower, const double *upper,
-		  double xscale, double yscale, enum line_texture texture)
-{
-  int iseg;
-
-  const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-
-  /* Draw all line segments except last */
-  for (iseg=1; iseg <= the_plot->nlinebreaks; iseg++ )
-    {
-      struct sample_iterator *it = it_create_with_segment (the_plot, iseg-1);
-      DrawLines2d(context,
-		  it,
-		  lower, upper,
-		  xscale, yscale, the_plot->fill_colors_rgba,
-		  the_plot->stylesizes,
-		  texture);
-      it_destroy (it);
-    }
-
-  /* Draw last line segment */
-  struct sample_iterator *it = it_create_with_segment (the_plot, iseg-1);
-  DrawLines2d (context,
-	       it,
-	       lower, upper,
-	       xscale, yscale, the_plot->fill_colors_rgba, the_plot->stylesizes,
-	       texture);
-  it_destroy (it);
-}
