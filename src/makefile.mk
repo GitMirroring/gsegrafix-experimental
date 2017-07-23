@@ -94,8 +94,6 @@ src/DrawTickMarks3d.c \
 src/DrawTickMarks3d.h \
 src/FileRead.c \
 src/FileRead.h \
-src/FileRead3d.c \
-src/FileRead3d.h \
 src/GetWindowCoords.c \
 src/GetWindowCoords.h \
 src/Histogram.c \
