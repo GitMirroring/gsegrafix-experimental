@@ -55,7 +55,7 @@ DrawGrid2d (const struct gse_ctx *context)
   if ( strcmp(context->plot_param.grid, "on1") == 0 ||
        strcmp(context->plot_param.grid, "on2") == 0 )
     {
-      if ( strcmp(context->plot_param.x_tick_marks, "on") == 0)
+      if ( context->plot_param.x_tick_marks)
 	{
 	  if (context->plot_param.axes_type == AXES_linear ||
 	      context->plot_param.axes_type == AXES_semilogy)
@@ -76,7 +76,7 @@ DrawGrid2d (const struct gse_ctx *context)
 	    }
 	}
 
-      if ( strcmp(context->plot_param.y_tick_marks, "on") == 0)
+      if ( context->plot_param.y_tick_marks)
 	{
 	  if (context->plot_param.axes_type == AXES_linear ||
 	      context->plot_param.axes_type == AXES_semilogx)
@@ -99,7 +99,7 @@ DrawGrid2d (const struct gse_ctx *context)
     }
 
   /* Draw x-axis tick marks */
-  if ( strcmp(context->plot_param.x_tick_marks, "on") == 0)
+  if ( context->plot_param.x_tick_marks)
     {
       if (context->plot_param.axes_type == AXES_linear ||
 	  context->plot_param.axes_type == AXES_semilogy)
@@ -135,7 +135,7 @@ DrawGrid2d (const struct gse_ctx *context)
     }
 
   /* Draw y-axis tick marks */
-  if ( strcmp(context->plot_param.y_tick_marks, "on") == 0)
+  if ( context->plot_param.y_tick_marks)
     {
       if  (context->plot_param.axes_type == AXES_linear ||
 	   context->plot_param.axes_type == AXES_semilogx)

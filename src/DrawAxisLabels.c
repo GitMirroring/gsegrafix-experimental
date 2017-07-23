@@ -63,8 +63,8 @@ void DrawAxisLabels (struct gse_ctx *context)
       {
       x = (x1_box + x2_box)/2.0;
       if ( context->plot_param.draw_box &&
-           strcmp(context->plot_param.x_tick_marks, "on") == 0 &&
-           strcmp(context->plot_param.x_tick_labels, "on") == 0 )
+           context->plot_param.x_tick_marks &&
+           context->plot_param.x_tick_labels )
          y = y2_box + 8.0 + context->font_size_tick_labels + 8.0;
       else
          y = y2_box + 8.0;
@@ -80,8 +80,8 @@ void DrawAxisLabels (struct gse_ctx *context)
    if ( context->ylabel != NULL)
       {
       if (context->plot_param.draw_box &&
-           strcmp(context->plot_param.y_tick_marks, "on") == 0 &&
-           strcmp(context->plot_param.y_tick_labels, "on") == 0 )
+           context->plot_param.y_tick_marks &&
+           context->plot_param.y_tick_labels )
          x = x1_box - 8.0 - context->width_ytick_labels - 8.0;
       else
          x = x1_box - 8.0;

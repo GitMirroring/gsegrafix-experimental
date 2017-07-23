@@ -121,8 +121,8 @@ void DrawGrid3d (const struct gse_ctx *context)
 
 
    /* Draw axis1 grid lines */
-   if ( ((quadrant == 1 || quadrant == 3) && strcmp(context->plot_param.x_tick_marks, "on") == 0) ||
-        ((quadrant == 2 || quadrant == 4) && strcmp(context->plot_param.y_tick_marks, "on") == 0) )
+   if ( ((quadrant == 1 || quadrant == 3) && context->plot_param.x_tick_marks) ||
+        ((quadrant == 2 || quadrant == 4) && context->plot_param.y_tick_marks) )
       {
       x11 = x1;
       y11 = y1;
@@ -197,8 +197,8 @@ void DrawGrid3d (const struct gse_ctx *context)
 
 
    /* Draw axis2 grid lines */
-   if ( ((quadrant == 1 || quadrant == 3) && strcmp(context->plot_param.y_tick_marks, "on") == 0) ||
-        ((quadrant == 2 || quadrant == 4) && strcmp(context->plot_param.x_tick_marks, "on") == 0) )
+   if ( ((quadrant == 1 || quadrant == 3) && context->plot_param.y_tick_marks) ||
+        ((quadrant == 2 || quadrant == 4) && context->plot_param.x_tick_marks) )
       {
       x11 = x1;
       y11 = y1;
@@ -223,7 +223,7 @@ void DrawGrid3d (const struct gse_ctx *context)
 
 
    /* Draw axis3 grid lines */
-   if ( strcmp(context->plot_param.z_tick_marks, "on") == 0 )
+   if ( context->plot_param.z_tick_marks )
       {
       x1 = origin[1];
       y1 = origin[2];

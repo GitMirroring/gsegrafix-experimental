@@ -77,12 +77,12 @@ gse_context_create (const char *param_file_name)
   strcpy(context->plot_param.minor_ticks,      "off");
   context->plot_param.page_note_anchor = GSE_ANCHOR_NONE;
   context->plot_param.draw_box = TRUE;
-  strcpy(context->plot_param.x_tick_marks,     "on");
-  strcpy(context->plot_param.y_tick_marks,     "on");
-  strcpy(context->plot_param.z_tick_marks,     "on");
-  strcpy(context->plot_param.x_tick_labels,    "on");
-  strcpy(context->plot_param.y_tick_labels,    "on");
-  strcpy(context->plot_param.z_tick_labels,    "on");
+  context->plot_param.x_tick_marks  =    TRUE;
+  context->plot_param.y_tick_marks  =    TRUE;
+  context->plot_param.z_tick_marks  =    TRUE;
+  context->plot_param.x_tick_labels =    TRUE;
+  context->plot_param.y_tick_labels =    TRUE;
+  context->plot_param.z_tick_labels =    TRUE;
 
   context->canvas_bg_color = 0xFFFFFFFF;   /* white */
   context->canvas_fg_color = 0x000000FF;   /* black */

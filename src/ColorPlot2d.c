@@ -133,7 +133,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
          gse_cairo_points_unref(points);
 
          /* Draw tick marks and tick-mark labels */
-         if ( strcmp(context->plot_param.z_tick_marks, "on") == 0 )
+         if ( context->plot_param.z_tick_marks )
             {
 	      DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                           x2_bar + 8.0 + context->tick_major, y1_bar, x2_bar + 8.0 + context->tick_major, y2_bar,
@@ -141,7 +141,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
                           context->ztick_labels.offset1, context->ztick_labels.offset2,
                           180*deg2rad);
 
-            if ( strcmp(context->plot_param.z_tick_labels, "on") == 0 )
+            if ( context->plot_param.z_tick_labels )
                {
                zscale = height_bar/(zmax - zmin);
                dz = (zmax - zmin)/(nzvalues - 1);
@@ -178,8 +178,8 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
       {
       /* Draw z-axis label */
       y = (y1_box + y2_box)/2.0;
-      if ( strcmp(context->plot_param.z_tick_marks, "on") == 0 &&
-           strcmp(context->plot_param.z_tick_labels, "on") == 0 )
+      if ( context->plot_param.z_tick_marks &&
+           context->plot_param.z_tick_labels )
          x = x2_bar + 8.0 + context->tick_major + 8.0 + width_ztick_labels + 8.0;
       else
          x = x2_bar + 8.0 + context->tick_major + 8.0;

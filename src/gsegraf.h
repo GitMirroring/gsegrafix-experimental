@@ -120,8 +120,8 @@ typedef struct
   double axis_limits[6];
   enum GseAnchorType page_note_anchor;
   gboolean draw_box;
-  char x_tick_marks[4], y_tick_marks[4], z_tick_marks[4];
-  char x_tick_labels[4], y_tick_labels[4], z_tick_labels[4];
+  gboolean x_tick_marks, y_tick_marks, z_tick_marks;
+  gboolean x_tick_labels, y_tick_labels, z_tick_labels;
 }
 plot_param_type;
 

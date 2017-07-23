@@ -1164,42 +1164,42 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
          {
          size = strlen(&parser->line[12]);
          if ( (string = get_string (parser, &parser->line[12], NULL, NULL, &size, 0)) != NULL )
-            strncpy(&context->plot_param.x_tick_marks[0], string, 3);
+	   context->plot_param.x_tick_marks = (strcmp (string, "on") == 0);
          }
 
       else if ( strncmp(parser->line, "y_tick_marks", 12) == 0 )
          {
          size = strlen(&parser->line[12]);
          if ( (string = get_string (parser, &parser->line[12], NULL, NULL, &size, 0)) != NULL )
-            strncpy(&context->plot_param.y_tick_marks[0], string, 3);
+	   context->plot_param.y_tick_marks = (strcmp (string, "on") == 0);
          }
 
       else if ( strncmp(parser->line, "z_tick_marks", 12) == 0 )
          {
          size = strlen(&parser->line[12]);
          if ( (string = get_string (parser, &parser->line[12], NULL, NULL, &size, 0)) != NULL )
-            strncpy(&context->plot_param.z_tick_marks[0], string, 3);
+	   context->plot_param.z_tick_marks = (strcmp (string, "on") == 0);
          }
 
       else if ( strncmp(parser->line, "x_tick_labels", 13) == 0 )
          {
          size = strlen(&parser->line[13]);
          if ( (string = get_string (parser, &parser->line[13], NULL, NULL, &size, 0)) != NULL )
-            strncpy(&context->plot_param.x_tick_labels[0], string, 3);
+	   context->plot_param.x_tick_labels = (strcmp (string, "on") == 0);
          }
 
       else if ( strncmp(parser->line, "y_tick_labels", 13) == 0 )
          {
          size = strlen(&parser->line[13]);
          if ( (string = get_string (parser, &parser->line[13], NULL, NULL, &size, 0)) != NULL )
-            strncpy(&context->plot_param.y_tick_labels[0], string, 3);
+	   context->plot_param.y_tick_labels = (strcmp (string, "on") == 0);
          }
 
       else if ( strncmp(parser->line, "z_tick_labels", 13) == 0 )
          {
          size = strlen(&parser->line[13]);
          if ( (string = get_string (parser, &parser->line[13], NULL, NULL, &size, 0)) != NULL )
-            strncpy(&context->plot_param.z_tick_labels[0], string, 3);
+	   context->plot_param.z_tick_labels = (strcmp (string, "on") == 0);
          }
 
       else if ( strncmp(parser->line, "font_name", 9) == 0 )

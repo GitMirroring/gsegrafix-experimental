@@ -438,66 +438,12 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
          }
 
 
-   /* Check x_tick_marks parameter */
-   if ( strcmp(context->plot_param.x_tick_marks, "on")  != 0 &&
-        strcmp(context->plot_param.x_tick_marks, "off") != 0 )
-      {
-      g_set_error_literal (&context->err, context->domain, 0, error_str[17]);
-      longjmp (context->finish, 1);
-      }
-
-
-   /* Check y_tick_marks parameter */
-   if ( strcmp(context->plot_param.y_tick_marks, "on")  != 0 &&
-        strcmp(context->plot_param.y_tick_marks, "off") != 0 )
-      {
-      g_set_error_literal (&context->err, context->domain, 0, error_str[18]);
-      longjmp (context->finish, 1);
-      }
-
-
-   /* Check z_tick_marks parameter */
-   if ( strcmp(context->plot_param.z_tick_marks, "on")  != 0 &&
-        strcmp(context->plot_param.z_tick_marks, "off") != 0 )
-      {
-      g_set_error_literal (&context->err, context->domain, 0, error_str[19]);
-      longjmp (context->finish, 1);
-      }
-
-
-   /* Check x_tick_labels parameter */
-   if ( strcmp(context->plot_param.x_tick_labels, "on")  != 0 &&
-        strcmp(context->plot_param.x_tick_labels, "off") != 0 )
-      {
-      g_set_error_literal (&context->err, context->domain, 0, error_str[20]);
-      longjmp (context->finish, 1);
-      }
-
-
-   /* Check y_tick_labels parameter */
-   if ( strcmp(context->plot_param.y_tick_labels, "on")  != 0 &&
-        strcmp(context->plot_param.y_tick_labels, "off") != 0 )
-      {
-      g_set_error_literal (&context->err, context->domain, 0, error_str[21]);
-      longjmp (context->finish, 1);
-      }
-
-
-   /* Check z_tick_labels parameter */
-   if ( strcmp(context->plot_param.z_tick_labels, "on")  != 0 &&
-        strcmp(context->plot_param.z_tick_labels, "off") != 0 )
-      {
-      g_set_error_literal (&context->err, context->domain, 0, error_str[22]);
-      longjmp (context->finish, 1);
-      }
-
-
    /* Check data formats for points and histogram plot types */
    index_formats = 0;
    iformat = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
-		   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
       if ( the_plot->plot_type == PLOT_points ||
            the_plot->plot_type == PLOT_histogram )

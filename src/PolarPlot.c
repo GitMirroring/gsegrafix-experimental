@@ -120,7 +120,7 @@ PolarPlot (struct gse_ctx *context)
          strcmp(context->plot_param.grid, "on2") == 0 ) )
       {
       /* Draw constant-theta grid lines */
-      if ( strcmp(context->plot_param.x_tick_marks, "on") == 0 )
+      if ( context->plot_param.x_tick_marks )
          {
          points = gse_cairo_points_new(2);
          for ( i=1; i<=12; i++ )
@@ -143,7 +143,7 @@ PolarPlot (struct gse_ctx *context)
 
 
       /* Draw constant-r grid lines */
-      if ( strcmp(context->plot_param.y_tick_marks, "on") == 0 )
+      if ( context->plot_param.y_tick_marks )
          {
 	   for ( i=1; i<=nrvalues; i++ )
 	     {
@@ -185,7 +185,7 @@ PolarPlot (struct gse_ctx *context)
 
    /* Draw theta tick marks */
    if ( context->plot_param.draw_box &&
-        strcmp(context->plot_param.x_tick_marks, "on") == 0 )
+        context->plot_param.x_tick_marks )
       {
       points = gse_cairo_points_new(2);
       for ( i=1; i<=12; i++ )
@@ -218,7 +218,7 @@ PolarPlot (struct gse_ctx *context)
 
    /* Draw r axis and tick marks */
    if ( context->plot_param.draw_box &&
-        strcmp(context->plot_param.y_tick_marks, "on") == 0 )
+        context->plot_param.y_tick_marks )
       {
       points = gse_cairo_points_new(2);
 
@@ -256,8 +256,8 @@ PolarPlot (struct gse_ctx *context)
 
    /* Draw theta tick-mark labels */
    if ( context->plot_param.draw_box &&
-        strcmp(context->plot_param.x_tick_marks, "on") == 0 &&
-        strcmp(context->plot_param.x_tick_labels, "on") == 0 )
+        context->plot_param.x_tick_marks &&
+        context->plot_param.x_tick_labels )
       {
       width_xtick_label = 0.0;
       for ( i=1; i<=12; i++ )
@@ -388,8 +388,8 @@ PolarPlot (struct gse_ctx *context)
       {
       x = xorigin;
       if ( context->plot_param.draw_box &&
-           strcmp(context->plot_param.x_tick_marks, "on") == 0 &&
-           strcmp(context->plot_param.x_tick_labels, "on") == 0 )
+           context->plot_param.x_tick_marks &&
+           context->plot_param.x_tick_labels )
          y = yorigin - radius - 8.0 - context->font_size_tick_labels - 8.0;
       else
          y = yorigin - radius - 8.0;
@@ -513,8 +513,8 @@ PolarPlot (struct gse_ctx *context)
 
    /* Draw r tick-mark labels on translucent rectangles */
    if (context->plot_param.draw_box &&
-        strcmp(context->plot_param.y_tick_marks, "on")  == 0 &&
-        strcmp(context->plot_param.y_tick_labels, "on") == 0 )
+        context->plot_param.y_tick_marks &&
+        context->plot_param.y_tick_labels )
       {
       dr = (rmax - rmin)/(nrvalues - 1);
       for ( i=1; i<=nrvalues; i++ )

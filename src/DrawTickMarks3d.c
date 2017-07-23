@@ -143,8 +143,8 @@ void DrawTickMarks3d (struct gse_ctx *context)
 
 
    /* Draw axis1 tick marks and labels */
-   if ( ((quadrant == 1 || quadrant == 3) && strcmp(context->plot_param.x_tick_marks, "on") == 0) ||
-        ((quadrant == 2 || quadrant == 4) && strcmp(context->plot_param.y_tick_marks, "on") == 0) )
+   if ( ((quadrant == 1 || quadrant == 3) && context->plot_param.x_tick_marks) ||
+        ((quadrant == 2 || quadrant == 4) && context->plot_param.y_tick_marks) )
       {
       angle = atan2(axis2[2], axis2[1]) - M_PI;
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
@@ -152,8 +152,8 @@ void DrawTickMarks3d (struct gse_ctx *context)
                     nticks, tickvalues, offset1, offset2,
                     angle);
 
-      if ( ((quadrant == 1 || quadrant == 3) && strcmp(context->plot_param.x_tick_labels, "on") == 0) ||
-           ((quadrant == 2 || quadrant == 4) && strcmp(context->plot_param.y_tick_labels, "on") == 0) )
+      if ( ((quadrant == 1 || quadrant == 3) && context->plot_param.x_tick_labels) ||
+           ((quadrant == 2 || quadrant == 4) && context->plot_param.y_tick_labels) )
          {
 	   context->width_axis1_tick_labels = DrawTickLabels(context, "linear",
                                    x1, y1, x2, y2,
@@ -246,8 +246,8 @@ void DrawTickMarks3d (struct gse_ctx *context)
 
 
    /* Draw axis2 tick marks and labels */
-   if ( ((quadrant == 2 || quadrant == 4) && strcmp(context->plot_param.x_tick_marks, "on") == 0) ||
-        ((quadrant == 1 || quadrant == 3) && strcmp(context->plot_param.y_tick_marks, "on") == 0) )
+   if ( ((quadrant == 2 || quadrant == 4) && context->plot_param.x_tick_marks) ||
+        ((quadrant == 1 || quadrant == 3) && context->plot_param.y_tick_marks) )
       {
       angle = atan2(axis1[2], axis1[1]) - M_PI;
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
@@ -255,8 +255,8 @@ void DrawTickMarks3d (struct gse_ctx *context)
                     nticks, tickvalues, offset1, offset2,
                     angle);
 
-      if ( ((quadrant == 2 || quadrant == 4) && strcmp(context->plot_param.x_tick_labels, "on") == 0) ||
-           ((quadrant == 1 || quadrant == 3) && strcmp(context->plot_param.y_tick_labels, "on") == 0) )
+      if ( ((quadrant == 2 || quadrant == 4) && context->plot_param.x_tick_labels) ||
+           ((quadrant == 1 || quadrant == 3) && context->plot_param.y_tick_labels) )
          {
 	   context->width_axis2_tick_labels = DrawTickLabels(context, "linear",
                                    x1, y1, x2, y2,
@@ -299,7 +299,7 @@ void DrawTickMarks3d (struct gse_ctx *context)
 
 
    /* Draw axis3 tick marks and labels */
-   if ( strcmp(context->plot_param.z_tick_marks, "on") == 0 )
+   if ( context->plot_param.z_tick_marks )
       {
       x1 = origin[1] + axis1[1];
       y1 = origin[2] - axis1[2];
@@ -312,7 +312,7 @@ void DrawTickMarks3d (struct gse_ctx *context)
                     context->ztick_labels.offset1, context->ztick_labels.offset2,
                     angle);
 
-      if ( strcmp(context->plot_param.z_tick_labels, "on") == 0 )
+      if ( context->plot_param.z_tick_labels )
          {
 	   context->width_axis3_tick_labels = DrawTickLabels(context, "linear",
                                    x1, y1, x2, y2,

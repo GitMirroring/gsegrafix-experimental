@@ -51,8 +51,8 @@ DrawTickLabels2d (struct gse_ctx *context)
   double y2_box = context->plot_box_data.ymax;
 
   /* Draw x-axis tick-mark labels */
-  if ( strcmp(context->plot_param.x_tick_marks, "on")  == 0 &&
-       strcmp(context->plot_param.x_tick_labels, "on") == 0)
+  if ( context->plot_param.x_tick_marks &&
+       context->plot_param.x_tick_labels)
 
     {
       if (context->plot_param.axes_type == AXES_linear ||
@@ -77,8 +77,8 @@ DrawTickLabels2d (struct gse_ctx *context)
     }
 
   /* Draw y-axis tick-mark labels */
-  if ( strcmp(context->plot_param.y_tick_marks, "on")  == 0 &&
-       strcmp(context->plot_param.y_tick_labels, "on") == 0)
+  if ( context->plot_param.y_tick_marks &&
+       context->plot_param.y_tick_labels)
     {
       if (context->plot_param.axes_type == AXES_linear ||
 	  context->plot_param.axes_type == AXES_semilogx)
