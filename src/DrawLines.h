@@ -42,8 +42,8 @@ void     DrawLinesPolar (struct gse_ctx *context, int npts,
 
 
 void DrawLines3d (struct gse_ctx *context, int npts,
-	     const struct datum *data,
-	     double *origin, double *Ryz,
-	     const double *lower, const double *upper,
-	     double xscale, double yscale, double zscale, guint32 color,
-	     unsigned int line_width, enum line_texture texture);
+		  const struct datum *data,
+		  const double *origin, const double *Ryz,
+		  const double *lower, const double *upper,
+		  double xscale, double yscale, double zscale, guint32 color,
+		  unsigned int line_width, enum line_texture texture);
