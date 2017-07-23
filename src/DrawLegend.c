@@ -269,7 +269,7 @@ DrawLegend (const struct gse_ctx *context)
        g_assert_not_reached ();
      }
    
-   if ( strcmp(context->legend->legend_coords_flag, "abs") == 0 )
+   if (context->legend->coords_ref == GSE_COORDS_ABS)
       {
 	plot_coords[0] = context->legend->xlegend;
 	plot_coords[1] = context->legend->ylegend;
@@ -278,14 +278,14 @@ DrawLegend (const struct gse_ctx *context)
 	xanchor = window_coords[0];
 	yanchor = window_coords[1];
       }
-   else if ( strcmp(context->legend->legend_coords_flag, "rel") == 0 )
+   else if (context->legend->coords_ref == GSE_COORDS_REL)
      {
        xanchor = (1.0 - context->legend->xlegend)*x1_box + context->legend->xlegend*x2_box;
        yanchor = (1.0 - context->legend->ylegend)*y2_box + context->legend->ylegend*y1_box;
       }
 
    /* Check legend is within plot box for absolute coordinates */
-   if ( strcmp(context->legend->legend_coords_flag, "abs") == 0 &&
+   if (context->legend->coords_ref == GSE_COORDS_ABS &&
         (xanchor < 0 || yanchor < 0) )
       {
       free(context->legend->legend_str);

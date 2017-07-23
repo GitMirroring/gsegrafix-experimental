@@ -200,7 +200,7 @@ struct shape_spec
 struct legend_spec
 {
   double    xlegend, ylegend, zlegend;
-  char legend_coords_flag[4];
+  enum gse_coords_ref coords_ref;
   char *legend_str;
   int nlines;
   PangoFontDescription *font;

@@ -1536,7 +1536,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 
 
      /* Get legend coordinates and anchor */
-     memset(context->legend->legend_coords_flag, 0, sizeof(context->legend->legend_coords_flag));
+     context->legend->coords_ref = GSE_COORDS_INVALID;
      for ( i=1; i<=2; i++ )
        {
 	 if ( fgets(parser->line, parser->maxline, fptr) != NULL )
@@ -1552,8 +1552,11 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 		       sscanf(&parser->line[17], "%lf %lf %lf", &context->legend->xlegend, &context->legend->ylegend, &context->legend->zlegend) == 3) ||
 		      (strncmp(parser->line, "legend_coords_rel", 17) == 0 &&
 		       sscanf(&parser->line[17], "%lf %lf", &context->legend->xlegend, &context->legend->ylegend) == 2) )
-		   strncpy(context->legend->legend_coords_flag, &parser->line[14], 3);
 
+		   if (strncmp (&parser->line[14], "rel", 3) == 0)
+		     context->legend->coords_ref = GSE_COORDS_REL;
+		   else if (strncmp (&parser->line[14], "abs", 3) == 0)
+		     context->legend->coords_ref = GSE_COORDS_ABS;
 		 else
 		   {
 		     g_set_error_literal (&context->err, context->domain, 0,
