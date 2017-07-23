@@ -83,21 +83,53 @@ texture_to_dash (const struct gse_ctx *context, enum line_texture texture,
     }
 }
 
+#define SQR(X) ((X)*(X))
+
 void
 DrawLine (const struct gse_ctx *context, GseCairoPoints *points, guint32 color,
 	  unsigned int line_width, enum line_texture texture)
 {
   double dashes[4];
   int n = 0;
-  cairo_save (context->cr);
-
   texture_to_dash (context, texture, dashes, &n);
-  cairo_set_dash (context->cr, dashes, n, 0);
-  
-  gse_cairo_render_line (context->cr, points, points->num_points, line_width,
-			 color);
 
-  cairo_restore (context->cr);
+  if (texture == DOTTED)
+    {
+      int i = 0;
+      DrawCircle (context,
+		  points->coords[0],
+		  points->coords[1],
+		  color, color, line_width);
+      
+      for (i = 1; i < points->num_points; ++i)
+	{
+	  double x0 = points->coords[(i-1) * 2];
+	  double y0 = points->coords[(i-1) * 2 + 1];
+	  
+	  double distance =
+	    sqrt (SQR (points->coords[i * 2] - x0) +
+	  	  SQR (points->coords[i * 2 + 1] - y0));
+
+	  double n_periods = round (distance / (context->space_dot + line_width));
+	  for (int j = 1; j < n_periods; ++j)
+	    {
+	      double x = x0 + (points->coords[i * 2] - x0) * j / n_periods;
+	      double y = y0 + (points->coords[i * 2 + 1] - y0) * j / n_periods;
+
+	      DrawCircle (context,
+			  x, y,
+			  color, color, line_width);
+	    }
+	}
+    }
+  else
+    {
+      cairo_save (context->cr);
+      cairo_set_dash (context->cr, dashes, n, 0);
+      gse_cairo_render_line (context->cr, points, points->num_points, line_width,
+			     color);
+      cairo_restore (context->cr);
+    }
 }
 
 void
