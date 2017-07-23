@@ -41,7 +41,6 @@
 #include <math.h>
 #include "gsegraf.h"
 
-#include <string.h>
 
 #include "data-iterator.h"
 

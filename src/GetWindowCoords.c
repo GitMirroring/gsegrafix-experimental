@@ -34,7 +34,6 @@
 #include <math.h>
 #include "gsegraf.h"
 
-#include <string.h>
 #include "Initialize3d.h"
 #include "PolarPlot.h"
 

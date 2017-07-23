@@ -34,7 +34,6 @@
 #include <math.h>
 #include "gsegraf.h"
 
-#include <string.h> 
 
 
 void

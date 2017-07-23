@@ -55,7 +55,6 @@
 #include "gsegraf.h"
 
 #include <stdlib.h> // for free
-#include <string.h> // for strcmp
 
 #include "gse-cairo.h"
 

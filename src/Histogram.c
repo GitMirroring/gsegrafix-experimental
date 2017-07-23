@@ -35,7 +35,6 @@
 #include <math.h>
 #include "gsegraf.h"
 
-#include <string.h>
 #include <stdlib.h>
 
 #include "data-iterator.h"

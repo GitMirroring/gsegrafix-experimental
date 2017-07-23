@@ -33,7 +33,6 @@
 
 #include "gsegraf.h"
 
-#include <string.h>
 
 #include "gse-cairo.h"
 

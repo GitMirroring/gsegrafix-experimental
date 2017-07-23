@@ -37,7 +37,6 @@
 #include <math.h>
 #include "gsegraf.h"
 
-#include <string.h> 
 
 
 void DrawTickMarks3d (struct gse_ctx *context)
