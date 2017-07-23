@@ -89,112 +89,45 @@ DrawLines2d (const struct gse_ctx *context,
 
 
 void
-DrawLinesPolar (struct gse_ctx *context, int npts,
-		     const struct datum *data,
-		     double xorigin, double yorigin,
-		     double rmin, double rmax, double rscale,
-		     guint32 color, unsigned int line_width, enum line_texture texture)
-   {
-   /* Declare variables */
-   int i, i1, i2, j, ipoints;
-   double line_coords[4], theta, r, theta1, r1, theta2, r2;
-
-   /* Check for at least two points */
-   if ( npts < 2 )
-      return;
-
-   /* Draw continuous lines */
-   i1 = 0;
-   i2 = 0;
-   for ( i=1; i<=npts; i++ )
-      {
-      /* Check if current point is in plotting area */
-      if ( data[i-1].y <= rmax )
-         {
-         if ( (i2 = i) < npts )
-            continue;
-         }
-
-      /* Draw lines between points within plotting area */
-      if ( i2 > i1 )
-         {
-         if ( i1 > 0 )
-            i1--;
-         line_coords[0] = data[i1].x;
-         line_coords[1] = data[i1].y;
-         line_coords[2] = data[i1+1].x;
-         line_coords[3] = data[i1+1].y;
-         ClipPolar(rmin, rmax, &line_coords[0]);
-         theta1 = line_coords[0];
-         r1     = line_coords[1];
-
-         if ( i2 < npts )
-            {
-            line_coords[0] = data[i2-1].x;
-            line_coords[1] = data[i2-1].y;
-            line_coords[2] = data[i2].x;
-            line_coords[3] = data[i2].y;
-            ClipPolar(rmin, rmax, &line_coords[0]);
-            theta2 = line_coords[2];
-            r2     = line_coords[3];
-            }
-
-	 int n_points = i2 - i1;
-         if ( i2 != npts )
-	   n_points++;
-	 GseCairoPoints *points = gse_cairo_points_new (n_points);
-
-         ipoints = 0;
-         points->coords[0] = xorigin + (r1 - rmin)*cos(theta1)*rscale;
-         points->coords[1] = yorigin - (r1 - rmin)*sin(theta1)*rscale;
-         for ( j=i1+1; j<=i2-1; j++ )
-            {
-            ipoints++;
-            theta = data[j].x;
-            if ( (r = data[j].y) < rmin )
-               r = rmin;
-            points->coords[2*ipoints]   = xorigin + (r - rmin)*cos(theta)*rscale;
-            points->coords[2*ipoints+1] = yorigin - (r - rmin)*sin(theta)*rscale;
-            }
-         if ( i2 < npts )
-            {
-            ipoints++;
-            points->coords[2*ipoints]   = xorigin + (r2 - rmin)*cos(theta2)*rscale;
-            points->coords[2*ipoints+1] = yorigin - (r2 - rmin)*sin(theta2)*rscale;
-            }
-
-	 DrawLine (context, points, color, line_width, texture);
-         gse_cairo_points_unref(points);
-         }
-
-      /* Draw lines between points outside plotting area if lines intersect plotting area */
-      else if ( i2 == i1 && 0 < i1 && i1 < npts )
-         {
-         line_coords[0] = data[i1-1].x;
-         line_coords[1] = data[i1-1].y;
-         line_coords[2] = data[i1].x;
-         line_coords[3] = data[i1].y;
-         if ( ClipPolar(rmin, rmax, &line_coords[0]) == 1 )
-            {
+DrawLinesPolar (struct gse_ctx *context,
+		struct sample_iterator *it,
+		double xorigin, double yorigin,
+		double rmin, double rmax, double rscale,
+		guint32 color, unsigned int line_width, enum line_texture texture)
+{
+  struct sample_iterator *it_2 = NULL;
+  for (; !it_last (it); it_next (it))
+    {
+      if (it_2)
+	{
+	  double line_coords[4];
+	  line_coords[0] = it_get (it_2)->x;
+	  line_coords[1] = it_get (it_2)->y;
+	  it_next (it_2);
+	  line_coords[2] = it_get (it_2)->x;
+	  line_coords[3] = it_get (it_2)->y;
+	  if ( ClipPolar(rmin, rmax, &line_coords[0]) )
+	    {
 	      GseCairoPoints *points = gse_cairo_points_new (2);
-            theta1 = line_coords[0];
-            r1     = line_coords[1];
-            theta2 = line_coords[2];
-            r2     = line_coords[3];
-            points->coords[0] = xorigin + (r1 - rmin)*cos(theta1)*rscale;
-            points->coords[1] = yorigin - (r1 - rmin)*sin(theta1)*rscale;
-            points->coords[2] = xorigin + (r2 - rmin)*cos(theta2)*rscale;
-            points->coords[3] = yorigin - (r2 - rmin)*sin(theta2)*rscale;
-
-	    DrawLine (context, points, color, line_width, texture);
-            gse_cairo_points_unref(points);
-            }
-         }
-
-      i1 = i;
-      i2 = i;
-      }
-   }
+	      double theta1 = line_coords[0];
+	      double r1     = line_coords[1];
+	      double theta2 = line_coords[2];
+	      double r2     = line_coords[3];
+	      points->coords[0] = xorigin + (r1 - rmin)*cos(theta1)*rscale;
+	      points->coords[1] = yorigin - (r1 - rmin)*sin(theta1)*rscale;
+	      points->coords[2] = xorigin + (r2 - rmin)*cos(theta2)*rscale;
+	      points->coords[3] = yorigin - (r2 - rmin)*sin(theta2)*rscale;
+	      
+	      DrawLine (context, points, color, line_width, texture);
+	      gse_cairo_points_unref(points);
+	    }
+	}
+      
+      it_destroy (it_2);
+      it_2 = it_clone (it);
+    }
+  it_destroy (it_2);
+}
 
 
 void

@@ -46,11 +46,6 @@
 #include "data-iterator.h"
 #include "DrawText.h"
 
-static void     DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int npts,
-                                 double xorigin, double yorigin, double rmin, double rmax,
-                                 double rscale, enum line_texture);
-
-
 static void     DrawDashedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgba );
 static void     DrawDottedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgba );
 
@@ -70,7 +65,21 @@ polar_get_geometry (const struct gse_ctx *context,
     *radius  = 0.375*window_width;
 }
 
-
+static void
+DrawLineSegmentsPolar (struct gse_ctx *context, const struct plot_parameters *the_plot,
+		       double xorigin, double yorigin, double rmin, double rmax,
+		       double rscale, enum line_texture texture)
+{
+  for (int iseg=0; iseg <  the_plot->nlinebreaks + 1; iseg++ )
+    {
+      struct sample_iterator *it = it_create_with_segment (the_plot, iseg);
+      DrawLinesPolar(context, it,
+		     xorigin, yorigin, rmin, rmax, rscale,
+		     the_plot->fill_colors_rgba, the_plot->stylesizes,
+		     texture);
+      it_destroy (it);
+    }
+}
 
 void
 PolarPlot (struct gse_ctx *context)
@@ -446,10 +455,9 @@ PolarPlot (struct gse_ctx *context)
          gse_cairo_points_unref(points);
          }
 
-
       /* Draw lines */
       if ( the_plot->texture != NONE)
-	DrawLineSegmentsPolar(context, iplot, npts, xorigin, yorigin, rmin, rmax, rscale, the_plot->texture);
+	DrawLineSegmentsPolar(context, the_plot, xorigin, yorigin, rmin, rmax, rscale, the_plot->texture);
       
       /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
       else if ( (pchar = strchr(symbol_string1, the_plot->stylechar1)) != NULL )
@@ -473,7 +481,6 @@ PolarPlot (struct gse_ctx *context)
             }
 	  it_destroy (it);
 	}
-
 
       /* Draw symbols in symbol_string2 ("+xra") */
       else if ( (pchar = strchr(symbol_string2, the_plot->stylechar1)) != NULL )
@@ -528,46 +535,6 @@ PolarPlot (struct gse_ctx *context)
          }
       }
    }
-
-
-static void
-DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int npts,
-		       double xorigin, double yorigin, double rmin, double rmax,
-		       double rscale, enum line_texture texture)
-{
-  int iseg;
-
-  const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-
-  /* Draw all line segments except last */
-  int offset = 0;
-
-  struct sample_iterator *it = it_create (the_plot);
-  ;
-  for (iseg=1; iseg <= the_plot->nlinebreaks; iseg++ )
-    {
-      //      const struct datum *sample = it_get (it);
-      if ( 0 < the_plot->nlinebreak[iseg-1] &&
-	   the_plot->nlinebreak[iseg-1] <  npts )
-	{
-	  int npts_seg = the_plot->nlinebreak[iseg-1] - offset;
-	  DrawLinesPolar(context, npts_seg,
-			 it_get (it),
-			 xorigin, yorigin, rmin, rmax, rscale,
-			 the_plot->fill_colors_rgba, the_plot->stylesizes,
-			 texture);
-	  it_advance_to (it, the_plot->nlinebreak[iseg-1]);
-	  offset = the_plot->nlinebreak[iseg-1];
-	}
-    }
-
-  /* Draw last line segment */
-  DrawLinesPolar(context, npts - offset,
-		 it_get (it),
-		 xorigin, yorigin, rmin, rmax, rscale,
-		 the_plot->fill_colors_rgba, the_plot->stylesizes, texture);
-  it_destroy (it);
-}
 
 
 static void
