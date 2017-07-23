@@ -109,7 +109,7 @@ static void
 gse_app_class_init (GseAppClass *class)
 {
   GApplicationClass *application_class = G_APPLICATION_CLASS (class);
-  GObjectClass *object_class = G_OBJECT_CLASS (class);
+  //  GObjectClass *object_class = G_OBJECT_CLASS (class);
   
   application_class->open = gse_app_open;
   application_class->activate = gse_app_activate;
@@ -309,7 +309,7 @@ du (GtkGestureDrag *gest, gdouble offsetx, gdouble offsety, gpointer ud)
 {
   GseApp *gse = GSE_APP (ud);
   GtkWidget *drawing_area = gse->drawing_area;
-  struct gse_ctx *context = gse->context;
+  //  struct gse_ctx *context = gse->context;
 
   gdouble startx, starty;
   gtk_gesture_drag_get_start_point (gest, &startx, &starty);

@@ -1557,11 +1557,12 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 		       sscanf(&parser->line[17], "%lf %lf %lf", &context->legend->xlegend, &context->legend->ylegend, &context->legend->zlegend) == 3) ||
 		      (strncmp(parser->line, "legend_coords_rel", 17) == 0 &&
 		       sscanf(&parser->line[17], "%lf %lf", &context->legend->xlegend, &context->legend->ylegend) == 2) )
-
-		   if (strncmp (&parser->line[14], "rel", 3) == 0)
-		     context->legend->coords_ref = GSE_COORDS_REL;
-		   else if (strncmp (&parser->line[14], "abs", 3) == 0)
-		     context->legend->coords_ref = GSE_COORDS_ABS;
+		   {
+		     if (strncmp (&parser->line[14], "rel", 3) == 0)
+		       context->legend->coords_ref = GSE_COORDS_REL;
+		     else if (strncmp (&parser->line[14], "abs", 3) == 0)
+		       context->legend->coords_ref = GSE_COORDS_ABS;
+		   }
 		 else
 		   {
 		     g_set_error_literal (&context->err, context->domain, 0,
@@ -1705,6 +1706,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 
 	    /* Get symbol type and color */
 	    if ( fgets(parser->line, parser->maxline, fptr) != NULL )
+	      {
 	      if ( strncmp(parser->line, "symbol_style", 12) == 0 )
 		{
 		  char color_char;
@@ -1751,6 +1753,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 	      
 	      else if ( strncmp(parser->line, "#####", 5) == 0 )
 		break;
+	      }
 	  }
       }
     fclose(fptr);
