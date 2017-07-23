@@ -131,135 +131,55 @@ DrawLinesPolar (struct gse_ctx *context,
 
 
 void
-DrawLines3d (struct gse_ctx *context, int npts,
-	     const struct datum *data,
+DrawLines3d (struct gse_ctx *context, 
+	     struct sample_iterator *it,
 	     const double *origin, const double *Ryz,
 	     const double *lower, const double *upper,
 	     double xscale, double yscale, double zscale, guint32 color,
 	     unsigned int line_width, enum line_texture texture)
+
 {
-   /* Declare variables */
-   int i, i1, i2, j, ipoints;
-   double line_coords[6], x1, y1, z1, x2, y2, z2, r[3];
-   
-   /* Check for at least two points */
-   if ( npts < 2 )
-      return;
-
-
-   /* Draw continuous lines */
-   i1 = 0;
-   i2 = 0;
-   for ( i=1; i<=npts; i++ )
-      {
-      /* Check if current point is in plotting area */
-      if ( lower[0] <= data[i-1].x && data[i-1].x <= upper[0] &&
-           lower[1] <= data[i-1].y && data[i-1].y <= upper[1] &&
-           lower[2] <= data[i-1].z && data[i-1].z <= upper[2] )
-         {
-         if ( (i2 = i) < npts )
-	   continue;
-         }
-
-      /* Draw lines between points within plotting area */
-      if ( i2 > i1 )
-         {
-         if ( i1 > 0 )
-            i1--;
-         line_coords[0] = data[i1].x;
-         line_coords[1] = data[i1].y;
-         line_coords[2] = data[i1].z;
-         line_coords[3] = data[i1+1].x;
-         line_coords[4] = data[i1+1].y;
-         line_coords[5] = data[i1+1].z;
-         Clip3d(lower, upper, line_coords);
-         x1 = line_coords[0];
-         y1 = line_coords[1];
-         z1 = line_coords[2];
-
-         if ( i2 < npts )
+  /* Draw continuous lines */
+  struct sample_iterator *it_2 = NULL;
+  for (; !it_last (it); it_next (it))
+    {
+      if (it_2)
+	{
+	  double line_coords[6];
+	  line_coords[0] = it_get (it_2)->x;
+	  line_coords[1] = it_get (it_2)->y;
+	  line_coords[2] = it_get (it_2)->z;
+	  it_next (it_2);
+	  line_coords[3] = it_get (it_2)->x;
+	  line_coords[4] = it_get (it_2)->y;
+	  line_coords[5] = it_get (it_2)->z;
+	  if ( Clip3d (lower, upper, line_coords))
             {
-            line_coords[0] = data[i2-1].x;
-            line_coords[1] = data[i2-1].y;
-            line_coords[2] = data[i2-1].z;
-            line_coords[3] = data[i2].x;
-            line_coords[4] = data[i2].y;
-            line_coords[5] = data[i2].z;
-	    Clip3d(lower, upper, line_coords);
-            x2 = line_coords[3];
-            y2 = line_coords[4];
-            z2 = line_coords[5];
+	      double r[3];
+
+	      GseCairoPoints *points = gse_cairo_points_new (2);
+
+	      r[0] = (line_coords[0] - lower[0])*xscale;
+	      r[1] = (line_coords[1] - lower[1])*yscale;
+	      r[2] = (line_coords[2] - lower[2])*zscale;
+	      multiply_mv (Ryz, r);
+	      points->coords[0] = origin[1] + r[1];
+	      points->coords[1] = origin[2] - r[2];
+
+	      r[0] = (line_coords[3] - lower[0])*xscale;
+	      r[1] = (line_coords[4] - lower[1])*yscale;
+	      r[2] = (line_coords[5] - lower[2])*zscale;
+	      multiply_mv (Ryz, r);
+	      points->coords[2] = origin[1] + r[1];
+	      points->coords[3] = origin[2] - r[2];
+
+	      DrawLine (context, points, color, line_width, texture);
+	      gse_cairo_points_unref(points);
             }
+	}
 
-	 int n_points = i2 - i1;
-         if ( i2 != npts )
-	   n_points++;
-	 GseCairoPoints *points = gse_cairo_points_new (n_points);
-
-         r[0] = (x1 - lower[0])*xscale;
-         r[1] = (y1 - lower[1])*yscale;
-         r[2] = (z1 - lower[2])*zscale;
-         multiply_mv (Ryz, r);
-         ipoints = 0;
-         points->coords[0] = origin[1] + r[1];
-         points->coords[1] = origin[2] - r[2];
-         for ( j=i1+1; j<=i2-1; j++ )
-            {
-            r[0] = (data[j].x - lower[0])*xscale;
-            r[1] = (data[j].y - lower[1])*yscale;
-            r[2] = (data[j].z - lower[2])*zscale;
-            multiply_mv (Ryz, r);
-            ipoints++;
-            points->coords[2*ipoints]   = origin[1] + r[1];
-            points->coords[2*ipoints+1] = origin[2] - r[2];
-            }
-         if ( i2 < npts )
-            {
-            r[0] = (x2 - lower[0])*xscale;
-            r[1] = (y2 - lower[1])*yscale;
-            r[2] = (z2 - lower[2])*zscale;
-            multiply_mv (Ryz, r);
-            ipoints++;
-            points->coords[2*ipoints]   = origin[1] + r[1];
-            points->coords[2*ipoints+1] = origin[2] - r[2];
-            }
-
-	 DrawLine (context, points, color, line_width, texture);
-         gse_cairo_points_unref(points);
-         }
-
-      /* Draw lines between points outside plotting area if lines intersect plotting area */
-      else if ( i2 == i1 && 0 < i1 && i1 < npts )
-         {
-         line_coords[0] = data[i1-1].x;
-         line_coords[1] = data[i1-1].y;
-         line_coords[2] = data[i1-1].z;
-         line_coords[3] = data[i1].x;
-         line_coords[4] = data[i1].y;
-         line_coords[5] = data[i1].z;
-         if (Clip3d (lower, upper, line_coords) == 1)
-            {
-            GseCairoPoints *points = gse_cairo_points_new(2);
-            r[0] = (line_coords[0] - lower[0])*xscale;
-            r[1] = (line_coords[1] - lower[1])*yscale;
-            r[2] = (line_coords[2] - lower[2])*zscale;
-            multiply_mv (Ryz, r);
-            points->coords[0] = origin[1] + r[1];
-            points->coords[1] = origin[2] - r[2];
-
-            r[0] = (line_coords[3] - lower[0])*xscale;
-            r[1] = (line_coords[4] - lower[1])*yscale;
-            r[2] = (line_coords[5] - lower[2])*zscale;
-            multiply_mv (Ryz, r);
-            points->coords[2] = origin[1] + r[1];
-            points->coords[3] = origin[2] - r[2];
-
-	    DrawLine (context, points, color, line_width, texture);
-            gse_cairo_points_unref(points);
-            }
-         }
-
-      i1 = i;
-      i2 = i;
-      }
-   }
+      it_destroy (it_2);
+      it_2 = it_clone (it);
+    }
+  it_destroy (it_2);
+}

@@ -26,25 +26,23 @@
 
 struct sample_iterator;
 
-void
-DrawLines2d (const struct gse_ctx *context,
+void DrawLines2d (const struct gse_ctx *context,
 	     struct sample_iterator *it,
 	     const double *lower, const double *upper,
 	     double xscale, double yscale,
 	     guint32 color, unsigned int line_width, enum line_texture texture);
 
 
-void
-DrawLinesPolar (struct gse_ctx *context,
+void DrawLinesPolar (struct gse_ctx *context,
 		struct sample_iterator *it,
 		double xorigin, double yorigin,
 		double rmin, double rmax, double rscale,
 		guint32 color, unsigned int line_width, enum line_texture texture);
 
+void DrawLines3d (struct gse_ctx *context, 
+	     struct sample_iterator *it,
+	     const double *origin, const double *Ryz,
+	     const double *lower, const double *upper,
+	     double xscale, double yscale, double zscale, guint32 color,
+	     unsigned int line_width, enum line_texture texture);
 
-void DrawLines3d (struct gse_ctx *context, int npts,
-		  const struct datum *data,
-		  const double *origin, const double *Ryz,
-		  const double *lower, const double *upper,
-		  double xscale, double yscale, double zscale, guint32 color,
-		  unsigned int line_width, enum line_texture texture);

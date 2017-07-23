@@ -40,12 +40,26 @@
 #include "Initialize3d.h"
 #include "data-iterator.h"
 
-static void DrawLineSegments3d (struct gse_ctx *context,
-				int iplot, int npts, double *origin, double *Ryz,
-				const double *lower,
-				const double *upper,
-				double xscale, double yscale, double zscale, enum line_texture);
-
+static void
+DrawLineSegments3d (struct gse_ctx *context,
+		    const struct plot_parameters *the_plot,
+		    double *origin, double *Ryz,
+		    const double *lower, const double *upper,
+		    double xscale, double yscale, double zscale,
+		    enum line_texture texture )
+{
+  for (int iseg=0; iseg < the_plot->nlinebreaks + 1; iseg++ )
+    {
+      struct sample_iterator *it = it_create_with_segment (the_plot, iseg);
+      DrawLines3d (context, 
+		   it,
+		   origin, Ryz,
+		   lower, upper,
+		   xscale, yscale, zscale,
+		   the_plot->fill_colors_rgba, the_plot->stylesizes, texture);
+      it_destroy (it);
+    }
+}
 
 void
 PlotPoints3d (struct gse_ctx *context, int iplot)
@@ -174,7 +188,7 @@ PlotPoints3d (struct gse_ctx *context, int iplot)
 
    /* Draw lines */
    if ( the_plot->texture != NONE)
-     DrawLineSegments3d (context, iplot, npts, &origin[0], &Ryz[0],
+     DrawLineSegments3d (context, the_plot, &origin[0], &Ryz[0],
 			 lower, upper,
                          xscale, yscale, zscale, the_plot->texture);
 
@@ -241,43 +255,3 @@ PlotPoints3d (struct gse_ctx *context, int iplot)
    }
 
 
-static void
-DrawLineSegments3d (struct gse_ctx *context,
-		    int iplot, int npts, double *origin, double *Ryz,
-		    const double *lower, const double *upper,
-		    double xscale, double yscale, double zscale, enum line_texture texture )
-{
-  /* Declare variables */
-  int iseg, npts_seg;
-
-  const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-
-  /* Draw all line segments except last */
-  int offset = 0;
-
-  struct sample_iterator *it = it_create (the_plot);
-
-  for (iseg=1; iseg <= the_plot->nlinebreaks; iseg++ )
-    {
-      int npts_seg = the_plot->nlinebreak[iseg-1] - offset;
-      DrawLines3d(context, npts_seg,
-		  it_get (it),
-		  origin, Ryz,
-		  lower, upper,
-		  xscale, yscale, zscale,
-		  the_plot->fill_colors_rgba, the_plot->stylesizes, texture);
-      it_advance_to (it, the_plot->nlinebreak[iseg-1]);
-      offset = the_plot->nlinebreak[iseg-1];
-    }
-
-  /* Draw last line segment */
-  npts_seg = npts - offset;
-  DrawLines3d(context, npts_seg,
-	      it_get (it),
-	      origin, Ryz,
-	      lower, upper,
-	      xscale, yscale, zscale,
-	      the_plot->fill_colors_rgba, the_plot->stylesizes, texture);
-
-  it_destroy (it);
-}
