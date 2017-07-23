@@ -408,15 +408,12 @@ PolarPlot (struct gse_ctx *context)
       npts = the_plot->ndata;
 
       /* Draw stem lines */
-      if ( strncmp (the_plot->stemflags,  "on", 4) == 0 ||
-           strncmp (the_plot->stemflags, "num", 4) == 0 )
+      if (the_plot->stem_type != STEM_OFF)
          {
          points = gse_cairo_points_new(2);
 
          /* Calculate r coordinate of stem point 1 */
-         if ( strncmp (the_plot->stemflags, "on", 4) == 0 )
-            r1 = rmin;
-         else if ( strncmp (the_plot->stemflags, "num", 4) == 0 )
+	 if (the_plot->stem_type == STEM_VALUE)
             {
             if ( rmin <= the_plot->stemvalues && the_plot->stemvalues <= rmax )
                r1 = the_plot->stemvalues;
@@ -425,6 +422,8 @@ PolarPlot (struct gse_ctx *context)
             else if ( the_plot->stemvalues > rmax )
                r1 = rmax;
             }
+	 else
+	   r1 = rmin;
 
 	 struct sample_iterator *it = it_create (the_plot);
 	 for (; ! it_last(it); it_next (it))

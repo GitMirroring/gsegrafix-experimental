@@ -139,16 +139,13 @@ PlotData2d (struct gse_ctx *context)
       if ( the_plot->plot_type == PLOT_points )
 	{
 	  /* Draw stem lines */
-	  if ( strncmp (the_plot->stemflags,  "on", 4) == 0 ||
-	       strncmp (the_plot->stemflags, "num", 4) == 0 )
+	  if (the_plot->stem_type != STEM_OFF)
             {
 	      double y;
 	      GseCairoPoints *points = gse_cairo_points_new(2);
 
 	      /* Calculate y coordinate of stem point 1 */
-	      if ( strncmp (the_plot->stemflags, "on", 4) == 0 )
-		y = y2_box;
-	      else if ( strncmp (the_plot->stemflags, "num", 4) == 0 )
+	      if (the_plot->stem_type == STEM_VALUE)
 		{
 		  if ( lower[1] <= the_plot->stemvalues && the_plot->stemvalues <= upper[1] )
 		    y = y2_box - (the_plot->stemvalues - lower[1])*yscale;
@@ -157,6 +154,8 @@ PlotData2d (struct gse_ctx *context)
 		  else if ( the_plot->stemvalues > upper[1] )
 		    y = y1_box;
 		}
+	      else
+		y = y2_box;
 	      points->coords[1] = y;
 
 	      struct sample_iterator *it = it_create (the_plot);

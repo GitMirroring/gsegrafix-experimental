@@ -470,7 +470,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
        context->plot_parameters[i-1].bin_widths = -1.0;
        strncpy(context->plot_parameters[i-1].bin_values, "percent", 9);
        strncpy(context->plot_parameters[i-1].bin_refs, "mean", 9);
-       strncpy(context->plot_parameters[i-1].stemflags, "off", 4);
+       context->plot_parameters[i-1].stem_type = STEM_OFF;
        context->plot_parameters[i-1].ninterp = 20;
        context->plot_parameters[i-1].meshcolors = context->canvas_fg_color;
        context->plot_parameters[i-1].contourcolors = context->canvas_fg_color;
@@ -1088,8 +1088,8 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
             {
             if ( sscanf(&parser->line[5], "%lf", &context->plot_parameters[istemflag-1].stemvalues) == 1 )
                {
-		 strncpy (context->plot_parameters[index_stemflags].stemflags, "num", 4);
-               if ( context->plot_param.axes_type == AXES_semilogy ||
+		 context->plot_parameters[index_stemflags].stem_type = STEM_VALUE;
+		 if ( context->plot_param.axes_type == AXES_semilogy ||
                     context->plot_param.axes_type == AXES_loglog )
                   {
                   if ( context->plot_parameters[istemflag-1].stemvalues != 0.0 )
@@ -1104,7 +1104,13 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
                size = strlen(&parser->line[5]);
                if ( (string = get_string (parser, &parser->line[5], NULL, NULL, &size, 0)) != NULL )
                   {
-                  strncpy (context->plot_parameters[index_stemflags].stemflags, string, 3);
+		    if (strcmp (string, "num") == 0)
+		      context->plot_parameters[index_stemflags].stem_type = STEM_VALUE;
+		    else if (strcmp (string, "on") == 0)
+		      context->plot_parameters[index_stemflags].stem_type = STEM_ON;
+		    else
+		      context->plot_parameters[index_stemflags].stem_type = STEM_OFF;
+		      
                   index_stemflags++;
                   }
                }

@@ -233,6 +233,13 @@ enum plot_type
     PLOT_mesh
   };
 
+enum stem_type
+  {
+    STEM_ON,
+    STEM_VALUE,
+    STEM_OFF
+  };
+
 struct plot_parameters
 {
   unsigned int stylesizes;
@@ -255,7 +262,7 @@ struct plot_parameters
 
   char bin_values[9];
   char bin_refs[9];
-  char stemflags[4];
+  enum stem_type stem_type;
   enum plot_type plot_type;
 
   int    *nlinebreak;

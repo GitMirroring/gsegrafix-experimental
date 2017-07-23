@@ -125,14 +125,11 @@ PlotPoints3d (struct gse_ctx *context, int iplot)
 
 
    /* Draw stem lines */
-   if ( strncmp (the_plot->stemflags,  "on", 4) == 0 || 
-        strncmp (the_plot->stemflags, "num", 4) == 0 )
+   if (the_plot->stem_type != STEM_OFF)
       {
 	double stemz;
       /* Calculate z coordinate of stem point 1 */
-      if ( strncmp (the_plot->stemflags, "on", 4) == 0 )
-         stemz = 0.0;
-      else if ( strncmp (the_plot->stemflags, "num", 4) == 0 )
+	if (the_plot->stem_type == STEM_VALUE)
          {
          if ( lower[2] <= the_plot->stemvalues && the_plot->stemvalues <= upper[2] )
             stemz = (the_plot->stemvalues - lower[2])*zscale;
@@ -141,6 +138,8 @@ PlotPoints3d (struct gse_ctx *context, int iplot)
          else if ( the_plot->stemvalues > upper[2] )
             stemz = axis_length;
          }
+      else
+	stemz = 0.0;
 
 
       struct sample_iterator *it = it_create (the_plot);
