@@ -92,33 +92,31 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
     }
 
   /* Calculate number of bins, context->binmin, and context->binmax */
-  if ( strncmp (the_plot->bin_refs, "mean", 9) == 0 )
+  switch (the_plot->bin_ref)
     {
+    case REF_mean:
+      {
       double n1 = ceil(((mean - the_plot->bin_widths/2.0) - q[0])/the_plot->bin_widths);
       double n2 = ceil((q[4] - (mean + the_plot->bin_widths/2.0))/the_plot->bin_widths);
       the_plot->nbins = n1 + n2 + 1;
       the_plot->binmin = (mean - the_plot->bin_widths/2.0) - n1*the_plot->bin_widths;
       the_plot->binmax = (mean + the_plot->bin_widths/2.0) + n2*the_plot->bin_widths;
-    }
-  else if ( strncmp (the_plot->bin_refs, "zero", 9) == 0 )
-    {
-      if ( q[4] > 0 )
-	{
-	  the_plot->nbins = ceil(q[4]/the_plot->bin_widths);
-	  the_plot->binmin = 0.0;
-	  the_plot->binmax = the_plot->nbins*the_plot->bin_widths;
-	}
-      else
+      }
+      break;
+    case REF_zero:
+      if (q[4] <= 0)
 	return;
-    }
-  else if ( strncmp (the_plot->bin_refs, "integers", 9) == 0 )
-    {
+      the_plot->nbins = ceil(q[4]/the_plot->bin_widths);
+      the_plot->binmin = 0.0;
+      the_plot->binmax = the_plot->nbins*the_plot->bin_widths;
+      break;
+    case REF_integer:
       the_plot->bin_widths = 1.0;
       the_plot->nbins = roundl(q[4]) - roundl(q[0]) + 1.0;
       the_plot->binmin = (double) roundl(q[0]) - 0.5;
       the_plot->binmax = (double) roundl(q[4]) + 0.5;
+      break;
     }
-
 
   /* Calculate number of samples in each bin */
   the_plot->yhist = xmalloc(the_plot->nbins*sizeof(double));

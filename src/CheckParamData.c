@@ -47,7 +47,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
    {
    /* Declare variables */
    int iplot, nplots, iformat, index_formats,
-       index_bin_refs, icount, i, j, k;
+       icount, i, j, k;
    char *pchar;
    const char *error_str[] =
       { "Window size greater than screen size.",
@@ -394,24 +394,6 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
          longjmp (context->finish, 1);
          }
       }
-
-
-
-   /* Check bin_refs parameter for histograms */
-   index_bin_refs = 0;
-   for ( i=1; i<=nplots; i++ )
-      {
-      if ( strncmp (context->plot_parameters[index_bin_refs].bin_refs, "mean", 9)     != 0 &&
-           strncmp (context->plot_parameters[index_bin_refs].bin_refs, "zero", 9)     != 0 &&
-           strncmp (context->plot_parameters[index_bin_refs].bin_refs, "integers", 9) != 0 )
-         {
-         g_set_error_literal (&context->err, context->domain, 0, error_str[13]);
-         longjmp (context->finish, 1);
-         }
-
-      index_bin_refs++;
-      }
-
 
    /* Check view-direction angles for 3d plots */
    if ( context->plot_param.axes_type == AXES_3d )

@@ -248,6 +248,14 @@ enum bin_value
     BIN_percent
   };
 
+
+enum bin_ref
+  {
+    REF_mean,
+    REF_zero,
+    REF_integer
+  };
+
 struct plot_parameters
 {
   unsigned int stylesizes;
@@ -269,7 +277,7 @@ struct plot_parameters
   int ndata;
 
   enum bin_value bin_value;
-  char bin_refs[9];
+  enum bin_ref bin_ref;
   enum stem_type stem_type;
   enum plot_type plot_type;
 

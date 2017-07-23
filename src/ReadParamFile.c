@@ -469,7 +469,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
      {
        context->plot_parameters[i-1].bin_widths = -1.0;
        context->plot_parameters[i-1].bin_value = BIN_percent;
-       strncpy(context->plot_parameters[i-1].bin_refs, "mean", 9);
+       context->plot_parameters[i-1].bin_ref = REF_mean;
        context->plot_parameters[i-1].stem_type = STEM_OFF;
        context->plot_parameters[i-1].ninterp = 20;
        context->plot_parameters[i-1].meshcolors = context->canvas_fg_color;
@@ -1014,8 +1014,14 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
             size = strlen(&parser->line[7]);
             if ( (string = get_string (parser, &parser->line[7], NULL, NULL, &size, 0)) != NULL )
                {
-               strncpy (context->plot_parameters[index_bin_refs].bin_refs, string, 9);
-               index_bin_refs++;
+		 if (strcmp (string, "mean") == 0)
+		   context->plot_parameters[index_bin_refs].bin_ref = REF_mean;
+		 else if (strcmp (string, "zero") == 0)
+		   context->plot_parameters[index_bin_refs].bin_ref = REF_zero;
+		 else if (strcmp (string, "integers") == 0)
+		   context->plot_parameters[index_bin_refs].bin_ref = REF_integer;
+
+		 index_bin_refs++;
                }
             }
          }
