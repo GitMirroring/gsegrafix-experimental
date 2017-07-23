@@ -55,6 +55,14 @@ DrawLines2d (const struct gse_ctx *context,
   double x1_box = context->plot_box_data.xmin;
   double y2_box = context->plot_box_data.ymax;
 
+  cairo_save (context->cr);
+  
+  double dashes[4]; int n_dashes;
+  texture_to_dash (context, texture, dashes, &n_dashes);
+  cairo_set_dash (context->cr,  dashes, n_dashes, 0);
+  cairo_set_line_width (context->cr, line_width);
+  gse_cairo_set_source_rgba (context->cr, color);
+  
   /* Draw continuous lines */
   struct sample_iterator *it_2 = NULL;
   for (; !it_last (it); it_next (it))
@@ -67,22 +75,29 @@ DrawLines2d (const struct gse_ctx *context,
 	  it_next (it_2);
 	  line_coords[2] = it_get (it_2)->x;
 	  line_coords[3] = it_get (it_2)->y;
-	  if ( Clip2d (lower, upper, line_coords))
+	  if (Clip2d (lower, upper, line_coords))
             {
-	      GseCairoPoints *points = gse_cairo_points_new (2);
-	      points->coords[0] = x1_box + (line_coords[0] - lower[0])*xscale;
-	      points->coords[1] = y2_box - (line_coords[1] - lower[1])*yscale;
-	      points->coords[2] = x1_box + (line_coords[2] - lower[0])*xscale;
-	      points->coords[3] = y2_box - (line_coords[3] - lower[1])*yscale;
-
-      	      DrawLine (context, points, color, line_width, texture);
-	      gse_cairo_points_unref(points);
+	      if (! cairo_has_current_point (context->cr))
+		cairo_move_to (context->cr,
+			       x1_box + (line_coords[0] - lower[0])*xscale,
+			       y2_box - (line_coords[1] - lower[1])*yscale);
+	      
+	      cairo_line_to (context->cr,
+			     x1_box + (line_coords[2] - lower[0])*xscale,
+			     y2_box - (line_coords[3] - lower[1])*yscale);
             }
+	  else
+	    {
+	      /* The line is clipped out.  Break it here. */
+	      cairo_stroke (context->cr);
+	    }
 	}
 
       it_destroy (it_2);
       it_2 = it_clone (it);
     }
+  cairo_stroke (context->cr);
+  cairo_restore (context->cr);
   it_destroy (it_2);
 }
 

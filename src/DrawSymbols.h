@@ -28,6 +28,9 @@ struct gse_ctx;
 #include "gse-cairo.h"
 #include "cairo.h"
 
+void texture_to_dash (const struct gse_ctx *context, enum line_texture texture,
+		      double *dash, int *n_dash);
+
 void DrawLine (const struct gse_ctx *context, GseCairoPoints *points, guint32 color,
 	       unsigned int line_width, enum line_texture texture);
 

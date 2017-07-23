@@ -58,7 +58,7 @@
 
 #include "gse-cairo.h"
 
-static void
+void
 texture_to_dash (const struct gse_ctx *context, enum line_texture texture,
 		 double *dash, int *n_dash)
 {
