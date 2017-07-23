@@ -241,6 +241,13 @@ enum stem_type
     STEM_OFF
   };
 
+enum bin_value
+  {
+    BIN_number,
+    BIN_fraction,
+    BIN_percent
+  };
+
 struct plot_parameters
 {
   unsigned int stylesizes;
@@ -261,7 +268,7 @@ struct plot_parameters
   int ninterp;
   int ndata;
 
-  char bin_values[9];
+  enum bin_value bin_value;
   char bin_refs[9];
   enum stem_type stem_type;
   enum plot_type plot_type;

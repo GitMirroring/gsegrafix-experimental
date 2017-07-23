@@ -171,12 +171,18 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
   
   the_plot->histmin = 0.0;
 
-  if ( strncmp(the_plot->bin_values, "number", 9) == 0 )
-    the_plot->histmax = max(the_plot->nbins, the_plot->yhist);
-  else if ( strncmp(the_plot->bin_values, "fraction", 9) == 0 )
-    the_plot->histmax = max(the_plot->nbins, the_plot->yhist)/the_plot->ndata;
-  else if ( strncmp(the_plot->bin_values, "percent", 9) == 0 )
-    the_plot->histmax = 100.0*max(the_plot->nbins, the_plot->yhist)/the_plot->ndata;
+  switch (the_plot->bin_value)
+    {
+    case BIN_number:
+      the_plot->histmax = max(the_plot->nbins, the_plot->yhist);
+      break;
+    case BIN_fraction:
+      the_plot->histmax = max(the_plot->nbins, the_plot->yhist)/the_plot->ndata;
+      break;
+    case BIN_percent:
+      the_plot->histmax = 100.0*max(the_plot->nbins, the_plot->yhist)/the_plot->ndata;
+      break;
+      }
 }
 
 void
@@ -215,12 +221,18 @@ PlotHistogram (const struct gse_ctx *context, int iplot)
     {
       double y2_bar = 0;
       double y1_bar = 0.0;
-      if ( strncmp(the_plot->bin_values, "number", 9) == 0 )
-	y2_bar = the_plot->yhist[i-1];
-      else if ( strncmp(the_plot->bin_values, "fraction", 9) == 0 )
-	y2_bar = the_plot->yhist[i-1]/the_plot->ndata;
-      else if ( strncmp(the_plot->bin_values, "percent", 9) == 0 )
-	y2_bar = 100.0*the_plot->yhist[i-1]/the_plot->ndata;
+      switch (the_plot->bin_value)
+	{
+	case  BIN_number:
+	  y2_bar = the_plot->yhist[i-1];
+	  break;
+	case BIN_fraction:
+	  y2_bar = the_plot->yhist[i-1]/the_plot->ndata;
+	  break;
+	case BIN_percent:
+	  y2_bar = 100.0*the_plot->yhist[i-1]/the_plot->ndata;
+	  break;
+	}
 
       if ( y1_bar >= ymax || y2_bar <= ymin )
 	continue;

@@ -47,7 +47,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
    {
    /* Declare variables */
    int iplot, nplots, iformat, index_formats,
-       index_bin_values, index_bin_refs, icount, i, j, k;
+       index_bin_refs, icount, i, j, k;
    char *pchar;
    const char *error_str[] =
       { "Window size greater than screen size.",
@@ -395,21 +395,6 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
          }
       }
 
-
-   /* Check bin_value parameter for histograms */
-   index_bin_values = 0;
-   for ( i=1; i<=nplots; i++ )
-      {
-	if ( strncmp(context->plot_parameters[index_bin_values].bin_values, "number", 9)   != 0 &&
-	     strncmp(context->plot_parameters[index_bin_values].bin_values, "fraction", 9) != 0 &&
-	     strncmp(context->plot_parameters[index_bin_values].bin_values, "percent", 9)  != 0 )
-         {
-	   g_set_error_literal (&context->err, context->domain, 0, error_str[12]);
-	   longjmp (context->finish, 1);
-         }
-
-	index_bin_values++;
-      }
 
 
    /* Check bin_refs parameter for histograms */

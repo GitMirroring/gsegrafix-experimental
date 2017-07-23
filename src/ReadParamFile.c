@@ -468,7 +468,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
    for ( i=1; i<=nplots; i++ )
      {
        context->plot_parameters[i-1].bin_widths = -1.0;
-       strncpy(context->plot_parameters[i-1].bin_values, "percent", 9);
+       context->plot_parameters[i-1].bin_value = BIN_percent;
        strncpy(context->plot_parameters[i-1].bin_refs, "mean", 9);
        context->plot_parameters[i-1].stem_type = STEM_OFF;
        context->plot_parameters[i-1].ninterp = 20;
@@ -996,7 +996,12 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
             size = strlen(&parser->line[9]);
             if ( (string = get_string (parser, &parser->line[9], NULL, NULL, &size, 0)) != NULL )
                {
-		 strncpy(context->plot_parameters[index_bin_values++].bin_values, string, 9);
+		 if (strcmp (string, "number") == 0)
+		   context->plot_parameters[index_bin_values++].bin_value = BIN_number;
+		 else if (strcmp (string, "fraction") == 0)
+		   context->plot_parameters[index_bin_values++].bin_value = BIN_fraction;
+		 else if (strcmp (string, "percent") == 0)
+		   context->plot_parameters[index_bin_values++].bin_value = BIN_percent;
                }
             }
          }
