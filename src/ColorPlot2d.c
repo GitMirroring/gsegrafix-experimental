@@ -96,7 +96,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
       x2_bar = x1_bar + width_bar;
       y1_bar = (y1_box + y2_box)/2.0 + height_bar/2.0;
       y2_bar = (y1_box + y2_box)/2.0 - height_bar/2.0;
-      if ( strcmp(context->plot_param.plot_box, "on") == 0 )
+      if (context->plot_param.draw_box)
          {
          width  = roundl(width_bar);
          height = roundl(height_bar);
@@ -115,11 +115,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
 				  x1_bar, y1_bar, GSE_ANCHOR_SOUTH_WEST);
 
          g_object_unref(pixbuf_colorbar);
-         }
 
-      /* Draw and label color-bar tick marks */
-      if ( strcmp(context->plot_param.plot_box, "on") == 0 )
-         {
          /* Draw vertical line */
          points = gse_cairo_points_new(4);
          points->coords[0] = x2_bar + 8.0;
@@ -177,7 +173,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
 
 
    /* Label color-bar */
-   if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
+   if (context->plot_param.draw_box &&
         icolor == 1 && context->zlabel != NULL)
       {
       /* Draw z-axis label */

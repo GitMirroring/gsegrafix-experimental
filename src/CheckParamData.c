@@ -438,15 +438,6 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
          }
 
 
-   /* Check plot_box parameter */
-   if ( strcmp(context->plot_param.plot_box, "on")  != 0 &&
-        strcmp(context->plot_param.plot_box, "off") != 0 )
-      {
-      g_set_error_literal (&context->err, context->domain, 0, error_str[16]);
-      longjmp (context->finish, 1);
-      }
-
-
    /* Check x_tick_marks parameter */
    if ( strcmp(context->plot_param.x_tick_marks, "on")  != 0 &&
         strcmp(context->plot_param.x_tick_marks, "off") != 0 )

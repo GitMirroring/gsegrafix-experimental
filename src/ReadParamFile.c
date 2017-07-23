@@ -1157,7 +1157,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
          {
          size = strlen(&parser->line[8]);
          if ( (string = get_string (parser, &parser->line[8], NULL, NULL, &size, 0)) != NULL )
-            strncpy(&context->plot_param.plot_box[0], string, 3);
+	   context->plot_param.draw_box = (strcmp (string, "on") == 0);
          }
 
       else if ( strncmp(parser->line, "x_tick_marks", 12) == 0 )

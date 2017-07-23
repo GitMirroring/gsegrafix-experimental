@@ -75,7 +75,7 @@ void DrawLabels3d (struct gse_ctx *context)
 
 
    /* Draw axes */
-   if ( strcmp(context->plot_param.plot_box, "on") == 0 )
+   if (context->plot_param.draw_box)
       {
       points = gse_cairo_points_new(2);
 
@@ -110,7 +110,7 @@ void DrawLabels3d (struct gse_ctx *context)
 
 
    /* Draw plot box */
-   if ( strcmp( context->plot_param.plot_box, "on") == 0 )
+   if (context->plot_param.draw_box)
       {
       points = gse_cairo_points_new(6);
       points->coords[0]  = origin[1] + axis1[1];

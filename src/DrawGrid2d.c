@@ -42,7 +42,7 @@ void
 DrawGrid2d (const struct gse_ctx *context)
 {
   /* Check plot_box parameter */
-  if ( strcmp(context->plot_param.plot_box, "off") == 0 )
+  if (! context->plot_param.draw_box)
     return;
 
   /* Get plot box minimum and maximum values */

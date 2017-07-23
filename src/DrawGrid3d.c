@@ -47,7 +47,7 @@ void DrawGrid3d (const struct gse_ctx *context)
 
 
    /* Check plot_box and grid parameters */
-   if ( strcmp(context->plot_param.plot_box, "off") == 0 ||
+   if (!context->plot_param.draw_box &&
         strcmp(context->plot_param.grid, "off") == 0 )
       return;
 

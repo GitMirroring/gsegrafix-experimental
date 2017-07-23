@@ -121,7 +121,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int nx, in
          x2_bar = x1_bar + width_bar;
          y1_bar = (y1_box + y2_box)/2.0 + height_bar/2.0;
          y2_bar = (y1_box + y2_box)/2.0 - height_bar/2.0;
-         if ( strcmp(context->plot_param.plot_box, "on") == 0 )
+         if (context->plot_param.draw_box)
             {
             points = gse_cairo_points_new(2);
             for ( i=1; i<=nc; i++ )
@@ -137,7 +137,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int nx, in
 
 
          /* Draw and label color-bar tick marks */
-         if ( strcmp(context->plot_param.plot_box, "on") == 0 )
+         if (context->plot_param.draw_box)
             {
             /* Draw vertical line */
             points = gse_cairo_points_new(4);
@@ -191,7 +191,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int nx, in
          }
 
       /* Label color-bar */
-      if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
+      if (context->plot_param.draw_box &&
            icontour == 1 && context->zlabel != NULL)
          {
          /* Draw z-axis label */

@@ -115,7 +115,7 @@ PolarPlot (struct gse_ctx *context)
 
 
    /* Draw grid lines */
-   if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
+   if ( context->plot_param.draw_box &&
         (strcmp(context->plot_param.grid, "on1") == 0 ||
          strcmp(context->plot_param.grid, "on2") == 0 ) )
       {
@@ -184,7 +184,7 @@ PolarPlot (struct gse_ctx *context)
 
 
    /* Draw theta tick marks */
-   if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
+   if ( context->plot_param.draw_box &&
         strcmp(context->plot_param.x_tick_marks, "on") == 0 )
       {
       points = gse_cairo_points_new(2);
@@ -217,7 +217,7 @@ PolarPlot (struct gse_ctx *context)
 
 
    /* Draw r axis and tick marks */
-   if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
+   if ( context->plot_param.draw_box &&
         strcmp(context->plot_param.y_tick_marks, "on") == 0 )
       {
       points = gse_cairo_points_new(2);
@@ -241,7 +241,7 @@ PolarPlot (struct gse_ctx *context)
 
 
    /* Draw plot circle */
-   if ( strcmp(context->plot_param.plot_box, "on") == 0 )
+   if ( context->plot_param.draw_box )
      {
        gse_cairo_render_ellipse (context->cr,
 				 xorigin - radius,
@@ -255,7 +255,7 @@ PolarPlot (struct gse_ctx *context)
 
 
    /* Draw theta tick-mark labels */
-   if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
+   if ( context->plot_param.draw_box &&
         strcmp(context->plot_param.x_tick_marks, "on") == 0 &&
         strcmp(context->plot_param.x_tick_labels, "on") == 0 )
       {
@@ -301,7 +301,7 @@ PolarPlot (struct gse_ctx *context)
    /* Draw theta-axis label */
    if ( context->xlabel != NULL )
      {
-       if ( strcmp(context->plot_param.plot_box, "on") == 0 )
+       if ( context->plot_param.draw_box )
          {
 	   double label_offset = 20.0;
 	   double theta_max = 45.0/(radius + label_offset + width_xtick_label);
@@ -344,7 +344,7 @@ PolarPlot (struct gse_ctx *context)
    if ( context->ylabel != NULL )
      {
        theta = 45.0*deg2rad;
-       if ( strcmp(context->plot_param.plot_box, "on") == 0 )
+       if ( context->plot_param.draw_box )
          {
 	   {
 	     /* Draw the arrowhead */
@@ -387,7 +387,7 @@ PolarPlot (struct gse_ctx *context)
    if ( context->title != NULL )
       {
       x = xorigin;
-      if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
+      if ( context->plot_param.draw_box &&
            strcmp(context->plot_param.x_tick_marks, "on") == 0 &&
            strcmp(context->plot_param.x_tick_labels, "on") == 0 )
          y = yorigin - radius - 8.0 - context->font_size_tick_labels - 8.0;
@@ -512,7 +512,7 @@ PolarPlot (struct gse_ctx *context)
 
 
    /* Draw r tick-mark labels on translucent rectangles */
-   if ( strcmp(context->plot_param.plot_box, "on")      == 0 &&
+   if (context->plot_param.draw_box &&
         strcmp(context->plot_param.y_tick_marks, "on")  == 0 &&
         strcmp(context->plot_param.y_tick_labels, "on") == 0 )
       {

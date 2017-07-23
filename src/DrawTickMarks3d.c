@@ -52,7 +52,7 @@ void DrawTickMarks3d (struct gse_ctx *context)
 
 
    /* Check plot box on */
-   if ( strcmp(context->plot_param.plot_box, "off") == 0 )
+   if (!context->plot_param.draw_box)
       return;
 
 

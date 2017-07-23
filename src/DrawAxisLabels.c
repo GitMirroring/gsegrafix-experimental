@@ -47,7 +47,7 @@ void DrawAxisLabels (struct gse_ctx *context)
    y2_box = context->plot_box_data.ymax;
 
    /* Draw plot box rectangle */
-   if ( strcmp(context->plot_param.plot_box, "on") == 0 )
+   if (context->plot_param.draw_box)
      {
        gse_cairo_render_rectangle (context->cr,
 				   x1_box, y1_box,
@@ -62,7 +62,7 @@ void DrawAxisLabels (struct gse_ctx *context)
    if ( context->xlabel != NULL )
       {
       x = (x1_box + x2_box)/2.0;
-      if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
+      if ( context->plot_param.draw_box &&
            strcmp(context->plot_param.x_tick_marks, "on") == 0 &&
            strcmp(context->plot_param.x_tick_labels, "on") == 0 )
          y = y2_box + 8.0 + context->font_size_tick_labels + 8.0;
@@ -79,7 +79,7 @@ void DrawAxisLabels (struct gse_ctx *context)
    /* Draw y-axis label */
    if ( context->ylabel != NULL)
       {
-      if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
+      if (context->plot_param.draw_box &&
            strcmp(context->plot_param.y_tick_marks, "on") == 0 &&
            strcmp(context->plot_param.y_tick_labels, "on") == 0 )
          x = x1_box - 8.0 - context->width_ytick_labels - 8.0;

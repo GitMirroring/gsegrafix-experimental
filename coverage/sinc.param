@@ -34,6 +34,7 @@ ellipse_style           dt
 ellipse_coords          10 -0.2 0.1 2 90
 ellipse_style           .k
 
+plot_box                "off"
 
 grid                    ls
 

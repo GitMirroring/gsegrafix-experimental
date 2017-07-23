@@ -111,18 +111,19 @@ enum axes_type
   };
 
 typedef struct
-   {
-   int  nplots;
-   enum axes_type axes_type;
-   char grid[4];
-   char minor_ticks[4];
-   char axis_scale[6];
-   double axis_limits[6];
-   enum GseAnchorType page_note_anchor;
-   char plot_box[4];
-   char x_tick_marks[4], y_tick_marks[4], z_tick_marks[4];
-   char x_tick_labels[4], y_tick_labels[4], z_tick_labels[4];
-   } plot_param_type;
+{
+  int  nplots;
+  enum axes_type axes_type;
+  char grid[4];
+  char minor_ticks[4];
+  char axis_scale[6];
+  double axis_limits[6];
+  enum GseAnchorType page_note_anchor;
+  gboolean draw_box;
+  char x_tick_marks[4], y_tick_marks[4], z_tick_marks[4];
+  char x_tick_labels[4], y_tick_labels[4], z_tick_labels[4];
+}
+plot_param_type;
 
 
 typedef struct
