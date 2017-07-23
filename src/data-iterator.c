@@ -111,13 +111,6 @@ it_create_with_segment (const struct plot_parameters *plot, int segment)
   return it;
 }
 
-static int
-it_posn (const struct sample_iterator *it)
-{
-  return it->i;
-}
-
-
 /* Create an iterator which iterates the range [ifrom, ito] */
 struct sample_iterator *
 it_create_subiterator (const struct sample_iterator *ifrom,

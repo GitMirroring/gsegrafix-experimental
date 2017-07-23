@@ -85,8 +85,7 @@ void
 PolarPlot (struct gse_ctx *context)
 {
    /* Declare variables */
-   int i, j, ifunc, nyvalues, nrvalues, iplot, nplots, npts,
-     anchor;
+   int i, j, ifunc, nyvalues, nrvalues, iplot, nplots, anchor;
    double rmin, rmax, xorigin, yorigin, radius, radius_grid, rscale,
           x, y, x1, y1, x2, y2, 
           theta, theta_minor, r, r1, dr, width_xtick_label;
@@ -403,9 +402,6 @@ PolarPlot (struct gse_ctx *context)
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
 	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-
-
-      npts = the_plot->ndata;
 
       /* Draw stem lines */
       if (the_plot->stem_type != STEM_OFF)

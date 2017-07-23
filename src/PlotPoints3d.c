@@ -74,7 +74,6 @@ PlotPoints3d (struct gse_ctx *context, int iplot)
 
 
    const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-   int npts = the_plot->ndata;
 
    /* Specify view angles */
    phi = context->plot_param_3d.phi;       /* view-direction azimuth (deg) from x axis in x-y plane */
