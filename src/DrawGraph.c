@@ -79,6 +79,19 @@ DrawCartesian (struct gse_ctx *context)
 }
 
 void
+DrawCartesian3d (struct gse_ctx *context)
+{
+  Initialize3d(context);
+  DrawGrid3d(context);
+  DrawTickMarks3d(context);
+  DrawLabels3d(context);
+  PlotData3d(context);
+  PlotLines(context);
+  PlotSymbols(context);
+}
+
+
+void
 DrawPolar (struct gse_ctx *context)
 {
   /* Draw Plot */
@@ -93,23 +106,10 @@ DrawPolar (struct gse_ctx *context)
 }
 
 void
-DrawCartesian3d (struct gse_ctx *context)
-{
-  Initialize3d(context);
-  DrawGrid3d(context);
-  DrawTickMarks3d(context);
-  DrawLabels3d(context);
-  PlotData3d(context);
-  PlotLines(context);
-  PlotSymbols(context);
-}
-
-void
 DrawGraph (struct gse_ctx *context)
 {
-  cairo_rectangle (context->cr, 0, 0, context->window_width, context->window_height);
   cairo_set_source_rgb (context->cr, 1.0, 1.0, 1.0);
-  cairo_fill (context->cr);
+  cairo_paint (context->cr);
 
   /* Draw graph */
   if ( context->plot_param.axes_type == AXES_linear ||
