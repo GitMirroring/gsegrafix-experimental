@@ -482,6 +482,19 @@ on_save (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 }
 
 static void
+gse_message_handler (const char *message, gpointer aux)
+{
+  GseApp *gse = GSE_APP (aux);
+  GtkWidget *dialog = gtk_message_dialog_new (GTK_WINDOW (gse->window),
+					      GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE,
+					      message);
+  gtk_dialog_run (GTK_DIALOG (dialog));
+  gtk_widget_destroy (dialog);
+}
+
+
+
+static void
 on_open (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 {
   GseApp *gse = GSE_APP (user_data);
@@ -506,17 +519,13 @@ on_open (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 	  GError **err = &gse->context->err;
 	  if (setjmp (gse->context->finish))
 	    {
-	      GtkWidget *dialog = gtk_message_dialog_new (GTK_WINDOW (gse->window),
-							  GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE,
-							  (*err)->message);
-	      gtk_dialog_run (GTK_DIALOG (dialog));
+	      gse_message_handler ((*err)->message, gse);
 	      g_clear_error (err);
-	      gtk_widget_destroy (dialog);
 	    }
 	  else
 	    {
 	      destroy_parser (gse->parser);
-	      gse->parser = InitializePlot(gse->context, filename, NULL, NULL);
+	      gse->parser = InitializePlot(gse->context, filename, gse_message_handler, gse);
 	      g_simple_action_set_enabled (gse->save_action, TRUE);
 	      g_simple_action_set_enabled (gse->print_action, TRUE);
 	    }
@@ -749,16 +758,12 @@ gse_app_activate (GApplication *app)
       GError **err = &gse->context->err;
       if (setjmp (gse->context->finish))
 	{
-	  GtkWidget *dialog = gtk_message_dialog_new (GTK_WINDOW (gse->window),
-						      GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE,
-						      (*err)->message);
-	  gtk_dialog_run (GTK_DIALOG (dialog));
+	  gse_message_handler ((*err)->message, gse);
 	  g_clear_error (err);
-	  gtk_widget_destroy (dialog);
 	}
       else
 	{
-	  gse->parser = InitializePlot(gse->context, gse->filename, NULL, NULL);
+	  gse->parser = InitializePlot(gse->context, gse->filename, gse_message_handler, gse);
 	  g_simple_action_set_enabled (gse->save_action, TRUE);
 	  g_simple_action_set_enabled (gse->print_action, TRUE);
 	}
