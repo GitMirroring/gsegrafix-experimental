@@ -21,12 +21,15 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include <config.h>
+
+#define _GNU_SOURCE
+#include <math.h>
+
 #include <gtk/gtk.h>
 #include <cairo.h>
 #include "gse-context.h"
 
 #include "gsegraf.h"
-
 #include "AxisLimits.h"
 #include "InitializePlot.h"
 #include "DrawGraph.h"
@@ -625,7 +628,6 @@ on_viewpoint (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 	gtk_grid_attach (GTK_GRID (grid), gse->sb[i], 1 + i % 2, 1 + i / 2, 1, 1);
 	g_object_set_data (G_OBJECT (gse->sb[i]), "index", GINT_TO_POINTER (i));
 	g_signal_connect (gse->sb[i], "value-changed", G_CALLBACK (gang_limits), gse->sb);
-
       }
 
     gtk_spin_button_set_value (GTK_SPIN_BUTTON (gse->sb[0]), gse->context->data_min_max.xmin);
@@ -634,6 +636,20 @@ on_viewpoint (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
     gtk_spin_button_set_value (GTK_SPIN_BUTTON (gse->sb[3]), gse->context->data_min_max.ymax);
     gtk_spin_button_set_value (GTK_SPIN_BUTTON (gse->sb[4]), gse->context->data_min_max.zmin);
     gtk_spin_button_set_value (GTK_SPIN_BUTTON (gse->sb[5]), gse->context->data_min_max.zmax);
+
+    for (int i = 0; i < 3; ++i)
+      {
+	double v0 = gtk_spin_button_get_value (GTK_SPIN_BUTTON (gse->sb[i * 2]));
+	double v1 = gtk_spin_button_get_value (GTK_SPIN_BUTTON (gse->sb[i * 2 + 1]));
+	double digits = floor(log10(fabs(v1 - v0))) - 1.0;
+	double step = exp10 (digits);
+	GtkAdjustment *adj = gtk_spin_button_get_adjustment (GTK_SPIN_BUTTON (gse->sb[i * 2]));
+	gtk_adjustment_set_step_increment (adj, step);
+	adj = gtk_spin_button_get_adjustment (GTK_SPIN_BUTTON (gse->sb[i * 2 + 1]));
+	gtk_adjustment_set_step_increment (adj, step);
+	gtk_spin_button_set_digits (GTK_SPIN_BUTTON (gse->sb[i * 2]), MAX (0, -digits));
+	gtk_spin_button_set_digits (GTK_SPIN_BUTTON (gse->sb[i * 2 + 1]), MAX (0, -digits));
+      }
     
     for (int i = 0; i < 6; ++i)
       g_signal_connect (gse->sb[i], "value-changed", G_CALLBACK (on_limit_change), gse);
