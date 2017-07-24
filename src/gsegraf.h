@@ -178,7 +178,7 @@ struct text_spec
 
 struct image_spec
 {
-  char *filename;
+  GdkPixbuf *pixbuf;
   enum gse_coords_ref coords_ref;
   double x;
   double y;

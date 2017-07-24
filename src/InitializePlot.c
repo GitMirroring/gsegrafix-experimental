@@ -65,7 +65,7 @@ destroy_parser (struct data_parser *p)
 }
 
 struct data_parser *
-InitializePlot (struct gse_ctx *context, const char *filename)
+InitializePlot (struct gse_ctx *context, const char *filename, message_handler msg, gpointer msg_aux)
 {
    /* Declare variables */
    double window_width, window_height, max_dimension;
@@ -77,11 +77,11 @@ InitializePlot (struct gse_ctx *context, const char *filename)
 
   parser->param_file = g_strdup (filename);
 
-   /* Read plot-parameter file */
-   ReadParamFile(context, parser);
+  /* Read plot-parameter file */
+  ReadParamFile(context, parser, msg, msg_aux);
 
    /* Check plot-parameter values */
-   CheckParamData(context, parser);
+  CheckParamData(context, parser);
 
    /* Set axis_type flags */
    flag_linear = 0;

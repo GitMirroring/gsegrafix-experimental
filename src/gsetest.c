@@ -68,6 +68,13 @@ static GOptionEntry entries[] =
   { NULL }
 };
 
+static void
+rudimentary_message_handler (const char *msg, gpointer aux)
+{
+  g_print ("%s\n", msg);
+}
+
+
 int
 main (int argc, char **argv)
 {
@@ -106,7 +113,7 @@ main (int argc, char **argv)
       g_print ("%s\n", (*err)->message);
       return 1;
     }
-  struct data_parser *p = InitializePlot (context, filename);
+  struct data_parser *p = InitializePlot (context, filename, rudimentary_message_handler, NULL);
   destroy_parser (p);
   
   g_signal_connect (drawing_area, "draw", G_CALLBACK (draw), context);

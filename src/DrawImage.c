@@ -37,11 +37,15 @@
 #include "ReadParamFile.h"
 
 void
-DrawImage (struct gse_ctx *context)
+DrawImage (const struct gse_ctx *context)
 {
   for (int i = 0; i < context->n_images; ++i)
     {
       const struct image_spec *is = context->images + i;
+
+      if (is->pixbuf == NULL)
+	continue;
+
       /* Get plot box minimum and maximum values */
       double   x1_box = context->plot_box_data.xmin;
       double   x2_box = context->plot_box_data.xmax;
@@ -77,15 +81,6 @@ DrawImage (struct gse_ctx *context)
 	   (xanchor < 0 || yanchor < 0) )
 	return;
 
-      GError *err = NULL;
-      GdkPixbuf *image = gdk_pixbuf_new_from_file (is->filename, &err);
-      if (!image)
-	{
-	  g_propagate_error (&context->err, err);
-	  longjmp (context->finish, 1);
-	}
-      gse_cairo_render_pixbuf (context->cr, image, xanchor, yanchor, is->anchor);
-	    
-      g_object_unref(image);
+      gse_cairo_render_pixbuf (context->cr, is->pixbuf, xanchor, yanchor, is->anchor);
     }
 }

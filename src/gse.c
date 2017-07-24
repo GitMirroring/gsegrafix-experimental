@@ -516,7 +516,7 @@ on_open (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 	  else
 	    {
 	      destroy_parser (gse->parser);
-	      gse->parser = InitializePlot(gse->context, filename);
+	      gse->parser = InitializePlot(gse->context, filename, NULL, NULL);
 	      g_simple_action_set_enabled (gse->save_action, TRUE);
 	      g_simple_action_set_enabled (gse->print_action, TRUE);
 	    }
@@ -758,7 +758,7 @@ gse_app_activate (GApplication *app)
 	}
       else
 	{
-	  gse->parser = InitializePlot(gse->context, gse->filename);
+	  gse->parser = InitializePlot(gse->context, gse->filename, NULL, NULL);
 	  g_simple_action_set_enabled (gse->save_action, TRUE);
 	  g_simple_action_set_enabled (gse->print_action, TRUE);
 	}

@@ -32,6 +32,7 @@
 #include "InitializePlot.h"
 #include "Misc.h"
 
+#include <glib/gprintf.h>
 #include <ctype.h>
 #include <locale.h>
 #include <math.h>
@@ -41,6 +42,7 @@
 #include <stdlib.h>
 #include <math.h> // for abs
 #include <errno.h>
+#include <stdarg.h>
 
 #define _(X) X
 
@@ -206,8 +208,25 @@ anchor_from_string (const char *str)
 }
 
 
+static void
+emit_warning (message_handler hdlr, gpointer aux, const char *fmt, ...)
+{
+  va_list args;
+  va_start (args, fmt);
+
+  gchar *string = NULL;
+  g_vasprintf (&string, fmt, args);
+
+  if (hdlr)
+    hdlr (string, aux);
+
+  g_free (string);
+  
+  va_end (args);
+}
+
 void
-ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
+ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_handler mhandler, gpointer mh_aux)
    {
      int locale = 0;
      double legend_font_size = 14;
@@ -1405,7 +1424,15 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 	    
 	  context->images = realloc (context->images, sizeof *context->images * ++context->n_images);
 	  struct image_spec *is = context->images + context->n_images - 1;
-	  is->filename = image_file;
+	  GError *err = NULL;
+	  is->pixbuf = gdk_pixbuf_new_from_file (image_file, &err);
+	  if (!is->pixbuf)
+	    {
+	      emit_warning (mhandler, mh_aux,
+			    _("Cannot create pixbuf: %s.  Image will not be displayed."), err->message);
+	      g_clear_error (&err);
+	    }
+	    
 	  
 	  is->coords_ref = GSE_COORDS_INVALID;
 	  /* Get image coordinates and anchor */
@@ -1439,7 +1466,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 			{
 			  g_set_error (&context->err, context->domain, 0,
 				       _("Invalid or incomplete image coordinates for image \"%s\""),
-				       is->filename);
+				       image_file);
 			  free(image_file);
 			  longjmp (context->finish, 1);
 			}

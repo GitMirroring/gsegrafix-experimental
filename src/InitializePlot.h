@@ -21,6 +21,9 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#ifndef INITIALIZE_PLOT
+#define INITIALIZE_PLOT
+
 #include <stdbool.h>
 #include <glib.h>
 #include <setjmp.h>
@@ -52,13 +55,13 @@ struct data_parser
   bool close_after_save;
 };
 
+typedef void (*message_handler) (const char *message, gpointer aux);
 
-struct data_parser * InitializePlot (struct gse_ctx *context, const char *filename);
+struct data_parser * InitializePlot (struct gse_ctx *context, const char *filename,
+				     message_handler msg, gpointer msg_aux);
+
 void destroy_parser (struct data_parser *p);
-
 
 void PlotBox (struct gse_ctx *context);
 
-
-
-
+#endif
