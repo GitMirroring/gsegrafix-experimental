@@ -48,7 +48,7 @@ DrawTickMarks (const struct gse_ctx *context, const char *axis_type,
 	       double tick_angle )
    {
    /* Declare variables */
-   int i, j, i1, i2, increment_type, n_minor_ticks, ndecades,
+   int i, j, i1, i2, increment_type, ndecades,
        n_offset1_minor_ticks, n_offset2_minor_ticks;
    double axis_min, axis_max, xscale, yscale,
           major_increment, minor_increment,
@@ -62,7 +62,8 @@ DrawTickMarks (const struct gse_ctx *context, const char *axis_type,
    /* Draw linear-axis tick marks */
    if ( strcmp(axis_type, "linear") == 0 )
       {
-      axis_min = tick_values[0] - offset1;
+	 int n_minor_ticks = 0;
+	 axis_min = tick_values[0] - offset1;
       axis_max = tick_values[nticks-1] + offset2;
       xscale = (x2_screen - x1_screen)/(axis_max - axis_min);
       yscale = (y2_screen - y1_screen)/(axis_max - axis_min);
@@ -72,6 +73,7 @@ DrawTickMarks (const struct gse_ctx *context, const char *axis_type,
          {
          major_increment = (tick_values[nticks-1] - tick_values[0])/(nticks - 1);
          increment_type = roundl(major_increment/pow(10.0, floor(log10(1.001*major_increment))));
+
          if ( increment_type == 1 )
             n_minor_ticks = 4;
          else if ( increment_type == 2 )

@@ -46,8 +46,9 @@ double DrawTickLabels (const struct gse_ctx *context, const char *axis_type,
    int i, ndecades, logtickvalue;
    double axis_min, axis_max, xscale, yscale,
           increment, xtick, ytick, tickvalue,
-          x1, x2, y1, y2, width_tick_labels;
+     x1, x2, y1, y2;
    char string[21];
+   double width_tick_labels = 0.0;
 
    /* Draw linear-axis tick-mark labels */
    if ( strcmp(axis_type, "linear") == 0 )
@@ -58,7 +59,6 @@ double DrawTickLabels (const struct gse_ctx *context, const char *axis_type,
       yscale = (y2_screen - y1_screen)/(axis_max - axis_min);
 
       increment = (tick_values[nticks-1] - tick_values[0])/(nticks - 1);
-      width_tick_labels = 0.0;
       for ( i=1; i<=nticks; i++ )
          {
          xtick = x1_screen + (tick_values[i-1] - axis_min)*xscale;
@@ -102,7 +102,6 @@ double DrawTickLabels (const struct gse_ctx *context, const char *axis_type,
       yscale = (y2_screen - y1_screen)/(nticks - 1);
 
       increment = (tick_values[nticks-1] - tick_values[0])/(nticks - 1);
-      width_tick_labels = 0.0;
       for ( i=1; i<=nticks; i++ )
          {
          xtick = x1_screen + (i - 1)*xscale;

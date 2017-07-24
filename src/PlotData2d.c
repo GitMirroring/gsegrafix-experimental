@@ -141,7 +141,7 @@ PlotData2d (struct gse_ctx *context)
 	  /* Draw stem lines */
 	  if (the_plot->stem_type != STEM_OFF)
             {
-	      double y;
+	      double y = 0;
 	      GseCairoPoints *points = gse_cairo_points_new(2);
 
 	      /* Calculate y coordinate of stem point 1 */

@@ -1817,7 +1817,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 	       for ( i=1; i<=3; i=i+2 )
 		 ls->coords[i-1] = ls->coords[i-1]*deg2rad;
 
-	     char line_char;
+	     char line_char = '?';
 	     /* Get line type and color */
 	     ls->line_width = 1;
 	     if ( fgets(parser->line, parser->maxline, fptr) != NULL )
@@ -1958,7 +1958,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser)
 		longjmp (context->finish, 1);
 	      }
 	    rs->angle *= deg2rad;
-	    char line_char;
+	    char line_char = '?';
 	    char color_char;
 	    int index;
 	    rs->line_width = 1;
