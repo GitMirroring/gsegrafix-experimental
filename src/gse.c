@@ -27,6 +27,7 @@
 
 #include "gsegraf.h"
 
+#include "AxisLimits.h"
 #include "InitializePlot.h"
 #include "DrawGraph.h"
 #include "ZoomIn.h"
@@ -57,6 +58,8 @@ struct _GseApp
   struct gse_ctx *context;
   char coords_string[256];
   struct data_parser *parser;
+
+  GtkWidget *sb[6];
 };
 
 typedef struct _GseApp GseApp;
@@ -539,6 +542,50 @@ on_elevation_change (GtkSpinButton *sb, GseApp *gse)
   gtk_widget_queue_draw (gse->drawing_area);
 }
 
+
+static void
+on_limit_change (GtkSpinButton *sb, GseApp *gse)
+{
+  for (int i = 0; i < 6; ++i)
+    {
+      gse->context->plot_param.axis_limits[i] =
+	gtk_spin_button_get_value (GTK_SPIN_BUTTON (gse->sb[i]));
+      gse->context->axis_limits[i] = TRUE;
+    }
+
+  AxisLimits (gse->context, 1);
+  gtk_widget_queue_draw (gse->drawing_area);
+}
+
+/* Ensure that upper limit spin buttons always display a value
+   not less than its corresponding lower limit spin button. */
+static void
+gang_limits (GtkSpinButton *sb, GtkSpinButton **spinners)
+{
+  gdouble value = gtk_spin_button_get_value (sb);
+
+  gint index = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (sb), "index"));
+  g_assert (sb == spinners[index]);
+
+  if (index % 2)
+    {
+      /* sb is an upper limit spinner */
+      GtkSpinButton *partner = spinners[index-1];
+      double pvalue = gtk_spin_button_get_value (partner);
+      if (value < pvalue)
+	gtk_spin_button_set_value (partner, value);
+    }
+  else
+    {
+      /* sb is a lower limit spinner */
+      GtkSpinButton *partner = spinners[index+1];
+      double pvalue = gtk_spin_button_get_value (partner);
+      if (value > pvalue)
+	gtk_spin_button_set_value (partner, value);
+    }
+}
+
+
 static void
 on_viewpoint (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 {
@@ -560,33 +607,65 @@ on_viewpoint (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 
   GtkWidget *ca = gtk_dialog_get_content_area (GTK_DIALOG (dialog));
 
-  GtkWidget *grid = gtk_grid_new ();
-  gtk_grid_set_column_homogeneous (GTK_GRID (grid), FALSE);
-  gtk_grid_set_row_homogeneous (GTK_GRID (grid), TRUE);
-  gtk_grid_set_column_spacing (GTK_GRID (grid), 5);
   {
-    GtkWidget *label = gtk_label_new (_("Azimuth"));
-    gtk_grid_attach (GTK_GRID (grid), label, 0, 0, 1, 1);
-    GtkWidget *sb = gtk_spin_button_new_with_range (0, 90, 1);
-    gtk_grid_attach (GTK_GRID (grid), sb, 1, 0, 1, 1);
-    gtk_spin_button_set_value (GTK_SPIN_BUTTON (sb),
-			       gse->context->plot_param_3d.phi);
-    g_signal_connect (sb, "value-changed", G_CALLBACK (on_azimuth_change), gse);
-  }
+    GtkWidget *grid = gtk_grid_new ();
+    gtk_grid_attach (GTK_GRID (grid), gtk_label_new (_("Lower")), 1, 0, 1, 1);
+    gtk_grid_attach (GTK_GRID (grid), gtk_label_new (_("Upper")), 2, 0, 1, 1);
+    gtk_grid_attach (GTK_GRID (grid), gtk_label_new (_("x")), 0, 1, 1, 1);
+    gtk_grid_attach (GTK_GRID (grid), gtk_label_new (_("y")), 0, 2, 1, 1);
+    gtk_grid_attach (GTK_GRID (grid), gtk_label_new (_("z")), 0, 3, 1, 1);
 
+    for (int i = 0; i < 6; ++i)
+      {
+	gse->sb[i] = gtk_spin_button_new_with_range (-DBL_MAX, +DBL_MAX, 1);
+	gtk_grid_attach (GTK_GRID (grid), gse->sb[i], 1 + i % 2, 1 + i / 2, 1, 1);
+	g_object_set_data (G_OBJECT (gse->sb[i]), "index", GINT_TO_POINTER (i));
+	g_signal_connect (gse->sb[i], "value-changed", G_CALLBACK (gang_limits), gse->sb);
+
+      }
+
+    gtk_spin_button_set_value (GTK_SPIN_BUTTON (gse->sb[0]), gse->context->data_min_max.xmin);
+    gtk_spin_button_set_value (GTK_SPIN_BUTTON (gse->sb[1]), gse->context->data_min_max.xmax);
+    gtk_spin_button_set_value (GTK_SPIN_BUTTON (gse->sb[2]), gse->context->data_min_max.ymin);
+    gtk_spin_button_set_value (GTK_SPIN_BUTTON (gse->sb[3]), gse->context->data_min_max.ymax);
+    gtk_spin_button_set_value (GTK_SPIN_BUTTON (gse->sb[4]), gse->context->data_min_max.zmin);
+    gtk_spin_button_set_value (GTK_SPIN_BUTTON (gse->sb[5]), gse->context->data_min_max.zmax);
+    
+    for (int i = 0; i < 6; ++i)
+      g_signal_connect (gse->sb[i], "value-changed", G_CALLBACK (on_limit_change), gse);
+    
+    gtk_box_pack_start (GTK_BOX (ca), grid, TRUE, TRUE, 5);
+  }
   {
-    GtkWidget *label = gtk_label_new (_("Elevation"));
-    gtk_grid_attach (GTK_GRID (grid), label, 0, 1, 1, 1);
+    /* Set up the viewing angle widgets */
+    GtkWidget *grid = gtk_grid_new ();
+    gtk_grid_set_column_homogeneous (GTK_GRID (grid), FALSE);
+    gtk_grid_set_row_homogeneous (GTK_GRID (grid), TRUE);
+    gtk_grid_set_column_spacing (GTK_GRID (grid), 5);
+    {
+      GtkWidget *label = gtk_label_new (_("Azimuth"));
+      gtk_grid_attach (GTK_GRID (grid), label, 0, 0, 1, 1);
+      GtkWidget *sb = gtk_spin_button_new_with_range (0, 90, 1);
+      gtk_grid_attach (GTK_GRID (grid), sb, 1, 0, 1, 1);
+      gtk_spin_button_set_value (GTK_SPIN_BUTTON (sb),
+				 gse->context->plot_param_3d.phi);
+      g_signal_connect (sb, "value-changed", G_CALLBACK (on_azimuth_change), gse);
+    }
 
-    GtkWidget *sb = gtk_spin_button_new_with_range (0, 90, 1);
-    gtk_grid_attach (GTK_GRID (grid), sb, 1, 1, 1, 1);
+    {
+      GtkWidget *label = gtk_label_new (_("Elevation"));
+      gtk_grid_attach (GTK_GRID (grid), label, 0, 1, 1, 1);
 
-    gtk_spin_button_set_value (GTK_SPIN_BUTTON (sb),
-			       gse->context->plot_param_3d.theta);
-    g_signal_connect (sb, "value-changed", G_CALLBACK (on_elevation_change), gse);
+      GtkWidget *sb = gtk_spin_button_new_with_range (0, 90, 1);
+      gtk_grid_attach (GTK_GRID (grid), sb, 1, 1, 1, 1);
+
+      gtk_spin_button_set_value (GTK_SPIN_BUTTON (sb),
+				 gse->context->plot_param_3d.theta);
+      g_signal_connect (sb, "value-changed", G_CALLBACK (on_elevation_change), gse);
+    }
+
+    gtk_box_pack_start (GTK_BOX (ca), grid, TRUE, TRUE, 5);
   }
-
-  gtk_box_pack_start (GTK_BOX (ca), grid, TRUE, TRUE, 5);
   gtk_widget_show_all (ca);
 
   if (GTK_RESPONSE_REJECT == gtk_dialog_run (GTK_DIALOG (dialog)))
