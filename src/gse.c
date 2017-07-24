@@ -608,7 +608,11 @@ on_viewpoint (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
   GtkWidget *ca = gtk_dialog_get_content_area (GTK_DIALOG (dialog));
 
   {
+    GtkWidget *frame = gtk_frame_new (_("Axis Limits"));
     GtkWidget *grid = gtk_grid_new ();
+    gtk_grid_set_column_homogeneous (GTK_GRID (grid), FALSE);
+    gtk_grid_set_row_homogeneous (GTK_GRID (grid), TRUE);
+    gtk_grid_set_column_spacing (GTK_GRID (grid), 5);
     gtk_grid_attach (GTK_GRID (grid), gtk_label_new (_("Lower")), 1, 0, 1, 1);
     gtk_grid_attach (GTK_GRID (grid), gtk_label_new (_("Upper")), 2, 0, 1, 1);
     gtk_grid_attach (GTK_GRID (grid), gtk_label_new (_("x")), 0, 1, 1, 1);
@@ -633,11 +637,15 @@ on_viewpoint (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
     
     for (int i = 0; i < 6; ++i)
       g_signal_connect (gse->sb[i], "value-changed", G_CALLBACK (on_limit_change), gse);
-    
-    gtk_box_pack_start (GTK_BOX (ca), grid, TRUE, TRUE, 5);
+
+    g_object_set (grid, "margin", 3, NULL);
+    gtk_container_add (GTK_CONTAINER (frame), grid);
+    g_object_set (frame, "margin", 5, NULL);
+    gtk_box_pack_start (GTK_BOX (ca), frame, TRUE, TRUE, 5);
   }
   {
     /* Set up the viewing angle widgets */
+    GtkWidget *frame = gtk_frame_new (_("Observation Angle"));
     GtkWidget *grid = gtk_grid_new ();
     gtk_grid_set_column_homogeneous (GTK_GRID (grid), FALSE);
     gtk_grid_set_row_homogeneous (GTK_GRID (grid), TRUE);
@@ -664,7 +672,10 @@ on_viewpoint (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
       g_signal_connect (sb, "value-changed", G_CALLBACK (on_elevation_change), gse);
     }
 
-    gtk_box_pack_start (GTK_BOX (ca), grid, TRUE, TRUE, 5);
+    g_object_set (grid, "margin", 3, NULL);
+    gtk_container_add (GTK_CONTAINER (frame), grid);
+    g_object_set (frame, "margin", 5, NULL);
+    gtk_box_pack_start (GTK_BOX (ca), frame, TRUE, TRUE, 5);
   }
   gtk_widget_show_all (ca);
 
