@@ -574,17 +574,21 @@ gang_limits (GtkSpinButton *sb, GtkSpinButton **spinners)
     {
       /* sb is an upper limit spinner */
       GtkSpinButton *partner = spinners[index-1];
+      GtkAdjustment *adj = gtk_spin_button_get_adjustment (partner);
+      gdouble step = gtk_adjustment_get_step_increment (adj);
       double pvalue = gtk_spin_button_get_value (partner);
-      if (value < pvalue)
-	gtk_spin_button_set_value (partner, value);
+      if (value - step < pvalue)
+	gtk_spin_button_set_value (partner, value - step);
     }
   else
     {
       /* sb is a lower limit spinner */
       GtkSpinButton *partner = spinners[index+1];
+      GtkAdjustment *adj = gtk_spin_button_get_adjustment (partner);
+      gdouble step = gtk_adjustment_get_step_increment (adj);
       double pvalue = gtk_spin_button_get_value (partner);
-      if (value > pvalue)
-	gtk_spin_button_set_value (partner, value);
+      if (value + step > pvalue)
+	gtk_spin_button_set_value (partner, value + step);
     }
 }
 
@@ -653,7 +657,6 @@ on_viewpoint (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
     
     for (int i = 0; i < 6; ++i)
       g_signal_connect (gse->sb[i], "value-changed", G_CALLBACK (on_limit_change), gse);
-
     g_object_set (grid, "margin", 3, NULL);
     gtk_container_add (GTK_CONTAINER (frame), grid);
     g_object_set (frame, "margin", 5, NULL);
