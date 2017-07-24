@@ -6,6 +6,8 @@ http://www.gnu.org/software/gsegrafix
 
 * The gse utility can now save rendered plots.  It can also print them.
 
+* There is a new menu "Viewpoint" to change the view of 3d plots.
+
 * The program "nsa" has been renamed to "gsetest".  It does not get installed.
 
 1.0.7.1:
