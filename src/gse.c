@@ -620,10 +620,10 @@ on_viewpoint (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 				 GTK_RESPONSE_REJECT,
 				 NULL);
 
-
   GtkWidget *ca = gtk_dialog_get_content_area (GTK_DIALOG (dialog));
 
   {
+    const int dimensions = 3;
     GtkWidget *frame = gtk_frame_new (_("Axis Limits"));
     GtkWidget *grid = gtk_grid_new ();
     gtk_grid_set_column_homogeneous (GTK_GRID (grid), FALSE);
@@ -633,9 +633,10 @@ on_viewpoint (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
     gtk_grid_attach (GTK_GRID (grid), gtk_label_new (_("Upper")), 2, 0, 1, 1);
     gtk_grid_attach (GTK_GRID (grid), gtk_label_new (_("x")), 0, 1, 1, 1);
     gtk_grid_attach (GTK_GRID (grid), gtk_label_new (_("y")), 0, 2, 1, 1);
-    gtk_grid_attach (GTK_GRID (grid), gtk_label_new (_("z")), 0, 3, 1, 1);
+    if (dimensions > 2)
+      gtk_grid_attach (GTK_GRID (grid), gtk_label_new (_("z")), 0, 3, 1, 1);
 
-    for (int i = 0; i < 6; ++i)
+    for (int i = 0; i < dimensions * 2; ++i)
       {
 	gse->sb[i] = gtk_spin_button_new_with_range (-DBL_MAX, +DBL_MAX, 1);
 	gtk_grid_attach (GTK_GRID (grid), gse->sb[i], 1 + i % 2, 1 + i / 2, 1, 1);
@@ -650,7 +651,8 @@ on_viewpoint (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
     gtk_spin_button_set_value (GTK_SPIN_BUTTON (gse->sb[4]), gse->context->data_min_max.zmin);
     gtk_spin_button_set_value (GTK_SPIN_BUTTON (gse->sb[5]), gse->context->data_min_max.zmax);
 
-    for (int i = 0; i < 3; ++i)
+
+    for (int i = 0; i < dimensions; ++i)
       {
 	double v0 = gtk_spin_button_get_value (GTK_SPIN_BUTTON (gse->sb[i * 2]));
 	double v1 = gtk_spin_button_get_value (GTK_SPIN_BUTTON (gse->sb[i * 2 + 1]));
@@ -664,13 +666,15 @@ on_viewpoint (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 	gtk_spin_button_set_digits (GTK_SPIN_BUTTON (gse->sb[i * 2 + 1]), MAX (0, -digits));
       }
     
-    for (int i = 0; i < 6; ++i)
+    for (int i = 0; i < dimensions * 2; ++i)
       g_signal_connect (gse->sb[i], "value-changed", G_CALLBACK (on_limit_change), gse);
     g_object_set (grid, "margin", 3, NULL);
     gtk_container_add (GTK_CONTAINER (frame), grid);
     g_object_set (frame, "margin", 5, NULL);
     gtk_box_pack_start (GTK_BOX (ca), frame, TRUE, TRUE, 5);
   }
+
+  if (gse->context->plot_param.axes_type == AXES_3d)
   {
     /* Set up the viewing angle widgets */
     GtkWidget *frame = gtk_frame_new (_("Observation Angle"));
