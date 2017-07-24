@@ -52,6 +52,8 @@ struct _GseApp
   GSimpleAction *print_action;
 
   GSimpleAction *coords_action;
+  GSimpleAction *view_action;
+  
   struct gse_ctx *context;
   char coords_string[256];
   struct data_parser *parser;
@@ -82,12 +84,15 @@ gse_app_init (GseApp *app)
   app->print_action = g_simple_action_new ("print", NULL);
   g_simple_action_set_enabled (app->print_action, FALSE);
 
-  
   app->coords_action =
     g_simple_action_new_stateful ("coords",
 				  NULL,
 				  g_variant_new_boolean (FALSE));
 
+
+  app->view_action = g_simple_action_new ("view", NULL);
+
+  
   app->settings = NULL;
 }
 
@@ -140,7 +145,8 @@ create_menu ()
   GMenu *menu = g_menu_new ();
   GMenu *view = g_menu_new ();
   g_menu_append (view, _("Display _Coordinates"), "win.coords");
-
+  g_menu_append (view, _("Change _Viewpoint"), "win.view");
+  
   GMenu *help = g_menu_new ();
   g_menu_append (help, _("_About"), "win.about");
 
@@ -275,7 +281,6 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
 		     zoom->x, zoom->y, zoom->width, zoom->height);
   }
 
-
   if (gse->coords_string[0])
     {
       gse_cairo_render_text (cr,
@@ -287,9 +292,7 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
 			     gse->context->font_text
 			     );
     }
-      
 
-  
   gtk_style_context_remove_provider (sc, GTK_STYLE_PROVIDER (cp));
   g_free (css);
   g_object_unref (cp);
@@ -518,6 +521,81 @@ on_open (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
   gtk_widget_destroy (dialog);
 }
 
+static void
+on_azimuth_change (GtkSpinButton *sb, GseApp *gse)
+{
+  gdouble value = gtk_spin_button_get_value (sb);
+
+  gse->context->plot_param_3d.phi = value;
+  gtk_widget_queue_draw (gse->drawing_area);
+}
+
+static void
+on_elevation_change (GtkSpinButton *sb, GseApp *gse)
+{
+  gdouble value = gtk_spin_button_get_value (sb);
+
+  gse->context->plot_param_3d.theta = value;
+  gtk_widget_queue_draw (gse->drawing_area);
+}
+
+static void
+on_viewpoint (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
+{
+  GseApp *gse = GSE_APP (user_data);
+
+  double original_theta = gse->context->plot_param_3d.theta;
+  double original_phi  = gse->context->plot_param_3d.phi;
+  
+  GtkWidget *dialog =
+    gtk_dialog_new_with_buttons (_("Viewpoint"),
+				 GTK_WINDOW (gse->window),
+				 GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
+				 _("_OK"),
+				 GTK_RESPONSE_ACCEPT,
+				 _("_Cancel"),
+				 GTK_RESPONSE_REJECT,
+				 NULL);
+
+
+  GtkWidget *ca = gtk_dialog_get_content_area (GTK_DIALOG (dialog));
+
+  {
+    GtkWidget *label = gtk_label_new (_("Azimuth"));
+    GtkWidget *hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 5);
+    gtk_box_pack_start (GTK_BOX (hbox), label, TRUE, TRUE, 5);
+    GtkWidget *sb = gtk_spin_button_new_with_range (0, 90, 1);
+    gtk_spin_button_set_value (GTK_SPIN_BUTTON (sb),
+			       gse->context->plot_param_3d.phi);
+    g_signal_connect (sb, "value-changed", G_CALLBACK (on_azimuth_change), gse);
+    gtk_box_pack_start (GTK_BOX (hbox), sb, TRUE, TRUE, 5);
+    gtk_box_pack_start (GTK_BOX (ca), hbox, TRUE, TRUE, 5);
+  }
+
+  {
+    GtkWidget *label = gtk_label_new (_("Elevation"));
+    GtkWidget *hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 5);
+    gtk_box_pack_start (GTK_BOX (hbox), label, TRUE, TRUE, 5);
+    GtkWidget *sb = gtk_spin_button_new_with_range (0, 90, 1);
+    gtk_spin_button_set_value (GTK_SPIN_BUTTON (sb),
+			       gse->context->plot_param_3d.theta);
+    g_signal_connect (sb, "value-changed", G_CALLBACK (on_elevation_change), gse);
+    gtk_box_pack_start (GTK_BOX (hbox), sb, TRUE, TRUE, 5);
+    gtk_box_pack_start (GTK_BOX (ca), hbox, TRUE, TRUE, 5);
+  }
+  
+  gtk_widget_show_all (ca);
+
+  if (GTK_RESPONSE_REJECT == gtk_dialog_run (GTK_DIALOG (dialog)))
+    {
+      gse->context->plot_param_3d.theta = original_theta;
+      gse->context->plot_param_3d.phi = original_phi;
+      gtk_widget_queue_draw (gse->drawing_area);
+    }
+  
+  gtk_widget_destroy (dialog);
+
+}
 
 static void
 gse_app_activate (GApplication *app)
@@ -525,9 +603,11 @@ gse_app_activate (GApplication *app)
   GseApp *gse = GSE_APP (app);
 
   g_signal_connect (gse->about_action, "activate", G_CALLBACK (on_about), NULL);
-  g_signal_connect (gse->open_action, "activate", G_CALLBACK (on_open), gse);
-  g_signal_connect (gse->save_action, "activate", G_CALLBACK (on_save), gse);
+  g_signal_connect (gse->open_action,  "activate", G_CALLBACK (on_open), gse);
+  g_signal_connect (gse->save_action,  "activate", G_CALLBACK (on_save), gse);
   g_signal_connect (gse->print_action, "activate", G_CALLBACK (on_print), gse);
+
+  g_signal_connect (gse->view_action,  "activate", G_CALLBACK (on_viewpoint), gse);
 
   g_signal_connect_swapped (gse->quit_action, "activate", G_CALLBACK (g_application_quit), app);
 
@@ -536,6 +616,7 @@ gse_app_activate (GApplication *app)
   g_action_map_add_action (G_ACTION_MAP (gse->window), G_ACTION (gse->about_action));
   g_action_map_add_action (G_ACTION_MAP (gse->window), G_ACTION (gse->quit_action));
   g_action_map_add_action (G_ACTION_MAP (gse->window), G_ACTION (gse->coords_action));
+  g_action_map_add_action (G_ACTION_MAP (gse->window), G_ACTION (gse->view_action));
   g_action_map_add_action (G_ACTION_MAP (gse->window), G_ACTION (gse->open_action));
   g_action_map_add_action (G_ACTION_MAP (gse->window), G_ACTION (gse->save_action));
   g_action_map_add_action (G_ACTION_MAP (gse->window), G_ACTION (gse->print_action));

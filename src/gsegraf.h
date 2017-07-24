@@ -141,12 +141,13 @@ struct tick_labels
 };
 
 typedef struct
-   {
-   int quadrant;
-     double phi, theta, phi_ref, theta_ref;
-     double plot_width, plot_height,
-       origin[3], axis1[3], axis2[3], axis3[3], Ryz[9];
-} plot_param_3d_type;
+{
+  int quadrant;
+  double phi, theta;
+  double plot_width, plot_height;
+  double origin[3], axis1[3], axis2[3], axis3[3], Ryz[9];
+}
+plot_param_3d_type;
 
 
 #define deg2rad (M_PI / 180.0)

@@ -78,10 +78,5 @@ void ZoomOut (struct gse_ctx *context)
 	context->xtick_labels = context->xtick_labels_ref;
 	context->ytick_labels = context->ytick_labels_ref;
 	context->ztick_labels = context->ztick_labels_ref;
-	
-	
-	/* Get view-angle reference values */
-	context->plot_param_3d.phi   = context->plot_param_3d.phi_ref;
-	context->plot_param_3d.theta = context->plot_param_3d.theta_ref;
       }
    }
