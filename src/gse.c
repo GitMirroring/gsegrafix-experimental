@@ -560,30 +560,33 @@ on_viewpoint (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 
   GtkWidget *ca = gtk_dialog_get_content_area (GTK_DIALOG (dialog));
 
+  GtkWidget *grid = gtk_grid_new ();
+  gtk_grid_set_column_homogeneous (GTK_GRID (grid), FALSE);
+  gtk_grid_set_row_homogeneous (GTK_GRID (grid), TRUE);
+  gtk_grid_set_column_spacing (GTK_GRID (grid), 5);
   {
     GtkWidget *label = gtk_label_new (_("Azimuth"));
-    GtkWidget *hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 5);
-    gtk_box_pack_start (GTK_BOX (hbox), label, TRUE, TRUE, 5);
+    gtk_grid_attach (GTK_GRID (grid), label, 0, 0, 1, 1);
     GtkWidget *sb = gtk_spin_button_new_with_range (0, 90, 1);
+    gtk_grid_attach (GTK_GRID (grid), sb, 1, 0, 1, 1);
     gtk_spin_button_set_value (GTK_SPIN_BUTTON (sb),
 			       gse->context->plot_param_3d.phi);
     g_signal_connect (sb, "value-changed", G_CALLBACK (on_azimuth_change), gse);
-    gtk_box_pack_start (GTK_BOX (hbox), sb, TRUE, TRUE, 5);
-    gtk_box_pack_start (GTK_BOX (ca), hbox, TRUE, TRUE, 5);
   }
 
   {
     GtkWidget *label = gtk_label_new (_("Elevation"));
-    GtkWidget *hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 5);
-    gtk_box_pack_start (GTK_BOX (hbox), label, TRUE, TRUE, 5);
+    gtk_grid_attach (GTK_GRID (grid), label, 0, 1, 1, 1);
+
     GtkWidget *sb = gtk_spin_button_new_with_range (0, 90, 1);
+    gtk_grid_attach (GTK_GRID (grid), sb, 1, 1, 1, 1);
+
     gtk_spin_button_set_value (GTK_SPIN_BUTTON (sb),
 			       gse->context->plot_param_3d.theta);
     g_signal_connect (sb, "value-changed", G_CALLBACK (on_elevation_change), gse);
-    gtk_box_pack_start (GTK_BOX (hbox), sb, TRUE, TRUE, 5);
-    gtk_box_pack_start (GTK_BOX (ca), hbox, TRUE, TRUE, 5);
   }
-  
+
+  gtk_box_pack_start (GTK_BOX (ca), grid, TRUE, TRUE, 5);
   gtk_widget_show_all (ca);
 
   if (GTK_RESPONSE_REJECT == gtk_dialog_run (GTK_DIALOG (dialog)))
@@ -594,7 +597,6 @@ on_viewpoint (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
     }
   
   gtk_widget_destroy (dialog);
-
 }
 
 static void
