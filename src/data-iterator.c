@@ -100,11 +100,16 @@ it_create_with_segment (const struct plot_parameters *plot, int segment)
 {
   if (plot->nlinebreak == NULL)
     {
+      if (segment > 0)
+	return NULL;
       g_assert (segment == 0);
       g_assert (plot->nlinebreaks == 0);
       return it_create (plot);
     }
 
+  if (segment > plot->nlinebreaks)
+    return NULL;
+  
   struct sample_iterator *it = xmalloc (sizeof *it);
 
   int offset = (segment > 0) ? plot->nlinebreak[segment - 1] : 0;

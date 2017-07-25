@@ -48,9 +48,10 @@ DrawLineSegments3d (struct gse_ctx *context,
 		    double xscale, double yscale, double zscale,
 		    enum line_texture texture )
 {
-  for (int iseg=0; iseg < the_plot->nlinebreaks + 1; iseg++ )
+  int iseg = 0;
+  struct sample_iterator *it = it_create_with_segment (the_plot, iseg);
+  for (; it; ++iseg)
     {
-      struct sample_iterator *it = it_create_with_segment (the_plot, iseg);
       DrawLines3d (context, 
 		   it,
 		   origin, Ryz,
@@ -58,6 +59,7 @@ DrawLineSegments3d (struct gse_ctx *context,
 		   xscale, yscale, zscale,
 		   the_plot->fill_colors_rgba, the_plot->stylesizes, texture);
       it_destroy (it);
+      it = it_create_with_segment (the_plot, iseg);
     }
 }
 

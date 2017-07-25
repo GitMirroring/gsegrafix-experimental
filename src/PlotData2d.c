@@ -48,10 +48,11 @@ DrawLineSegments (struct gse_ctx *context, const struct plot_parameters *the_plo
 		  const double *lower, const double *upper,
 		  double xscale, double yscale, enum line_texture texture)
 {
-  /* Draw all line segments except last */
-  for (int iseg=0; iseg < the_plot->nlinebreaks + 1; ++iseg)
+  /* Draw all line segments */
+  int iseg = 0;
+  struct sample_iterator *it = it_create_with_segment (the_plot, iseg);
+  for (; it; ++iseg)
     {
-      struct sample_iterator *it = it_create_with_segment (the_plot, iseg);
       DrawLines2d(context,
 		  it,
 		  lower, upper,
@@ -59,6 +60,7 @@ DrawLineSegments (struct gse_ctx *context, const struct plot_parameters *the_plo
 		  the_plot->stylesizes,
 		  texture);
       it_destroy (it);
+      it = it_create_with_segment (the_plot, iseg);
     }
 }
 

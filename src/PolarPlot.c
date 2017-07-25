@@ -70,14 +70,16 @@ DrawLineSegmentsPolar (struct gse_ctx *context, const struct plot_parameters *th
 		       double xorigin, double yorigin, double rmin, double rmax,
 		       double rscale, enum line_texture texture)
 {
-  for (int iseg=0; iseg <  the_plot->nlinebreaks + 1; iseg++ )
+  int iseg = 0;
+  struct sample_iterator *it = it_create_with_segment (the_plot, iseg);
+  for (; it ; iseg++)
     {
-      struct sample_iterator *it = it_create_with_segment (the_plot, iseg);
       DrawLinesPolar(context, it,
 		     xorigin, yorigin, rmin, rmax, rscale,
 		     the_plot->fill_colors_rgba, the_plot->stylesizes,
 		     texture);
       it_destroy (it);
+      it = it_create_with_segment (the_plot, iseg);
     }
 }
 
