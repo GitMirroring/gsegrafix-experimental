@@ -62,7 +62,7 @@ data_limits_are_sane (const struct gse_ctx *context)
 void AxisLimits (struct gse_ctx *context, int flag_ref )
    {
    /* Declare variables */
-   int i, iplot, flag1, flag2, nx, ny, nz;
+   int i, iplot, nx, ny, nz;
    double x1, x2, y1, y2, z1, z2, deltax, deltay, deltaz, epsx, epsy, epsz;
 
    /* Get axis limits */
@@ -84,16 +84,16 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
      return;
 
    /* Get autoscale data */
-   flag1 = 0;
-   flag2 = 0;
    if ( context->plot_param.axes_type == AXES_linear ||
         context->plot_param.axes_type == AXES_semilogx ||
         context->plot_param.axes_type == AXES_semilogy ||
         context->plot_param.axes_type == AXES_loglog )
       {
+	int flag1 = 0;
+	int flag2 = 0;
       for ( iplot=1; iplot<= context->plot_param.nplots; iplot++ )
          {
-	   	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+	   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
          if ( the_plot->plot_type == PLOT_color )
             flag1 = 1;
          else if ( the_plot->plot_type == PLOT_contour &&
