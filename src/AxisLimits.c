@@ -33,14 +33,37 @@
 #include <math.h>
 #include "gsegraf.h"
 
+gboolean
+data_limits_are_sane (const struct gse_ctx *context)
+{
+  if (context->plot_param.axes_type == AXES_3d)
+    g_return_val_if_fail (context->data_min_max.zmin < context->data_min_max.zmax,
+			  FALSE);
+
+
+  g_return_val_if_fail (context->data_min_max.xmin < context->data_min_max.xmax,
+			FALSE);
+
+  g_return_val_if_fail (context->data_min_max.ymin < context->data_min_max.ymax,
+			FALSE);
+   
+  if (context->plot_param.axes_type == AXES_linear)
+    for (int p = 0; p < context->plot_param.nplots; ++p)
+      {
+	const struct plot_parameters *the_plot = &context->plot_parameters[p];
+	if (the_plot->plot_type == PLOT_contour ||
+	    the_plot->plot_type == PLOT_color)
+	  g_return_val_if_fail (context->data_min_max.zmin <
+				context->data_min_max.zmax, FALSE);
+      }
+  return TRUE;
+}
+
 void AxisLimits (struct gse_ctx *context, int flag_ref )
    {
    /* Declare variables */
    int i, iplot, flag1, flag2, nx, ny, nz;
    double x1, x2, y1, y2, z1, z2, deltax, deltay, deltaz, epsx, epsy, epsz;
-   const char *error_str[] = 
-      { "Axis minimum must be less than axis maximum." };
-
 
    /* Get axis limits */
    if ( context->axis_limits[0])
@@ -56,37 +79,9 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
    if ( context->axis_limits[5])
       context->data_min_max.zmax = context->plot_param.axis_limits[5];
 
-
    /* Check axis limits */
-
-   if (context->plot_param.axes_type == AXES_3d &&
-       context->data_min_max.zmin >= context->data_min_max.zmax)
-      {
-      g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
-      longjmp (context->finish, 1);;
-      }
-
-   if (context->data_min_max.xmin >= context->data_min_max.xmax ||
-       context->data_min_max.ymin >= context->data_min_max.ymax)
-     {
-       g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
-       longjmp (context->finish, 1);;
-     }
-   
-   if ( context->plot_param.axes_type == AXES_linear )
-     {
-       for ( iplot=1; iplot<= context->plot_param.nplots; iplot++ )
-	 {
-	   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-	   if ( (the_plot->plot_type == PLOT_contour ||
-		 the_plot->plot_type == PLOT_color) &&
-		context->data_min_max.zmin >= context->data_min_max.zmax )
-	     {
-	       g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
-	       longjmp (context->finish, 1);;
-	     }
-	 }
-     }
+   if (!data_limits_are_sane (context))
+     return;
 
    /* Get autoscale data */
    flag1 = 0;
