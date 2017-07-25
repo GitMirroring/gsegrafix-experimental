@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <assert.h>
+#include <string.h>
 
 #if 0
 
@@ -133,9 +134,8 @@ it_clone (const struct sample_iterator *in)
   if (in == NULL)
     return NULL;
   struct sample_iterator *it = xmalloc (sizeof *it);
-  it->data = in->data;
-  it->ndata = in->ndata;
-  it->i = in->i;
+
+  memcpy (it, in, sizeof *it);
   return it;
 }
 
