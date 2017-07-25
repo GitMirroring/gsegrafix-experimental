@@ -39,7 +39,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour,
 		     double *xpoints, double *ypoints, double *zpoints )
    {
    /* Declare variables */
-   int i, ic, nc, nxvalues, nyvalues, nzvalues, flag;
+     int i, ic, nc, nxvalues, nyvalues, nzvalues;
    double axis_length;
    double origin[3], Ryz[9],
           xmin, xmax, ymin, ymax, zmin, zmax,
@@ -126,7 +126,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour,
       if ( zmin_polygon < contour && contour < zmax_polygon )
          {
          /* Find coordinates of intersecting contour line */
-         flag = 0;
+	   int flag = 0;
          for ( i=1; i<=4; i++ )
             {
             /* Case 1: two adjacent sides */
