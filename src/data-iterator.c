@@ -68,6 +68,8 @@ struct sample_iterator
   const struct datum *data;
   int ndata;
   int i;
+  int seg;
+  const struct plot_parameters *plot;
 };
 
 struct sample_iterator *
@@ -77,6 +79,7 @@ it_create_from_data (const struct datum *data, int ndata)
   it->data = data;
   it->ndata = ndata;
   it->i = 0;
+  it->plot = NULL;
   return it;
 }
 
@@ -87,6 +90,8 @@ it_create (const struct plot_parameters *plot)
   it->data = plot->samples;
   it->ndata = plot->ndata;
   it->i = 0;
+  it->seg = 0;
+  it->plot = plot;
   return it;
 }
 
@@ -109,6 +114,8 @@ it_create_with_segment (const struct plot_parameters *plot, int segment)
   else
     it->ndata = plot->nlinebreak[segment] - offset;
   it->i = 0;
+  it->seg = segment;
+  it->plot = plot;
   return it;
 }
 
@@ -123,6 +130,8 @@ it_create_subiterator (const struct sample_iterator *ifrom,
   it->data = ifrom->data + ifrom->i;
   it->i = 0;
   it->ndata = ito->i - ifrom->i + 1;
+
+  g_assert_not_reached ();
   
   return it;
 }
