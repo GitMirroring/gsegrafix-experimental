@@ -623,7 +623,7 @@ on_viewpoint (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
   GtkWidget *ca = gtk_dialog_get_content_area (GTK_DIALOG (dialog));
 
   {
-    const int dimensions = 3;
+    int dimensions = 3;
     GtkWidget *frame = gtk_frame_new (_("Axis Limits"));
     GtkWidget *grid = gtk_grid_new ();
     gtk_grid_set_column_homogeneous (GTK_GRID (grid), FALSE);
@@ -631,10 +631,23 @@ on_viewpoint (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
     gtk_grid_set_column_spacing (GTK_GRID (grid), 5);
     gtk_grid_attach (GTK_GRID (grid), gtk_label_new (_("Lower")), 1, 0, 1, 1);
     gtk_grid_attach (GTK_GRID (grid), gtk_label_new (_("Upper")), 2, 0, 1, 1);
-    gtk_grid_attach (GTK_GRID (grid), gtk_label_new (_("x")), 0, 1, 1, 1);
-    gtk_grid_attach (GTK_GRID (grid), gtk_label_new (_("y")), 0, 2, 1, 1);
-    if (dimensions > 2)
-      gtk_grid_attach (GTK_GRID (grid), gtk_label_new (_("z")), 0, 3, 1, 1);
+
+    if (gse->context->plot_param.axes_type == AXES_polar)
+      {
+	char string[7];
+	memset (string, '\0', 7);
+	const gunichar rho = 0x03C1; /* GREEK SMALL LETTER RHO */
+	g_unichar_to_utf8 (rho, string);
+	gtk_grid_attach (GTK_GRID (grid), gtk_label_new (string), 0, 2, 1, 1);
+	dimensions = 2;
+      }
+    else
+      {
+	gtk_grid_attach (GTK_GRID (grid), gtk_label_new (_("x")), 0, 1, 1, 1);
+	gtk_grid_attach (GTK_GRID (grid), gtk_label_new (_("y")), 0, 2, 1, 1);
+	gtk_grid_attach (GTK_GRID (grid), gtk_label_new (_("z")), 0, 3, 1, 1);
+      }
+    
 
     for (int i = 0; i < dimensions * 2; ++i)
       {
@@ -650,7 +663,6 @@ on_viewpoint (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
     gtk_spin_button_set_value (GTK_SPIN_BUTTON (gse->sb[3]), gse->context->data_min_max.ymax);
     gtk_spin_button_set_value (GTK_SPIN_BUTTON (gse->sb[4]), gse->context->data_min_max.zmin);
     gtk_spin_button_set_value (GTK_SPIN_BUTTON (gse->sb[5]), gse->context->data_min_max.zmax);
-
 
     for (int i = 0; i < dimensions; ++i)
       {
@@ -674,6 +686,12 @@ on_viewpoint (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
     gtk_box_pack_start (GTK_BOX (ca), frame, TRUE, TRUE, 5);
   }
 
+  if (gse->context->plot_param.axes_type == AXES_polar)
+    {
+      gtk_widget_set_no_show_all (gse->sb[0], TRUE);
+      gtk_widget_set_no_show_all (gse->sb[1], TRUE);
+    }
+  
   if (gse->context->plot_param.axes_type == AXES_3d)
   {
     /* Set up the viewing angle widgets */
