@@ -21,6 +21,8 @@ void it_next (struct sample_iterator *it);
 const struct datum *it_get (const struct sample_iterator *it);
 
 struct sample_iterator *it_create_from_data (const struct datum *data, int ndata);
-struct sample_iterator *it_create_with_segment (const struct plot_parameters *plot, int segment);
+
+struct sample_iterator *it_create_segmented (const struct plot_parameters *plot);
+struct sample_iterator *it_next_segment (struct sample_iterator *in);
 
 #endif

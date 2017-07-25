@@ -155,6 +155,7 @@ it_create_from_data (const struct datum *data, int ndata)
   it->ndata = ndata;
   it->i = 0;
   it->plot = NULL;
+  it->seg = -1;
   return it;
 }
 
@@ -165,10 +166,12 @@ it_create (const struct plot_parameters *plot)
   it->data = plot->samples;
   it->ndata = plot->ndata;
   it->i = 0;
-  it->seg = 0;
+  it->seg = -1;
   it->plot = plot;
   return it;
 }
+
+
 
 struct sample_iterator *
 it_create_with_segment (const struct plot_parameters *plot, int segment)
@@ -199,6 +202,24 @@ it_create_with_segment (const struct plot_parameters *plot, int segment)
   it->plot = plot;
   return it;
 }
+
+struct sample_iterator *
+it_create_segmented (const struct plot_parameters *plot)
+{
+  return it_create_with_segment (plot, 0);
+}
+
+struct sample_iterator *
+it_next_segment (struct sample_iterator *in)
+{
+  struct sample_iterator *it = NULL;
+  if (in->seg != -1)
+    it = it_create_with_segment (in->plot, in->seg + 1);
+
+  it_destroy (in);
+  return it;
+}
+
 
 struct sample_iterator *
 it_clone (const struct sample_iterator *in)

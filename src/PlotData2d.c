@@ -50,7 +50,7 @@ DrawLineSegments (struct gse_ctx *context, const struct plot_parameters *the_plo
 {
   /* Draw all line segments */
   int iseg = 0;
-  struct sample_iterator *it = it_create_with_segment (the_plot, iseg);
+  struct sample_iterator *it = it_create_segmented (the_plot);
   for (; it; ++iseg)
     {
       DrawLines2d(context,
@@ -59,8 +59,7 @@ DrawLineSegments (struct gse_ctx *context, const struct plot_parameters *the_plo
 		  xscale, yscale, the_plot->fill_colors_rgba,
 		  the_plot->stylesizes,
 		  texture);
-      it_destroy (it);
-      it = it_create_with_segment (the_plot, iseg);
+      it = it_next_segment (it);
     }
 }
 
