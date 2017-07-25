@@ -29,8 +29,8 @@ struct gse_ctx;
 
 void *   xmalloc ( size_t size );
 void *   xzalloc (size_t size);
-double   min ( int n, double *x );
-double   max ( int n, double *x );
+double   min ( int n,  const double *x );
+double   max ( int n,  const double *x );
 void multiply_mv (const double *matrix, double *vector);
 void multiply_mm (const double *matrix1, double *matrix2);
 void     interp1 ( int n, int ni, double *x, double *y, double *xi, double *yi );

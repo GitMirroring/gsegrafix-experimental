@@ -92,7 +92,7 @@ xzalloc (size_t size)
 }
 
 
-double min ( int n, double *x )
+double min ( int n, const double *x)
    {
    int i;
    double xmin;
@@ -106,7 +106,7 @@ double min ( int n, double *x )
    }
 
 
-double max ( int n, double *x )
+double max ( int n, const double *x)
    {
    int i;
    double xmax;
