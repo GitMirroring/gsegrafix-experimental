@@ -21,6 +21,7 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void HistogramCalculate (struct gse_ctx *context, int iplot);
+struct plot_parameters;
+void HistogramCalculate (struct gse_ctx *context, struct plot_parameters *);
 void PlotHistogram (const struct gse_ctx *context, int iplot);
 

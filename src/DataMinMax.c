@@ -47,7 +47,7 @@ DataMinMax (struct gse_ctx *context)
   /* Find minimum and maximum values of data files */
   for (int iplot=1; iplot <= context->plot_param.nplots; iplot++ )
     {
-      const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+      struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
       if ( the_plot->plot_type == PLOT_points )
 	{
@@ -67,7 +67,7 @@ DataMinMax (struct gse_ctx *context)
 
       else if ( the_plot->plot_type == PLOT_histogram )
 	{
-	  HistogramCalculate(context, iplot);
+	  HistogramCalculate(context, the_plot);
 	   
 	  minimize (&context->data_min_max.xmin, the_plot->binmin);
 	  maximize (&context->data_min_max.xmax, the_plot->binmax);

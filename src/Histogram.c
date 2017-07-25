@@ -42,33 +42,31 @@
 #define _(X) X
 
 void
-HistogramCalculate (struct gse_ctx *context, int iplot)
+HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
 {
-  struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-
   /* Calculate data mean and standard deviation */
   double sum = 0.0;
   int i;
 
   {
-  struct sample_iterator *it = it_create (the_plot);
-  for (; ! it_last(it); it_next (it))
-    {
-      const struct datum *sample = it_get (it);
-      sum += sample->x;
-    }
-  it_destroy (it);
+    struct sample_iterator *it = it_create (plot);
+    for (; ! it_last(it); it_next (it))
+      {
+	const struct datum *sample = it_get (it);
+	sum += sample->x;
+      }
+    it_destroy (it);
   }
   
-  double mean = sum/the_plot->ndata;
+  double mean = sum/plot->ndata;
 
   /* Calculate data quartile values */
   double q[5];
-  struct sample_iterator *it = it_create (the_plot);
+  struct sample_iterator *it = it_create (plot);
 
   for (i=0; i < 5; i++)
     {
-      int j = roundl(i*0.25*(the_plot->ndata - 1));
+      int j = roundl(i*0.25*(plot->ndata - 1));
       it_advance_to (it, j);
       q[i] = it_get (it)->x;
     }
@@ -84,54 +82,54 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
     }
 
   /* Estimate optimal histogram bin width */
-  if ( the_plot->bin_widths <= 0.0 )
+  if ( plot->bin_widths <= 0.0 )
     {
-      /* binwidth = 3.49*std/pow((double) the_plot->ndata, 1.0/3.0); */   /* Scott */
-      the_plot->bin_widths = 2.0*(q[3] - q[1])/pow((double) the_plot->ndata, 1.0/3.0);   /* Freedman, Diaconis */
+      /* binwidth = 3.49*std/pow((double) plot->ndata, 1.0/3.0); */   /* Scott */
+      plot->bin_widths = 2.0*(q[3] - q[1])/pow((double) plot->ndata, 1.0/3.0);   /* Freedman, Diaconis */
     }
 
   /* Calculate number of bins, context->binmin, and context->binmax */
-  switch (the_plot->bin_ref)
+  switch (plot->bin_ref)
     {
     case REF_mean:
       {
-      double n1 = ceil(((mean - the_plot->bin_widths/2.0) - q[0])/the_plot->bin_widths);
-      double n2 = ceil((q[4] - (mean + the_plot->bin_widths/2.0))/the_plot->bin_widths);
-      the_plot->nbins = n1 + n2 + 1;
-      the_plot->binmin = (mean - the_plot->bin_widths/2.0) - n1*the_plot->bin_widths;
-      the_plot->binmax = (mean + the_plot->bin_widths/2.0) + n2*the_plot->bin_widths;
+	double n1 = ceil(((mean - plot->bin_widths/2.0) - q[0])/plot->bin_widths);
+	double n2 = ceil((q[4] - (mean + plot->bin_widths/2.0))/plot->bin_widths);
+	plot->nbins = n1 + n2 + 1;
+	plot->binmin = (mean - plot->bin_widths/2.0) - n1*plot->bin_widths;
+	plot->binmax = (mean + plot->bin_widths/2.0) + n2*plot->bin_widths;
       }
       break;
     case REF_zero:
       if (q[4] <= 0)
 	return;
-      the_plot->nbins = ceil(q[4]/the_plot->bin_widths);
-      the_plot->binmin = 0.0;
-      the_plot->binmax = the_plot->nbins*the_plot->bin_widths;
+      plot->nbins = ceil(q[4]/plot->bin_widths);
+      plot->binmin = 0.0;
+      plot->binmax = plot->nbins*plot->bin_widths;
       break;
     case REF_integer:
-      the_plot->bin_widths = 1.0;
-      the_plot->nbins = roundl(q[4]) - roundl(q[0]) + 1.0;
-      the_plot->binmin = (double) roundl(q[0]) - 0.5;
-      the_plot->binmax = (double) roundl(q[4]) + 0.5;
+      plot->bin_widths = 1.0;
+      plot->nbins = roundl(q[4]) - roundl(q[0]) + 1.0;
+      plot->binmin = (double) roundl(q[0]) - 0.5;
+      plot->binmax = (double) roundl(q[4]) + 0.5;
       break;
     }
 
   /* Calculate number of samples in each bin */
-  the_plot->yhist = xmalloc(the_plot->nbins*sizeof(double));
-  for ( i=1; i<=the_plot->nbins; i++ )
-    the_plot->yhist[i-1] = 0.0;
+  plot->yhist = xmalloc(plot->nbins*sizeof(double));
+  for ( i=1; i<=plot->nbins; i++ )
+    plot->yhist[i-1] = 0.0;
   int j = 1;
   double bin2;
   double prev_sample = -DBL_MAX;
-  it = it_create (the_plot);
+  it = it_create (plot);
 
-  for ( i=1; i<=the_plot->nbins; i++ )
+  for ( i=1; i<=plot->nbins; i++ )
     {
-      double bin1 = the_plot->binmin + (i - 1.0)/(the_plot->nbins - 1.0)*(the_plot->binmax - the_plot->binmin - the_plot->bin_widths);
-      bin2 = bin1 + the_plot->bin_widths;
+      double bin1 = plot->binmin + (i - 1.0)/(plot->nbins - 1.0)*(plot->binmax - plot->binmin - plot->bin_widths);
+      bin2 = bin1 + plot->bin_widths;
 
-      if (j > the_plot->ndata)
+      if (j > plot->ndata)
 	break;
       it_advance_to (it, j-1);
       double this_sample = it_get(it)->x;
@@ -140,7 +138,7 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
 	  g_set_error_literal (&context->err, context->domain, 0, _("Histogram data are not sorted."));
 	  longjmp (context->finish, 1);
 	}
-      while ( (j <= the_plot->ndata) && (bin1 <= this_sample) && (this_sample < bin2) )
+      while ( (j <= plot->ndata) && (bin1 <= this_sample) && (this_sample < bin2) )
 	{
 	  it_advance_to (it, j-1);
 	  this_sample = it_get(it)->x;
@@ -149,7 +147,7 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
 	      g_set_error_literal (&context->err, context->domain, 0, _("Histogram data are not sorted."));
 	      longjmp (context->finish, 1);
 	    }
-	  the_plot->yhist[i-1] = the_plot->yhist[i-1] + 1.0;
+	  plot->yhist[i-1] = plot->yhist[i-1] + 1.0;
 	  j++;
 	  prev_sample = this_sample;
 	}
@@ -160,26 +158,26 @@ HistogramCalculate (struct gse_ctx *context, int iplot)
   if (! it_last (it))
     {
       if (it_get (it)->x >= bin2 )
-	the_plot->yhist[the_plot->nbins-1] = the_plot->yhist[the_plot->nbins-1] + 1.0;
+	plot->yhist[plot->nbins-1] = plot->yhist[plot->nbins-1] + 1.0;
     }
 
   it_destroy (it);
 
   
-  the_plot->histmin = 0.0;
+  plot->histmin = 0.0;
 
-  switch (the_plot->bin_value)
+  switch (plot->bin_value)
     {
     case BIN_number:
-      the_plot->histmax = max(the_plot->nbins, the_plot->yhist);
+      plot->histmax = max(plot->nbins, plot->yhist);
       break;
     case BIN_fraction:
-      the_plot->histmax = max(the_plot->nbins, the_plot->yhist)/the_plot->ndata;
+      plot->histmax = max(plot->nbins, plot->yhist)/plot->ndata;
       break;
     case BIN_percent:
-      the_plot->histmax = 100.0*max(the_plot->nbins, the_plot->yhist)/the_plot->ndata;
+      plot->histmax = 100.0*max(plot->nbins, plot->yhist)/plot->ndata;
       break;
-      }
+    }
 }
 
 void
