@@ -14,15 +14,74 @@
 
 struct sample_iterator
 {
+  const char *filename;
   FILE *fp;
   struct datum current_sample;
   bool eof;
+
+
+  const struct datum *data;
+  int ndata;
+  int i;
 };
+
+
+struct sample_iterator *
+it_clone (const struct sample_iterator *in)
+{
+  if (in == NULL)
+    return NULL;
+  struct sample_iterator *it = xmalloc (sizeof *it);
+
+  memcpy (it, in, sizeof *it);
+
+  if (in->filename)
+    {
+      it->filename = strdup (in->filename);
+      it->fp = fopen (it->filename, "r");
+      it->eof = !it->fp;
+
+      if (!it->eof)
+	{
+	  off_t posn = ftello (in->fp);
+	  fseeko (it->fp, posn, SEEK_SET);
+	}
+    }
+    
+  return it;
+}
+
+struct sample_iterator *
+it_create_from_data (const struct datum *data, int ndata)
+{
+  struct sample_iterator *it = xzalloc (sizeof *it);
+  it->data = data;
+  it->ndata = ndata;
+  it->i = 0;
+  return it;
+}
+
+
 
 struct sample_iterator *
 it_create (const struct plot_parameters *plot)
 {
   struct sample_iterator *it = xzalloc (sizeof *it);
+  it->filename = strdup (plot->filename);
+  it->fp = fopen (plot->filename, "r");
+  it->eof = !it->fp;
+  return it;
+}
+
+
+struct sample_iterator *
+it_create_with_segment (const struct plot_parameters *plot, int segment)
+{
+  if (segment > 0)
+    return NULL;
+  
+  struct sample_iterator *it = xzalloc (sizeof *it);
+  it->filename = strdup (plot->filename);
   it->fp = fopen (plot->filename, "r");
   it->eof = !it->fp;
   return it;
@@ -31,6 +90,12 @@ it_create (const struct plot_parameters *plot)
 void
 it_destroy (struct sample_iterator *it)
 {
+  return;
+  
+  if (it == NULL)
+    return;
+
+  
   fclose (it->fp);
   free (it);
 }
@@ -44,14 +109,24 @@ it_advance_to (struct sample_iterator *it, int i)
 bool
 it_last (const struct sample_iterator *it)
 {
+  if (it->data)
+    {
+      return it->i > it->ndata;
+    }
   return !it->fp || it->eof || feof (it->fp);
 }
 
 void
 it_next (struct sample_iterator *it)
 {
-  it->eof =
-    (2 != fscanf (it->fp, "%lf %lf", &it->current_sample.x, &it->current_sample.y));
+  if (it->data)
+    {
+      it->current_sample = it->data[it->i];
+      it->i++;
+    }
+  else
+    it->eof =
+      (2 != fscanf (it->fp, "%lf %lf", &it->current_sample.x, &it->current_sample.y));
 }
 
 
