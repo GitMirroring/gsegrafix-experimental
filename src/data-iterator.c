@@ -125,24 +125,6 @@ it_create_with_segment (const struct plot_parameters *plot, int segment)
   return it;
 }
 
-/* Create an iterator which iterates the range [ifrom, ito] */
-struct sample_iterator *
-it_create_subiterator (const struct sample_iterator *ifrom,
-		       const struct sample_iterator *ito) 
-{
-  struct sample_iterator *it = xmalloc (sizeof *it);
-  assert (ifrom->data == ito->data);
-  assert (ifrom->i <= ito->i);
-  it->data = ifrom->data + ifrom->i;
-  it->i = 0;
-  it->ndata = ito->i - ifrom->i + 1;
-
-  g_assert_not_reached ();
-  
-  return it;
-}
-
-
 struct sample_iterator *
 it_clone (const struct sample_iterator *in)
 {
@@ -187,19 +169,5 @@ it_get (const struct sample_iterator *it)
     return NULL;
   return it->data + it->i;
 }
-
-bool
-it_leads (const struct sample_iterator *i1, const struct sample_iterator *i2)
-{
-  if (i1 == NULL)
-    return false;
-
-  if (i2 == NULL)
-    return true;
-
-  assert (i1->data == i2->data);
-  return i1->i > i2->i;
-}
-
 
 #endif
