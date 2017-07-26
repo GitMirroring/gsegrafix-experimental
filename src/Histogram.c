@@ -119,28 +119,27 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
   plot->yhist = xmalloc(plot->nbins*sizeof(double));
   for ( i=1; i<=plot->nbins; i++ )
     plot->yhist[i-1] = 0.0;
-  int j = 1;
+  int j = 0;
   double bin2;
   double prev_sample = -DBL_MAX;
   it = it_create (plot);
-
   for ( i=1; i<=plot->nbins; i++ )
     {
       double bin1 = plot->binmin + (i - 1.0)/(plot->nbins - 1.0)*(plot->binmax - plot->binmin - plot->bin_widths);
       bin2 = bin1 + plot->bin_widths;
 
-      if (j > plot->ndata)
+      if (j >= plot->ndata)
 	break;
-      it_advance_to (it, j-1);
+      it_advance_to (it, j);
       double this_sample = it_get(it)->x;
       if (this_sample < prev_sample)
 	{
 	  g_set_error_literal (&context->err, context->domain, 0, _("Histogram data are not sorted."));
 	  longjmp (context->finish, 1);
 	}
-      while ( (j <= plot->ndata) && (bin1 <= this_sample) && (this_sample < bin2) )
+      while ( (j < plot->ndata) && (bin1 <= this_sample) && (this_sample < bin2) )
 	{
-	  it_advance_to (it, j-1);
+	  it_advance_to (it, j);
 	  this_sample = it_get(it)->x;
 	  if (this_sample < prev_sample)
 	    {
@@ -153,7 +152,7 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
 	}
       prev_sample = this_sample;
     }
-  it_advance_to (it, j-1);
+  it_advance_to (it, j);
 
   if (! it_last (it))
     {
