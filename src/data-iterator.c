@@ -52,18 +52,6 @@ it_clone (const struct sample_iterator *in)
 }
 
 struct sample_iterator *
-it_create_from_data (const struct datum *data, int ndata)
-{
-  struct sample_iterator *it = xzalloc (sizeof *it);
-  it->data = data;
-  it->ndata = ndata;
-  it->i = 0;
-  return it;
-}
-
-
-
-struct sample_iterator *
 it_create (const struct plot_parameters *plot)
 {
   struct sample_iterator *it = xzalloc (sizeof *it);
@@ -136,7 +124,7 @@ it_get (const struct sample_iterator *it)
   return &it->current_sample;
 }
 
-#else
+#endif
 
 struct my_sample_iterator
 {
@@ -213,25 +201,6 @@ my_get (const struct sample_iterator *it_)
 
 
 struct sample_iterator *
-it_create_from_data (const struct datum *data, int ndata)
-{
-  struct my_sample_iterator *it = xzalloc (sizeof *it);
-  it->base.clone = my_clone;
-  it->base.next_segment = my_next_segment;
-  it->base.destroy = my_destroy;
-  it->base.last = my_last;
-  it->base.next = my_next;
-  it->base.get = my_get;
-
-  it->data = data;
-  it->ndata = ndata;
-  it->i = 0;
-  it->plot = NULL;
-  it->seg = -1;
-  return (struct sample_iterator *) it;
-}
-
-struct sample_iterator *
 it_create (const struct plot_parameters *plot)
 {
   struct my_sample_iterator *it = xzalloc (sizeof *it);
@@ -296,6 +265,80 @@ my_create_with_segment (const struct plot_parameters *plot, int segment)
 }
 
 
-#endif
+
 
 
+struct mem_sample_iterator
+{
+  struct sample_iterator base;
+  const struct datum *data;
+  int ndata;
+  int i;
+};
+
+
+void
+mem_destroy (struct sample_iterator *it)
+{
+  free (it);
+}
+
+struct sample_iterator *
+mem_next_segment (struct sample_iterator *in_)
+{
+  it_destroy (in_);
+  return NULL;
+}
+
+struct sample_iterator *
+mem_clone (const struct sample_iterator *in)
+{
+  if (in == NULL)
+    return NULL;
+  struct mem_sample_iterator *it = xzalloc (sizeof *it);
+
+  memcpy (it, in, sizeof *it);
+  return (struct sample_iterator *) it;
+}
+
+bool
+mem_last (const struct sample_iterator *it_)
+{
+  const struct mem_sample_iterator *it = (const struct mem_sample_iterator *) it_;
+  return it->i >= it->ndata;
+}
+
+void
+mem_next (struct sample_iterator *it_)
+{
+  struct mem_sample_iterator *it = (struct mem_sample_iterator *) it_;
+  it->i++;
+}
+
+const struct datum *
+mem_get (const struct sample_iterator *it_)
+{
+  const struct mem_sample_iterator *it = (const struct mem_sample_iterator *) it_;
+  
+  if (it_last (it_))
+    return NULL;
+  return it->data + it->i;
+}
+
+
+struct sample_iterator *
+it_create_from_data (const struct datum *data, int ndata)
+{
+  struct mem_sample_iterator *it = xzalloc (sizeof *it);
+  it->base.clone = mem_clone;
+  it->base.next_segment = mem_next_segment;
+  it->base.destroy = mem_destroy;
+  it->base.last = mem_last;
+  it->base.next = mem_next;
+  it->base.get = mem_get;
+
+  it->data = data;
+  it->ndata = ndata;
+  it->i = 0;
+  return (struct sample_iterator *) it;
+}
