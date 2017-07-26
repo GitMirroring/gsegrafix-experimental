@@ -292,6 +292,7 @@ struct plot_parameters
   struct data3d samples3d;
 
   char *filename;
+  char *template;
 };
 
 struct gse_ctx

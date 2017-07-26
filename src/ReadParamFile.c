@@ -392,7 +392,11 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
          }
       nformat = iformat;
       if ( nformat > 0 )
+	{
          parser->nformats = xmalloc(nformat*sizeof(int));
+
+	}
+      
       }
 
 
@@ -543,9 +547,11 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
                {
                strcpy(&parser->formats[index_formats], string);
                index_formats = index_formats + parser->nformats[iformat-1];
-               }
+	       context->plot_parameters [iplot-1].template = strdup (string);
+	       }
             }
 
+	 
          else if ( strncmp(parser->line, "#####", 5) == 0 )
             break;
          }
