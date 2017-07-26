@@ -547,7 +547,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
                {
                strcpy(&parser->formats[index_formats], string);
                index_formats = index_formats + parser->nformats[iformat-1];
-	       context->plot_parameters [iplot-1].template = strdup (string);
+	       context->plot_parameters [iformat-1].template = strdup (string);
 	       }
             }
 

@@ -9,122 +9,220 @@
 #include <stdbool.h>
 #include <assert.h>
 #include <string.h>
+#include <errno.h>
+
 
 #if 0
 
-struct sample_iterator
+struct file_sample_iterator
 {
-  const char *filename;
+  struct sample_iterator base;
+  
   FILE *fp;
   struct datum current_sample;
-  bool eof;
 
-
-  const struct datum *data;
-  int ndata;
-  int i;
+  const struct plot_parameters *plot;
+  bool end_of_data;
+  int dimensions;
+  bool segmented;
+  char *buffer;
+  size_t bufsize;
 };
 
 
-struct sample_iterator *
-it_clone (const struct sample_iterator *in)
+void
+file_destroy (struct sample_iterator *it_)
 {
+  //  g_print ("%s:%d %s %p\n", __FILE__, __LINE__, __FUNCTION__, it_);
+  struct file_sample_iterator *it = (struct file_sample_iterator *) it_;
+
+  fclose (it->fp);
+  free (it);
+}
+
+
+struct sample_iterator *
+file_clone (const struct sample_iterator *in_)
+{
+  //  g_print ("%s:%d %s %p\n", __FILE__, __LINE__, __FUNCTION__, in_);
+
+  const struct file_sample_iterator *in = (const struct file_sample_iterator *) in_;
+  
   if (in == NULL)
     return NULL;
-  struct sample_iterator *it = xmalloc (sizeof *it);
+
+
+  fpos_t pos;
+  if (0 != fgetpos (in->fp, &pos))
+    {
+      perror ("Clone fgetpos");
+      return NULL;
+    }
+
+  if (feof (in->fp))
+    g_print ("EOF for source\n");
+
+  int fd = fileno (in->fp);
+  if (fd < 0)
+    return NULL;
+  
+  struct file_sample_iterator *it = xzalloc (sizeof *it);
 
   memcpy (it, in, sizeof *it);
 
-  if (in->filename)
-    {
-      it->filename = strdup (in->filename);
-      it->fp = fopen (it->filename, "r");
-      it->eof = !it->fp;
+  it->buffer = NULL;
+  it->bufsize = 0;
 
-      if (!it->eof)
-	{
-	  off_t posn = ftello (in->fp);
-	  fseeko (it->fp, posn, SEEK_SET);
-	}
+  it->fp = fopen (it->plot->filename, "r");
+  if (it->fp == NULL)
+    {
+      perror ("Cannot dup");
+      free (it);
+      return NULL;
     }
-    
-  return it;
+
+  if (0 != fsetpos (it->fp, &pos))
+    {
+      perror ("Cannot seek");
+      free (it);
+      return NULL;
+    }
+  
+  return (struct sample_iterator *) it;
+}
+
+
+bool
+file_last (const struct sample_iterator *it_)
+{
+  //  g_print ("%s:%d %s %p\n", __FILE__, __LINE__, __FUNCTION__, it_); 
+  const struct file_sample_iterator *it = (const struct file_sample_iterator *) it_;
+
+  
+  
+  return it->end_of_data || feof (it->fp);
+}
+
+void
+file_next (struct sample_iterator *it_)
+{
+  //  g_print ("%s:%d %s %p\n", __FILE__, __LINE__, __FUNCTION__, it_); 
+  struct file_sample_iterator *it = (struct file_sample_iterator *) it_;
+
+  struct datum d;
+  d.z = -999.9;
+  errno = 0;
+
+  getline (&it->buffer, &it->bufsize, it->fp);
+  int n = sscanf (it->buffer, it->plot->template, &d.x, &d.y);
+
+  /* In the non-segmented case skip over the * * * line */
+  if (n == 0 && ! feof (it->fp) && !it->segmented)
+    {
+      getline (&it->buffer, &it->bufsize, it->fp);
+      n = sscanf (it->buffer, it->plot->template, &d.x, &d.y);
+    }
+	
+  if (n != it->dimensions)
+    {
+      it->end_of_data = true;
+      g_print ("%p eod (read %d) \"%s\"\n", it, n, it->buffer);
+    }
+  else
+    {
+      g_print ("%p %g %g\n", it, d.x, d.y);
+      it->current_sample = d;
+    }
+}
+
+struct sample_iterator *
+file_next_segment (struct sample_iterator *in_)
+{
+  g_print ("%s:%d %s %p\n", __FILE__, __LINE__, __FUNCTION__, in_); 
+  struct file_sample_iterator *in = (struct file_sample_iterator *) in_;
+
+  if (!in->segmented || feof (in->fp))
+    {
+      it_destroy (in_);
+      return NULL;
+    }
+  
+  struct file_sample_iterator *it = (struct file_sample_iterator*) file_clone (in_);
+
+  it_next ((struct sample_iterator *) it);
+  
+  it_destroy (in_);
+
+  return (struct sample_iterator *) it;
+}
+
+const struct datum *
+file_get (const struct sample_iterator *it_)
+{
+  //  g_print ("%s:%d %s %p\n", __FILE__, __LINE__, __FUNCTION__, it_); 
+  const struct file_sample_iterator *it = (const struct file_sample_iterator *) it_;
+  
+  if (it_last (it_))
+    return NULL;
+
+  return &it->current_sample;
+}
+
+
+struct sample_iterator *
+it_create_segmented (const struct plot_parameters *plot)
+{
+  struct file_sample_iterator *it = xzalloc (sizeof *it);
+  g_print ("%s:%d %s %p\n", __FILE__, __LINE__, __FUNCTION__, it); 
+  it->base.clone = file_clone;
+  it->base.next_segment = file_next_segment;
+  it->base.destroy = file_destroy;
+  it->base.last = file_last;
+  it->base.next = file_next;
+  it->base.get = file_get;
+
+  it->plot = plot;
+  it->dimensions = 2;
+  it->end_of_data = false;
+  it->segmented = true;
+
+  it->fp = fopen (plot->filename, "r");
+  if (it->fp == NULL)
+    return NULL;
+
+  it_next ( (struct sample_iterator *) it);
+  
+  return (struct sample_iterator *) it;
 }
 
 struct sample_iterator *
 it_create (const struct plot_parameters *plot)
 {
-  struct sample_iterator *it = xzalloc (sizeof *it);
-  it->filename = strdup (plot->filename);
+  struct file_sample_iterator *it = xzalloc (sizeof *it);
+  g_print ("%s:%d %s %p\n", __FILE__, __LINE__, __FUNCTION__, it); 
+  it->base.clone = file_clone;
+  it->base.next_segment = file_next_segment;
+  it->base.destroy = file_destroy;
+  it->base.last = file_last;
+  it->base.next = file_next;
+  it->base.get = file_get;
+
+  it->plot = plot;
+  g_assert (plot->template);
+  it->dimensions = 2;
+  it->end_of_data = false;
+  it->segmented = false;
+
   it->fp = fopen (plot->filename, "r");
-  it->eof = !it->fp;
-  return it;
-}
-
-
-struct sample_iterator *
-it_create_with_segment (const struct plot_parameters *plot, int segment)
-{
-  if (segment > 0)
+  if (it->fp == NULL)
     return NULL;
+
+  it_next ( (struct sample_iterator *) it);
   
-  struct sample_iterator *it = xzalloc (sizeof *it);
-  it->filename = strdup (plot->filename);
-  it->fp = fopen (plot->filename, "r");
-  it->eof = !it->fp;
-  return it;
+  return (struct sample_iterator *) it;
 }
 
-void
-it_destroy (struct sample_iterator *it)
-{
-  return;
-  
-  if (it == NULL)
-    return;
-
-  
-  fclose (it->fp);
-  free (it);
-}
-
-void
-it_advance_to (struct sample_iterator *it, int i)
-{
-  g_assert_not_reached ();
-}
-
-bool
-it_last (const struct sample_iterator *it)
-{
-  if (it->data)
-    {
-      return it->i > it->ndata;
-    }
-  return !it->fp || it->eof || feof (it->fp);
-}
-
-void
-it_next (struct sample_iterator *it)
-{
-  if (it->data)
-    {
-      it->current_sample = it->data[it->i];
-      it->i++;
-    }
-  else
-    it->eof =
-      (2 != fscanf (it->fp, "%lf %lf", &it->current_sample.x, &it->current_sample.y));
-}
-
-
-const struct datum  *
-it_get (const struct sample_iterator *it)
-{
-  return &it->current_sample;
-}
-
-#endif
+#else
 
 struct my_sample_iterator
 {
@@ -265,4 +363,4 @@ my_create_with_segment (const struct plot_parameters *plot, int segment)
 }
 
 
-
+#endif
