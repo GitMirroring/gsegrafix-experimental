@@ -92,7 +92,6 @@ DrawLines2d (const struct gse_ctx *context,
 	      cairo_stroke (context->cr);
 	    }
 	}
-
       it_destroy (it_2);
       it_2 = it_clone (it);
     }
@@ -109,6 +108,13 @@ DrawLinesPolar (struct gse_ctx *context,
 		double rmin, double rmax, double rscale,
 		guint32 color, unsigned int line_width, enum line_texture texture)
 {
+  cairo_save (context->cr);
+  double dashes[4]; int n_dashes;
+  texture_to_dash (context, texture, dashes, &n_dashes);
+  cairo_set_dash (context->cr,  dashes, n_dashes, 0);
+  cairo_set_line_width (context->cr, line_width);
+  gse_cairo_set_source_rgba (context->cr, color);
+  
   struct sample_iterator *it_2 = NULL;
   for (; !it_last (it); it_next (it))
     {
@@ -122,24 +128,33 @@ DrawLinesPolar (struct gse_ctx *context,
 	  line_coords[3] = it_get (it_2)->y;
 	  if ( ClipPolar(rmin, rmax, &line_coords[0]) )
 	    {
-	      GseCairoPoints *points = gse_cairo_points_new (2);
 	      double theta1 = line_coords[0];
 	      double r1     = line_coords[1];
 	      double theta2 = line_coords[2];
 	      double r2     = line_coords[3];
-	      points->coords[0] = xorigin + (r1 - rmin)*cos(theta1)*rscale;
-	      points->coords[1] = yorigin - (r1 - rmin)*sin(theta1)*rscale;
-	      points->coords[2] = xorigin + (r2 - rmin)*cos(theta2)*rscale;
-	      points->coords[3] = yorigin - (r2 - rmin)*sin(theta2)*rscale;
+
+	      if (! cairo_has_current_point (context->cr))
+		{
+		  cairo_move_to (context->cr,
+				 xorigin + (r1 - rmin)*cos(theta1)*rscale,
+				 yorigin - (r1 - rmin)*sin(theta1)*rscale);
+		}
 	      
-	      DrawLine (context, points, color, line_width, texture);
-	      gse_cairo_points_unref(points);
+	      cairo_line_to (context->cr,
+			     xorigin + (r2 - rmin)*cos(theta2)*rscale,
+			     yorigin - (r2 - rmin)*sin(theta2)*rscale);
+	    }
+	  else
+	    {
+	      /* The line is clipped out.  Break it here. */
+	      cairo_stroke (context->cr);
 	    }
 	}
-      
       it_destroy (it_2);
       it_2 = it_clone (it);
     }
+  cairo_stroke (context->cr);
+  cairo_restore (context->cr);
   it_destroy (it_2);
 }
 
