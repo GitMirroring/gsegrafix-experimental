@@ -171,33 +171,7 @@ file_get (const struct sample_iterator *it_)
 
 
 struct sample_iterator *
-it_create_segmented (const struct plot_parameters *plot)
-{
-  struct file_sample_iterator *it = xzalloc (sizeof *it);
-  g_print ("%s:%d %s %p\n", __FILE__, __LINE__, __FUNCTION__, it); 
-  it->base.clone = file_clone;
-  it->base.next_segment = file_next_segment;
-  it->base.destroy = file_destroy;
-  it->base.last = file_last;
-  it->base.next = file_next;
-  it->base.get = file_get;
-
-  it->plot = plot;
-  it->dimensions = 2;
-  it->end_of_data = false;
-  it->segmented = true;
-
-  it->fp = fopen (plot->filename, "r");
-  if (it->fp == NULL)
-    return NULL;
-
-  it_next ( (struct sample_iterator *) it);
-  
-  return (struct sample_iterator *) it;
-}
-
-struct sample_iterator *
-it_create (const struct plot_parameters *plot)
+it_create (const struct plot_parameters *plot, bool segmented)
 {
   struct file_sample_iterator *it = xzalloc (sizeof *it);
   g_print ("%s:%d %s %p\n", __FILE__, __LINE__, __FUNCTION__, it); 
@@ -212,7 +186,7 @@ it_create (const struct plot_parameters *plot)
   g_assert (plot->template);
   it->dimensions = 2;
   it->end_of_data = false;
-  it->segmented = false;
+  it->segmented = segmented;
 
   it->fp = fopen (plot->filename, "r");
   if (it->fp == NULL)
@@ -300,8 +274,11 @@ my_get (const struct sample_iterator *it_)
 
 
 struct sample_iterator *
-it_create (const struct plot_parameters *plot)
+it_create (const struct plot_parameters *plot, bool segmented)
 {
+  if (segmented)
+    return my_create_with_segment (plot, 0);
+  
   struct my_sample_iterator *it = xzalloc (sizeof *it);
   it->base.clone = my_clone;
   it->base.next_segment = my_next_segment;
@@ -315,17 +292,9 @@ it_create (const struct plot_parameters *plot)
   it->i = 0;
   it->seg = -1;
   it->plot = plot;
+
   return (struct sample_iterator *) it;
 }
-
-
-
-struct sample_iterator *
-it_create_segmented (const struct plot_parameters *plot)
-{
-  return my_create_with_segment (plot, 0);
-}
-
 
 static struct sample_iterator *
 my_create_with_segment (const struct plot_parameters *plot, int segment)
@@ -336,7 +305,7 @@ my_create_with_segment (const struct plot_parameters *plot, int segment)
 	return NULL;
       g_assert (segment == 0);
       g_assert (plot->nlinebreaks == 0);
-      return it_create (plot);
+      return it_create (plot, false);
     }
 
   if (segment > plot->nlinebreaks)

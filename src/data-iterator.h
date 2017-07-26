@@ -16,9 +16,8 @@ struct sample_iterator
 struct datum;
 struct plot_parameters;
 
-struct sample_iterator *it_create (const struct plot_parameters *plot);
+struct sample_iterator *it_create (const struct plot_parameters *plot, bool segmented);
 struct sample_iterator *it_create_from_data (const struct datum *data, int ndata);
-struct sample_iterator *it_create_segmented (const struct plot_parameters *plot);
 
 
 static inline struct sample_iterator *

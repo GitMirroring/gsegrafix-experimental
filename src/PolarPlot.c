@@ -71,7 +71,7 @@ DrawLineSegmentsPolar (struct gse_ctx *context, const struct plot_parameters *th
 		       double rscale, enum line_texture texture)
 {
   int iseg = 0;
-  struct sample_iterator *it = it_create_segmented (the_plot);
+  struct sample_iterator *it = it_create (the_plot, true);
   for (; it ; iseg++)
     {
       DrawLinesPolar(context, it,
@@ -422,7 +422,7 @@ PolarPlot (struct gse_ctx *context)
 	 else
 	   r1 = rmin;
 
-	 struct sample_iterator *it = it_create (the_plot);
+	 struct sample_iterator *it = it_create (the_plot, false);
 	 for (; ! it_last(it); it_next (it))
 	   {
 	     const struct datum *sample = it_get (it);
@@ -459,7 +459,7 @@ PolarPlot (struct gse_ctx *context)
       else if ( (pchar = strchr(symbol_string1, the_plot->stylechar1)) != NULL )
 	{
 	  ifunc = pchar - symbol_string1;
-	  struct sample_iterator *it = it_create (the_plot);
+	  struct sample_iterator *it = it_create (the_plot, false);
 	  for (; ! it_last(it); it_next (it))
 	    {
 	      const struct datum *sample = it_get (it);
@@ -482,7 +482,7 @@ PolarPlot (struct gse_ctx *context)
       else if ( (pchar = strchr(symbol_string2, the_plot->stylechar1)) != NULL )
 	{
 	  ifunc = pchar - symbol_string2;
-	  struct sample_iterator *it = it_create (the_plot);
+	  struct sample_iterator *it = it_create (the_plot, false);
 	  for (; ! it_last(it); it_next (it))
 	    {
 	      const struct datum *sample = it_get (it);
