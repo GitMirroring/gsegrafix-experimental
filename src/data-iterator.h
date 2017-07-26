@@ -21,14 +21,6 @@ struct sample_iterator *it_create_from_data (const struct datum *data, int ndata
 struct sample_iterator *it_create_segmented (const struct plot_parameters *plot);
 
 
-/* struct sample_iterator *it_clone (const struct sample_iterator *in); */
-/* void it_destroy (struct sample_iterator *); */
-/* bool it_last (const struct sample_iterator *it); */
-/* void it_next (struct sample_iterator *it); */
-/* const struct datum *it_get (const struct sample_iterator *it); */
-
-
-
 static inline struct sample_iterator *
 it_next_segment (struct sample_iterator *in)
 {
