@@ -138,8 +138,9 @@ it_get (const struct sample_iterator *it)
 
 #else
 
-struct sample_iterator
+struct my_sample_iterator
 {
+  struct sample_iterator base;
   const struct datum *data;
   int ndata;
   int i;
@@ -147,34 +148,119 @@ struct sample_iterator
   const struct plot_parameters *plot;
 };
 
+
+
+
+
+static struct sample_iterator *my_create_with_segment (const struct plot_parameters *plot, int segment);
+
+void
+my_destroy (struct sample_iterator *it)
+{
+  free (it);
+}
+
+struct sample_iterator *
+my_next_segment (struct sample_iterator *in_)
+{
+  struct my_sample_iterator *in = (struct my_sample_iterator *) in_;
+  struct sample_iterator *it = NULL;
+  if (in->seg != -1)
+    it = my_create_with_segment (in->plot, in->seg + 1);
+
+  it_destroy (in_);
+  return it;
+}
+
+struct sample_iterator *
+my_clone (const struct sample_iterator *in)
+{
+  if (in == NULL)
+    return NULL;
+  struct my_sample_iterator *it = xzalloc (sizeof *it);
+
+  memcpy (it, in, sizeof *it);
+  return (struct sample_iterator *) it;
+}
+
+bool
+my_last (const struct sample_iterator *it_)
+{
+  const struct my_sample_iterator *it = (const struct my_sample_iterator *) it_;
+  return it->i >= it->ndata;
+}
+
+void
+my_next (struct sample_iterator *it_)
+{
+  struct my_sample_iterator *it = (struct my_sample_iterator *) it_;
+  it->i++;
+}
+
+const struct datum *
+my_get (const struct sample_iterator *it_)
+{
+  const struct my_sample_iterator *it = (const struct my_sample_iterator *) it_;
+  
+  if (it_last (it_))
+    return NULL;
+  return it->data + it->i;
+}
+
+
+
+
+
+
 struct sample_iterator *
 it_create_from_data (const struct datum *data, int ndata)
 {
-  struct sample_iterator *it = xmalloc (sizeof *it);
+  struct my_sample_iterator *it = xzalloc (sizeof *it);
+  it->base.clone = my_clone;
+  it->base.next_segment = my_next_segment;
+  it->base.destroy = my_destroy;
+  it->base.last = my_last;
+  it->base.next = my_next;
+  it->base.get = my_get;
+
   it->data = data;
   it->ndata = ndata;
   it->i = 0;
   it->plot = NULL;
   it->seg = -1;
-  return it;
+  return (struct sample_iterator *) it;
 }
 
 struct sample_iterator *
 it_create (const struct plot_parameters *plot)
 {
-  struct sample_iterator *it = xmalloc (sizeof *it);
+  struct my_sample_iterator *it = xzalloc (sizeof *it);
+  it->base.clone = my_clone;
+  it->base.next_segment = my_next_segment;
+  it->base.destroy = my_destroy;
+  it->base.last = my_last;
+  it->base.next = my_next;
+  it->base.get = my_get;
+
   it->data = plot->samples;
   it->ndata = plot->ndata;
   it->i = 0;
   it->seg = -1;
   it->plot = plot;
-  return it;
+  return (struct sample_iterator *) it;
 }
 
 
 
 struct sample_iterator *
-it_create_with_segment (const struct plot_parameters *plot, int segment)
+it_create_segmented (const struct plot_parameters *plot)
+{
+  return my_create_with_segment (plot, 0);
+}
+
+
+static struct sample_iterator *
+my_create_with_segment (const struct plot_parameters *plot, int segment)
 {
   if (plot->nlinebreak == NULL)
     {
@@ -188,7 +274,13 @@ it_create_with_segment (const struct plot_parameters *plot, int segment)
   if (segment > plot->nlinebreaks)
     return NULL;
   
-  struct sample_iterator *it = xmalloc (sizeof *it);
+  struct my_sample_iterator *it = xzalloc (sizeof *it);
+  it->base.clone = my_clone;
+  it->base.next_segment = my_next_segment;
+  it->base.destroy = my_destroy;
+  it->base.last = my_last;
+  it->base.next = my_next;
+  it->base.get = my_get;
 
   int offset = (segment > 0) ? plot->nlinebreak[segment - 1] : 0;
   it->data = plot->samples + offset;
@@ -200,63 +292,10 @@ it_create_with_segment (const struct plot_parameters *plot, int segment)
   it->i = 0;
   it->seg = segment;
   it->plot = plot;
-  return it;
+  return (struct sample_iterator *) it;
 }
 
-struct sample_iterator *
-it_create_segmented (const struct plot_parameters *plot)
-{
-  return it_create_with_segment (plot, 0);
-}
-
-struct sample_iterator *
-it_next_segment (struct sample_iterator *in)
-{
-  struct sample_iterator *it = NULL;
-  if (in->seg != -1)
-    it = it_create_with_segment (in->plot, in->seg + 1);
-
-  it_destroy (in);
-  return it;
-}
-
-
-struct sample_iterator *
-it_clone (const struct sample_iterator *in)
-{
-  if (in == NULL)
-    return NULL;
-  struct sample_iterator *it = xmalloc (sizeof *it);
-
-  memcpy (it, in, sizeof *it);
-  return it;
-}
-
-void
-it_destroy (struct sample_iterator *it)
-{
-  free (it);
-}
-
-bool
-it_last (const struct sample_iterator *it)
-{
-  return it->i >= it->ndata;
-}
-
-void
-it_next (struct sample_iterator *it)
-{
-  it->i++;
-}
-
-
-const struct datum *
-it_get (const struct sample_iterator *it)
-{
-  if (it_last (it))
-    return NULL;
-  return it->data + it->i;
-}
 
 #endif
+
+
