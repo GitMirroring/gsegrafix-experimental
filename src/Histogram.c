@@ -41,6 +41,13 @@
 
 #define _(X) X
 
+static inline void
+advance_by (struct sample_iterator *it, int diff)
+{
+  while (diff--)
+    it_next (it);
+}
+
 void
 HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
 {
@@ -63,12 +70,13 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
   /* Calculate data quartile values */
   double q[5];
   struct sample_iterator *it = it_create (plot);
-
+  int prev_j = 0;
   for (i=0; i < 5; i++)
     {
       int j = roundl(i*0.25*(plot->ndata - 1));
-      it_advance_to (it, j);
+      advance_by (it, j - prev_j);
       q[i] = it_get (it)->x;
+      prev_j = j;
     }
   it_destroy (it);
   
@@ -123,6 +131,7 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
   double bin2;
   double prev_sample = -DBL_MAX;
   it = it_create (plot);
+  prev_j = j;
   for ( i=1; i<=plot->nbins; i++ )
     {
       double bin1 = plot->binmin + (i - 1.0)/(plot->nbins - 1.0)*(plot->binmax - plot->binmin - plot->bin_widths);
@@ -130,16 +139,17 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
 
       if (j >= plot->ndata)
 	break;
-      it_advance_to (it, j);
+      advance_by (it, j - prev_j);
       double this_sample = it_get(it)->x;
       if (this_sample < prev_sample)
 	{
 	  g_set_error_literal (&context->err, context->domain, 0, _("Histogram data are not sorted."));
 	  longjmp (context->finish, 1);
 	}
+      prev_j = j;
       while ( (j < plot->ndata) && (bin1 <= this_sample) && (this_sample < bin2) )
 	{
-	  it_advance_to (it, j);
+	  advance_by (it, j - prev_j);
 	  this_sample = it_get(it)->x;
 	  if (this_sample < prev_sample)
 	    {
@@ -147,12 +157,13 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
 	      longjmp (context->finish, 1);
 	    }
 	  plot->yhist[i-1] = plot->yhist[i-1] + 1.0;
+	  prev_j = j;
 	  j++;
 	  prev_sample = this_sample;
 	}
       prev_sample = this_sample;
     }
-  it_advance_to (it, j);
+  advance_by (it, j - prev_j);
 
   if (! it_last (it))
     {

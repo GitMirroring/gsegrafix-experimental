@@ -12,8 +12,6 @@ struct sample_iterator *it_create (const struct plot_parameters *plot);
 struct sample_iterator *it_clone (const struct sample_iterator *in);
 void it_destroy (struct sample_iterator *);
 
-void it_advance_to (struct sample_iterator *it, int i);
-
 bool it_last (const struct sample_iterator *it);
 
 void it_next (struct sample_iterator *it);

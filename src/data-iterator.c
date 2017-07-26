@@ -238,13 +238,6 @@ it_destroy (struct sample_iterator *it)
   free (it);
 }
 
-void
-it_advance_to (struct sample_iterator *it, int i)
-{
-  g_assert (it->i <= i);
-  it->i = i;
-}
-
 bool
 it_last (const struct sample_iterator *it)
 {
