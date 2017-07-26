@@ -36,6 +36,7 @@ file_destroy (struct sample_iterator *it_)
   //  g_print ("%s:%d %s %p\n", __FILE__, __LINE__, __FUNCTION__, it_);
   struct file_sample_iterator *it = (struct file_sample_iterator *) it_;
 
+  free (it->buffer);
   fclose (it->fp);
   free (it);
 }
@@ -111,7 +112,6 @@ file_next (struct sample_iterator *it_)
 
   struct datum d;
   d.z = -999.9;
-  errno = 0;
 
   getline (&it->buffer, &it->bufsize, it->fp);
   int n = sscanf (it->buffer, it->plot->template, &d.x, &d.y);
@@ -148,6 +148,7 @@ file_next_segment (struct sample_iterator *in_)
     }
   
   struct file_sample_iterator *it = (struct file_sample_iterator*) file_clone (in_);
+  it->end_of_data = false;
 
   it_next ((struct sample_iterator *) it);
   
