@@ -58,7 +58,6 @@ struct file_sample_iterator
 void
 file_destroy (struct sample_iterator *it_)
 {
-  //  g_print ("%s:%d %s %p\n", __FILE__, __LINE__, __FUNCTION__, it_);
   struct file_sample_iterator *it = (struct file_sample_iterator *) it_;
 
   free (it->buffer);
@@ -70,8 +69,6 @@ file_destroy (struct sample_iterator *it_)
 struct sample_iterator *
 file_clone (const struct sample_iterator *in_)
 {
-  //  g_print ("%s:%d %s %p\n", __FILE__, __LINE__, __FUNCTION__, in_);
-
   const struct file_sample_iterator *in = (const struct file_sample_iterator *) in_;
   
   if (in == NULL)
@@ -121,7 +118,6 @@ file_clone (const struct sample_iterator *in_)
 bool
 file_last (const struct sample_iterator *it_)
 {
-  //  g_print ("%s:%d %s %p\n", __FILE__, __LINE__, __FUNCTION__, it_); 
   const struct file_sample_iterator *it = (const struct file_sample_iterator *) it_;
 
   return it->end_of_data || feof (it->fp);
@@ -130,7 +126,6 @@ file_last (const struct sample_iterator *it_)
 void
 file_next (struct sample_iterator *it_)
 {
-  //  g_print ("%s:%d %s %p\n", __FILE__, __LINE__, __FUNCTION__, it_); 
   struct file_sample_iterator *it = (struct file_sample_iterator *) it_;
 
   struct datum d;
@@ -222,7 +217,6 @@ file_next_segment (struct sample_iterator *in_)
 const struct datum *
 file_get (const struct sample_iterator *it_)
 {
-  //  g_print ("%s:%d %s %p\n", __FILE__, __LINE__, __FUNCTION__, it_); 
   const struct file_sample_iterator *it = (const struct file_sample_iterator *) it_;
   
   if (it_last (it_))
