@@ -228,8 +228,24 @@ gse_context_destroy (struct gse_ctx *context)
 
        free(plot->yhist);
        free(plot->filename);
+       free(plot->template);
      }
    free(context->plot_parameters);
+
+   for (i = 0; i < context->n_texts; ++i)
+     free (context->texts[i].text);
+   free (context->texts);
+   
+   free (context->images);
+   free (context->lines);
+   free (context->symbols);
+   free (context->rectangles);
+   free (context->ellipses);
+
+   if (context->legend)
+     free (context->legend->legend_str);
+   free (context->legend);
+
    
    pango_font_description_free(context->font_date_time);
 
