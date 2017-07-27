@@ -35,13 +35,6 @@ void DrawLine (const struct gse_ctx *context, GseCairoPoints *points, guint32 co
 	       unsigned int line_width, enum line_texture texture);
 
 
-void DrawLineWithTransformation (const struct gse_ctx *context,
-			    struct sample_iterator *it,
-			    const cairo_matrix_t *tx,
-			    guint32 color,
-			    unsigned int line_width, enum line_texture texture);
-
-
 void     DrawCircle (const struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, int size );
 void     DrawTriangle (const struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, int size );
 void     DrawSquare (const struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, int size );

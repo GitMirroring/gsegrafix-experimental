@@ -73,13 +73,6 @@ void gse_cairo_render_line (cairo_t *cr, GseCairoPoints *points, int n_points,
 			    gint line_width,
 			    guint32 color);
 
-struct sample_iterator;
-void gse_cairo_render_line_with_transformation (cairo_t *cr,
-					   struct sample_iterator *it,
-					   const cairo_matrix_t *tx,
-						gint linewidth, guint32 color);
-
-
 void gse_cairo_render_polygon (cairo_t *cr, GseCairoPoints *points, int n_points,
 			       gint line_width,
 			       guint32 outline_color, guint32 fill_color);

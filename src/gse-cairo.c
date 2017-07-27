@@ -247,28 +247,6 @@ gse_cairo_render_line (cairo_t *cr, GseCairoPoints *points, int n_points,
 }
 
 
-void
-gse_cairo_render_line_with_transformation (cairo_t *cr, 
-					   struct sample_iterator *it,
-					   const cairo_matrix_t *tx,
-					   gint linewidth, guint32 color)
-{
-  cairo_new_path (cr);
-  cairo_set_line_width (cr, linewidth);
-	  
-  gse_cairo_set_source_rgba (cr, color);
-	     
-  for (; !it_last (it); it_next (it))
-    {
-      struct datum sample = *it_get (it);
-      
-      cairo_matrix_transform_point (tx, &sample.x, &sample.y);
-      cairo_line_to (cr, sample.x, sample.y);
-    }
-  cairo_stroke (cr);
-}
-
-
 /* 
    Render a closed polygon defined by the array POINTS.  N_POINTS is the size
    of the array (ie: the number of corners).  LINEWIDTH is the width of the outline.
