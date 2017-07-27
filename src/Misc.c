@@ -75,7 +75,7 @@ xmalloc ( size_t size )
   if ( ptr == NULL )
     {
       fprintf(stderr, "\ngsegraf out of memory.\n\n");
-      exit (1);
+      abort ();
     }
 
   return ptr;
