@@ -194,9 +194,10 @@ file_get (const struct sample_iterator *it_)
 
 
 struct sample_iterator *
-it_create (const struct plot_parameters *plot, bool segmented)
+it_create (const struct gse_ctx *context, const struct plot_parameters *plot, bool segmented)
 {
   struct file_sample_iterator *it = xzalloc (sizeof *it);
+  it->base.context = context;
   g_print ("%s:%d %s %p\n", __FILE__, __LINE__, __FUNCTION__, it); 
   it->base.clone = file_clone;
   it->base.next_segment = file_next_segment;
@@ -236,7 +237,8 @@ struct my_sample_iterator
 
 
 
-static struct sample_iterator *my_create_with_segment (const struct plot_parameters *plot, int segment);
+static struct sample_iterator * my_create_with_segment (const struct gse_ctx *context, const struct plot_parameters *, int);
+
 
 void
 my_destroy (struct sample_iterator *it)
@@ -250,7 +252,7 @@ my_next_segment (struct sample_iterator *in_)
   struct my_sample_iterator *in = (struct my_sample_iterator *) in_;
   struct sample_iterator *it = NULL;
   if (in->seg != -1)
-    it = my_create_with_segment (in->plot, in->seg + 1);
+    it = my_create_with_segment (in_->context, in->plot, in->seg + 1);
 
   it_destroy (in_);
   return it;
@@ -297,10 +299,10 @@ my_get (const struct sample_iterator *it_)
 
 
 struct sample_iterator *
-it_create (const struct plot_parameters *plot, bool segmented)
+it_create (const struct gse_ctx *context, const struct plot_parameters *plot, bool segmented)
 {
   if (segmented)
-    return my_create_with_segment (plot, 0);
+    return my_create_with_segment (context, plot, 0);
   
   struct my_sample_iterator *it = xzalloc (sizeof *it);
   it->base.clone = my_clone;
@@ -320,7 +322,7 @@ it_create (const struct plot_parameters *plot, bool segmented)
 }
 
 static struct sample_iterator *
-my_create_with_segment (const struct plot_parameters *plot, int segment)
+my_create_with_segment (const struct gse_ctx *context, const struct plot_parameters *plot, int segment)
 {
   if (plot->nlinebreak == NULL)
     {
@@ -328,7 +330,7 @@ my_create_with_segment (const struct plot_parameters *plot, int segment)
 	return NULL;
       g_assert (segment == 0);
       g_assert (plot->nlinebreaks == 0);
-      return it_create (plot, false);
+      return it_create (context, plot, false);
     }
 
   if (segment > plot->nlinebreaks)

@@ -28,6 +28,7 @@
 
 struct sample_iterator
 {
+  const struct gse_ctx *context;
   struct sample_iterator * (*clone) (const struct sample_iterator *);
   struct sample_iterator * (*next_segment) (struct sample_iterator *);
   void (*destroy) (struct sample_iterator *);
@@ -40,7 +41,7 @@ struct datum;
 struct plot_parameters;
 struct gse_ctx;
 
-struct sample_iterator *it_create (const struct plot_parameters *plot, bool segmented);
+struct sample_iterator *it_create (const struct gse_ctx *, const struct plot_parameters *plot, bool segmented);
 struct sample_iterator *it_create_from_data (const struct datum *data, int ndata);
 
 

@@ -50,7 +50,7 @@ DrawLineSegments (struct gse_ctx *context, const struct plot_parameters *the_plo
 {
   /* Draw all line segments */
   int iseg = 0;
-  struct sample_iterator *it = it_create (the_plot, true);
+  struct sample_iterator *it = it_create (context, the_plot, true);
   for (; it; ++iseg)
     {
       DrawLines2d(context,
@@ -159,7 +159,7 @@ PlotData2d (struct gse_ctx *context)
 		y = y2_box;
 	      points->coords[1] = y;
 
-	      struct sample_iterator *it = it_create (the_plot, false);
+	      struct sample_iterator *it = it_create (context, the_plot, false);
 	      for (; ! it_last(it); it_next (it))
 		{
 		  const struct datum *sample = it_get (it);
@@ -195,7 +195,7 @@ PlotData2d (struct gse_ctx *context)
 	  else if ( (pchar = strchr(symbol_string1, the_plot->stylechar1)) != NULL )
             {
 	      int ifunc = pchar - symbol_string1;
-	      struct sample_iterator *it = it_create (the_plot, false);
+	      struct sample_iterator *it = it_create (context, the_plot, false);
 	      for (; ! it_last(it); it_next (it))
 		{
 		  const struct datum *sample = it_get (it);
@@ -216,7 +216,7 @@ PlotData2d (struct gse_ctx *context)
 	  else if ( (pchar = strchr(symbol_string2, the_plot->stylechar1)) != NULL )
             {
 	      int ifunc = pchar - symbol_string2;
-	      struct sample_iterator *it = it_create (the_plot, false);
+	      struct sample_iterator *it = it_create (context, the_plot, false);
 	      for (; ! it_last(it); it_next (it))
 		{
 		  const struct datum *sample = it_get (it);

@@ -49,7 +49,7 @@ DrawLineSegments3d (struct gse_ctx *context,
 		    enum line_texture texture )
 {
   int iseg = 0;
-  struct sample_iterator *it = it_create (the_plot, true);
+  struct sample_iterator *it = it_create (context, the_plot, true);
   for (; it; ++iseg)
     {
       DrawLines3d (context, 
@@ -142,7 +142,7 @@ PlotPoints3d (struct gse_ctx *context, int iplot)
 	stemz = 0.0;
 
 
-      struct sample_iterator *it = it_create (the_plot, false);
+      struct sample_iterator *it = it_create (context, the_plot, false);
       for (; ! it_last(it); it_next (it))
 	{
 	  const struct datum *sample = it_get(it);
@@ -196,7 +196,7 @@ PlotPoints3d (struct gse_ctx *context, int iplot)
       {
       ifunc = pchar - symbol_string1;
       
-      struct sample_iterator *it = it_create (the_plot, false);
+      struct sample_iterator *it = it_create (context, the_plot, false);
       for (; ! it_last(it); it_next (it))
 	{
 	  const struct datum *sample = it_get(it);
@@ -225,7 +225,7 @@ PlotPoints3d (struct gse_ctx *context, int iplot)
    else if ( (pchar = strchr(symbol_string2, the_plot->stylechar1)) != NULL )
      {
        ifunc = pchar - symbol_string2;
-       struct sample_iterator *it = it_create (the_plot, false);
+       struct sample_iterator *it = it_create (context, the_plot, false);
        for (; ! it_last(it); it_next (it))
 	 {
 	   const struct datum *sample = it_get(it);
