@@ -211,12 +211,12 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
       dx1 = the_plot->samples3d.x[0] - xmin;
       }
 
-   if ( xmax <= the_plot->samples3d.x[0+nx-1] )
+   if ( xmax <= the_plot->samples3d.x[nx-1] )
       x2 = xmax;
    else
       {
-      x2 = the_plot->samples3d.x[0+nx-1];
-      dx2 = xmax - the_plot->samples3d.x[0+nx-1];
+      x2 = the_plot->samples3d.x[nx-1];
+      dx2 = xmax - the_plot->samples3d.x[nx-1];
       }
 
    if ( ymin >= the_plot->samples3d.y[0] )
@@ -227,12 +227,12 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
       dy1 = the_plot->samples3d.y[0] - ymin;
       }
 
-   if ( ymax <= the_plot->samples3d.y[0+ny-1] )
+   if ( ymax <= the_plot->samples3d.y[ny-1] )
       y2 = ymax;
    else
       {
-      y2 = the_plot->samples3d.y[0+ny-1];
-      dy2 = ymax - the_plot->samples3d.y[0+ny-1];
+      y2 = the_plot->samples3d.y[ny-1];
+      dy2 = ymax - the_plot->samples3d.y[ny-1];
       }
 
    width  = roundl(x2_box - x1_box - (dx1 + dx2)*xscale);
@@ -268,7 +268,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
          {
          if ( xi[i-1] <= the_plot->samples3d.x[0] )
             i1 = 0;
-         else if ( xi[i-1] >= the_plot->samples3d.x[0+nx-1] )
+         else if ( xi[i-1] >= the_plot->samples3d.x[nx-1] )
             i1 = nx - 2;
          else
 	   {
@@ -279,24 +279,24 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
             {
             if ( yi[j-1] <= the_plot->samples3d.y[0] )
                j1 = 0;
-            else if ( yi[j-1] >= the_plot->samples3d.y[0+ny-1] )
+            else if ( yi[j-1] >= the_plot->samples3d.y[ny-1] )
                j1 = ny - 2;
             else
 	      {
 		find_indices(0, ny-1, &the_plot->samples3d.y[0], yi[j-1], &j1, NULL);
 	      }
 
-            if ( fabs(xi[i-1] - the_plot->samples3d.x[0+i1]) < fabs(xi[i-1] - the_plot->samples3d.x[0+i1+1]) )
+            if ( fabs(xi[i-1] - the_plot->samples3d.x[i1]) < fabs(xi[i-1] - the_plot->samples3d.x[i1+1]) )
                in = i1;
             else
                in = i1 + 1;
 
-            if ( fabs(yi[j-1] - the_plot->samples3d.y[0+j1]) < fabs(yi[j-1] - the_plot->samples3d.y[0+j1+1]) )
+            if ( fabs(yi[j-1] - the_plot->samples3d.y[j1]) < fabs(yi[j-1] - the_plot->samples3d.y[j1+1]) )
                jn = j1;
             else
                jn = j1 + 1;
 
-            zi[height*(i-1)+(j-1)] = the_plot->samples3d.z[0+ny*in+jn];
+            zi[height*(i-1)+(j-1)] = the_plot->samples3d.z[ny*in+jn];
             }
          }
 
