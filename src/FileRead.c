@@ -44,8 +44,6 @@
 
 #define _(X) X
 
-static int      compare_datum_by_x ( const void *p1, const void *p2 );
-
 void
 FileRead (struct gse_ctx *context, struct data_parser *parser)
 {
@@ -73,49 +71,7 @@ FileRead (struct gse_ctx *context, struct data_parser *parser)
 	  longjmp (context->finish, 1);
 	}
 
-      /* Get size of data file */
-      if ( the_plot->plot_type == PLOT_points )
-	{
-	  char ast1, ast2, ast3;
-	  int i = 0;
-	  ipoints++;
-	  int ndouble = 0;
-	  int nchar = 0;
-	  int trailing_breaks = 0;
-	  while ( (ndouble = fscanf(fptr, &parser->formats[index_formats], &x, &y, &z)) == dimensions ||
-		  ((nchar = fscanf(fptr, &parser->formats_mod[index_formats], &ast1, &ast2, &ast3)) == dimensions &&
-		   ast1 == '*' && ast2 == '*' && ast3 == '*') )
-	    {
-	      if ( ndouble == dimensions )
-		{
-		  i++;
-		  ndouble = 0;
-		  trailing_breaks = 0;
-		}
-	      else if ( nchar == dimensions )
-		{
-		  the_plot->nlinebreaks++;
-		  nchar = 0;
-		  trailing_breaks++;
-		}
-	      ast3 = '*';
-	    }
-	  index_formats = index_formats + parser->nformats[ipoints+ihist-1];
-	  the_plot->ndata = i;
-	  the_plot->nlinebreaks -= trailing_breaks;
-	}
-	 
-      else if ( the_plot->plot_type == PLOT_histogram )
-	{
-	  int i = 0;
-	  ihist++;
-	  while ( fscanf(fptr, &parser->formats[index_formats], &x) == 1 )
-	    i++;
-	  index_formats = index_formats + parser->nformats[ipoints+ihist-1];
-	  the_plot->ndata = i;
-	}
-
-      else if ( (the_plot->plot_type == PLOT_contour)
+	if ( (the_plot->plot_type == PLOT_contour)
 		||
 		(the_plot->plot_type == PLOT_color)
 		||
@@ -157,78 +113,7 @@ FileRead (struct gse_ctx *context, struct data_parser *parser)
 	xmalloc (the_plot->ndata * sizeof (*the_plot->samples));
 
 	
-      if ( the_plot->plot_type == PLOT_points )
-	{
-	  ipoints++;
-	  int npts = the_plot->ndata;
-	  char ast1, ast2, ast3;
-
-	  for ( i=1; i<=npts; i++ )
-	    {
-	      int ndouble = fscanf (fptr, &parser->formats[index_formats],
-				    &the_plot->samples[i-1].x,
-				    &the_plot->samples[i-1].y,
-				    &the_plot->samples[i-1].z);
-
-	      if (ndouble != dimensions)
-		{
-		  int nchar = fscanf (fptr,
-				      &parser->formats_mod[index_formats],
-				      &ast1, &ast2, &ast3);
-
-		  if (nchar == dimensions)
-		    {
-		      ichar++;
-		      the_plot->nlinebreak[ichar-1] = i - 1;
-		      i--;
-		    }
-		}
-	    }
-	  if (ichar < the_plot->nlinebreaks)
-	    the_plot->nlinebreak[ichar] = i - 1;
-
-	  {
-	    /* Modify data for logarithmic axes */
-	    if ( context->plot_param.axes_type == AXES_semilogx ||
-		 context->plot_param.axes_type == AXES_loglog )
-	      for ( i=1; i<=npts; i++ )
-		{
-		  if ( the_plot->samples[i-1].x != 0.0 )
-		    the_plot->samples[i-1].x = log10(fabs(the_plot->samples[i-1].x));
-		  else
-		    the_plot->samples[i-1].x = log10(DBL_MIN);
-		}
-
-	    if ( context->plot_param.axes_type == AXES_semilogy ||
-		 context->plot_param.axes_type == AXES_loglog )
-	      for ( i=1; i<=npts; i++ )
-		{
-		  if ( the_plot->samples[i-1].y != 0.0 )
-		    the_plot->samples[i-1].y = log10(fabs(the_plot->samples[i-1].y));
-		  else
-		    the_plot->samples[i-1].y = log10(DBL_MIN);
-		}
-	  }
-
-	  index_formats = index_formats + parser->nformats[ipoints+ihist-1];
-	}
-
-      else if (the_plot->plot_type == PLOT_histogram)
-	{
-	  ihist++;
-	  int npts = the_plot->ndata;
-	  for ( i=1; i<=npts; i++ )
-	    {
-	      fscanf(fptr, &parser->formats[index_formats],
-		     &the_plot->samples[i-1].x);
-	      the_plot->samples[i-1].y = 0.0;
-	    }
-
-	  qsort(the_plot->samples, npts, sizeof(*the_plot->samples), compare_datum_by_x);
-	  index_formats = index_formats + parser->nformats[ipoints+ihist-1];
-	}
-
-      else if (( the_plot->plot_type == PLOT_contour )
+      if (( the_plot->plot_type == PLOT_contour )
 	       ||
 	       ( the_plot->plot_type == PLOT_color )
 	       ||
@@ -283,16 +168,4 @@ FileRead (struct gse_ctx *context, struct data_parser *parser)
       /* Increment indices */
       fclose(fptr);
     }
-}
-
-static int
-compare_datum_by_x (const void *p1_, const void *p2_)
-{
-  const struct datum *p1 = p1_;
-  const struct datum *p2 = p2_;
-
-  if (p1->x < p2->x)
-    return -1;
-
-  return (p1->x > p2->x);
 }
