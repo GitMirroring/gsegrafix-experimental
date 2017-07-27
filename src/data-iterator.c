@@ -166,7 +166,7 @@ file_next (struct sample_iterator *it_)
 
   if (n != it->dimensions)
     {
-      if (n < it->dimensions)
+      if (n < it->dimensions && n > 0)
 	{
 	  g_warning ("%s:%d Expected %d values but only %d are present.", it->plot->filename, it->line,
 		     it->dimensions, n);
@@ -201,7 +201,6 @@ file_next (struct sample_iterator *it_)
 struct sample_iterator *
 file_next_segment (struct sample_iterator *in_)
 {
-  g_print ("%s:%d %s %p\n", __FILE__, __LINE__, __FUNCTION__, in_); 
   struct file_sample_iterator *in = (struct file_sample_iterator *) in_;
 
   if (!in->segmented || feof (in->fp))
@@ -240,7 +239,6 @@ it_create (const struct gse_ctx *context, const struct plot_parameters *plot, bo
 {
   struct file_sample_iterator *it = xzalloc (sizeof *it);
   it->base.context = context;
-  g_print ("%s:%d %s %p\n", __FILE__, __LINE__, __FUNCTION__, it); 
   it->base.clone = file_clone;
   it->base.next_segment = file_next_segment;
   it->base.destroy = file_destroy;
