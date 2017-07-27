@@ -123,6 +123,32 @@ file_last (const struct sample_iterator *it_)
   return it->end_of_data || feof (it->fp);
 }
 
+
+static void
+output_transformation (struct datum *d, gpointer aux)
+{
+  struct gse_ctx *context = aux;
+
+  /* Modify data for logarithmic axes */
+  if  (context->plot_param.axes_type == AXES_semilogx ||
+       context->plot_param.axes_type == AXES_loglog)
+    {
+      if (d->x != 0.0)
+	d->x = log10 (fabs (d->x));
+      else
+	d->x = log10 (DBL_MIN);
+    }
+
+  if  (context->plot_param.axes_type == AXES_semilogy ||
+       context->plot_param.axes_type == AXES_loglog)
+    {
+      if (d->y != 0.0)
+	d->y = log10 (fabs (d->y));
+      else
+	d->y = log10 (DBL_MIN);
+    }
+}
+
 void
 file_next (struct sample_iterator *it_)
 {
@@ -168,25 +194,8 @@ file_next (struct sample_iterator *it_)
     }
   else
     {
-      /* Modify data for logarithmic axes */
-      if  (it_->context->plot_param.axes_type == AXES_semilogx ||
-	   it_->context->plot_param.axes_type == AXES_loglog)
-	{
-	  if (d.x != 0.0)
-	    d.x = log10 (fabs (d.x));
-	  else
-	    d.x = log10 (DBL_MIN);
-	}
-
-      if  (it_->context->plot_param.axes_type == AXES_semilogy ||
-	   it_->context->plot_param.axes_type == AXES_loglog)
-	{
-	  if (d.y != 0.0)
-	    d.y = log10 (fabs (d.y));
-	  else
-	    d.y = log10 (DBL_MIN);
-	}
-
+      output_transformation (&d, it_->context);
+      
       it->current_sample = d;
     }
 }
