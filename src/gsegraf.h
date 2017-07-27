@@ -127,9 +127,10 @@ plot_param_type;
 
 
 typedef struct
-   {
+{
    double xmin, xmax, ymin, ymax, zmin, zmax;
-   } data_min_max_type;
+}
+data_min_max_type;
 
 
 struct tick_labels
@@ -259,34 +260,37 @@ enum bin_ref
 
 struct plot_parameters
 {
-  unsigned int stylesizes;
-
-  int styleflags;
-  
-  char stylechar1;
-  enum line_texture texture;
-  char stylechar2;
-  
-  
-  guint32 stylecolor1, stylecolor2,  alphacolor;
-
-  guint32 meshcolors, contourcolors;
-  
-  guint32  fill_colors_rgba, outline_colors_rgba;
-  double zblack, zwhite, bin_widths, stemvalues;
-  int ninterp;
-  int ndata;
-
-  enum bin_value bin_value;
-  enum bin_ref bin_ref;
-  enum stem_type stem_type;
   enum plot_type plot_type;
 
+  /* Style, colour and texture */
+  unsigned int stylesizes;
+  int styleflags;
+  char stylechar1;
+  char stylechar2;
+  enum line_texture texture;
+  guint32 stylecolor1, stylecolor2,  alphacolor;
+  guint32  fill_colors_rgba, outline_colors_rgba;
+  double zblack, zwhite;
+
+  /* Stems */
+  double stemvalues;
+  enum stem_type stem_type;
+
+  /* Histogram data */
+  int ndata;
+  enum bin_value bin_value;
+  enum bin_ref bin_ref;
   double binmin, binmax, histmin, histmax;
   double *yhist;
   int nbins;
-  struct data3d samples3d;
+  double bin_widths;
 
+  /* Meshplots, and 3D color and contour plots */
+  guint32 meshcolors, contourcolors;
+  struct data3d samples3d;
+  int ninterp;
+
+  /* Data parsing */
   char *filename;
   char *template;
 };
