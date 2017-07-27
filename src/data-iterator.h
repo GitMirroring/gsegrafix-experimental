@@ -38,6 +38,7 @@ struct sample_iterator
 
 struct datum;
 struct plot_parameters;
+struct gse_ctx;
 
 struct sample_iterator *it_create (const struct plot_parameters *plot, bool segmented);
 struct sample_iterator *it_create_from_data (const struct datum *data, int ndata);
@@ -80,7 +81,5 @@ it_get (const struct sample_iterator *it)
 {
   return it->get (it);
 }
-
-
 
 #endif
