@@ -54,6 +54,7 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
   /* Calculate data mean and standard deviation */
   double sum = 0.0;
   int i;
+  double ndata = 0;
 
   {
     struct sample_iterator *it = it_create (context, plot, false);
@@ -61,11 +62,14 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
       {
 	const struct datum *sample = it_get (it);
 	sum += sample->x;
+	ndata++;
       }
     it_destroy (it);
   }
+
+  plot->ndata = ndata;
   
-  double mean = sum/plot->ndata;
+  double mean = sum/ndata;
 
   /* Calculate data quartile values */
   double q[5];
@@ -73,7 +77,7 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
   int prev_j = 0;
   for (i=0; i < 5; i++)
     {
-      int j = roundl(i*0.25*(plot->ndata - 1));
+      int j = roundl(i*0.25*(ndata - 1));
       advance_by (it, j - prev_j);
       q[i] = it_get (it)->x;
       prev_j = j;
@@ -92,8 +96,8 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
   /* Estimate optimal histogram bin width */
   if ( plot->bin_widths <= 0.0 )
     {
-      /* binwidth = 3.49*std/pow((double) plot->ndata, 1.0/3.0); */   /* Scott */
-      plot->bin_widths = 2.0*(q[3] - q[1])/pow((double) plot->ndata, 1.0/3.0);   /* Freedman, Diaconis */
+      /* binwidth = 3.49*std/pow((double) ndata, 1.0/3.0); */   /* Scott */
+      plot->bin_widths = 2.0*(q[3] - q[1])/pow(ndata, 1.0/3.0);   /* Freedman, Diaconis */
     }
 
   /* Calculate number of bins, context->binmin, and context->binmax */
@@ -137,7 +141,7 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
       double bin1 = plot->binmin + (i - 1.0)/(plot->nbins - 1.0)*(plot->binmax - plot->binmin - plot->bin_widths);
       bin2 = bin1 + plot->bin_widths;
 
-      if (j >= plot->ndata)
+      if (j >= ndata)
 	break;
       advance_by (it, j - prev_j);
       double this_sample = it_get(it)->x;
@@ -147,7 +151,7 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
 	  longjmp (context->finish, 1);
 	}
       prev_j = j;
-      while ( (j < plot->ndata) && (bin1 <= this_sample) && (this_sample < bin2) )
+      while ( (j < ndata) && (bin1 <= this_sample) && (this_sample < bin2) )
 	{
 	  advance_by (it, j - prev_j);
 	  this_sample = it_get(it)->x;
@@ -182,10 +186,10 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
       plot->histmax = max(plot->nbins, plot->yhist);
       break;
     case BIN_fraction:
-      plot->histmax = max(plot->nbins, plot->yhist)/plot->ndata;
+      plot->histmax = max(plot->nbins, plot->yhist)/ndata;
       break;
     case BIN_percent:
-      plot->histmax = 100.0*max(plot->nbins, plot->yhist)/plot->ndata;
+      plot->histmax = 100.0*max(plot->nbins, plot->yhist)/ndata;
       break;
     }
 }
@@ -280,6 +284,4 @@ PlotHistogram (const struct gse_ctx *context, int iplot)
             }
 	}
     }
-
-
 }
