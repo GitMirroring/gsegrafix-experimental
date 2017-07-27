@@ -166,6 +166,11 @@ file_next (struct sample_iterator *it_)
 
   if (n != it->dimensions)
     {
+      if (n < it->dimensions)
+	{
+	  g_warning ("%s:%d Expected %d values but only %d are present.", it->plot->filename, it->line,
+		     it->dimensions, n);
+	}
       it->end_of_data = true;
     }
   else
