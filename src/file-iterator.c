@@ -61,6 +61,8 @@ file_destroy (struct sample_iterator *it_)
 {
   struct file_sample_iterator *it = (struct file_sample_iterator *) it_;
 
+  free (it->filename);
+  free (it->template);
   free (it->buffer);
   fclose (it->fp);
   free (it);
