@@ -25,25 +25,14 @@
 #define DATA_ITERATOR_H
 
 #include <stdbool.h>
-
-struct sample_iterator
-{
-  const struct gse_ctx *context;
-  struct sample_iterator * (*clone) (const struct sample_iterator *);
-  struct sample_iterator * (*next_segment) (struct sample_iterator *);
-  void (*destroy) (struct sample_iterator *);
-  bool (*last) (const struct sample_iterator *);
-  void (*next) (struct sample_iterator *);
-  const struct datum * (*get) (const struct sample_iterator *);
-};
+#include "data-iterator-private.h"
 
 struct datum;
-struct plot_parameters;
 struct gse_ctx;
+struct plot_parameters;
 
 struct sample_iterator *it_create (const struct gse_ctx *, const struct plot_parameters *plot, bool segmented);
 struct sample_iterator *it_create_from_data (const struct datum *data, int ndata);
-
 
 static inline struct sample_iterator *
 it_next_segment (struct sample_iterator *in)

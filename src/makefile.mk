@@ -24,7 +24,7 @@
 ##
 ################################################################################
 
-noinst_PROGRAMS = gsetest
+noinst_PROGRAMS = gsetest merge-sort
 
 bin_PROGRAMS = gse
 
@@ -140,6 +140,15 @@ src/gse-context.c \
 src/gse-context.h \
 src/gsegraf.h
 
+
+# Tests
+merge_sort_LDADD = libgsegrafix.la
+
+merge_sort_CFLAGS = -I $(top_srcdir)/src
+
+merge_sort_LDFLAGS = $(GTK_LIBS) -lm 
+
+merge_sort_SOURCES = src/merge-sort.c
 
 
 

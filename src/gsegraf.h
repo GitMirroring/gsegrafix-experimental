@@ -39,6 +39,8 @@
 
 #include <cairo.h>
 
+#include "data.h"
+
 extern const char symbol_string[]  ;
 extern const char symbol_string1[] ;
 extern const char symbol_string2[] ;
@@ -152,11 +154,6 @@ plot_param_3d_type;
 
 
 #define deg2rad (M_PI / 180.0)
-
-struct datum
-{
-  double x, y, z;
-};
 
 struct data3d
 {
