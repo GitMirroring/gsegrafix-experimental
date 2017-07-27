@@ -44,7 +44,7 @@
 static inline void
 advance_by (struct sample_iterator *it, int diff)
 {
-  while (diff--)
+  while (diff-- > 0)
     it_next (it);
 }
 
