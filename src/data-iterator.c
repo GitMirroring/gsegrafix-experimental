@@ -34,6 +34,7 @@
 #include <string.h>
 #include <errno.h>
 
+#include <math.h>
 
 #if 0
 
@@ -50,6 +51,9 @@ struct file_sample_iterator
   bool segmented;
   char *buffer;
   size_t bufsize;
+  int line;
+  int records;
+  long bytes;
 };
 
 
@@ -136,24 +140,37 @@ file_next (struct sample_iterator *it_)
   struct datum d;
   d.z = -999.9;
 
-  getline (&it->buffer, &it->bufsize, it->fp);
-  int n = sscanf (it->buffer, it->plot->template, &d.x, &d.y);
+  int len = getline (&it->buffer, &it->bufsize, it->fp);
+  if (len < 0)
+    return;
+  it->line++;
+  it->records++;
+  it->bytes += len;
+  int n = sscanf (it->buffer, it->plot->template, &d.x, &d.y, &d.z);
+  double mean = it->bytes / (double) it->records;
 
+  if (fabs (log10 (mean/(double)len)) > 0.2)
+    {
+      g_warning ("%s:%d  Line length differs greatly from hitherto average. (%g) (Input error?)\n",
+		 it->plot->filename, it->line, mean);
+    }
+  
   /* In the non-segmented case skip over the * * * line */
   if (n == 0 && ! feof (it->fp) && !it->segmented)
     {
+      it->records = 0;
+      it->bytes = 0;
       getline (&it->buffer, &it->bufsize, it->fp);
+      it->line++;
       n = sscanf (it->buffer, it->plot->template, &d.x, &d.y);
     }
 	
   if (n != it->dimensions)
     {
       it->end_of_data = true;
-      g_print ("%p eod (read %d) \"%s\"\n", it, n, it->buffer);
     }
   else
     {
-      g_print ("%p %g %g\n", it, d.x, d.y);
       it->current_sample = d;
     }
 }
@@ -172,6 +189,8 @@ file_next_segment (struct sample_iterator *in_)
   
   struct file_sample_iterator *it = (struct file_sample_iterator*) file_clone (in_);
   it->end_of_data = false;
+  it->records = 0;
+  it->bytes = 0;
 
   it_next ((struct sample_iterator *) it);
   

@@ -8,11 +8,6 @@ file_format             "%lf %lf"
 plot_type               "points"
 plot_style              ib
 
-file_name               "coverage/logz.txt"
-file_format             "%lf %lf"
-plot_type               "points"
-plot_style              xt
-
 file_name               "coverage/ten.txt"
 file_format             "%lf %lf"
 plot_type               "points"
