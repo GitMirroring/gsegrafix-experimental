@@ -36,7 +36,7 @@
 
 #include <math.h>
 
-#if 0
+#if 1
 
 struct file_sample_iterator
 {
@@ -126,8 +126,6 @@ file_last (const struct sample_iterator *it_)
   //  g_print ("%s:%d %s %p\n", __FILE__, __LINE__, __FUNCTION__, it_); 
   const struct file_sample_iterator *it = (const struct file_sample_iterator *) it_;
 
-  
-  
   return it->end_of_data || feof (it->fp);
 }
 
@@ -138,7 +136,6 @@ file_next (struct sample_iterator *it_)
   struct file_sample_iterator *it = (struct file_sample_iterator *) it_;
 
   struct datum d;
-  d.z = -999.9;
 
   int len = getline (&it->buffer, &it->bufsize, it->fp);
   if (len < 0)
@@ -147,12 +144,14 @@ file_next (struct sample_iterator *it_)
   it->records++;
   it->bytes += len;
   int n = sscanf (it->buffer, it->plot->template, &d.x, &d.y, &d.z);
-  double mean = it->bytes / (double) it->records;
-
-  if (fabs (log10 (mean/(double)len)) > 0.2)
+  if (n > 0)
     {
-      g_warning ("%s:%d  Line length differs greatly from hitherto average. (%g) (Input error?)\n",
-		 it->plot->filename, it->line, mean);
+      double mean = it->bytes / (double) it->records;
+      if (fabs (log10 (mean/(double)len)) > 0.2)
+	{
+	  g_warning ("%s:%d  Line length differs greatly from hitherto average. (%g) (Input error?)\n",
+		     it->plot->filename, it->line, mean);
+	}
     }
   
   /* In the non-segmented case skip over the * * * line */
@@ -162,9 +161,9 @@ file_next (struct sample_iterator *it_)
       it->bytes = 0;
       getline (&it->buffer, &it->bufsize, it->fp);
       it->line++;
-      n = sscanf (it->buffer, it->plot->template, &d.x, &d.y);
+      n = sscanf (it->buffer, it->plot->template, &d.x, &d.y, &d.z);
     }
-	
+
   if (n != it->dimensions)
     {
       it->end_of_data = true;
@@ -227,7 +226,7 @@ it_create (const struct gse_ctx *context, const struct plot_parameters *plot, bo
 
   it->plot = plot;
   g_assert (plot->template);
-  it->dimensions = 2;
+  it->dimensions = (context->plot_param.axes_type == AXES_3d) ? 3 : 2;
   it->end_of_data = false;
   it->segmented = segmented;
 
