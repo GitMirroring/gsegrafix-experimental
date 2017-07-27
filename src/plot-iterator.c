@@ -36,7 +36,7 @@
 
 #include <math.h>
 
-struct file_sample_iterator
+struct plot_sample_iterator
 {
   struct sample_iterator base;
   
@@ -56,9 +56,9 @@ struct file_sample_iterator
 
 
 void
-file_destroy (struct sample_iterator *it_)
+plot_destroy (struct sample_iterator *it_)
 {
-  struct file_sample_iterator *it = (struct file_sample_iterator *) it_;
+  struct plot_sample_iterator *it = (struct plot_sample_iterator *) it_;
 
   free (it->buffer);
   fclose (it->fp);
@@ -67,9 +67,9 @@ file_destroy (struct sample_iterator *it_)
 
 
 struct sample_iterator *
-file_clone (const struct sample_iterator *in_)
+plot_clone (const struct sample_iterator *in_)
 {
-  const struct file_sample_iterator *in = (const struct file_sample_iterator *) in_;
+  const struct plot_sample_iterator *in = (const struct plot_sample_iterator *) in_;
   
   if (in == NULL)
     return NULL;
@@ -89,7 +89,7 @@ file_clone (const struct sample_iterator *in_)
   if (fd < 0)
     return NULL;
   
-  struct file_sample_iterator *it = xzalloc (sizeof *it);
+  struct plot_sample_iterator *it = xzalloc (sizeof *it);
 
   memcpy (it, in, sizeof *it);
 
@@ -116,9 +116,9 @@ file_clone (const struct sample_iterator *in_)
 
 
 bool
-file_last (const struct sample_iterator *it_)
+plot_last (const struct sample_iterator *it_)
 {
-  const struct file_sample_iterator *it = (const struct file_sample_iterator *) it_;
+  const struct plot_sample_iterator *it = (const struct plot_sample_iterator *) it_;
 
   return it->end_of_data || feof (it->fp);
 }
@@ -150,9 +150,9 @@ output_transformation (struct datum *d, gpointer aux)
 }
 
 void
-file_next (struct sample_iterator *it_)
+plot_next (struct sample_iterator *it_)
 {
-  struct file_sample_iterator *it = (struct file_sample_iterator *) it_;
+  struct plot_sample_iterator *it = (struct plot_sample_iterator *) it_;
 
   struct datum d;
 
@@ -201,9 +201,9 @@ file_next (struct sample_iterator *it_)
 }
 
 struct sample_iterator *
-file_next_segment (struct sample_iterator *in_)
+plot_next_segment (struct sample_iterator *in_)
 {
-  struct file_sample_iterator *in = (struct file_sample_iterator *) in_;
+  struct plot_sample_iterator *in = (struct plot_sample_iterator *) in_;
 
   if (!in->segmented || feof (in->fp))
     {
@@ -211,7 +211,7 @@ file_next_segment (struct sample_iterator *in_)
       return NULL;
     }
   
-  struct file_sample_iterator *it = (struct file_sample_iterator*) file_clone (in_);
+  struct plot_sample_iterator *it = (struct plot_sample_iterator*) plot_clone (in_);
   it->end_of_data = false;
   it->records = 0;
   it->bytes = 0;
@@ -224,9 +224,9 @@ file_next_segment (struct sample_iterator *in_)
 }
 
 const struct datum *
-file_get (const struct sample_iterator *it_)
+plot_get (const struct sample_iterator *it_)
 {
-  const struct file_sample_iterator *it = (const struct file_sample_iterator *) it_;
+  const struct plot_sample_iterator *it = (const struct plot_sample_iterator *) it_;
   
   if (it_last (it_))
     return NULL;
@@ -238,14 +238,14 @@ file_get (const struct sample_iterator *it_)
 struct sample_iterator *
 it_create (const struct gse_ctx *context, const struct plot_parameters *plot, bool segmented)
 {
-  struct file_sample_iterator *it = xzalloc (sizeof *it);
+  struct plot_sample_iterator *it = xzalloc (sizeof *it);
   it->base.context = context;
-  it->base.clone = file_clone;
-  it->base.next_segment = file_next_segment;
-  it->base.destroy = file_destroy;
-  it->base.last = file_last;
-  it->base.next = file_next;
-  it->base.get = file_get;
+  it->base.clone = plot_clone;
+  it->base.next_segment = plot_next_segment;
+  it->base.destroy = plot_destroy;
+  it->base.last = plot_last;
+  it->base.next = plot_next;
+  it->base.get = plot_get;
 
   it->plot = plot;
   g_assert (plot->template);
