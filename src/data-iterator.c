@@ -185,8 +185,8 @@ file_next (struct sample_iterator *it_)
 	    d.x = log10 (DBL_MIN);
 	}
 
-      if  ( it_->context->plot_param.axes_type == AXES_semilogy ||
-	   it_->context->plot_param.axes_type == AXES_loglog )
+      if  (it_->context->plot_param.axes_type == AXES_semilogy ||
+	   it_->context->plot_param.axes_type == AXES_loglog)
 	{
 	  if (d.y != 0.0)
 	    d.y = log10 (fabs (d.y));
