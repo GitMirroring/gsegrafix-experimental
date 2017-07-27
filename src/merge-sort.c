@@ -3,6 +3,7 @@
 #include "data.h"
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 void
 shipout (FILE *fp, const struct datum *d)
@@ -12,15 +13,22 @@ shipout (FILE *fp, const struct datum *d)
 
 
 bool
-merge_step (const char *f0, const char *f1, const char *output)
+merge_pair (const char *f0, const char *f1, const char *output)
 {
+  printf ("Merging %s and %s into %s\n", f0, f1, output);
   struct sample_iterator *i0 = it_create_from_file (f0, "%lf %lf %lf", 3);
   if (!i0)
-    return false;
+    {
+      printf ("%s not created\n", f0);
+      return false;
+    }
   
   struct sample_iterator *i1 = it_create_from_file (f1, "%lf %lf %lf", 3);
   if (!i1)
-    return false;
+    {
+      printf ("%s Not created\n", f1);
+      return false;
+    }
 
   FILE *fp = fopen (output, "w+");
   if (! fp)
@@ -61,10 +69,11 @@ merge_step (const char *f0, const char *f1, const char *output)
   it_destroy (i1);
 
   fclose (fp);
+  return true;
 }
 
 
-const char *files[] =
+char *files[] =
   {
     "file11",
     "file10",
@@ -75,48 +84,78 @@ const char *files[] =
     "file5",
     "file4",
     "file3",
-    NULL
   };
 
-
-void
-merge_era (const char **in, int *n, char **out)
+/* Merge the *N files whose names are in the array IN,
+   into (*N + 1) / 2 files.  These names of these files
+   will be placed in OUT */
+bool
+merge_step (char ***in, int *n)
 {
   int x = 0;
   int i = 0;
-  for (i = 0; in[i+1]; i+=2)
+  char **out = calloc ((*n + 1) / 2 , sizeof (char *));
+  for (i = 0; i < *n - 1; i+=2)
     {
-      if (files[i] == NULL)
-	break;
-
       out[x] = strdup ("/tmp/outXXXXXX");
       out[x] = mktemp (out[x]);
-      merge_step (in[i], in[i+1], out[x]);
+      if (!merge_pair ((*in)[i], (*in)[i+1], out[x]))
+	return false;
       ++x;
     }
-  if (in[i] != NULL)
+
+  for (int j = 0; j < x * 2; ++j)
     {
-      out[x] = strdup (in[i]);
+      unlink ((*in)[j]);
     }
+
+  if (x < *n - 1)
+    {
+      out[x++] = strdup ((*in)[i]);
+    }
+
+  for (i = 0; i < *n; ++i)
+    {
+      free ((*in)[i]);
+    }
+  free (*in);
+  
+  *in = out;
+  
   *n = x;
+  return true;
 }
+
+static void
+merge (char **inputs, int *n)
+{
+  while (*n > 1)
+    {
+      if (! merge_step (&inputs, n))
+	{
+	  printf ("Merge failed\n");
+	  break;
+	}
+    }
+
+  printf ("Files left: %d\n", *n);
+  for (int i = 0; i < *n ; ++i)
+    printf ("%s\n", inputs[i]);
+}
+
 
 int
 main (int argc, char **argv)
 {
   int n = 9;
-  
-  char **outs = calloc (n / 2 + 1, sizeof (char *));
-  merge_era (files, &n, outs);
-  for (int i = 0; i < n ; ++i)
-    printf ("%s\n", outs[i]);
+
+  char **ff = calloc (n, sizeof (char *));
+  for (int i = 0; i < n; ++i)
+    ff[i] = strdup (files[i]);
     
-  
+  merge (ff, &n);
 
   
-  /* merge_step ("file6", "file5", "file2"); */
-  /* merge_step ("file4", "file3", "file1"); */
-  /* merge_step ("file2", "file1", "file0"); */
   
   return 0;
 }
