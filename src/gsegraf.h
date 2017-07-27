@@ -282,13 +282,9 @@ struct plot_parameters
   enum stem_type stem_type;
   enum plot_type plot_type;
 
-  int    *nlinebreak;
-  int nlinebreaks;
-
   double binmin, binmax, histmin, histmax;
   double *yhist;
   int nbins;
-  struct datum *samples;
   struct data3d samples3d;
 
   char *filename;

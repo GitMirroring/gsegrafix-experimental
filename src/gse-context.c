@@ -221,8 +221,6 @@ gse_context_destroy (struct gse_ctx *context)
    for (i = 0; i < context->plot_param.nplots; ++i)
      {
        struct plot_parameters *plot = &context->plot_parameters[i];
-       free(plot->nlinebreak);
-       free(plot->samples);
 
        free(plot->samples3d.x);
        free(plot->samples3d.y);

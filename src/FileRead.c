@@ -106,13 +106,6 @@ FileRead (struct gse_ctx *context, struct data_parser *parser)
       /* Open data file */
       FILE *fptr = fopen(the_plot->filename, "r");
 
-      the_plot->nlinebreak =
-	xmalloc (the_plot->nlinebreaks * sizeof (int));
-
-      the_plot->samples =
-	xmalloc (the_plot->ndata * sizeof (*the_plot->samples));
-
-	
       if (( the_plot->plot_type == PLOT_contour )
 	       ||
 	       ( the_plot->plot_type == PLOT_color )
