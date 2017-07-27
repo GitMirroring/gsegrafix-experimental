@@ -250,7 +250,8 @@ it_create (const struct gse_ctx *context, const struct plot_parameters *plot, bo
 
   it->plot = plot;
   g_assert (plot->template);
-  it->dimensions = (context->plot_param.axes_type == AXES_3d) ? 3 : 2;
+  it->dimensions = (context->plot_param.axes_type == AXES_3d) ? 3 :
+    (plot->plot_type == PLOT_histogram) ? 1 : 2;
   it->end_of_data = false;
   it->segmented = segmented;
 
