@@ -3,22 +3,6 @@
 #include "data.h"
 #include <stdlib.h>
 
-struct datum data0[] =
-  {
-    {1, 1, 3},
-    {4, 2, 3},
-    {4, 3, 3},
-    {13, 4, 3},
-  };
-
-struct datum data1[] =
-  {
-    {3, 5, 3},
-    {4, 6, 3},
-    {11, 7, 3},
-  };
-
-
 void
 shipout (const struct datum *d)
 {
@@ -29,11 +13,9 @@ int
 main ()
 {
   int i;
-  const int ndata0 = sizeof (data0) / sizeof (data0[0]);
-  const int ndata1 = sizeof (data1) / sizeof (data1[0]);
 
-  struct sample_iterator *i0 = it_create_from_data (data0, ndata0);
-  struct sample_iterator *i1 = it_create_from_data (data1, ndata1);
+  struct sample_iterator *i0 = it_create_from_file ("myfile", "%lf %lf %lf", 3);
+  struct sample_iterator *i1 = it_create_from_file ("myotherfile", "%lf %lf %lf", 3);
 
   int n = 0;
   while (1)

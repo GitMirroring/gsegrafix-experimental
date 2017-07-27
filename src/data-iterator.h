@@ -33,6 +33,7 @@ struct plot_parameters;
 
 struct sample_iterator *it_create (const struct gse_ctx *, const struct plot_parameters *plot, bool segmented);
 struct sample_iterator *it_create_from_data (const struct datum *data, int ndata);
+struct sample_iterator *it_create_from_file (const char *filename, const char *template, int dimensions);
 
 static inline struct sample_iterator *
 it_next_segment (struct sample_iterator *in)
