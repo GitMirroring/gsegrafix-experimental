@@ -170,6 +170,25 @@ file_next (struct sample_iterator *it_)
     }
   else
     {
+      /* Modify data for logarithmic axes */
+      if  (it_->context->plot_param.axes_type == AXES_semilogx ||
+	   it_->context->plot_param.axes_type == AXES_loglog)
+	{
+	  if (d.x != 0.0)
+	    d.x = log10 (fabs (d.x));
+	  else
+	    d.x = log10 (DBL_MIN);
+	}
+
+      if  ( it_->context->plot_param.axes_type == AXES_semilogy ||
+	   it_->context->plot_param.axes_type == AXES_loglog )
+	{
+	  if (d.y != 0.0)
+	    d.y = log10 (fabs (d.y));
+	  else
+	    d.y = log10 (DBL_MIN);
+	}
+
       it->current_sample = d;
     }
 }
