@@ -49,7 +49,7 @@ DataMinMax (struct gse_ctx *context)
     {
       struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
-      if ( the_plot->plot_type == PLOT_points )
+      if (the_plot->plot_type == PLOT_points)
 	{
 	  struct sample_iterator *it = it_create (context, the_plot, false);
 	  for (; ! it_last(it); it_next (it))

@@ -232,7 +232,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
      double legend_font_size = 14;
    /* Declare variables */
    int i, j, ch, iplot, nplots, iformat, nformat, nformats_total,
-       index, index_formats, index_bin_values,
+       index, index_bin_values,
        index_bin_refs, ibinwidth, index_stemflags, ibinvalue, ibinref, ininterp,
        istemflag, imeshcolor, icontourcolor, stylesize;
    unsigned int size;
@@ -396,9 +396,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
          parser->nformats = xmalloc(nformat*sizeof(int));
 
 	}
-      
       }
-
 
    /* Get format sizes */
    nformats_total = 0;
@@ -524,39 +522,19 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 		 the_plot->filename = strdup (string);
                }
             }
-
-         else if ( strncmp(parser->line, "#####", 5) == 0 )
-            break;
-         }
-      }
-
-
-   /* Read file formats */
-   iformat = 0;
-   index_formats = 0;
-   rewind(fptr);
-   if ( nformat > 0 )
-      {
-      while ( fgets(parser->line, parser->maxline, fptr) != NULL )
-         {
-         if ( strncmp(parser->line, "file_format", 11) == 0 )
+         else if ( strncmp(parser->line, "file_format", 11) == 0 )
             {
-            iformat++;
             size = strlen(&parser->line[11]);
             if ( (string = get_string (parser, &parser->line[11], NULL, NULL, &size, 0)) != NULL )
                {
-               strcpy(&parser->formats[index_formats], string);
-               index_formats = index_formats + parser->nformats[iformat-1];
-	       context->plot_parameters [iformat-1].template = strdup (string);
+	       context->plot_parameters [iplot-1].template = strdup (string);
 	       }
-            }
-
+	    }
 	 
          else if ( strncmp(parser->line, "#####", 5) == 0 )
             break;
          }
       }
-
 
    /* Read axis type */
    rewind(fptr);

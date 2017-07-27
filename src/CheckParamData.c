@@ -47,7 +47,7 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
    {
    /* Declare variables */
    int iplot, nplots, iformat, index_formats,
-       icount, i, j, k;
+       i, j, k;
    char *pchar;
    const char *error_str[] =
       { "Window size greater than screen size.",
@@ -403,73 +403,6 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
          g_set_error_literal (&context->err, context->domain, 0, error_str[14]);
          longjmp (context->finish, 1);
          }
-
-
-   /* Check data formats for points and histogram plot types */
-   index_formats = 0;
-   iformat = 0;
-   for ( iplot=1; iplot<=nplots; iplot++ )
-      {
-	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-
-      if ( the_plot->plot_type == PLOT_points ||
-           the_plot->plot_type == PLOT_histogram )
-         {
-         iformat++;
-
-         /* Check that format is for double data type */
-         icount = 0;
-         i = 0;
-         while ( (pchar = strchr(&parser->formats[index_formats+i], '%')) != NULL )
-            {
-            if ( *(pchar+1) != '*' )
-               {
-               j = 0;
-               while ( isdigit(*(pchar+j+1)) != 0 )
-                  j++;
-               if ( *(pchar+j+1) == 'l' &&
-                    (*(pchar+j+2) == 'e' || *(pchar+j+2) == 'f' || *(pchar+j+2) == 'g') )
-                  icount++;
-               }
-            i = i + pchar - &parser->formats[index_formats+i] + j + 3;
-            }
-
-         if ( the_plot->plot_type == PLOT_histogram )
-            {
-            if ( icount != 1 )
-               {
-               g_set_error_literal (&context->err, context->domain, 0, error_str[23]);
-               longjmp (context->finish, 1);
-               }
-            }
-         else if ( the_plot->plot_type == PLOT_points )
-            {
-            if ( context->plot_param.axes_type == AXES_linear ||
-                 context->plot_param.axes_type == AXES_semilogx ||
-                 context->plot_param.axes_type == AXES_semilogy ||
-                 context->plot_param.axes_type == AXES_loglog ||
-                 context->plot_param.axes_type == AXES_polar )
-               {
-               if ( icount != 2 )
-                  {
-                  g_set_error_literal (&context->err, context->domain, 0, error_str[24]);
-                  longjmp (context->finish, 1);
-                  }
-               }
-            else if ( context->plot_param.axes_type == AXES_3d )
-               {
-               if ( icount != 3 )
-                  {
-                  g_set_error_literal (&context->err, context->domain, 0, error_str[25]);
-                  longjmp (context->finish, 1);
-                  }
-               }
-            }
-
-         /* Increment indices */
-         index_formats = index_formats + parser->nformats[iformat-1];
-         }
-      }
 
 
    /* Create modified data formats to read asterisks instead of numbers for points plot types */
