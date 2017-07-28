@@ -9,7 +9,7 @@
 
 #include <assert.h>
 
-int
+static int
 cmp (const void *d0_, const void *d1_)
 {
   const struct datum *d0 = d0_;
@@ -21,7 +21,7 @@ cmp (const void *d0_, const void *d1_)
   return (d0->x > d1->x);
 }
 
-void
+static void
 shipout (FILE *fp, const struct datum *d, const char *template)
 {
   fprintf (fp, template, d->x, d->y, d->z);
@@ -29,7 +29,7 @@ shipout (FILE *fp, const struct datum *d, const char *template)
 }
 
 /* Merge the files F0 and F1 into OUTPUT */
-bool
+static bool
 merge_pair (const char *f0, const char *f1, const char *output,
 	    const char *template, int dimensions)
 {
@@ -97,7 +97,7 @@ merge_pair (const char *f0, const char *f1, const char *output,
    into (*N + 1) / 2 files. 
    IN and N will be automatically updated with the names
    of the new files, and the quantity of them */
-bool
+static bool
 merge_step (char ***in, int *n, const char *template, int dimensions)
 {
   int x = 0;
