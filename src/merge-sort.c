@@ -6,6 +6,13 @@
 #include <unistd.h>
 
 
+#include <assert.h>
+
+
+//const char *template="%lf %lf %lf";
+const char *template="%lf";
+int dimensions = 1;
+
 int
 cmp (const void *d0_, const void *d1_)
 {
@@ -21,22 +28,24 @@ cmp (const void *d0_, const void *d1_)
 void
 shipout (FILE *fp, const struct datum *d)
 {
-  fprintf (fp, "%lf %lf %lf\n", d->x, d->y, d->z);
+  fprintf (fp, template, d->x, d->y, d->z);
+  fprintf (fp, "\n");
 }
+
+
 
 
 bool
 merge_pair (const char *f0, const char *f1, const char *output)
 {
-  printf ("Merging %s and %s into %s\n", f0, f1, output);
-  struct sample_iterator *i0 = it_create_from_file (f0, "%lf %lf %lf", 3);
+  struct sample_iterator *i0 = it_create_from_file (f0, template, dimensions);
   if (!i0)
     {
       printf ("%s not created\n", f0);
       return false;
     }
   
-  struct sample_iterator *i1 = it_create_from_file (f1, "%lf %lf %lf", 3);
+  struct sample_iterator *i1 = it_create_from_file (f1, template, dimensions);
   if (!i1)
     {
       printf ("%s Not created\n", f1);
@@ -45,7 +54,10 @@ merge_pair (const char *f0, const char *f1, const char *output)
 
   FILE *fp = fopen (output, "w+");
   if (! fp)
-    return false;
+    {
+      perror ("fopen");
+      return false;
+    }
   
   for (;;)
     {
@@ -54,7 +66,7 @@ merge_pair (const char *f0, const char *f1, const char *output)
 
       if (s1 && s0)
 	{
-	  if (s0->x < s1->x)
+	  if (cmp (s0, s1) < 0)
 	    {
 	      shipout (fp, s0);
 	      it_next (i0);
@@ -106,11 +118,13 @@ merge_step (char ***in, int *n)
 
   for (int j = 0; j < x * 2; ++j)
     {
-      //      unlink ((*in)[j]);
+      unlink ((*in)[j]);
     }
 
-  if (x < *n - 1)
+  if (i < *n)
     {
+      assert (*n % 2); // n is odd
+      assert (i == *n - 1);
       out[x++] = strdup ((*in)[i]);
     }
 
@@ -126,32 +140,12 @@ merge_step (char ***in, int *n)
   return true;
 }
 
-static void
-merge (char **inputs, int *n)
-{
-  while (*n > 1)
-    {
-      if (! merge_step (&inputs, n))
-	{
-	  printf ("Merge failed\n");
-	  break;
-	}
-    }
-
-  printf ("Files left: %d\n", *n);
-  for (int i = 0; i < *n ; ++i)
-    printf ("%s\n", inputs[i]);
-}
-
-int x;
-
 char *
 save_chunk (struct datum *chunk, size_t n)
 {
   qsort (chunk, n, sizeof (struct datum), cmp);
   char buf[512];
-  snprintf (buf, 512, "/tmp/Initial-%d-XXXXXX", x++);
-  char *name = strdup (buf);
+  char *name = strdup ("/tmp/outXXXXXX");
   int fd = mkstemp (name);
   if (fd < 0)
     {
@@ -167,11 +161,11 @@ save_chunk (struct datum *chunk, size_t n)
   for (int i = 0; i < n; ++i)
     {
       const struct datum *d = chunk + i;
-      fprintf (fp, "%lf %lf %lf\n", d->x, d->y, d->z);
+      fprintf (fp, template, d->x, d->y, d->z);
+      fprintf (fp, "\n");
     }
   fclose (fp);
   close (fd);
-  printf ("Created %s\n", name);
   return name;
 }
 
@@ -186,32 +180,54 @@ main (int argc, char **argv)
   FILE *fp = fopen ("input", "r");
   int i = 0;
   int c_idx = 0;
-  for (;fp && !feof (fp); )
+  for (;!feof (fp);)
     {
       int len = getline (&lineptr, &linelen, fp);
       if (len <= 0)
 	continue;
 
       struct datum d;
-      if (3 != sscanf (lineptr, "%lf %lf %lf", &d.x, &d.y, &d.z))
+      if (dimensions != sscanf (lineptr, template, &d.x, &d.y, &d.z))
 	{
 	  continue;
 	}
       chunk[i] = d;
-      if (i == CHUNKSIZE - 1 || feof (fp))
+      i++;
+      if (i == CHUNKSIZE)
 	{
 	  ff = realloc (ff, sizeof (char *) * ++c_idx);
-	  ff[c_idx-1] = save_chunk (chunk, i+1);
+	  ff[c_idx-1] = save_chunk (chunk, i);
 	}
-      i++;
       i = i%CHUNKSIZE;
     }
   if (fp)
     fclose (fp);
 
-  int n = c_idx;
+  free (lineptr);
+  
+  if (i > 0)
+    {
+      ff = realloc (ff, sizeof (char *) * ++c_idx);
+      ff[c_idx-1] = save_chunk (chunk, i);
+    }
 
-  merge (ff, &n);
+  int n = c_idx;
+  while (n > 1)
+    {
+      if (! merge_step (&ff, &n))
+	{
+	  printf ("Merge failed\n");
+	  break;
+	}
+    }
+
+  for (int i = 0; i < n ; ++i)
+    {
+      printf ("%s\n", ff[i]);
+      free (ff[i]);
+    }
+
+  free (ff);
   
   return 0;
 }
