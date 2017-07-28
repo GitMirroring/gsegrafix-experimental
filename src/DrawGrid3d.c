@@ -1,9 +1,13 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * DrawGrid3d.c
 *
 * Draws grid lines for 3-dimensional plots.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -31,18 +35,19 @@
 #include <string.h> // for strcmp
 
 
-void DrawGrid3d (struct gse_ctx *context)
+void DrawGrid3d (const struct gse_ctx *context)
    {
    /* Declare variables */
    int quadrant, i, nticks;
    double origin[3], axis1[3], axis2[3], axis3[3],
-          offset1, offset2, *tickvalues,
-          x1, x2, x3, y1, y2, y3, 
+     offset1, offset2;
+   const double *tickvalues;
+   double x1, x2, x3, y1, y2, y3, 
      x11, y11, x22, y22, x33, y33;
 
 
    /* Check plot_box and grid parameters */
-   if ( strcmp(context->plot_param.plot_box, "off") == 0 ||
+   if (!context->plot_param.draw_box &&
         strcmp(context->plot_param.grid, "off") == 0 )
       return;
 
@@ -116,8 +121,8 @@ void DrawGrid3d (struct gse_ctx *context)
 
 
    /* Draw axis1 grid lines */
-   if ( ((quadrant == 1 || quadrant == 3) && strcmp(context->plot_param.x_tick_marks, "on") == 0) ||
-        ((quadrant == 2 || quadrant == 4) && strcmp(context->plot_param.y_tick_marks, "on") == 0) )
+   if ( ((quadrant == 1 || quadrant == 3) && context->plot_param.x_tick_marks) ||
+        ((quadrant == 2 || quadrant == 4) && context->plot_param.y_tick_marks) )
       {
       x11 = x1;
       y11 = y1;
@@ -192,8 +197,8 @@ void DrawGrid3d (struct gse_ctx *context)
 
 
    /* Draw axis2 grid lines */
-   if ( ((quadrant == 1 || quadrant == 3) && strcmp(context->plot_param.y_tick_marks, "on") == 0) ||
-        ((quadrant == 2 || quadrant == 4) && strcmp(context->plot_param.x_tick_marks, "on") == 0) )
+   if ( ((quadrant == 1 || quadrant == 3) && context->plot_param.y_tick_marks) ||
+        ((quadrant == 2 || quadrant == 4) && context->plot_param.x_tick_marks) )
       {
       x11 = x1;
       y11 = y1;
@@ -218,7 +223,7 @@ void DrawGrid3d (struct gse_ctx *context)
 
 
    /* Draw axis3 grid lines */
-   if ( strcmp(context->plot_param.z_tick_marks, "on") == 0 )
+   if ( context->plot_param.z_tick_marks )
       {
       x1 = origin[1];
       y1 = origin[2];

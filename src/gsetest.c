@@ -1,3 +1,6 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*
   This file is part of GSEGrafix, a scientific and engineering plotting 
   program.
@@ -65,6 +68,13 @@ static GOptionEntry entries[] =
   { NULL }
 };
 
+static void
+rudimentary_message_handler (const char *msg, gpointer aux)
+{
+  g_print ("%s\n", msg);
+}
+
+
 int
 main (int argc, char **argv)
 {
@@ -95,7 +105,7 @@ main (int argc, char **argv)
 
   gtk_container_add (GTK_CONTAINER (window), drawing_area);
 
-  struct gse_ctx *context = gse_context_create (filename);
+  struct gse_ctx *context = gse_context_create ();
 
   GError **err = &context->err;
   if (setjmp (context->finish))
@@ -103,7 +113,8 @@ main (int argc, char **argv)
       g_print ("%s\n", (*err)->message);
       return 1;
     }
-  InitializePlot(context);
+  struct data_parser *p = InitializePlot (context, filename, rudimentary_message_handler, NULL);
+  destroy_parser (p);
   
   g_signal_connect (drawing_area, "draw", G_CALLBACK (draw), context);
   g_signal_connect (drawing_area, "configure-event",

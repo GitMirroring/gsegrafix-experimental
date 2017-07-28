@@ -1,9 +1,13 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * GetWindowCoords.c
 *
 * Calculate window coordinates from plot coordinates.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -30,22 +34,23 @@
 #include <math.h>
 #include "gsegraf.h"
 
-#include <string.h>
+#include "Initialize3d.h"
+#include "PolarPlot.h"
 
 void
-GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_coords )
+GetWindowCoords (const struct gse_ctx *context, double *plot_coords, double *window_coords )
    {
    /* Declare variables */
-   int i, nx, ny, nz, window_width, window_height;
+     int nx, ny, nz;
    double x1_box, x2_box, y1_box, y2_box,
           xmin, xmax, ymin, ymax, zmin, zmax, rmin, rmax,
           xscale, yscale, zscale, 
           rscale, xorigin, yorigin, radius, theta, phi,
-          axis_length, *p, origin[3], Ry[9], Rz[9], Ryz[9], r[3];
-
+     axis_length;
+   double origin[3], Ry[9], Ryz[9], r[3];
 
    /* Get minimum and maximum axis values */
-   if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
+   if ( context->plot_param.axes_type == AXES_linear )
       {
       nx = context->xtick_labels.nvalues;
       xmin = context->xtick_labels.values[0];
@@ -59,12 +64,12 @@ GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_co
       ymax = ymax + context->ytick_labels.offset2;
       }
 
-   else if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
+   else if ( context->plot_param.axes_type == AXES_semilogx )
       {
       nx = context->xtick_labels.nvalues;
       xmin = floor(context->xtick_labels.values[0]);
       xmax = ceil(context->xtick_labels.values[nx-1]);
-      nx = roundint(xmax - xmin + 1.0);
+      nx = roundl(xmax - xmin + 1.0);
       ny = context->ytick_labels.nvalues;
       ymin = context->ytick_labels.values[0];
       ymax = context->ytick_labels.values[ny-1];
@@ -72,7 +77,7 @@ GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_co
       ymax = ymax + context->ytick_labels.offset2;
       }
 
-   else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
+   else if ( context->plot_param.axes_type == AXES_semilogy )
       {
       nx = context->xtick_labels.nvalues;
       xmin = context->xtick_labels.values[0];
@@ -82,22 +87,22 @@ GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_co
       ny = context->ytick_labels.nvalues;
       ymin = floor(context->ytick_labels.values[0]);
       ymax = ceil(context->ytick_labels.values[ny-1]);
-      ny = roundint(ymax - ymin + 1.0);
+      ny = roundl(ymax - ymin + 1.0);
       }
 
-   else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
+   else if ( context->plot_param.axes_type == AXES_loglog )
       {
       nx = context->xtick_labels.nvalues;
       xmin = floor(context->xtick_labels.values[0]);
       xmax = ceil(context->xtick_labels.values[nx-1]);
-      nx = roundint(xmax - xmin + 1.0);
+      nx = roundl(xmax - xmin + 1.0);
       ny = context->ytick_labels.nvalues;
       ymin = floor(context->ytick_labels.values[0]);
       ymax = ceil(context->ytick_labels.values[ny-1]);
-      ny = roundint(ymax - ymin + 1.0);
+      ny = roundl(ymax - ymin + 1.0);
       }
 
-   else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
+   else if ( context->plot_param.axes_type == AXES_polar )
       {
       ny = context->ytick_labels.nvalues;
       rmin = context->ytick_labels.values[0];
@@ -106,7 +111,7 @@ GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_co
       rmax = rmax + context->ytick_labels.offset2;
       }
 
-   else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
+   else if ( context->plot_param.axes_type == AXES_3d )
       {
       nx = context->xtick_labels.nvalues;
       ny = context->ytick_labels.nvalues;
@@ -127,10 +132,10 @@ GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_co
 
 
    /* Calculate axis scale factors */
-   if ( strcmp(context->plot_param.axis_type, "linear")   == 0 ||
-        strcmp(context->plot_param.axis_type, "semilogx") == 0 ||
-        strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
-        strcmp(context->plot_param.axis_type, "loglog")   == 0 )
+   if ( context->plot_param.axes_type == AXES_linear ||
+        context->plot_param.axes_type == AXES_semilogx ||
+        context->plot_param.axes_type == AXES_semilogy ||
+        context->plot_param.axes_type == AXES_loglog )
       {
       x1_box = context->plot_box_data.xmin;
       x2_box = context->plot_box_data.xmax;
@@ -140,84 +145,37 @@ GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_co
       yscale = (y2_box - y1_box)/(ymax - ymin);
       }
 
-   else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
+   else if ( context->plot_param.axes_type == AXES_polar )
       {
-      window_width  = context->window_width;
-      window_height = context->window_height;
-      xorigin = 0.375*window_width;
-      yorigin = 0.500*window_height;
-      if ( window_width >= window_height )
-         radius = 0.375*window_height;
-      else
-         radius = 0.375*window_width;
+      polar_get_geometry (context, &xorigin, &yorigin, &radius);
+      
       rscale = radius/(rmax - rmin);
       }
 
-   else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
+   else if ( context->plot_param.axes_type == AXES_3d )
       {
       /* Get view angles */
       phi = context->plot_param_3d.phi;
       theta = context->plot_param_3d.theta;
 
-      /* Get origin */
-      if ( phi >= 0.0 && phi < 90.0 )
-         {
-         origin[0] = context->plot_param_3d.origin[0];
-         origin[1] = context->plot_param_3d.origin[1];
-         origin[2] = context->plot_param_3d.origin[2];
-         }
-
-      else if ( phi >= 90.0 && phi < 180.0 )
-         {
-         origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis2[0];
-         origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis2[1];
-         origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis2[2];
-         }
-
-      else if ( phi >= 180.0 && phi < 270.0 )
-         {
-         origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0] + context->plot_param_3d.axis2[0];
-         origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1] + context->plot_param_3d.axis2[1];
-         origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2] - context->plot_param_3d.axis2[2];
-         }
-
-      else
-         {
-         origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0];
-         origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1];
-         origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2];
-         }
+      get_origin (context, (int) (phi/90.0) + 1, origin);
 
       /* Calculate rotation matrices */
       phi = phi*deg2rad;
       theta = theta*deg2rad;
 
-      Ry[0] = cos(-theta);
-      Ry[1] = 0.0;
-      Ry[2] = -sin(-theta);
-      Ry[3] = 0.0;
-      Ry[4] = 1.0;
-      Ry[5] = 0.0;
-      Ry[6] = sin(-theta);
-      Ry[7] = 0.0;
-      Ry[8] = cos(-theta);
+      Ry[0] = cos(-theta); Ry[1] = 0.0; Ry[2] = -sin(-theta);
+      Ry[3] = 0.0;         Ry[4] = 1.0; Ry[5] = 0.0;
+      Ry[6] = sin(-theta); Ry[7] = 0.0; Ry[8] = cos(-theta);
 
-      Rz[0] = cos(phi);
-      Rz[1] = sin(phi);
-      Rz[2] = 0.0;
-      Rz[3] = -sin(phi);
-      Rz[4] = cos(phi);
-      Rz[5] = 0.0;
-      Rz[6] = 0.0;
-      Rz[7] = 0.0;
-      Rz[8] = 1.0;
+      Ryz[0] = cos(phi);  Ryz[1] = sin(phi); Ryz[2] = 0.0;
+      Ryz[3] = -sin(phi); Ryz[4] = cos(phi); Ryz[5] = 0.0;
+      Ryz[6] = 0.0;       Ryz[7] = 0.0;      Ryz[8] = 1.0;
 
-      p = multiply_mm(Ry, Rz);
-      for ( i=1; i<=9; i++, p++ )
-         Ryz[i-1] = *p;
+      multiply_mm (Ry, Ryz);
 
       /* Get axis length */
-      axis_length = context->plot_param_3d.axis_length;
+      axis_length = axis_length_3d (context);
 
       /* Calculate axis scale factors */
       xscale = axis_length/(xmax - xmin);
@@ -227,13 +185,13 @@ GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_co
 
 
    /* Modify coordinates for logarithmic axes */
-   if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
+   if ( context->plot_param.axes_type == AXES_semilogx )
       plot_coords[0] = log10(fabs(plot_coords[0]));
 
-   else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
+   else if ( context->plot_param.axes_type == AXES_semilogy )
       plot_coords[1] = log10(fabs(plot_coords[1]));
 
-   else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
+   else if ( context->plot_param.axes_type == AXES_loglog )
       {
       plot_coords[0] = log10(fabs(plot_coords[0]));
       plot_coords[1] = log10(fabs(plot_coords[1]));
@@ -241,7 +199,7 @@ GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_co
 
 
    /* Modify coordinates for polar axes */
-   if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
+   if ( context->plot_param.axes_type == AXES_polar )
       plot_coords[0] = plot_coords[0]*deg2rad;
 
 
@@ -251,10 +209,10 @@ GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_co
 
 
    /* Calculate plot coordinates */
-   if ( strcmp(context->plot_param.axis_type, "linear")   == 0 ||
-        strcmp(context->plot_param.axis_type, "semilogx") == 0 ||
-        strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
-        strcmp(context->plot_param.axis_type, "loglog")   == 0 )
+   if ( context->plot_param.axes_type == AXES_linear ||
+        context->plot_param.axes_type == AXES_semilogx ||
+        context->plot_param.axes_type == AXES_semilogy ||
+        context->plot_param.axes_type == AXES_loglog )
       {
       if ( xmin <= plot_coords[0] && plot_coords[0] <= xmax &&
            ymin <= plot_coords[1] && plot_coords[1] <= ymax )
@@ -264,7 +222,7 @@ GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_co
          }
       }
 
-   else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
+   else if ( context->plot_param.axes_type == AXES_polar )
       {
       if ( rmin <= plot_coords[1] && plot_coords[1] <= rmax )
          {
@@ -273,7 +231,7 @@ GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_co
          }
       }
 
-   else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
+   else if ( context->plot_param.axes_type == AXES_3d )
       {
       if ( xmin <= plot_coords[0] && plot_coords[0] <= xmax &&
            ymin <= plot_coords[1] && plot_coords[1] <= ymax &&
@@ -283,9 +241,7 @@ GetWindowCoords (struct gse_ctx *context, double *plot_coords, double *window_co
          r[1] = (plot_coords[1] - ymin)*yscale;
          r[2] = (plot_coords[2] - zmin)*zscale;
 
-         p = multiply_mv(Ryz, r);
-         for ( i=1; i<=3; i++, p++ )
-            r[i-1] = *p;
+         multiply_mv (Ryz, r);
 
          window_coords[0] = origin[1] + r[1];
          window_coords[1] = origin[2] - r[2];

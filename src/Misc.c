@@ -1,3 +1,6 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * Misc.c
@@ -8,20 +11,16 @@
 *    xmalloc
 *    min
 *    max
-*    roundint
+*    roundl
 *    dot
 *    cross
 *    multiply_mv
 *    multiply_mm
-*    interp1
 *    interp2
 *    interp_rect
 *    interp_color_1
 *    interp_color_2
 *    find_indices
-*    search_compare_ascending
-*    search_compare_descending
-*    get_string
 *    put_pixel
 *
 * Rotation matrices:
@@ -38,6 +37,7 @@
 *          -sin(theta) cos(theta) 0
 *                    0          0 1]
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -75,7 +75,7 @@ xmalloc ( size_t size )
   if ( ptr == NULL )
     {
       fprintf(stderr, "\ngsegraf out of memory.\n\n");
-      exit (1);
+      abort ();
     }
 
   return ptr;
@@ -92,7 +92,7 @@ xzalloc (size_t size)
 }
 
 
-double min ( int n, double *x )
+double min ( int n, const double *x)
    {
    int i;
    double xmin;
@@ -106,7 +106,7 @@ double min ( int n, double *x )
    }
 
 
-double max ( int n, double *x )
+double max ( int n, const double *x)
    {
    int i;
    double xmax;
@@ -119,135 +119,49 @@ double max ( int n, double *x )
    return xmax;
    }
 
+void
+multiply_mv (const double *matrix, double *vector)
+{
+  /* Product of matrix and vector */
+  /* Matrix elements labeled: [ 0 1 2; 3 4 5; 6 7 8 ] */
 
-int roundint ( double x )
-   {
-   int i;
+  double vector_out[3];
+  
+  vector_out[0] = matrix[0]*vector[0] + matrix[1]*vector[1] + matrix[2]*vector[2];
+  vector_out[1] = matrix[3]*vector[0] + matrix[4]*vector[1] + matrix[5]*vector[2];
+  vector_out[2] = matrix[6]*vector[0] + matrix[7]*vector[1] + matrix[8]*vector[2];
 
-   if ( x >= 0.0 )
-      i = (int) (x + 0.5);
-   else
-      i = (int) (x - 0.5);
-
-   return i;
-   }
-
-double * multiply_mv ( double *matrix, double *vector )
-   {
-   /* Product of matrix and vector */
-   /* Matrix elements labeled: [ 0 1 2; 3 4 5; 6 7 8 ] */
-
-   static double vector_out[3];
-
-   vector_out[0] = matrix[0]*vector[0] + matrix[1]*vector[1] + matrix[2]*vector[2];
-   vector_out[1] = matrix[3]*vector[0] + matrix[4]*vector[1] + matrix[5]*vector[2];
-   vector_out[2] = matrix[6]*vector[0] + matrix[7]*vector[1] + matrix[8]*vector[2];
-
-   return &vector_out[0];
-   }
+  memcpy (vector, vector_out, sizeof (double) * 3);
+}
 
 
-double * multiply_mm ( double *matrix1, double *matrix2 )
-   {
-   /* Product of two matrices */
-   /* Matrix elements labeled: [ 0 1 2; 3 4 5; 6 7 8 ] */
+/* Premultiply matrix2 by matrix 1 */
+void
+multiply_mm (const double *matrix1, double *matrix2)
+{
+  /* Matrix elements labeled: [ 0 1 2; 3 4 5; 6 7 8 ] */
 
-   static double matrix_out[9];
+  double matrix_out[9];
+  
+  matrix_out[0] = matrix1[0]*matrix2[0] + matrix1[1]*matrix2[3] + matrix1[2]*matrix2[6];
+  matrix_out[1] = matrix1[0]*matrix2[1] + matrix1[1]*matrix2[4] + matrix1[2]*matrix2[7];
+  matrix_out[2] = matrix1[0]*matrix2[2] + matrix1[1]*matrix2[5] + matrix1[2]*matrix2[8];
 
-   matrix_out[0] = matrix1[0]*matrix2[0] + matrix1[1]*matrix2[3] + matrix1[2]*matrix2[6];
-   matrix_out[1] = matrix1[0]*matrix2[1] + matrix1[1]*matrix2[4] + matrix1[2]*matrix2[7];
-   matrix_out[2] = matrix1[0]*matrix2[2] + matrix1[1]*matrix2[5] + matrix1[2]*matrix2[8];
+  matrix_out[3] = matrix1[3]*matrix2[0] + matrix1[4]*matrix2[3] + matrix1[5]*matrix2[6];
+  matrix_out[4] = matrix1[3]*matrix2[1] + matrix1[4]*matrix2[4] + matrix1[5]*matrix2[7];
+  matrix_out[5] = matrix1[3]*matrix2[2] + matrix1[4]*matrix2[5] + matrix1[5]*matrix2[8];
 
-   matrix_out[3] = matrix1[3]*matrix2[0] + matrix1[4]*matrix2[3] + matrix1[5]*matrix2[6];
-   matrix_out[4] = matrix1[3]*matrix2[1] + matrix1[4]*matrix2[4] + matrix1[5]*matrix2[7];
-   matrix_out[5] = matrix1[3]*matrix2[2] + matrix1[4]*matrix2[5] + matrix1[5]*matrix2[8];
+  matrix_out[6] = matrix1[6]*matrix2[0] + matrix1[7]*matrix2[3] + matrix1[8]*matrix2[6];
+  matrix_out[7] = matrix1[6]*matrix2[1] + matrix1[7]*matrix2[4] + matrix1[8]*matrix2[7];
+  matrix_out[8] = matrix1[6]*matrix2[2] + matrix1[7]*matrix2[5] + matrix1[8]*matrix2[8];
 
-   matrix_out[6] = matrix1[6]*matrix2[0] + matrix1[7]*matrix2[3] + matrix1[8]*matrix2[6];
-   matrix_out[7] = matrix1[6]*matrix2[1] + matrix1[7]*matrix2[4] + matrix1[8]*matrix2[7];
-   matrix_out[8] = matrix1[6]*matrix2[2] + matrix1[7]*matrix2[5] + matrix1[8]*matrix2[8];
-
-   return &matrix_out[0];
-   }
-
-
-static int      search_compare_ascending ( const void *p1, const void *p2 );
-static int      search_compare_descending ( const void *p1, const void *p2 );
+  memcpy (matrix2, matrix_out, sizeof (double) * 9);
+}
 
 
-void interp1 ( int n, int ni, double *x, double *y, double *xi, double *yi )
-   {
-   /********************************************************************************
-   *
-   * One-dimensional linear interpolation 
-   *
-   * Inputs
-   *    n:  number of values in x and y vectors
-   *    ni: number of values in xi and yi vectors
-   *    x:  vector of x values
-   *    y:  vector of y values
-   *    xi: vector of interpolated values of x
-   *
-   * Output
-   *    yi: vector of interpolated values of y
-   *
-   * Elements of x must be monotonically increasing or decreasing but need not be
-   * equally spaced.
-   * Elements of xi must be included in the range of x.
-   *
-   ********************************************************************************/
 
-   int i, i1, i2;
-   double f1, f2;
-
-   for ( i=1; i<=ni; i++ )
-      {
-      /* Check limits */
-      if ( x[0] < x[n-1] )
-         {
-         /* Elements of x increasing */
-         if ( xi[i-1] <= x[0] )
-            {
-            yi[i-1] = y[0];
-            continue;
-            }
-         else if ( xi[i-1] >= x[n-1] )
-            {
-            yi[i-1] = y[n-1];
-            continue;
-            }
-         }
-      else
-         {
-         /* Elements of x decreasing */
-         if ( xi[i-1] >= x[0] )
-            {
-            yi[i-1] = y[0];
-            continue;
-            }
-         else if ( xi[i-1] <= x[n-1] )
-            {
-            yi[i-1] = y[n-1];
-            continue;
-            }
-         }
-
-      /* Find indices of x bracketing xi[i-1] */
-      i1 = find_indices(0, n-1, x, xi[i-1]);
-      i2 = i1 + 1;
-
-      /* Calculate weighting factors for y[i1] and y[i2] */
-      f1 = (x[i2] - xi[i-1])/(x[i2] - x[i1]);
-      f2 = 1.0 - f1;
-
-      /* Calculate interpolated value of y */
-      yi[i-1] = f1*y[i1] + f2*y[i2];
-      }
-
-   return;
-   }
-
-
-void interp2 ( int nx, int ny, int ni, double *x, double *y, double *z, double *xi, double *yi, double *zi )
+void
+interp2 ( int nx, int ny, int ni, double *x, double *y, double *z, double *xi, double *yi, double *zi )
    {
    /********************************************************************************
    *
@@ -287,7 +201,7 @@ void interp2 ( int nx, int ny, int ni, double *x, double *y, double *z, double *
          else if ( xi[i-1] >= x[nx-1] )
             i1 = nx - 2;
          else
-            i1 = find_indices(0, nx-1, x, xi[i-1]);
+	   find_indices(0, nx-1, x, xi[i-1], &i1, NULL);
          i2 = i1 + 1;
          }
       else
@@ -298,7 +212,7 @@ void interp2 ( int nx, int ny, int ni, double *x, double *y, double *z, double *
          else if ( xi[i-1] <= x[nx-1] )
             i1 = nx - 2;
          else
-            i1 = find_indices(0, nx-1, x, xi[i-1]);
+	   find_indices(0, nx-1, x, xi[i-1], &i1, NULL);
          i2 = i1 + 1;
          }
 
@@ -311,7 +225,7 @@ void interp2 ( int nx, int ny, int ni, double *x, double *y, double *z, double *
          else if ( yi[i-1] >= y[ny-1] )
             j1 = ny - 2;
          else
-            j1 = find_indices(0, ny-1, y, yi[i-1]);
+	   find_indices(0, ny-1, y, yi[i-1], &j1, NULL);
          j2 = j1 + 1;
          }
       else
@@ -322,7 +236,7 @@ void interp2 ( int nx, int ny, int ni, double *x, double *y, double *z, double *
          else if ( yi[i-1] <= y[ny-1] )
             j1 = ny - 2;
          else
-            j1 = find_indices(0, ny-1, y, yi[i-1]);
+	   find_indices (0, ny-1, y, yi[i-1], &j1, NULL);
          j2 = j1 + 1;
          }
 
@@ -368,7 +282,7 @@ double interp_rect ( double x1, double x2, double y1, double y2, double xi )
    }
 
 
-guint32 interp_color_1 (struct gse_ctx *context, double fraction )
+guint32 interp_color_1 (const struct gse_ctx *context, double fraction )
    {
    /********************************************************************************
    *
@@ -380,14 +294,14 @@ guint32 interp_color_1 (struct gse_ctx *context, double fraction )
    int index;
    guint32 color;
 
-   index = roundint(fraction*(context->n_color_spectrum_1 - 1));
+   index = roundl(fraction*(context->n_color_spectrum_1 - 1));
    color = context->color_spectrum_1[index];
 
    return color;
    }
 
 
-guint32 interp_color_2 (struct gse_ctx *context, double fraction )
+guint32 interp_color_2 (const struct gse_ctx *context, double fraction )
    {
    /********************************************************************************
    *
@@ -399,17 +313,18 @@ guint32 interp_color_2 (struct gse_ctx *context, double fraction )
    int index;
    guint32 color;
 
-   index = roundint(fraction*(context->n_color_spectrum_2 - 1));
+   index = roundl(fraction*(context->n_color_spectrum_2 - 1));
    color = context->color_spectrum_2[index];
 
    return color;
    }
 
 
-static double *pi1, *pi2;
-int find_indices ( int index1, int index2, double *x, double xi )
-   {
-   /********************************************************************************
+void
+find_indices (int index1, int index2, const double *x, double target,
+	      int *out1, int *out2)
+{
+  /********************************************************************************
    *
    * Finds indices of values of monotonically increasing or decreasing x array
    * that bracket xi.
@@ -421,226 +336,47 @@ int find_indices ( int index1, int index2, double *x, double xi )
    *    xi:     value to be bracketed
    *
    * Output
-   *    i1:     lower index of x array that brackets xi
+   *    out1:     lower index of x array that brackets xi
+   *    out2:     upper index of x array that brackets xi
    *
    ********************************************************************************/
 
-   int npts, i1;
+  *out1 = index1;
+  //  *out2 = index2; UNUSED for all our callers!
+  if (index2 - index1 < 2)
+    return;
 
-   /* Check need for search */
-   if ( index2 - index1 < 2 )
-      return index1;
+  if (x[index1+1] >= target && x[index2-1] <= target)
+    return;
 
-   /* Do binary search */
-   pi1 = &x[index1];
-   pi2 = &x[index2];
-   npts = index2 - index1 + 1;
-   if ( x[index1] < x[index2] )
-     bsearch(&xi, &x[index1], npts, sizeof(double), search_compare_ascending);
-   else
-     bsearch(&xi, &x[index1], npts, sizeof(double), search_compare_descending);
-   i1 = (pi1 - &x[index1]) + index1;
+  int cutpoint = (index2 + index1)/2;
 
-   return i1;
-   }
+  if (x[cutpoint] > target)
+    find_indices (index1, cutpoint, x, target, out1, out2);
+  else
+    find_indices (cutpoint, index2, x, target, out1, out2);
+}
 
-
-static int search_compare_ascending ( const void *p1, const void *p2 )
-   {
-   double key = *(const double *) p1,
-          x   = *(const double *) p2;
-
-   if ( key < x )
-      {
-      pi2 = (double *) p2;
-      if ( pi2 - pi1 == 1 )
-         return 0;
-      else
-         return -1;
-      }
-   else if ( key > x )
-      {
-      pi1 = (double *) p2;
-      if ( pi2 - pi1 == 1 )
-         return 0;
-      else
-         return 1;
-      }
-   else
-      {
-      /* key = x */
-      pi1 = (double *) p2 - 1;
-      return 0;
-      }
-   }
-
-
-static int search_compare_descending ( const void *p1, const void *p2 )
-   {
-   double key = *(const double *) p1,
-          x   = *(const double *) p2;
-
-   if ( key > x )
-      {
-      pi2 = (double *) p2;
-      if ( pi2 - pi1 == 1 )
-         return 0;
-      else
-         return -1;
-      }
-   else if ( key < x )
-      {
-      pi1 = (double *) p2;
-      if ( pi2 - pi1 == 1 )
-         return 0;
-      else
-         return 1;
-      }
-   else
-      {
-      /* key = x */
-      pi1 = (double *) p2 - 1;
-      return 0;
-      }
-   }
-
-
-const char *
-get_string (struct gse_ctx *context, const char *string,
-	    unsigned int *i1_str, unsigned int *i2_str,
-	    unsigned int *size, int flag )
-   {
-   /* Declare variables */
-   int i, i1, i2, j;
-   unsigned int strvalue;
-   char *pchar = NULL;
-   const char *error_str[] =
-      { "Invalid Unicode specification;\n"
-        "hexadecimal format is \\xhh;\n"
-        "octal format is \\ooo.",
-        "Invalid Unicode specification;\n"
-        "maximum value is:\n"
-        "   FF hexadecimal or\n"
-        "   377 octal." };
-
-
-   /* Get initial string */
-   free(context->string_get);
-   context->string_get = strdup (string);
-
-   /* Get string limits */
-   i = 0;
-   while ( (context->string_get[i] == ' ' || context->string_get[i] == '\t') && i < (int) *size )
-      i++;
-
-   if ( context->string_get[i] == '#' || context->string_get[i] != '\"' )
-      return NULL;
-
-   i1 = i + 1;
-   if ( (pchar = strchr(&context->string_get[i1], '\"')) == NULL )
-      return NULL;
-   *pchar = '\0';
-   i2 = i1 + pchar - &context->string_get[i1] - 1;
-
-
-   /************************************************************************
-   * Find escape sequences                                                 *
-   * Used for text which may contain escape sequences.                     *
-   * Not used for text which should not contain escape sequences.          *
-   * Not used for file names, which can contain any character except '\0'. *
-   ************************************************************************/
-   if ( flag == 1 )
-      for ( i=i1; i<=i2; i++ )
-         {
-         /* Find escaped instances of \ */
-         if ( context->string_get[i] == '\\' && context->string_get[i+1] == '\\' )
-            {
-            for ( j=i; j<=i2; j++ )
-               context->string_get[j] = context->string_get[j+1];
-            i2--;
-            }
-
-          /* Find newline escape sequences \n */
-         else if ( context->string_get[i] == '\\' && context->string_get[i+1] == 'n' )
-            {
-            context->string_get[i] = '\n';
-            for ( j=i+1; j<=i2; j++ )
-               context->string_get[j] = context->string_get[j+1];
-            i2--;
-            }
-
-         /* Find Unicode hexadecimal or octal escape sequences */
-         else if ( context->string_get[i] == '\\' && context->string_get[i+1] != 'n' )
-            {
-            /* Check for hexadecimal or octal format */
-            if ( context->string_get[i+1] == 'x' &&
-                 strchr("0123456789abcdefABCDEF", context->string_get[i+2]) != NULL &&
-                 strchr("0123456789abcdefABCDEF", context->string_get[i+3]) != NULL )
-               sscanf(&context->string_get[i+2], "%2x", &strvalue);
-
-            else if ( strchr("01234567", context->string_get[i+1]) != NULL &&
-                      strchr("01234567", context->string_get[i+2]) != NULL &&
-                      strchr("01234567", context->string_get[i+3]) != NULL )
-               sscanf(&context->string_get[i+1], "%3o", &strvalue);
-
-            else
-               {
-               g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
-               longjmp (context->finish, 1);
-               }
-
-            /* Check Unicode value */
-            if ( strvalue > 255 )
-               {
-               g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
-               longjmp (context->finish, 1);
-               }
-
-            /* Modify string */
-            context->string_get[i] = strvalue;
-            for ( j=i+1; j<=i2-3; j++ )
-               context->string_get[j] = context->string_get[j+3];
-            i2 = i2 - 3;
-            }
-         }
-   context->string_get[i2+1] = '\0';
-
-
-   /* Calculate return variables */
-   *i1_str = (unsigned int) i1;
-   *i2_str = (unsigned int) i2;
-   *size = (unsigned int) i2 - (unsigned int) i1 + 1;
-
-   return &context->string_get[i1];
-   }
-
-
-
-
-void put_pixel ( GdkPixbuf *pixbuf, int i, int j, guint32 color )
-   {
+void
+put_pixel ( GdkPixbuf *pixbuf, int i, int j, guint32 color )
+{
    /* Add pixel of specified color to pixbuf */
 
-   int n_channels, rowstride;
-   guchar *pixels, *p, red, green, blue, alpha;
+   guchar *pixels     = gdk_pixbuf_get_pixels(pixbuf);  /* pointer to pixel data of pixbuf */
+   int n_channels = gdk_pixbuf_get_n_channels(pixbuf);  /* samples per pixel; n_channels = 4 */
+   int rowstride  = gdk_pixbuf_get_rowstride(pixbuf);   /* bytes between start of one row and start of next row */
 
-   pixels     = gdk_pixbuf_get_pixels(pixbuf);       /* pointer to pixel data of pixbuf */
-   n_channels = gdk_pixbuf_get_n_channels(pixbuf);   /* samples per pixel; n_channels = 4 */
-   rowstride  = gdk_pixbuf_get_rowstride(pixbuf);    /* bytes between start of one row and start of next row */
+   guchar red   = color >> 24;
+   guchar green = color >> 16;
+   guchar blue  = color >> 8;
+   guchar alpha = color ;
 
-   red   = (guchar)  (color/0x1000000);
-   green = (guchar) ((color - red*0x1000000)/0x10000);
-   blue  = (guchar) ((color - red*0x1000000 - green*0x10000)/0x100);
-   alpha = (guchar)  (color - red*0x1000000 - green*0x10000 - blue*0x100);
-
-   p = pixels + i*n_channels + j*rowstride;
+   guchar *p = pixels + i*n_channels + j*rowstride;
    p[0] = red;
    p[1] = green;
    p[2] = blue;
    p[3] = alpha;
-
-   return;
-   }
+}
 
 
 

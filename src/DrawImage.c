@@ -1,9 +1,13 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * DrawImage.c
 *
 * Draws image from image file.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -25,208 +29,58 @@
 *******************************************************************************/
 
 #include "DrawImage.h"
-#include "Misc.h"
 #include "GetWindowCoords.h"
 
 #include "gsegraf.h"
 
-#include <string.h> // for strcmp
-#include <stdlib.h> // for free
-
 #include "gse-cairo.h"
+#include "ReadParamFile.h"
 
-void DrawImage (struct gse_ctx *context)
-   {
-   /* Declare variables */
-   int i, image_anchor;
-   unsigned int i1_str, i2_str, size;
-   double x1_box, x2_box, y1_box, y2_box, ximage, yimage, zimage, xanchor, yanchor,
-          plot_coords[3], window_coords[2];
-   char *image_file=NULL;
-   const char *string;
-   char anchor[10], image_coords_flag[4];
-   GdkPixbuf *image;
-   FILE *fptr, *fptr_image;
- 
+void
+DrawImage (const struct gse_ctx *context)
+{
+  for (int i = 0; i < context->n_images; ++i)
+    {
+      const struct image_spec *is = context->images + i;
 
-   /* Get plot box minimum and maximum values */
-   x1_box = context->plot_box_data.xmin;
-   x2_box = context->plot_box_data.xmax;
-   y1_box = context->plot_box_data.ymin;
-   y2_box = context->plot_box_data.ymax;
+      if (is->pixbuf == NULL)
+	continue;
 
+      /* Get plot box minimum and maximum values */
+      double   x1_box = context->plot_box_data.xmin;
+      double   x2_box = context->plot_box_data.xmax;
+      double   y1_box = context->plot_box_data.ymin;
+      double   y2_box = context->plot_box_data.ymax;
+      double xanchor = -1;
+      double yanchor = -1;
+  
+      switch (is->coords_ref)
+	{
+	case GSE_COORDS_ABS:
+	  {
+	    double plot_coords[3];
+	    double window_coords[2];
+	    plot_coords[0] = is->x;
+	    plot_coords[1] = is->y;
+	    plot_coords[2] = is->z;
+	    GetWindowCoords(context, plot_coords, window_coords);
+	    xanchor = window_coords[0];
+	    yanchor = window_coords[1];
+	  }
+	  break;
+	case GSE_COORDS_REL:
+	  xanchor = (1.0 - is->x)*x1_box + is->x*x2_box;
+	  yanchor = (1.0 - is->y)*y2_box + is->y*y1_box;
+	  break;
+	default:
+	  g_assert_not_reached ();
+	}
 
-   /* Get image data */
-   fptr = fopen(context->p_param_file, "r");
-   while ( fgets(context->line, context->maxline, fptr) != NULL )
-      {
-      /* Get image filename */
-      if ( strncmp(context->line, "image_filename", 14) == 0 )
-         {
-         size = strlen(&context->line[14]);
-         if ( (string = get_string(context, &context->line[14], &i1_str, &i2_str, &size, 0)) != NULL )
-            {
-            image_file = NULL;
-            image_file = xmalloc(size + 1);
-            strcpy(image_file, string);
-            if ( (fptr_image = fopen(image_file, "r")) != NULL )
-               fclose(fptr_image);
-            else
-               {
-               size = strlen("Cannot open image file:\n") + strlen(image_file);
-               char *string = xmalloc(size + 1);
-               sprintf(string, "%s%s", "Cannot open image file:\n", image_file);
-               g_set_error_literal (&context->err, context->domain, 0, string);
-               free(string);
-               free(image_file);
-               longjmp (context->finish, 1);
-               }
-            }
+      /* Check image is within plot box for absolute coordinates */
+      if ( is->coords_ref == GSE_COORDS_ABS &&
+	   (xanchor < 0 || yanchor < 0) )
+	return;
 
-         /* Get image coordinates and anchor */
-         memset(image_coords_flag, 0, sizeof(image_coords_flag));
-         for ( i=1; i<=2; i++ )
-            if ( fgets(context->line, context->maxline, fptr) != NULL )
-               {
-               if ( strncmp(context->line, "image_coords_abs", 16) == 0 ||
-                    strncmp(context->line, "image_coords_rel", 16) == 0 )
-                  {
-                  if ( (strcmp(context->plot_param.axis_type, "3d") != 0 &&
-                        strncmp(context->line, "image_coords_abs", 16) == 0 &&
-                        sscanf(&context->line[16], "%lf %lf", &ximage, &yimage) == 2) ||
-                       (strcmp(context->plot_param.axis_type, "3d") == 0 &&
-                        strncmp(context->line, "image_coords_abs", 16) == 0 &&
-                        sscanf(&context->line[16], "%lf %lf %lf", &ximage, &yimage, &zimage) == 3) ||
-                       (strncmp(context->line, "image_coords_rel", 16) == 0 &&
-                        sscanf(&context->line[16], "%lf %lf", &ximage, &yimage) == 2) )
-                     strncpy(image_coords_flag, &context->line[13], 3);
-
-                  else
-                     {
-                     size = strlen("Invalid or incomplete image coordinates for image file:\n") +
-                            strlen(image_file);
-                     char *string = xmalloc(size + 1);
-                     sprintf(string, "%s%s",
-                             "Invalid or incomplete image coordinates for image file:\n",
-                             image_file);
-                     g_set_error_literal (&context->err, context->domain, 0, string);
-                     free(string);
-                     free(image_file);
-                     longjmp (context->finish, 1);
-                     }
-                  }
-
-               else if ( strncmp(context->line, "image_anchor", 12) == 0 )
-                  {
-                  memset(anchor, 0, sizeof(anchor));
-                  size = strlen(&context->line[12]);
-                  if ( (string = get_string(context, &context->line[12], &i1_str, &i2_str, &size, 0)) != NULL )
-                     strncpy(&anchor[0], string, 9);
-                  else
-                     {
-                     size = strlen("Image anchor not found for image file:\n") +
-                                   strlen(image_file);
-                     char *string = xmalloc(size + 1);
-                     sprintf(string, "%s%s",
-                             "Image anchor not found for image file:\n", image_file);
-                     g_set_error_literal (&context->err, context->domain, 0, string);
-                     free(string);
-                     free(image_file);
-                     longjmp (context->finish, 1);
-                     }
-                  }
-
-               else
-                  {
-                  size = strlen("Image coordinates or image anchor not found for image file:\n") +
-                                strlen(image_file);
-                  char * string = xmalloc(size + 1);
-                  sprintf(string, "%s%s",
-                          "Image coordinates or image anchor not found for image file:\n", image_file);
-                  g_set_error_literal (&context->err, context->domain, 0, string);
-                  free(string);
-                  free(image_file);
-                  longjmp (context->finish, 1);
-                  }
-               }
-
-         /* Define image anchor */
-         if ( strcmp(anchor, "center") == 0 )
-            image_anchor = GSE_ANCHOR_CENTER;
-         else if ( strcmp(anchor, "north") == 0 )
-            image_anchor = GSE_ANCHOR_NORTH;
-         else if ( strcmp(anchor, "northeast") == 0 )
-            image_anchor = GSE_ANCHOR_NORTH_EAST;
-         else if ( strcmp(anchor, "east") == 0 )
-            image_anchor = GSE_ANCHOR_EAST;
-         else if ( strcmp(anchor, "southeast") == 0 )
-            image_anchor = GSE_ANCHOR_SOUTH_EAST;
-         else if ( strcmp(anchor, "south") == 0 )
-            image_anchor = GSE_ANCHOR_SOUTH;
-         else if (strcmp(anchor, "southwest") == 0 )
-            image_anchor = GSE_ANCHOR_SOUTH_WEST;
-         else if ( strcmp(anchor, "west") == 0 )
-            image_anchor = GSE_ANCHOR_WEST;
-         else if ( strcmp(anchor, "northwest") == 0 )
-            image_anchor = GSE_ANCHOR_NORTH_WEST;
-         else
-            {
-            size = strlen("Invalid image anchor for image file:\n") +
-                   strlen(image_file);
-            char *string = xmalloc(size + 1);
-            sprintf(string, "%s%s",
-                    "Invalid image anchor for image file:\n", image_file);
-            g_set_error_literal (&context->err, context->domain, 0, string);
-            free(string);
-            free(image_file);
-            longjmp (context->finish, 1);
-            }
-
-         /* Draw image */
-         if ( image_file != NULL )
-            {
-            if ( strcmp(image_coords_flag, "abs") == 0 )
-               {
-               if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
-                  {
-                  plot_coords[0] = ximage;
-                  plot_coords[1] = yimage;
-                  plot_coords[2] = zimage;
-                  }
-               else
-                  {
-                  plot_coords[0] = ximage;
-                  plot_coords[1] = yimage;
-                  }
-               GetWindowCoords(context, plot_coords, window_coords);
-               xanchor = window_coords[0];
-               yanchor = window_coords[1];
-               }
-            else if ( strcmp(image_coords_flag, "rel") == 0 )
-               {
-               xanchor = (1.0 - ximage)*x1_box + ximage*x2_box;
-               yanchor = (1.0 - yimage)*y2_box + yimage*y1_box;
-               }
-
-            /* Check image is within plot box for absolute coordinates */
-            if ( strcmp(image_coords_flag, "abs") == 0 &&
-                 (xanchor < 0 || yanchor < 0) )
-               continue;
-
-            image = gdk_pixbuf_new_from_file(image_file, NULL);
-	    gse_cairo_render_pixbuf (context->cr, image, xanchor, yanchor, image_anchor);
-	    
-            g_object_unref(image);
-            }
-
-         free(image_file);
-         }
-
-      else if ( strncmp(context->line, "#####", 5) == 0 )
-         break;
-      }
-
-   fclose(fptr);
-
-   return;
-   }
+      gse_cairo_render_pixbuf (context->cr, is->pixbuf, xanchor, yanchor, is->anchor);
+    }
+}

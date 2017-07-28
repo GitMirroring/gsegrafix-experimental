@@ -1,3 +1,6 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * DrawText.c
@@ -8,6 +11,7 @@
 *
 * Draws text.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -28,312 +32,118 @@
 *
 *******************************************************************************/
 
+#define _GNU_SOURCE
 #include "DrawText.h"
-#include "Misc.h"
 #include "GetWindowCoords.h"
 
 #include "gsegraf.h"
 
-#include <string.h>
-#include <stdlib.h>
-
 #include "gse-cairo.h"
-
-
-static void background_text (struct gse_ctx *context, char *text_str, double height_lines, double x1, double y1 );
+#include <string.h>
 
 void
-DrawText (struct gse_ctx *context)
-   {
-   /* Declare variables */
-   int i, nlines, index, text_anchor;
-   unsigned int i1_str, i2_str, size, nchar;
-   long int file_position, file_position_1;
-   double x1_box, x2_box, y1_box, y2_box, height_lines,
-          xtext, ytext, ztext, xanchor, yanchor,
-          plot_coords[3], window_coords[2], x1, y1, x2, y2;
-   const char *string;
-   char *text_str = NULL, anchor[10],
-        text_coords_flag[4];
-   GnomeCanvasItem *text;
-   FILE *fptr;
+DrawText (const struct gse_ctx *context)
+{
+  /* Draw texts */
+  for (int i = 0; i < context->n_texts; ++i)
+    {
+      const struct text_spec *ts = context->texts +i;
 
+      if ( ts->text == NULL )
+	return;
 
-   /* Get plot box minimum and maximum values */
-   x1_box = context->plot_box_data.xmin;
-   x2_box = context->plot_box_data.xmax;
-   y1_box = context->plot_box_data.ymin;
-   y2_box = context->plot_box_data.ymax;
+      double xanchor = -1;
+      double yanchor = -1;
+      /* Get plot box minimum and maximum values */
+      double x1_box = context->plot_box_data.xmin;
+      double x2_box = context->plot_box_data.xmax;
+      double y1_box = context->plot_box_data.ymin;
+      double y2_box = context->plot_box_data.ymax;
 
+      switch (ts->coords_ref)
+	{
+	case GSE_COORDS_ABS:
+	  {
+	    double plot_coords[3];
+	    double window_coords[2];
+	    plot_coords[0] = ts->x;
+	    plot_coords[1] = ts->y;
+	    plot_coords[2] = ts->z;
+	    GetWindowCoords(context, plot_coords, window_coords);
+	    xanchor = window_coords[0];
+	    yanchor = window_coords[1];
+	  }
+	  break;
+	case GSE_COORDS_REL:
+	  xanchor = (1.0 - ts->x)*x1_box + ts->x*x2_box;
+	  yanchor = (1.0 - ts->y)*y2_box + ts->y*y1_box;
+	  break;
+	default:
+	  g_assert_not_reached ();
+	}
 
-   /* Draw text */
-   fptr = fopen(context->p_param_file, "r");
-   file_position = ftell(fptr);
-   while ( fgets(context->line, context->maxline, fptr) != NULL )
-      {
-      /* Get number of text lines */
-      nlines = 0;
-      if ( strncmp(context->line, "text_string", 11) == 0 )
-         {
-         nlines++;
-         file_position_1 = file_position;
-         while ( fgets(context->line, context->maxline, fptr) != NULL )
-            {
-            if ( strncmp(context->line, "text_string", 11) == 0 )
-               nlines++;
-            else
-               break;
-            }
+      /* Check text is within plot box for absolute coordinates */
+      if ( ts->coords_ref == GSE_COORDS_ABS &&
+	   (xanchor < 0 || yanchor < 0) )
+	return;
 
-         /* Get text-line sizes */
-         fseek(fptr, file_position_1, SEEK_SET);
-         nchar = 0;
-         for ( i=1; i<= nlines; i++ )
-            {
-            fgets(context->line, context->maxline, fptr);
-            size = strlen(&context->line[11]);
-            if ( (string = get_string(context, &context->line[11], &i1_str, &i2_str, &size, 1)) != NULL )
-               nchar = nchar + size + 1;
-            }
+      /* Draw text on a background of translucent rectangles */
+      background_text (context, ts->text, xanchor, yanchor,
+		       ts->anchor);
+    }
+}
 
-         /* Read text lines */
-         fseek(fptr, file_position_1, SEEK_SET);
-         text_str = NULL;
-         text_str = xzalloc(nchar);
-         index = 0;
-         for ( i=1; i<= nlines; i++ )
-            {
-            fgets(context->line, context->maxline, fptr);
-            size = strlen(&context->line[11]);
-            if ( (string = get_string(context, &context->line[11], &i1_str, &i2_str, &size, 1)) != NULL )
-               {
-               strcpy(&text_str[index], string);
-               index = index + size + 1;
-               text_str[index-1] = '\n';
-               }
-            }
-         text_str[index-1] = '\0';
+void
+background_text (const struct gse_ctx *context, const char *text_str,
+		 double x1, double y1, enum GseAnchorType anchor)
+{
+  const char *start = text_str;
+  double voffset = 0;
+  for (;;)
+    {
+      const char *end = strchrnul (start, '\n');
 
-         /* Get text coordinates and anchor */
-         memset(text_coords_flag, 0, sizeof(text_coords_flag));
-         for ( i=1; i<=2; i++ )
-            if ( fgets(context->line, context->maxline, fptr) != NULL )
-               {
-               if ( strncmp(context->line, "text_coords_abs", 15) == 0 ||
-                    strncmp(context->line, "text_coords_rel", 15) == 0 )
-                  {
-                  if ( (strcmp(context->plot_param.axis_type, "3d") != 0 &&
-                        strncmp(context->line, "text_coords_abs", 15) == 0 &&
-                        sscanf(&context->line[15], "%lf %lf", &xtext, &ytext) == 2) ||
-                       (strcmp(context->plot_param.axis_type, "3d") == 0 &&
-                        strncmp(context->line, "text_coords_abs", 15) == 0 &&
-                        sscanf(&context->line[15], "%lf %lf %lf", &xtext, &ytext, &ztext) == 3) ||
-                       (strncmp(context->line, "text_coords_rel", 15) == 0 &&
-                        sscanf(&context->line[15], "%lf %lf", &xtext, &ytext) == 2) )
-                     strncpy(text_coords_flag, &context->line[12], 3);
+      PangoRectangle rect;
+      PangoLayout *layout =
+	gse_cairo_create_layout (context->cr,
+				 start, end-start, context->font_text,
+				 &rect);
+      double x1rec = rect.x / PANGO_SCALE;
+      double x2rec = (rect.x + rect.width) / PANGO_SCALE;
+      double y1rec = rect.y / PANGO_SCALE;
+      double y2rec = (rect.y + rect.height) / PANGO_SCALE;
+      
+      double x11 = x1rec - 1.0;
+      double x22 = x2rec + 1.0;
+      double y11 = y1rec + voffset;
+      double y22 = y11 +  + y2rec + 1.0;
+      
+      if (end - start > 0) /* Plot nothing for zero length lines */
+	{
+	  double xshift, yshift;
+	  get_shift_for_anchor (anchor, x22 - x11, y22 - y11,
+				&xshift, &yshift);
 
-                  else
-                     {
-                     size = strlen("Invalid or incomplete text coordinates for text:\n") +
-                            strlen(text_str);
-                     char *string = xmalloc(size + 1);
-                     sprintf(string, "%s%s",
-                             "Invalid or incomplete text coordinates for text:\n",
-                             text_str);
-                     g_set_error_literal (&context->err, context->domain, 0, string);
-                     free(string);
-                     free(text_str);
-                     longjmp (context->finish, 1);
-                     }
-                  }
+      
+	  gse_cairo_render_rectangle (context->cr,
+				      x1 + x11 + xshift,
+				      y1 + y11 + yshift,
+				      x22 - x11,
+				      y22 - y11,
+				      1,
+				      context->canvas_bg_color & 0xFFFFFFC0,
+				      context->canvas_bg_color & 0xFFFFFFC0);
 
-               else if ( strncmp(context->line, "text_anchor", 11) == 0 )
-                  {
-                  memset(anchor, 0, sizeof(anchor));
-                  size = strlen(&context->line[11]);
-                  if ( (string = get_string(context, &context->line[11], &i1_str, &i2_str, &size, 0)) != NULL )
-                     strncpy(&anchor[0], string, 9);
-                  else
-                     {
-                     size = strlen("Text anchor not found for text:\n") +
-                            strlen(text_str);
-                     char *string = xmalloc(size + 1);
-                     sprintf(string, "%s%s",
-                             "Text anchor not found for text:\n", text_str);
-                     g_set_error_literal (&context->err, context->domain, 0, string);
-                     free(string);
-                     free(text_str);
-                     longjmp (context->finish, 1);
-                     }
-                  }
+	  gse_cairo_render_layout (context->cr, layout,
+				   &rect, x1 + x11, y1 + y11,
+				   anchor, context->canvas_fg_color);
+	}
+      
+      g_object_unref (layout);
 
-               else
-                  {
-                  size = strlen("Text coordinates or text anchor not found for text:\n") +
-                                strlen(text_str);
-                  char *string = xmalloc(size + 1);
-                  sprintf(string, "%s%s",
-                          "Text coordinates or text anchor not found for text:\n", text_str);
-                  g_set_error_literal (&context->err, context->domain, 0, string);
-                  free(string);
-                  free(text_str);
-                  longjmp (context->finish, 1);
-                  }
-               }
-
-         /* Define text anchor */
-         if ( strcmp(anchor, "center") == 0 )
-            text_anchor = GSE_ANCHOR_CENTER;
-         else if ( strcmp(anchor, "north") == 0 )
-            text_anchor = GSE_ANCHOR_NORTH;
-         else if ( strcmp(anchor, "northeast") == 0 )
-            text_anchor = GSE_ANCHOR_NORTH_EAST;
-         else if ( strcmp(anchor, "east") == 0 )
-            text_anchor = GSE_ANCHOR_EAST;
-         else if ( strcmp(anchor, "southeast") == 0 )
-            text_anchor = GSE_ANCHOR_SOUTH_EAST;
-         else if ( strcmp(anchor, "south") == 0 )
-            text_anchor = GSE_ANCHOR_SOUTH;
-         else if (strcmp(anchor, "southwest") == 0 )
-            text_anchor = GSE_ANCHOR_SOUTH_WEST;
-         else if ( strcmp(anchor, "west") == 0 )
-            text_anchor = GSE_ANCHOR_WEST;
-         else if ( strcmp(anchor, "northwest") == 0 )
-            text_anchor = GSE_ANCHOR_NORTH_WEST;
-         else
-            {
-            size = strlen("Invalid text anchor for text:\n") +
-                   strlen(text_str);
-            char *string = xmalloc(size + 1);
-            sprintf(string, "%s%s",
-                    "Invalid text anchor for text:\n", text_str);
-            g_set_error_literal (&context->err, context->domain, 0, string);
-            free(string);
-            free(text_str);
-            longjmp (context->finish, 1);
-            }
-
-         /* Draw text */
-         if ( text_str != NULL )
-            {
-            if ( strcmp(text_coords_flag, "abs") == 0 )
-               {
-               if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
-                  {
-                  plot_coords[0] = xtext;
-                  plot_coords[1] = ytext;
-                  plot_coords[2] = ztext;
-                  }
-               else
-                  {
-                  plot_coords[0] = xtext;
-                  plot_coords[1] = ytext;
-                  }
-               GetWindowCoords(context, plot_coords, window_coords);
-               xanchor = window_coords[0];
-               yanchor = window_coords[1];
-               }
-            else if ( strcmp(text_coords_flag, "rel") == 0 )
-               {
-               xanchor = (1.0 - xtext)*x1_box + xtext*x2_box;
-               yanchor = (1.0 - ytext)*y2_box + ytext*y1_box;
-               }
-
-            /* Check text is within plot box for absolute coordinates */
-            if ( strcmp(text_coords_flag, "abs") == 0 &&
-                 (xanchor < 0 || yanchor < 0) )
-               continue;
-
-	    gse_cairo_render_text_with_extents (context->cr, text_str, xanchor, yanchor,
-				   text_anchor, context->canvas_fg_color,
-						context->font_text, 0,
-						&x1, &y1, &x2, &y2);
-
-            /* Draw text background rectangles */
-            height_lines = (y2 - y1)/nlines;
-            background_text(context, text_str, height_lines, x1, y1);
-            gnome_canvas_item_raise_to_top(text);
-            }
-
-         free(text_str);
-         }
-
-      else if ( strncmp(context->line, "#####", 5) == 0 )
-         break;
-
-      else
-         file_position = ftell(fptr);
-      }
-
-   fclose(fptr);
-
-   return;
-   }
-
-
-
-static void
-background_text (struct gse_ctx *context, char *text_str, double height_lines, double x1, double y1 )
-   {
-   /* Declare variables */
-   int i, i1, nline;
-   double x, y, x1rec, y1rec, x2rec, y2rec,
-          x11, y11, x22, y22;
-   char ch;
-   GnomeCanvasItem *text, *rectangle;
-
-
-   /* Get lengths of text lines and draw text background */
-   x = context->window_width/2.0;
-   y = 10.0;
-   i = 0;
-   i1 = 0;
-   nline = 0;
-   while ( 1 )
-      {
-      if ( (ch = text_str[i]) == '\n' || (ch = text_str[i]) == '\0' )
-         {
-         nline++;
-         text_str[i] = '\0';
-
-         if ( strlen(&text_str[i1]) > 0 )
-            {
-            text = gnome_canvas_item_new(context->group,
-                                         GNOME_TYPE_CANVAS_TEXT,
-                                         "text", &text_str[i1],
-                                         "x", x,
-                                         "y", y,
-                                         "anchor", GSE_ANCHOR_NORTH,
-                                         "font-desc", context->font_text,
-                                         "fill_color_rgba", 0xFFFFFF00,
-                                         NULL);
-            gnome_canvas_item_get_bounds(text, &x1rec, &y1rec, &x2rec, &y2rec);
-            g_object_unref (text);
-
-            x11 = x1 - 1.0;
-            x22 = x1 + x2rec - x1rec + 1.0;
-            y11 = y1 + (nline - 1)*height_lines;
-            y22 = y11 + height_lines + 1.0;
-            rectangle = gnome_canvas_item_new(context->group,
-                                              GNOME_TYPE_CANVAS_RECT,
-                                              "x1", x11,
-                                              "x2", x22,
-                                              "y1", y11,
-                                              "y2", y22,
-                                              "fill_color_rgba", context->canvas_bg_color,
-                                              "outline_color_rgba", context->canvas_bg_color,
-                                              "width_pixels", 1,
-                                              NULL);
-            }
-
-         if ( ch == '\0' )
-            return;
-
-         i++;
-         i1 = i;
-         }
-
-      else
-         i++;
-      }
-   }
+      voffset += y22 - y11;
+      start = end + 1;
+      if (*end == '\0')
+	break;
+    }
+}

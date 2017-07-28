@@ -1,3 +1,6 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*
   This file is part of GSEGrafix, a scientific and engineering plotting 
   program.
@@ -18,28 +21,37 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include <glib.h>
-#include <dummy-gnome.h>
 
 struct gse_ctx;
-/* DrawSymbols.c */
-void     DrawLine (struct gse_ctx *, GnomeCanvasPoints *points, int n_points, guint32 fill_color_rgba, unsigned int line_width );
-void     DrawDashedLine (struct gse_ctx *, GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int line_width );
-void     DrawDottedLine (struct gse_ctx *, GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int size );
-void     DrawCircle (struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, unsigned int size );
-void     DrawTriangle (struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, unsigned int size );
-void     DrawSquare (struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, unsigned int size );
-void     DrawDiamond (struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, unsigned int size );
-void     DrawPentagon (struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, unsigned int size );
-void     DrawHexagon (struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, unsigned int size );
-void     DrawPlus (struct gse_ctx *, double x, double y, guint32 fill_color_rgba, unsigned int size );
-void     DrawX (struct gse_ctx *,  double x, double y, guint32 fill_color_rgba, unsigned int size );
-void     DrawStar (struct gse_ctx *,  double x, double y, guint32 fill_color_rgba, unsigned int size );
-void     DrawAsterisk (struct gse_ctx *,  double x, double y, guint32 fill_color_rgba, unsigned int size );
-void     DrawBar (struct gse_ctx *,  double x1, double y1, double x2, double y2,
+#include "gsegraf.h"
+
+#include "gse-cairo.h"
+#include "cairo.h"
+
+void texture_to_dash (const struct gse_ctx *context, enum line_texture texture,
+		      double *dash, int *n_dash);
+
+void DrawLine (const struct gse_ctx *context, GseCairoPoints *points, guint32 color,
+	       unsigned int line_width, enum line_texture texture);
+
+
+void     DrawCircle (const struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, int size );
+void     DrawTriangle (const struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, int size );
+void     DrawSquare (const struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, int size );
+void     DrawDiamond (const struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, int size );
+void     DrawPentagon (const struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, int size );
+void     DrawHexagon (const struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 outline_color_rgba, int size );
+
+void     DrawPlus (const struct gse_ctx *, double x, double y, guint32 fill_color_rgba, guint32 dummy, int size );
+void     DrawX (const struct gse_ctx *,  double x, double y, guint32 fill_color_rgba, guint32 dummy, int size );
+void     DrawStar (const struct gse_ctx *,  double x, double y, guint32 fill_color_rgba, guint32 dummy, int size );
+void     DrawAsterisk (const struct gse_ctx *,  double x, double y, guint32 fill_color_rgba, guint32 dummy, int size );
+
+void     DrawBar (const struct gse_ctx *,  double x1, double y1, double x2, double y2,
                    guint32 fill_color_rgba, guint32 outline_color_rgba );
-void     DrawMesh (struct gse_ctx *,  double x1, double y1, double x2, double y2,
+void     DrawMesh (const struct gse_ctx *,  double x1, double y1, double x2, double y2,
                     guint32 fill_color_rgba, guint32 outline_color_rgba, int flag );
-void     DrawContour (struct gse_ctx *, double x1, double y1, double x2, double y2,
+void     DrawContour (const struct gse_ctx *, double x1, double y1, double x2, double y2,
                        guint32 fill_color_rgba, guint32 outline_color_rgba, int flag );
-void     DrawColorPlot (struct gse_ctx *, double x1, double y1, double x2, double y2 );
+void     DrawColorPlot (const struct gse_ctx *, double x1, double y1, double x2, double y2 );
 

@@ -1,3 +1,6 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*
   This file is part of GSEGrafix, a scientific and engineering plotting 
   program.
@@ -17,6 +20,9 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-struct gse_ctx;
-void     DrawTickLabelsLog (struct gse_ctx *);
+
+
+struct sample_iterator;
+struct datum;
+struct sample_iterator * it_create_from_data (const struct datum *data, int ndata);
 

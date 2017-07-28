@@ -1,9 +1,13 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * DrawGrid.c
 *
 * Draws linear or logarithmic grid lines.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -33,15 +37,15 @@
 
 #include <string.h> // for strcmp
 
-void DrawGrid (struct gse_ctx *context, char *axis_type,
+void DrawGrid (const struct gse_ctx *context, char *axis_type,
                 double x11_screen, double y11_screen, double x12_screen, double y12_screen,
-                double x21_screen, double y21_screen, int nticks, double *tick_values,
+                double x21_screen, double y21_screen, int nticks, const double *tick_values,
                 double offset1, double offset2 )
    {
    /* Declare variables */
    int i, ndecades;
    double xscale, yscale, axis_min, axis_max;
-   GnomeCanvasPoints *points;
+   GseCairoPoints *points;
 
 
    /* Draw linear-axis grid lines */
@@ -52,7 +56,7 @@ void DrawGrid (struct gse_ctx *context, char *axis_type,
       xscale = (x12_screen - x11_screen)/(axis_max - axis_min);
       yscale = (y12_screen - y11_screen)/(axis_max - axis_min);
 
-      points = gnome_canvas_points_new(2);
+      points = gse_cairo_points_new(2);
       for ( i=1; i<=nticks; i++ )
          {
          points->coords[0] = x11_screen + (tick_values[i-1] - axis_min)*xscale;
@@ -60,26 +64,26 @@ void DrawGrid (struct gse_ctx *context, char *axis_type,
          points->coords[2] = x21_screen + (tick_values[i-1] - axis_min)*xscale;
          points->coords[3] = y21_screen + (tick_values[i-1] - axis_min)*yscale;
          if ( context->gridchar1 == 'l' )
-	   DrawLine(context, points, 2, context->gridcolor, 1);
+	   DrawLine (context, points, context->gridcolor, 1, SOLID);
          else if ( context->gridchar1 == 'd' )
-	   DrawDashedLine(context, points, context->gridcolor, 1);
+	   DrawLine (context, points, context->gridcolor, 1, DASHED);
          else if ( context->gridchar1 == '.' )
-	   DrawDottedLine(context, points, context->gridcolor, 1);
+	   DrawLine (context, points, context->gridcolor, 1, DOTTED);
          }
-      gnome_canvas_points_unref(points);
+      gse_cairo_points_unref(points);
       }
 
    /* Draw logarithmic-axis grid lines */
    else if ( strcmp(axis_type, "log") == 0 )
       {
-      ndecades = roundint(ceil(tick_values[nticks-1]) - floor(tick_values[0]));
+      ndecades = roundl(ceil(tick_values[nticks-1]) - floor(tick_values[0]));
       if ( ndecades <= 10 )
          nticks = ndecades + 1;
 
       xscale = (x12_screen - x11_screen)/(nticks - 1);
       yscale = (y12_screen - y11_screen)/(nticks - 1);
 
-      points = gnome_canvas_points_new(2);
+      points = gse_cairo_points_new(2);
       for ( i=1; i<=nticks; i++ )
          {
          points->coords[0] = x11_screen + (i - 1)*xscale;
@@ -87,13 +91,13 @@ void DrawGrid (struct gse_ctx *context, char *axis_type,
          points->coords[2] = x21_screen + (i - 1)*xscale;
          points->coords[3] = y21_screen + (i - 1)*yscale;
          if ( context->gridchar1 == 'l' )
-	   DrawLine(context, points, 2, context->gridcolor, 1);
+	   DrawLine (context, points, context->gridcolor, 1, SOLID);
          else if ( context->gridchar1 == 'd' )
-	   DrawDashedLine(context, points, context->gridcolor, 1);
+	   DrawLine (context, points, context->gridcolor, 1, DASHED);
          else if ( context->gridchar1 == '.' )
-	   DrawDottedLine(context, points, context->gridcolor, 1);
+	   DrawLine (context, points, context->gridcolor, 1, DOTTED);
          }
-      gnome_canvas_points_unref(points);
+      gse_cairo_points_unref(points);
       }
 
    return;

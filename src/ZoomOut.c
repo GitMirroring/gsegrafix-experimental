@@ -1,9 +1,13 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * ZoomOut.c
 *
 * Causes plot to zoom out to original plot.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -28,7 +32,6 @@
 #include "PlotData2d.h"
 #include "DrawBackgroundImage.h"
 #include "DrawGrid2d.h"
-#include "DrawGridLog.h"
 #include "PlotRectangles.h"
 #include "PlotEllipses.h"
 #include "DrawDateTime.h"
@@ -40,7 +43,6 @@
 #include "PlotData3d.h"
 #include "DrawLabels3d.h"
 #include "DrawTickLabels2d.h"
-#include "DrawTickLabelsLog.h"
 #include "DrawAxisLabels.h"
 #include "DrawGrid3d.h"
 #include "DrawTickMarks3d.h"
@@ -48,19 +50,14 @@
 
 #include "gsegraf.h"
 
-#include <string.h>
 
 void ZoomOut (struct gse_ctx *context)
    {
-   /* Declare variables */
-   int i, nx, ny, nz;
-
-
    /* Draw original plot */
-   if ( strcmp(context->plot_param.axis_type, "linear")   == 0 ||
-        strcmp(context->plot_param.axis_type, "semilogx") == 0 ||
-        strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
-        strcmp(context->plot_param.axis_type, "loglog")   == 0 )
+   if ( context->plot_param.axes_type == AXES_linear ||
+        context->plot_param.axes_type == AXES_semilogx ||
+        context->plot_param.axes_type == AXES_semilogy ||
+        context->plot_param.axes_type == AXES_loglog )
       {
 	/* Get tick-mark reference values */
 	context->xtick_labels = context->xtick_labels_ref;
@@ -68,23 +65,18 @@ void ZoomOut (struct gse_ctx *context)
 	context->ztick_labels = context->ztick_labels_ref;
       }
 
-   else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
+   else if ( context->plot_param.axes_type == AXES_polar )
       {
 	/* Get tick-mark reference values */
 	context->xtick_labels = context->xtick_labels_ref;
 	context->ytick_labels = context->ytick_labels_ref;
       }
 
-   else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
+   else if ( context->plot_param.axes_type == AXES_3d )
       {
       /* Get tick-mark reference values */
 	context->xtick_labels = context->xtick_labels_ref;
 	context->ytick_labels = context->ytick_labels_ref;
 	context->ztick_labels = context->ztick_labels_ref;
-	
-	
-	/* Get view-angle reference values */
-	context->plot_param_3d.phi   = context->plot_param_3d.phi_ref;
-	context->plot_param_3d.theta = context->plot_param_3d.theta_ref;
       }
    }

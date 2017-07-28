@@ -25,6 +25,7 @@
 
 AUTOMAKE_OPTIONS = std-options subdir-objects check-news
 
+ACLOCAL_AMFLAGS = -I m4
 
 DOC_FILES = \
    AUTHORS \

@@ -1,9 +1,13 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * DrawGraph.c
 *
 * Draws graph.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -36,12 +40,10 @@
 #include "DrawGrid2d.h"
 #include "PlotRectangles.h"
 #include "PlotEllipses.h"
-#include "DrawGridLog.h"
 #include "PlotData2d.h"
 #include "PlotLines.h"
 #include "PlotSymbols.h"
 #include "DrawTickLabels2d.h"
-#include "DrawTickLabelsLog.h"
 #include "DrawAxisLabels.h"
 #include "DrawLegend.h"
 #include "DrawText.h"
@@ -49,18 +51,23 @@
 #include "DrawDateTime.h"
 #include "InitializePlot.h"
 
-#include <string.h> // for strcmp
-
 #include "gsegraf.h"
+
+#define _(X) X
 
 void
 DrawCartesian (struct gse_ctx *context)
 {
-  DrawBackgroundImage(context);
+  GError *err = NULL;
+  if (!DrawBackgroundImage (context, &err))
+    {
+      g_message (_("Cannot render background image: %s"), err->message);
+      g_clear_error (&err);
+    }
+  
   DrawGrid2d(context);
-  DrawGridLog(context);
   PlotData2d(context);
-  if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
+  if ( context->plot_param.axes_type == AXES_linear )
     {
       PlotRectangles(context);
       PlotEllipses(context);
@@ -68,24 +75,7 @@ DrawCartesian (struct gse_ctx *context)
   PlotLines(context);
   PlotSymbols(context);
   DrawTickLabels2d(context);
-  DrawTickLabelsLog(context);
   DrawAxisLabels(context);
-  DrawLegend(context);
-  DrawText(context);
-  DrawImage(context);
-  DrawDateTime(context);
-}
-
-void
-DrawPolar (struct gse_ctx *context)
-{
-  /* Draw Plot */
-  DrawBackgroundImage(context);
-  PolarPlot(context);
-  DrawLegend(context);
-  DrawText(context);
-  DrawImage(context);
-  DrawDateTime(context);
 }
 
 void
@@ -98,33 +88,51 @@ DrawCartesian3d (struct gse_ctx *context)
   PlotData3d(context);
   PlotLines(context);
   PlotSymbols(context);
+}
+
+
+void
+DrawPolar (struct gse_ctx *context)
+{
+  /* Draw Plot */
+  GError *err = NULL;
+  if (!DrawBackgroundImage (context, &err))
+    {
+      g_message (_("Cannot render background image: %s"), err->message);
+      g_clear_error (&err);
+    }
+
+  PolarPlot(context);
+}
+
+void
+DrawGraph (struct gse_ctx *context)
+{
+  cairo_set_source_rgb (context->cr, 1.0, 1.0, 1.0);
+  cairo_paint (context->cr);
+
+  /* Draw graph */
+  if ( context->plot_param.axes_type == AXES_linear ||
+       context->plot_param.axes_type == AXES_semilogx ||
+       context->plot_param.axes_type == AXES_semilogy ||
+       context->plot_param.axes_type == AXES_loglog )
+    {
+      PlotBox (context);
+      /* Draw Plot */
+      DrawCartesian (context);
+    }
+  else if ( context->plot_param.axes_type == AXES_polar )
+    {
+      DrawPolar (context);
+    }
+  else if ( context->plot_param.axes_type == AXES_3d )
+    {
+      /* Draw Plot */
+      DrawCartesian3d (context);
+    }
   DrawLegend(context);
   DrawText(context);
   DrawImage(context);
   DrawDateTime(context);
 }
-
-void
-DrawGraph (struct gse_ctx *context)
-   {
-   /* Draw graph */
-   if ( strcmp(context->plot_param.axis_type, "linear")   == 0 ||
-        strcmp(context->plot_param.axis_type, "semilogx") == 0 ||
-        strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
-        strcmp(context->plot_param.axis_type, "loglog")   == 0 )
-      {
-	PlotBox (context);
-      /* Draw Plot */
-      DrawCartesian (context);
-      }
-   else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
-      {
-	DrawPolar (context);
-      }
-   else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
-      {
-	/* Draw Plot */
-	DrawCartesian3d (context);
-      }
-   }
 

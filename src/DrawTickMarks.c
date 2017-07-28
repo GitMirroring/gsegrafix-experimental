@@ -1,9 +1,13 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * DrawTickMarks.c
 *
 * Draws linear or logarithmic major and minor tick marks.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -35,18 +39,21 @@
 
 #include "gse-cairo.h"
 
-void DrawTickMarks (struct gse_ctx *context, char *axis_type, int minor_ticks_flag, int center_flag,
-                     double x1_screen, double y1_screen, double x2_screen, double y2_screen,
-                     int nticks, double *tick_values, double offset1, double offset2,
-                     double tick_angle )
+void
+DrawTickMarks (const struct gse_ctx *context, const char *axis_type,
+	       int minor_ticks_flag, int center_flag,
+	       double x1_screen, double y1_screen,
+	       double x2_screen, double y2_screen,
+	       int nticks, const double *tick_values, double offset1, double offset2,
+	       double tick_angle )
    {
    /* Declare variables */
-   int i, j, i1, i2, increment_type, n_minor_ticks, ndecades,
+   int i, j, i1, i2, increment_type, ndecades,
        n_offset1_minor_ticks, n_offset2_minor_ticks;
    double axis_min, axis_max, xscale, yscale,
           major_increment, minor_increment,
           x1_tick, y1_tick;
-   GnomeCanvasPoints *points;
+   GseCairoPoints *points;
 
    /* Correct tick_angle for screen coordinates that increase downward */
    tick_angle = -tick_angle;
@@ -55,7 +62,8 @@ void DrawTickMarks (struct gse_ctx *context, char *axis_type, int minor_ticks_fl
    /* Draw linear-axis tick marks */
    if ( strcmp(axis_type, "linear") == 0 )
       {
-      axis_min = tick_values[0] - offset1;
+	 int n_minor_ticks = 0;
+	 axis_min = tick_values[0] - offset1;
       axis_max = tick_values[nticks-1] + offset2;
       xscale = (x2_screen - x1_screen)/(axis_max - axis_min);
       yscale = (y2_screen - y1_screen)/(axis_max - axis_min);
@@ -64,7 +72,8 @@ void DrawTickMarks (struct gse_ctx *context, char *axis_type, int minor_ticks_fl
       if ( minor_ticks_flag == 1 )
          {
          major_increment = (tick_values[nticks-1] - tick_values[0])/(nticks - 1);
-         increment_type = roundint(major_increment/pow(10.0, floor(log10(1.001*major_increment))));
+         increment_type = roundl(major_increment/pow(10.0, floor(log10(1.001*major_increment))));
+
          if ( increment_type == 1 )
             n_minor_ticks = 4;
          else if ( increment_type == 2 )
@@ -81,7 +90,7 @@ void DrawTickMarks (struct gse_ctx *context, char *axis_type, int minor_ticks_fl
          i1 = 1;
       if ( offset2 > 0.0 )
          i2 = nticks;
-      points = gnome_canvas_points_new(2);
+      points = gse_cairo_points_new(2);
       for ( i=i1; i<=i2; i++ )
          {
          points->coords[0] = x1_screen + (tick_values[i-1] - axis_min)*xscale;
@@ -132,7 +141,7 @@ void DrawTickMarks (struct gse_ctx *context, char *axis_type, int minor_ticks_fl
          {
          if ( offset1 > 0.0 )
             {
-            n_offset1_minor_ticks = roundint(floor(offset1/minor_increment));
+            n_offset1_minor_ticks = roundl(floor(offset1/minor_increment));
             for ( j=1; j<=n_offset1_minor_ticks; j++ )
                {
                points->coords[0] = x1_screen + (offset1 - j*minor_increment)*xscale;
@@ -154,7 +163,7 @@ void DrawTickMarks (struct gse_ctx *context, char *axis_type, int minor_ticks_fl
 
          if ( offset2 > 0.0 )
             {
-            n_offset2_minor_ticks = roundint(floor(offset2/minor_increment));
+            n_offset2_minor_ticks = roundl(floor(offset2/minor_increment));
             for ( j=1; j<=n_offset2_minor_ticks; j++ )
                {
                points->coords[0] = x2_screen - (offset2 - j*minor_increment)*xscale;
@@ -175,14 +184,14 @@ void DrawTickMarks (struct gse_ctx *context, char *axis_type, int minor_ticks_fl
             }
          }
 
-      gnome_canvas_points_unref(points);
+      gse_cairo_points_unref(points);
       }
 
 
    /* Draw logarithmic-axis tick marks */
    else if ( strcmp(axis_type, "log") == 0 )
       {
-      ndecades = roundint(ceil(tick_values[nticks-1]) - floor(tick_values[0]));
+      ndecades = roundl(ceil(tick_values[nticks-1]) - floor(tick_values[0]));
       if ( ndecades <= 10 )
          nticks = ndecades + 1;
 
@@ -190,7 +199,7 @@ void DrawTickMarks (struct gse_ctx *context, char *axis_type, int minor_ticks_fl
       yscale = (y2_screen - y1_screen)/(nticks - 1);
 
       /* Draw major tick marks */
-      points = gnome_canvas_points_new(2);
+      points = gse_cairo_points_new(2);
       for ( i=2; i<nticks; i++ )
          {
          points->coords[0] = x1_screen + (i - 1)*xscale;
@@ -236,7 +245,7 @@ void DrawTickMarks (struct gse_ctx *context, char *axis_type, int minor_ticks_fl
                }
             }
 
-      gnome_canvas_points_unref(points);
+      gse_cairo_points_unref(points);
       }
 
    return;

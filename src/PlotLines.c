@@ -1,557 +1,256 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
-*
-* PlotLines.c
-*
-* Plots lines.
-*
-* Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
-* http://savannah.gnu.org/projects/gsegrafix
-*
-* This file is part of GSEGrafix, a scientific and engineering plotting program.
-*
-* This program is free software: you can redistribute it and/or modify
-* it under the terms of the GNU General Public License as published by
-* the Free Software Foundation, either version 3 of the License, or
-* (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program.  If not, see <http://www.gnu.org/licenses/>.
-*
-*******************************************************************************/
+ *
+ * PlotLines.c
+ *
+ * Plots lines.
+ *
+ * Copyright 2017 John Darrington
+ * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
+ * http://savannah.gnu.org/projects/gsegrafix
+ *
+ * This file is part of GSEGrafix, a scientific and engineering plotting program.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ *******************************************************************************/
 
 #include "PlotLines.h"
 #include "Misc.h"
 #include "Clip.h"
 #include "DrawSymbols.h"
-
+#include "gse-cairo.h"
+#include "Initialize3d.h"
 #include <math.h>
 #include "gsegraf.h"
-
+#include "PolarPlot.h"
 #include <string.h>
 
+void
+PlotLines (const struct gse_ctx *context)
+{
+  int i, nx, ny, nz;
+  double  lower[3], upper[3];
+  double x1_box, x2_box, y1_box, y2_box;
+  double  rmin, rmax;
+  double xscale, yscale, zscale;
+  double rscale, xorigin, yorigin;
+  double radius, phi, theta;
+  double Ryz[9];
+  double origin[3];
 
-void PlotLines (struct gse_ctx *context)
-   {
-   /* Declare variables */
-   int i, nx, ny, nz, ncoords, window_width, window_height;
-   unsigned int index, line_width;
-   guint32 line_color;
-   double x1_box, x2_box, y1_box, y2_box,
-          xmin, xmax, ymin, ymax, zmin, zmax, rmin, rmax,
-          xscale, yscale, zscale, xscalesq, yscalesq, zscalesq,
-          rscale, xorigin, yorigin, radius, phi, theta,
-          axis_length, *p, origin[3], Ry[9], Rz[9], Ryz[9], r1[3], r2[3], 
-          line_coords[6] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
-   char *pchar, line_char, color_char;
-   const char *error_str[] =
-      { "Invalid or missing line coordinates.",
-        "Invalid line color character.",
-        "Invalid or missing line or color specification.",
-        "Invalid line character." };
-   FILE *fptr;
-   GnomeCanvasPoints *points;
-
-
-   /* Return if no lines to plot */
-   fptr = fopen(context->p_param_file, "r");
-   i = 0;
-   while ( fgets(context->line, context->maxline, fptr) != NULL )
-      if ( strncmp(context->line, "line_coords", 11) == 0 )
-         i++;
-   fclose(fptr);
-   if ( i == 0 )
-      return;
-
-
-   /* Get minimum and maximum axis values */
-   if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
-      {
+  /* Get minimum and maximum axis values */
+  if ( context->plot_param.axes_type == AXES_linear )
+    {
       nx = context->xtick_labels.nvalues;
-      xmin = context->xtick_labels.values[0];
-      xmax = context->xtick_labels.values[nx-1];
-      xmin = xmin - context->xtick_labels.offset1;
-      xmax = xmax + context->xtick_labels.offset2;
+      lower[0] = context->xtick_labels.values[0];
+      upper[0] = context->xtick_labels.values[nx-1];
+      lower[0] = lower[0] - context->xtick_labels.offset1;
+      upper[0] = upper[0] + context->xtick_labels.offset2;
       ny = context->ytick_labels.nvalues;
-      ymin = context->ytick_labels.values[0];
-      ymax = context->ytick_labels.values[ny-1];
-      ymin = ymin - context->ytick_labels.offset1;
-      ymax = ymax + context->ytick_labels.offset2;
-      }
+      lower[1] = context->ytick_labels.values[0];
+      upper[1] = context->ytick_labels.values[ny-1];
+      lower[1] = lower[1] - context->ytick_labels.offset1;
+      upper[1] = upper[1] + context->ytick_labels.offset2;
+    }
 
-   else if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
-      {
+  else if ( context->plot_param.axes_type == AXES_semilogx )
+    {
       nx = context->xtick_labels.nvalues;
-      xmin = floor(context->xtick_labels.values[0]);
-      xmax = ceil(context->xtick_labels.values[nx-1]);
-      nx = roundint(xmax - xmin + 1.0);
+      lower[0] = floor(context->xtick_labels.values[0]);
+      upper[0] = ceil(context->xtick_labels.values[nx-1]);
+      nx = roundl(upper[0] - lower[0] + 1.0);
       ny = context->ytick_labels.nvalues;
-      ymin = context->ytick_labels.values[0];
-      ymax = context->ytick_labels.values[ny-1];
-      ymin = ymin - context->ytick_labels.offset1;
-      ymax = ymax + context->ytick_labels.offset2;
-      }
+      lower[1] = context->ytick_labels.values[0];
+      upper[1] = context->ytick_labels.values[ny-1];
+      lower[1] = lower[1] - context->ytick_labels.offset1;
+      upper[1] = upper[1] + context->ytick_labels.offset2;
+    }
 
-   else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
-      {
+  else if ( context->plot_param.axes_type == AXES_semilogy )
+    {
       nx = context->xtick_labels.nvalues;
-      xmin = context->xtick_labels.values[0];
-      xmax = context->xtick_labels.values[nx-1];
-      xmin = xmin - context->xtick_labels.offset1;
-      xmax = xmax + context->xtick_labels.offset2;
+      lower[0] = context->xtick_labels.values[0];
+      upper[0] = context->xtick_labels.values[nx-1];
+      lower[0] = lower[0] - context->xtick_labels.offset1;
+      upper[0] = upper[0] + context->xtick_labels.offset2;
       ny = context->ytick_labels.nvalues;
-      ymin = floor(context->ytick_labels.values[0]);
-      ymax = ceil(context->ytick_labels.values[ny-1]);
-      ny = roundint(ymax - ymin + 1.0);
-      }
+      lower[1] = floor(context->ytick_labels.values[0]);
+      upper[1] = ceil(context->ytick_labels.values[ny-1]);
+      ny = roundl(upper[1] - lower[1] + 1.0);
+    }
 
-   else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
-      {
+  else if ( context->plot_param.axes_type == AXES_loglog )
+    {
       nx = context->xtick_labels.nvalues;
-      xmin = floor(context->xtick_labels.values[0]);
-      xmax = ceil(context->xtick_labels.values[nx-1]);
-      nx = roundint(xmax - xmin + 1.0);
+      lower[0] = floor(context->xtick_labels.values[0]);
+      upper[0] = ceil(context->xtick_labels.values[nx-1]);
+      nx = roundl(upper[0] - lower[0] + 1.0);
       ny = context->ytick_labels.nvalues;
-      ymin = floor(context->ytick_labels.values[0]);
-      ymax = ceil(context->ytick_labels.values[ny-1]);
-      ny = roundint(ymax - ymin + 1.0);
-      }
+      lower[1] = floor(context->ytick_labels.values[0]);
+      upper[1] = ceil(context->ytick_labels.values[ny-1]);
+      ny = roundl(upper[1] - lower[1] + 1.0);
+    }
 
-   else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
-      {
+  else if ( context->plot_param.axes_type == AXES_polar )
+    {
       ny = context->ytick_labels.nvalues;
       rmin = context->ytick_labels.values[0];
       rmax = context->ytick_labels.values[ny-1];
       rmin = rmin - context->ytick_labels.offset1;
       rmax = rmax + context->ytick_labels.offset2;
-      }
+    }
 
-   else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
-      {
+  else if ( context->plot_param.axes_type == AXES_3d )
+    {
       nx = context->xtick_labels.nvalues;
       ny = context->ytick_labels.nvalues;
       nz = context->ztick_labels.nvalues;
-      xmin = context->xtick_labels.values[0];
-      xmax = context->xtick_labels.values[nx-1];
-      ymin = context->ytick_labels.values[0];
-      ymax = context->ytick_labels.values[ny-1];
-      zmin = context->ztick_labels.values[0];
-      zmax = context->ztick_labels.values[nz-1];
-      xmin = xmin - context->xtick_labels.offset1;
-      xmax = xmax + context->xtick_labels.offset2;
-      ymin = ymin - context->ytick_labels.offset1;
-      ymax = ymax + context->ytick_labels.offset2;
-      zmin = zmin - context->ztick_labels.offset1;
-      zmax = zmax + context->ztick_labels.offset2;
-      }
+      lower[0] = context->xtick_labels.values[0];
+      upper[0] = context->xtick_labels.values[nx-1];
+      lower[1] = context->ytick_labels.values[0];
+      upper[1] = context->ytick_labels.values[ny-1];
+      lower[2] = context->ztick_labels.values[0];
+      upper[2] = context->ztick_labels.values[nz-1];
+      lower[0] = lower[0] - context->xtick_labels.offset1;
+      upper[0] = upper[0] + context->xtick_labels.offset2;
+      lower[1] = lower[1] - context->ytick_labels.offset1;
+      upper[1] = upper[1] + context->ytick_labels.offset2;
+      lower[2] = lower[2] - context->ztick_labels.offset1;
+      upper[2] = upper[2] + context->ztick_labels.offset2;
+    }
 
 
-   /* Calculate axis scale factors */
-   if ( strcmp(context->plot_param.axis_type, "linear")    == 0 ||
-        strcmp(context->plot_param.axis_type, "semilogx")  == 0 ||
-        strcmp(context->plot_param.axis_type, "semilogy")  == 0 ||
-        strcmp(context->plot_param.axis_type, "loglog")    == 0 )
-      {
+  /* Calculate axis scale factors */
+  if ( context->plot_param.axes_type == AXES_linear ||
+       context->plot_param.axes_type == AXES_semilogx ||
+       context->plot_param.axes_type == AXES_semilogy ||
+       context->plot_param.axes_type == AXES_loglog )
+    {
       x1_box = context->plot_box_data.xmin;
       x2_box = context->plot_box_data.xmax;
       y1_box = context->plot_box_data.ymin;
       y2_box = context->plot_box_data.ymax;
-      xscale = (x2_box - x1_box)/(xmax - xmin);
-      yscale = (y2_box - y1_box)/(ymax - ymin);
-      xscalesq = xscale*xscale;
-      yscalesq = yscale*yscale;
-      }
+      xscale = (x2_box - x1_box)/(upper[0] - lower[0]);
+      yscale = (y2_box - y1_box)/(upper[1] - lower[1]);
+    }
 
-   else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
-      {
-      window_width  = context->window_width;
-      window_height = context->window_height;
-      xorigin = 0.375*window_width;
-      yorigin = 0.500*window_height;
-      if ( window_width >= window_height )
-         radius = 0.375*window_height;
-      else
-         radius = 0.375*window_width;
+  else if ( context->plot_param.axes_type == AXES_polar )
+    {
+      polar_get_geometry (context, &xorigin, &yorigin, &radius);
+	
       rscale = radius/(rmax - rmin);
-      }
+    }
 
-   else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
-      {
+  else if ( context->plot_param.axes_type == AXES_3d )
+    {
+      double Ry[9];
       /* Get view angles */
       phi = context->plot_param_3d.phi;
       theta = context->plot_param_3d.theta;
 
-      /* Get origin */
-      if ( phi >= 0.0 && phi < 90.0 )
-         {
-         origin[0] = context->plot_param_3d.origin[0];
-         origin[1] = context->plot_param_3d.origin[1];
-         origin[2] = context->plot_param_3d.origin[2];
-         }
-
-      else if ( phi >= 90.0 && phi < 180.0 )
-         {
-         origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis2[0];
-         origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis2[1];
-         origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis2[2];
-         }
-
-      else if ( phi >= 180.0 && phi < 270.0 )
-         {
-         origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0] + context->plot_param_3d.axis2[0];
-         origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1] + context->plot_param_3d.axis2[1];
-         origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2] - context->plot_param_3d.axis2[2];
-         }
-
-      else if ( phi >= 270.0 && phi < 360.0 )
-         {
-         origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0];
-         origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1];
-         origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2];
-         }
+      get_origin (context, (int) (phi/90.0) + 1, origin);
 
       /* Calculate rotation matrices */
       phi = phi*deg2rad;
       theta = theta*deg2rad;
 
-      Ry[0] = cos(-theta);
-      Ry[1] = 0.0;
-      Ry[2] = -sin(-theta);
-      Ry[3] = 0.0;
-      Ry[4] = 1.0;
-      Ry[5] = 0.0;
-      Ry[6] = sin(-theta);
-      Ry[7] = 0.0;
-      Ry[8] = cos(-theta);
+      Ry[0] = cos(-theta); Ry[1] = 0.0; Ry[2] = -sin(-theta);
+      Ry[3] = 0.0; Ry[4] = 1.0; Ry[5] = 0.0;
+      Ry[6] = sin(-theta); Ry[7] = 0.0; Ry[8] = cos(-theta);
 
-      Rz[0] = cos(phi);
-      Rz[1] = sin(phi);
-      Rz[2] = 0.0;
-      Rz[3] = -sin(phi);
-      Rz[4] = cos(phi);
-      Rz[5] = 0.0;
-      Rz[6] = 0.0;
-      Rz[7] = 0.0;
-      Rz[8] = 1.0;
+      Ryz[0] = cos(phi); Ryz[1] = sin(phi); Ryz[2] = 0.0;
+      Ryz[3] = -sin(phi); Ryz[4] = cos(phi); Ryz[5] = 0.0;
+      Ryz[6] = 0.0; Ryz[7] = 0.0; Ryz[8] = 1.0;
 
-      p = multiply_mm(Ry, Rz);
-      for ( i=1; i<=9; i++, p++ )
-         Ryz[i-1] = *p;
+      multiply_mm (Ry, Ryz);
 
       /* Get axis length */
-      axis_length = context->plot_param_3d.axis_length;
+      double axis_length = axis_length_3d (context);
 
       /* Calculate axis scale factors */
-      xscale = axis_length/(xmax - xmin);
-      yscale = axis_length/(ymax - ymin);
-      zscale = axis_length/(zmax - zmin);
-      xscalesq = xscale*xscale;
-      yscalesq = yscale*yscale;
-      zscalesq = zscale*zscale;
-      }
+      xscale = axis_length/(upper[0] - lower[0]);
+      yscale = axis_length/(upper[1] - lower[1]);
+      zscale = axis_length/(upper[2] - lower[2]);
+    }
 
+  /* Draw lines */
 
-   /* Specify number of line coordinates */
-   if ( strcmp(context->plot_param.axis_type, "linear")    == 0 ||
-        strcmp(context->plot_param.axis_type, "semilogx")  == 0 ||
-        strcmp(context->plot_param.axis_type, "semilogy")  == 0 ||
-        strcmp(context->plot_param.axis_type, "loglog")    == 0 ||
-        strcmp(context->plot_param.axis_type, "polar")     == 0 )
-      ncoords = 4;
+  for (i = 0; i < context->n_lines; ++i)
+    {
+      const struct line_spec *ls = context->lines + i;
+      double coords[6];
+      memcpy (coords, ls->coords, 6 * sizeof (double));
+       
+      if ( context->plot_param.axes_type == AXES_linear ||
+	   context->plot_param.axes_type == AXES_semilogx ||
+	   context->plot_param.axes_type == AXES_semilogy ||
+	   context->plot_param.axes_type == AXES_loglog )
+	{
+	  if ( Clip2d(lower, upper, coords) == 1 )
+	    {
+	      GseCairoPoints *points = gse_cairo_points_new(2);
+	      points->coords[0] = x1_box + (coords[0] - lower[0])*xscale;
+	      points->coords[1] = y2_box - (coords[1] - lower[1])*yscale;
+	      points->coords[2] = x1_box + (coords[2] - lower[0])*xscale;
+	      points->coords[3] = y2_box - (coords[3] - lower[1])*yscale;
+	      DrawLine (context, points,
+			ls->line_color, ls->line_width, ls->texture);
+	      gse_cairo_points_unref(points);
+	    }
+	}
 
-   else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
-      ncoords = 6;
+      else if ( context->plot_param.axes_type == AXES_polar )
+	{
+	  if ( ClipPolar(rmin, rmax, &coords[0]) == 1 )
+	    {
+	      GseCairoPoints *points = gse_cairo_points_new(2);
+	      points->coords[0] = xorigin + (coords[1] - rmin)*cos(coords[0])*rscale;
+	      points->coords[1] = yorigin - (coords[1] - rmin)*sin(coords[0])*rscale;
+	      points->coords[2] = xorigin + (coords[3] - rmin)*cos(coords[2])*rscale;
+	      points->coords[3] = yorigin - (coords[3] - rmin)*sin(coords[2])*rscale;
+	      DrawLine (context, points, ls->line_color, ls->line_width, ls->texture);
+	      gse_cairo_points_unref(points);
+	    }
+	}
 
+      else if ( context->plot_param.axes_type == AXES_3d )
+	{
+	  if ( Clip3d(lower, upper, coords) == 1 )
+	    {
+	      double r1[3], r2[3];
+	      r1[0] = (coords[0] - lower[0])*xscale;
+	      r1[1] = (coords[1] - lower[1])*yscale;
+	      r1[2] = (coords[2] - lower[2])*zscale;
 
-   /* Draw lines */
-   fptr = fopen(context->p_param_file, "r");
-   while ( fgets(context->line, context->maxline, fptr) != NULL )
-      {
-      /* Get line coordinates */
-      if ( strncmp(context->line, "line_coords", 11) == 0 )
-         {
-         if ( ncoords == 4 )
-            {
-            if ( sscanf(&context->line[11], " %lf %lf %lf %lf",
-                        &line_coords[0], &line_coords[2],
-                        &line_coords[1], &line_coords[3]) != 4 )
-               {
-               g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
-               longjmp (context->finish, 1);
-               }
-            }
+	      r2[0] = (coords[3] - lower[0])*xscale;
+	      r2[1] = (coords[4] - lower[1])*yscale;
+	      r2[2] = (coords[5] - lower[2])*zscale;
 
-         else if ( ncoords == 6 )
-            {
-            if ( sscanf(&context->line[11], " %lf %lf %lf %lf %lf %lf",
-                        &line_coords[0], &line_coords[3],
-                        &line_coords[1], &line_coords[4],
-                        &line_coords[2], &line_coords[5]) != 6 )
-               {
-               g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
-               longjmp (context->finish, 1);
-               }
-            }
+	      multiply_mv (Ryz, r1);
+	      multiply_mv (Ryz, r2);
 
-         /* Modify line coordinates for logarithmic and polar axes */
-         if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
-            for ( i=1; i<=3; i=i+2 )
-               line_coords[i-1] = log10(fabs(line_coords[i-1]));
-
-         else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
-            for ( i=2; i<=4; i=i+2 )
-               line_coords[i-1] = log10(fabs(line_coords[i-1]));
-
-         else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
-            for ( i=1; i<=4; i++ )
-               line_coords[i-1] = log10(fabs(line_coords[i-1]));
-
-         else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
-            for ( i=1; i<=3; i=i+2 )
-               line_coords[i-1] = line_coords[i-1]*deg2rad;
-
-         /* Get line type and color */
-         line_width = 1;
-         if ( fgets(context->line, context->maxline, fptr) != NULL )
-            if ( strncmp(context->line, "line_style", 10) == 0 )
-               {
-               if ( sscanf(&context->line[10], " %c 0x%x", &line_char, (unsigned int *) &line_color) == 2 ||
-                    sscanf(&context->line[10], " %c 0X%x", &line_char, (unsigned int *) &line_color) == 2 )
-                  sscanf(&context->line[10], " %*c %*s %u", &line_width);
-
-               else if ( sscanf(&context->line[10], " %c %c", &line_char, &color_char) == 2 )
-                  {
-                  if ( (pchar = strchr(color_string, color_char)) == NULL )
-                     {
-                     g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
-                     longjmp (context->finish, 1);
-                     }
-
-                  else
-                     {
-                     index = pchar - &color_string[0];   /* get index to color character */
-                     line_color = context->color_rgba[index];
-                     sscanf(context->line, "%*s %*c %*c %u", &line_width);
-                     }
-                  }
-               else
-                  {
-                  g_set_error_literal (&context->err, context->domain, 0, error_str[2]);
-                  longjmp (context->finish, 1);
-                  }
-
-               /* Check line type */
-               if ( line_char != 'l' && line_char != 'd' && line_char != '.' )
-                  {
-                  g_set_error_literal (&context->err, context->domain, 0, error_str[3]);
-                  longjmp (context->finish, 1);
-                  }
-               }
-
-         /* Draw line */
-         if ( line_char == 'l' )
-            {
-            if ( strcmp(context->plot_param.axis_type, "linear")    == 0 ||
-                 strcmp(context->plot_param.axis_type, "semilogx")  == 0 ||
-                 strcmp(context->plot_param.axis_type, "semilogy")  == 0 ||
-                 strcmp(context->plot_param.axis_type, "loglog")    == 0 )
-               {
-               if ( Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]) == 1 )
-                  {
-                  points = gnome_canvas_points_new(2);
-                  points->coords[0] = x1_box + (line_coords[0] - xmin)*xscale;
-                  points->coords[1] = y2_box - (line_coords[1] - ymin)*yscale;
-                  points->coords[2] = x1_box + (line_coords[2] - xmin)*xscale;
-                  points->coords[3] = y2_box - (line_coords[3] - ymin)*yscale;
-                  DrawLine(context, points, 2, line_color, line_width);
-                  gnome_canvas_points_unref(points);
-                  }
-               }
-
-            else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
-               {
-               if ( ClipPolar(rmin, rmax, &line_coords[0]) == 1 )
-                  {
-                  points = gnome_canvas_points_new(2);
-                  points->coords[0] = xorigin + (line_coords[1] - rmin)*cos(line_coords[0])*rscale;
-                  points->coords[1] = yorigin - (line_coords[1] - rmin)*sin(line_coords[0])*rscale;
-                  points->coords[2] = xorigin + (line_coords[3] - rmin)*cos(line_coords[2])*rscale;
-                  points->coords[3] = yorigin - (line_coords[3] - rmin)*sin(line_coords[2])*rscale;
-                  DrawLine(context, points, 2, line_color, line_width);
-                  gnome_canvas_points_unref(points);
-                  }
-               }
-
-            else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
-               {
-               if ( Clip3d(xmin, xmax, ymin, ymax, zmin, zmax, &line_coords[0]) == 1 )
-                  {
-                  r1[0] = (line_coords[0] - xmin)*xscale;
-                  r1[1] = (line_coords[1] - ymin)*yscale;
-                  r1[2] = (line_coords[2] - zmin)*zscale;
-
-                  r2[0] = (line_coords[3] - xmin)*xscale;
-                  r2[1] = (line_coords[4] - ymin)*yscale;
-                  r2[2] = (line_coords[5] - zmin)*zscale;
-
-                  p = multiply_mv(Ryz, r1);
-                  for ( i=1; i<=3; i++, p++ )
-                     r1[i-1] = *p;
-
-                  p = multiply_mv(Ryz, r2);
-                  for ( i=1; i<=3; i++, p++ )
-                     r2[i-1] = *p;
-
-                  points = gnome_canvas_points_new(2);
-                  points->coords[0] = origin[1] + r1[1];
-                  points->coords[1] = origin[2] - r1[2];
-                  points->coords[2] = origin[1] + r2[1];
-                  points->coords[3] = origin[2] - r2[2];
-                  DrawLine(context, points, 2, line_color, line_width);
-                  gnome_canvas_points_unref(points);
-                  }
-               }
-            }
-
-         /* Draw dashed line */
-         else if ( line_char == 'd' )
-            {
-            if ( strcmp(context->plot_param.axis_type, "linear")    == 0 ||
-                 strcmp(context->plot_param.axis_type, "semilogx")  == 0 ||
-                 strcmp(context->plot_param.axis_type, "semilogy")  == 0 ||
-                 strcmp(context->plot_param.axis_type, "loglog")    == 0 )
-               {
-               if ( Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]) == 1 )
-                  {
-                  points = gnome_canvas_points_new(2);
-                  points->coords[0] = x1_box + (line_coords[0] - xmin)*xscale;
-                  points->coords[1] = y2_box - (line_coords[1] - ymin)*yscale;
-                  points->coords[2] = x1_box + (line_coords[2] - xmin)*xscale;
-                  points->coords[3] = y2_box - (line_coords[3] - ymin)*yscale;
-                  DrawDashedLine(context, points, line_color, line_width);
-                  gnome_canvas_points_unref(points);
-                  }
-               }
-
-            else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
-               {
-               if ( ClipPolar(rmin, rmax, &line_coords[0]) == 1 )
-                  {
-                  points = gnome_canvas_points_new(2);
-                  points->coords[0] = xorigin + (line_coords[1] - rmin)*cos(line_coords[0])*rscale;
-                  points->coords[1] = yorigin - (line_coords[1] - rmin)*sin(line_coords[0])*rscale;
-                  points->coords[2] = xorigin + (line_coords[3] - rmin)*cos(line_coords[2])*rscale;
-                  points->coords[3] = yorigin - (line_coords[3] - rmin)*sin(line_coords[2])*rscale;
-                  DrawDashedLine(context, points, line_color, line_width);
-                  gnome_canvas_points_unref(points);
-                  }
-               }
-
-            else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
-               {
-               if ( Clip3d(xmin, xmax, ymin, ymax, zmin, zmax, &line_coords[0]) == 1 )
-                  {
-                  r1[0] = (line_coords[0] - xmin)*xscale;
-                  r1[1] = (line_coords[1] - ymin)*yscale;
-                  r1[2] = (line_coords[2] - zmin)*zscale;
-
-                  r2[0] = (line_coords[3] - xmin)*xscale;
-                  r2[1] = (line_coords[4] - ymin)*yscale;
-                  r2[2] = (line_coords[5] - zmin)*zscale;
-
-                  p = multiply_mv(Ryz, r1);
-                  for ( i=1; i<=3; i++, p++ )
-                     r1[i-1] = *p;
-
-                  p = multiply_mv(Ryz, r2);
-                  for ( i=1; i<=3; i++, p++ )
-                     r2[i-1] = *p;
-
-                  points = gnome_canvas_points_new(2);
-                  points->coords[0] = origin[1] + r1[1];
-                  points->coords[1] = origin[2] - r1[2];
-                  points->coords[2] = origin[1] + r2[1];
-                  points->coords[3] = origin[2] - r2[2];
-                  DrawDashedLine(context, points, line_color, line_width);
-                  gnome_canvas_points_unref(points);
-                  }
-               }
-            }
-
-         else if ( line_char == '.' )
-            {
-            if ( strcmp(context->plot_param.axis_type, "linear")    == 0 ||
-                 strcmp(context->plot_param.axis_type, "semilogx")  == 0 ||
-                 strcmp(context->plot_param.axis_type, "semilogy")  == 0 ||
-                 strcmp(context->plot_param.axis_type, "loglog")    == 0 )
-               {
-               if ( Clip2d(xmin, xmax, ymin, ymax, &line_coords[0]) == 1 )
-                  {
-                  points = gnome_canvas_points_new(2);
-                  points->coords[0] = x1_box + (line_coords[0] - xmin)*xscale;
-                  points->coords[1] = y2_box - (line_coords[1] - ymin)*yscale;
-                  points->coords[2] = x1_box + (line_coords[2] - xmin)*xscale;
-                  points->coords[3] = y2_box - (line_coords[3] - ymin)*yscale;
-                  DrawDottedLine(context, points, line_color, line_width);
-                  gnome_canvas_points_unref(points);
-                  }
-               }
-
-            else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
-               {
-               if ( ClipPolar(rmin, rmax, &line_coords[0]) == 1 )
-                  {
-                  points = gnome_canvas_points_new(2);
-                  points->coords[0] = xorigin + (line_coords[1] - rmin)*cos(line_coords[0])*rscale;
-                  points->coords[1] = yorigin - (line_coords[1] - rmin)*sin(line_coords[0])*rscale;
-                  points->coords[2] = xorigin + (line_coords[3] - rmin)*cos(line_coords[2])*rscale;
-                  points->coords[3] = yorigin - (line_coords[3] - rmin)*sin(line_coords[2])*rscale;
-                  DrawDottedLine(context, points, line_color, line_width);
-                  gnome_canvas_points_unref(points);
-                  }
-               }
-
-            else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
-               {
-               if ( Clip3d(xmin, xmax, ymin, ymax, zmin, zmax, &line_coords[0]) == 1 )
-                  {
-                  r1[0] = (line_coords[0] - xmin)*xscale;
-                  r1[1] = (line_coords[1] - ymin)*yscale;
-                  r1[2] = (line_coords[2] - zmin)*zscale;
-
-                  r2[0] = (line_coords[3] - xmin)*xscale;
-                  r2[1] = (line_coords[4] - ymin)*yscale;
-                  r2[2] = (line_coords[5] - zmin)*zscale;
-
-                  p = multiply_mv(Ryz, r1);
-                  for ( i=1; i<=3; i++, p++ )
-                     r1[i-1] = *p;
-
-                  p = multiply_mv(Ryz, r2);
-                  for ( i=1; i<=3; i++, p++ )
-                     r2[i-1] = *p;
-
-                  points = gnome_canvas_points_new(2);
-                  points->coords[0] = origin[1] + r1[1];
-                  points->coords[1] = origin[2] - r1[2];
-                  points->coords[2] = origin[1] + r2[1];
-                  points->coords[3] = origin[2] - r2[2];
-                  DrawDottedLine(context, points, line_color, line_width);
-                  gnome_canvas_points_unref(points);
-                  }
-               }
-            }
-         }
-
-      else if ( strncmp(context->line, "#####", 5) == 0 )
-         break;
-      }
-
-   fclose(fptr);
-
-   return;
-   }
+	      GseCairoPoints *points = gse_cairo_points_new(2);
+	      points->coords[0] = origin[1] + r1[1];
+	      points->coords[1] = origin[2] - r1[2];
+	      points->coords[2] = origin[1] + r2[1];
+	      points->coords[3] = origin[2] - r2[2];
+	      DrawLine (context, points, ls->line_color, ls->line_width, ls->texture);
+	      gse_cairo_points_unref(points);
+	    }
+	}
+    }
+}

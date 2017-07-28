@@ -1,3 +1,6 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*
   This file is part of GSEGrafix, a scientific and engineering plotting 
   program.
@@ -26,20 +29,19 @@ struct gse_ctx;
 
 void *   xmalloc ( size_t size );
 void *   xzalloc (size_t size);
-double   min ( int n, double *x );
-double   max ( int n, double *x );
-int      roundint ( double  x );
-double * multiply_mv ( double *matrix, double *vector );
-double * multiply_mm ( double *matrix1, double *matrix2 );
+double   min ( int n,  const double *x );
+double   max ( int n,  const double *x );
+void multiply_mv (const double *matrix, double *vector);
+void multiply_mm (const double *matrix1, double *matrix2);
 void     interp1 ( int n, int ni, double *x, double *y, double *xi, double *yi );
 void     interp2 ( int nx, int ny, int ni, double *x, double *y, double *z,
                    double *xi, double *yi, double *zi );
 double   interp_rect ( double x1, double x2, double y1, double y2, double xi );
-guint32  interp_color_1 (struct gse_ctx *, double fraction );
-guint32  interp_color_2 (struct gse_ctx *, double fraction );
-int      find_indices ( int n1, int n2, double *x, double xi );
-const char *   get_string (struct gse_ctx *context, const char *string, unsigned int *i1_str, unsigned int *i2_str,
-                      unsigned int *size, int flag );
+guint32  interp_color_1 (const struct gse_ctx *, double fraction );
+guint32  interp_color_2 (const struct gse_ctx *, double fraction );
+void find_indices (int index1, int index2, const double *x, double target,
+		   int *out1, int *out2);
+
 void     put_pixel ( GdkPixbuf *pixbuf, int i, int j, guint32 color );
 
 

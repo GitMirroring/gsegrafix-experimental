@@ -1,9 +1,13 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * DrawAxisLabels.c
 *
 * Draws plot box, axis labels, and title for two-dimensional plots.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -26,7 +30,6 @@
 
 
 #include <math.h>
-#include <string.h>
 #include "gsegraf.h"
 
 #include "gse-cairo.h"
@@ -43,7 +46,7 @@ void DrawAxisLabels (struct gse_ctx *context)
    y2_box = context->plot_box_data.ymax;
 
    /* Draw plot box rectangle */
-   if ( strcmp(context->plot_param.plot_box, "on") == 0 )
+   if (context->plot_param.draw_box)
      {
        gse_cairo_render_rectangle (context->cr,
 				   x1_box, y1_box,
@@ -58,9 +61,9 @@ void DrawAxisLabels (struct gse_ctx *context)
    if ( context->xlabel != NULL )
       {
       x = (x1_box + x2_box)/2.0;
-      if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
-           strcmp(context->plot_param.x_tick_marks, "on") == 0 &&
-           strcmp(context->plot_param.x_tick_labels, "on") == 0 )
+      if ( context->plot_param.draw_box &&
+           context->plot_param.x_tick_marks &&
+           context->plot_param.x_tick_labels )
          y = y2_box + 8.0 + context->font_size_tick_labels + 8.0;
       else
          y = y2_box + 8.0;
@@ -75,9 +78,9 @@ void DrawAxisLabels (struct gse_ctx *context)
    /* Draw y-axis label */
    if ( context->ylabel != NULL)
       {
-      if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
-           strcmp(context->plot_param.y_tick_marks, "on") == 0 &&
-           strcmp(context->plot_param.y_tick_labels, "on") == 0 )
+      if (context->plot_param.draw_box &&
+           context->plot_param.y_tick_marks &&
+           context->plot_param.y_tick_labels )
          x = x1_box - 8.0 - context->width_ytick_labels - 8.0;
       else
          x = x1_box - 8.0;

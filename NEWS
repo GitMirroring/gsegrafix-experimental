@@ -2,6 +2,13 @@ This is an experimental fork of version 1.0.7 of the GNU program gsegrafix writt
 by Spencer A. Buckner.  His original can be found at
 http://www.gnu.org/software/gsegrafix
 
+1.0.7.2:
+
+* The gse utility can now save rendered plots.  It can also print them.
+
+* There is a new menu "Viewpoint" to change the view of 3d plots.
+
+* The program "nsa" has been renamed to "gsetest".  It does not get installed.
 
 1.0.7.1:
 

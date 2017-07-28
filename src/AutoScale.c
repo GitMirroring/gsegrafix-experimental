@@ -1,3 +1,6 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * AutoScale.c
@@ -10,6 +13,7 @@
 *    or 0.2 0.4 0.6 ...   2  4  6 ...   20   40   60 ... etc.
 *    or 0.5 1.0 1.5 ...   5 10 15 ...   50  100  150 ... etc.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -71,7 +75,7 @@ void AutoScale (struct gse_ctx *context, int naxes, int nincmax )
 
 
       /* Calculate "nice" tick-mark increment */
-      n = roundint(floor(log10(fabs(incmin))));
+      n = roundl(floor(log10(fabs(incmin))));
       if ( 0.5*pow(10.0, (double) n) < incmin && incmin <= 1.0*pow(10.0, (double) n) )
          nf = 0;
       else if ( 1.0*pow(10.0, (double) n) < incmin && incmin <= 2.0*pow(10.0, (double) n) )
@@ -81,8 +85,8 @@ void AutoScale (struct gse_ctx *context, int naxes, int nincmax )
       else
          nf = 3;
       inc = f[nf]*pow(10.0, (double) n);
-      n1 = roundint(floor(datamin/inc));
-      n2 = roundint(ceil(datamax/inc));
+      n1 = roundl(floor(datamin/inc));
+      n2 = roundl(ceil(datamax/inc));
       axismin = n1*inc;
       axismax = n2*inc;
 
@@ -92,8 +96,8 @@ void AutoScale (struct gse_ctx *context, int naxes, int nincmax )
          {
          nf = nf + 1;
          inc = f[nf]*pow(10.0, (double) n);
-         n1 = roundint(floor(datamin/inc));
-         n2 = roundint(ceil(datamax/inc));
+         n1 = roundl(floor(datamin/inc));
+         n2 = roundl(ceil(datamax/inc));
          axismin = n1*inc;
          axismax = n2*inc;
          }

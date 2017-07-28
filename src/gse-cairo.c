@@ -1,3 +1,6 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*
   This file is part of GSEGrafix, a scientific and engineering plotting 
   program.
@@ -26,36 +29,25 @@
 #include <gdk-pixbuf/gdk-pixbuf.h>
 
 #include <math.h>
+#include <stdlib.h>
 
-/* 
-   A simple wrapper around cairo_set_source_rgba.
-   COLOR is a 32 bit value with the format 0xRRGGBBAA
- */
+#include "data-iterator.h"
+
 void
-gse_cairo_set_source_rgba (cairo_t *cr, guint32 color)
-{
-  cairo_set_source_rgba (cr,
-			 ((color >> 24) &0xFF) / (double) 0xFF,
-			 ((color >> 16) &0xFF) / (double) 0xFF,
-			 ((color >> 8) & 0xFF) / (double) 0xFF,
-			 ((color >> 0) & 0xFF) / (double) 0xFF);
-}
-
-static void
-get_shift_for_anchor (GseAnchorType anchor, double width, double height,
+get_shift_for_anchor (enum GseAnchorType anchor, double width, double height,
      double *xshift, double *yshift)
 {
   switch (anchor)
     {
-    case GSE_ANCHOR_WEST:
-    case GSE_ANCHOR_NORTH_WEST:
-    case GSE_ANCHOR_SOUTH_WEST:
-      *xshift = 0;
-      break;
     case GSE_ANCHOR_NORTH:
     case GSE_ANCHOR_SOUTH:
     case GSE_ANCHOR_CENTER:
 	*xshift = -width / 2.0;
+      break;
+    case GSE_ANCHOR_WEST:
+    case GSE_ANCHOR_NORTH_WEST:
+    case GSE_ANCHOR_SOUTH_WEST:
+      *xshift = 0;
       break;
     case GSE_ANCHOR_EAST:
     case GSE_ANCHOR_NORTH_EAST:
@@ -66,18 +58,17 @@ get_shift_for_anchor (GseAnchorType anchor, double width, double height,
       g_critical ("Unknown anchor value %d", anchor);
       break;
     }
-
   switch (anchor)
     {
-    case GSE_ANCHOR_NORTH_EAST:
-    case GSE_ANCHOR_NORTH:
-    case GSE_ANCHOR_NORTH_WEST:
-      *yshift = 0;
-      break;
     case GSE_ANCHOR_EAST:
     case GSE_ANCHOR_WEST:
     case GSE_ANCHOR_CENTER:
       *yshift = -height / 2.0;
+      break;
+    case GSE_ANCHOR_NORTH:
+    case GSE_ANCHOR_NORTH_EAST:
+    case GSE_ANCHOR_NORTH_WEST:
+      *yshift = 0;
       break;
     case GSE_ANCHOR_SOUTH:
     case GSE_ANCHOR_SOUTH_EAST:
@@ -92,7 +83,7 @@ get_shift_for_anchor (GseAnchorType anchor, double width, double height,
 
 void
 gse_cairo_render_pixbuf (cairo_t *cr, GdkPixbuf *pixbuf,
-			 double x, double y, GseAnchorType anchor)
+			 double x, double y, enum GseAnchorType anchor)
 {
   double xshift = 0, yshift = 0;
   get_shift_for_anchor (anchor, gdk_pixbuf_get_width (pixbuf),
@@ -107,12 +98,13 @@ gse_cairo_render_pixbuf (cairo_t *cr, GdkPixbuf *pixbuf,
 
 PangoLayout *
 gse_cairo_create_layout (cairo_t *cr,
-			 const char *text, const PangoFontDescription *font_desc,
+			 const char *text, int len,
+			 const PangoFontDescription *font_desc,
 			 PangoRectangle *rect)
 {
   PangoLayout *layout = pango_cairo_create_layout (cr);
 
-  pango_layout_set_text (layout, text, -1);
+  pango_layout_set_text (layout, text, len);
   pango_layout_set_font_description (layout, font_desc);
   pango_layout_get_extents (layout, NULL, rect);
 
@@ -123,7 +115,7 @@ void
 gse_cairo_render_layout (cairo_t *cr, PangoLayout *layout,
 			 const PangoRectangle *rect,
 			 double x, double y,
-			 GseAnchorType anchor,
+			 enum GseAnchorType anchor,
 			 guint32 color)
 {
   gse_cairo_set_source_rgba (cr, color);
@@ -159,7 +151,7 @@ gse_cairo_render_layout (cairo_t *cr, PangoLayout *layout,
 			 
 void
 gse_cairo_render_text_with_extents (cairo_t *cr, const char *text, int x, int y,
-				    GseAnchorType anchor,
+				    enum GseAnchorType anchor,
 				    guint32 color,
 				    const PangoFontDescription *font_desc,
 				    gdouble angle,
@@ -219,11 +211,10 @@ gse_cairo_render_text_with_extents (cairo_t *cr, const char *text, int x, int y,
 
 void
 gse_cairo_render_text (cairo_t *cr, const char *text, int x, int y,
-		       GseAnchorType anchor,
+		       enum GseAnchorType anchor,
 		       guint32 color,
 		       const PangoFontDescription *font_desc)
 {
-
   gse_cairo_render_text_with_extents (cr, text, x, y,
 				      anchor, color,
 				      font_desc, 0,
@@ -231,14 +222,12 @@ gse_cairo_render_text (cairo_t *cr, const char *text, int x, int y,
 }
 
 
-#include <dummy-gnome.h>
-
 /* 
    Render an open line defined by the array POINTS.  N_POINTS is the size
    of the array.  LINEWIDTH is the width of the line and COLOR is its color.
  */
 void
-gse_cairo_render_line (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
+gse_cairo_render_line (cairo_t *cr, GseCairoPoints *points, int n_points,
 		       gint linewidth,
 		       guint32 color)
 {
@@ -253,7 +242,6 @@ gse_cairo_render_line (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
       cairo_line_to (cr,
 		     points->coords[x * 2],
 		     points->coords[x * 2 + 1]);
-      
     }
   cairo_stroke (cr);
 }
@@ -266,7 +254,7 @@ gse_cairo_render_line (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
    interior.
  */
 void
-gse_cairo_render_polygon (cairo_t *cr, GnomeCanvasPoints *points, int n_points,
+gse_cairo_render_polygon (cairo_t *cr, GseCairoPoints *points, int n_points,
 			  gint linewidth,
 			  guint32 outline_color,
 			  guint32 fill_color)
@@ -361,7 +349,7 @@ void
 gse_cairo_render_arrowhead (cairo_t *cr, double size,
 			  guint32 fill_color)
 {
-  GnomeCanvasPoints *points = gnome_canvas_points_new(4);
+  GseCairoPoints *points = gse_cairo_points_new(4);
 
   double height = size / 2.0;
   double width  = size / 4.0;
@@ -378,5 +366,24 @@ gse_cairo_render_arrowhead (cairo_t *cr, double size,
 			    0xFFFFFF00,
 			    fill_color);
 
-  gnome_canvas_points_unref (points);
+  gse_cairo_points_unref (points);
+}
+
+
+GseCairoPoints *
+gse_cairo_points_new (int n)
+{
+  GseCairoPoints *ptr = g_slice_alloc (sizeof *ptr);
+
+  ptr->num_points = n;
+  ptr->coords = g_slice_alloc (sizeof (double) *  n * 2);
+
+  return ptr;
+}
+
+void
+gse_cairo_points_unref (GseCairoPoints *pts)
+{
+  g_slice_free1 (sizeof (double) * pts->num_points * 2, pts->coords);
+  g_slice_free1 (sizeof *pts, pts);
 }

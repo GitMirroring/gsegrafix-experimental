@@ -1,9 +1,13 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
  *
  * PlotData3d.c
  *
  * Plots a two-dimensional projection of three-dimensional data.
  *
+* Copyright 2017 John Darrington
  * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
  * http://savannah.gnu.org/projects/gsegrafix
  *
@@ -26,13 +30,11 @@
 
 #include "PlotData3d.h"
 #include "PlotPoints3d.h"
-#include "MeshPlot3d.h"
-#include "ContourPlot3d.h"
 #include "ColorPlot3d.h"
+#include "SurfacePlot.h"
 
 #include "gsegraf.h"
 
-#include <string.h>
 
 void
 PlotData3d (struct gse_ctx *context)
@@ -43,12 +45,12 @@ PlotData3d (struct gse_ctx *context)
   for ( iplot=1; iplot<=nplots; iplot++ )
     {
       const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-      if ( strncmp (the_plot->plot_types, "points", 10) == 0 )
+      if ( the_plot->plot_type == PLOT_points )
 	{
 	  /* Plot 3d line data */
 	  PlotPoints3d(context, iplot);
 	}
-      else if ( strncmp (the_plot->plot_types, "mesh", 10) == 0 )
+      else if ( the_plot->plot_type == PLOT_mesh )
 	{
 	  /* Plot 3d mesh data */
 	  int nx = the_plot->samples3d.nx;
@@ -56,7 +58,7 @@ PlotData3d (struct gse_ctx *context)
 	  MeshPlot3d(context, iplot, nx, ny);
 	}
 
-      else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
+      else if ( the_plot->plot_type == PLOT_contour )
 	{
 	  /* Plot 3d contour data */
 	  int nx = the_plot->samples3d.nx;
@@ -65,7 +67,7 @@ PlotData3d (struct gse_ctx *context)
 	}
 
 
-      else if ( strncmp (the_plot->plot_types, "color", 10) == 0 )
+      else if ( the_plot->plot_type == PLOT_color )
 	{
 	  /* Plot 3d color data */
 	  int nx = the_plot->samples3d.nx;

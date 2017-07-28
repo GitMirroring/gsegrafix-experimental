@@ -1,9 +1,13 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * DrawContours3d.c
 *
 * Plots 3-dimensional contour data for polygons that are not truncated.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -28,51 +32,25 @@
 #include "Misc.h"
 #include <math.h>
 #include "gsegraf.h"
-
+#include "Initialize3d.h"
 #include "gse-cairo.h"
 
-void DrawContours3d (struct gse_ctx *context, int icontour, double *xpoints, double *ypoints, double *zpoints )
+void DrawContours3d (struct gse_ctx *context, int icontour,
+		     double *xpoints, double *ypoints, double *zpoints )
    {
    /* Declare variables */
-   int i, j, ic, nc, nxvalues, nyvalues, nzvalues, flag;
-   double axis_length, *p, origin[3], Ryz[9],
+     int i, ic, nc, nxvalues, nyvalues, nzvalues;
+   double axis_length;
+   double origin[3], Ryz[9],
           xmin, xmax, ymin, ymax, zmin, zmax,
           xscale, yscale, zscale,
           xtest[8], ytest[8], ztest[8],
           zmin_polygon, zmax_polygon, contour,
           x1, y1, z1, x2, y2, z2, r1[3], r2[3],
           length, dx, dy;
-   GnomeCanvasPoints *points;
+   GseCairoPoints *points;
 
-   /* Get origin */
-   if ( context->plot_param_3d.quadrant == 1 )
-      {
-      origin[0] = context->plot_param_3d.origin[0];
-      origin[1] = context->plot_param_3d.origin[1];
-      origin[2] = context->plot_param_3d.origin[2];
-      }
-
-   else if ( context->plot_param_3d.quadrant == 2 )
-      {
-      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis2[0];
-      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis2[1];
-      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis2[2];
-      }
-
-   else if ( context->plot_param_3d.quadrant == 3 )
-      {
-      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0] + context->plot_param_3d.axis2[0];
-      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1] + context->plot_param_3d.axis2[1];
-      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2] - context->plot_param_3d.axis2[2];
-      }
-
-   else
-      {
-      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0];
-      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1];
-      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2];
-      }
-
+   get_origin (context, context->plot_param_3d.quadrant, origin);
 
    /* Get rotation matrix */
    for ( i=1; i<=9; i++ )
@@ -80,7 +58,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour, double *xpoints, dou
 
 
    /* Get axis length */
-   axis_length = context->plot_param_3d.axis_length;
+   axis_length = axis_length_3d (context);
 
 
    /* Get minimum and maximum axis values */
@@ -132,7 +110,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour, double *xpoints, dou
 
 
    /* Calculate contour-line coordinates */
-   points = gnome_canvas_points_new(2);
+   points = gse_cairo_points_new(2);
    for ( ic=1; ic<=nc; ic++ )
       {
       /* Calculate contour value */
@@ -148,7 +126,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour, double *xpoints, dou
       if ( zmin_polygon < contour && contour < zmax_polygon )
          {
          /* Find coordinates of intersecting contour line */
-         flag = 0;
+	   int flag = 0;
          for ( i=1; i<=4; i++ )
             {
             /* Case 1: two adjacent sides */
@@ -341,13 +319,8 @@ void DrawContours3d (struct gse_ctx *context, int icontour, double *xpoints, dou
 
 
          /* Rotate contour-line position vectors */
-         p = multiply_mv(Ryz, &r1[0]);
-         for ( j=1; j<=3; j++, p++ )
-            r1[j-1] = *p;
-
-         p = multiply_mv(Ryz, &r2[0]);
-         for ( j=1; j<=3; j++, p++ )
-            r2[j-1] = *p;
+         multiply_mv (Ryz, r1);
+         multiply_mv (Ryz, r2);
 
 
          /* Draw contour line */
@@ -368,5 +341,5 @@ void DrawContours3d (struct gse_ctx *context, int icontour, double *xpoints, dou
          }
       }
 
-   gnome_canvas_points_unref(points);
+   gse_cairo_points_unref(points);
    }

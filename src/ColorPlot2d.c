@@ -1,9 +1,13 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * ColorPlot2d.c
 *
 * Plots two-dimensional samples3d information as a function of color.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -28,7 +32,6 @@
 #include "Misc.h"
 #include "DrawTickMarks.h"
 #include "DrawGrid2d.h"
-#include "DrawGridLog.h"
 #include <math.h>
 #include "gsegraf.h"
 
@@ -37,7 +40,7 @@
 
 #include "gse-cairo.h"
 
-void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, int yindex, int zindex, int nx, int ny )
+void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny )
    {
    /* Declare variables */
    int i, j, i1, j1, in, jn, nxvalues, nyvalues, nzvalues, width, height;
@@ -49,7 +52,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
           *xi, *yi, *zi, x, y, z;
    char string[21];
    GdkPixbuf *pixbuf_colorbar, *pixbuf_color;
-   GnomeCanvasPoints *points;
+   GseCairoPoints *points;
 
    const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
@@ -93,10 +96,10 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
       x2_bar = x1_bar + width_bar;
       y1_bar = (y1_box + y2_box)/2.0 + height_bar/2.0;
       y2_bar = (y1_box + y2_box)/2.0 - height_bar/2.0;
-      if ( strcmp(context->plot_param.plot_box, "on") == 0 )
+      if (context->plot_param.draw_box)
          {
-         width  = roundint(width_bar);
-         height = roundint(height_bar);
+         width  = roundl(width_bar);
+         height = roundl(height_bar);
          pixbuf_colorbar = gdk_pixbuf_new(GDK_COLORSPACE_RGB, TRUE, 8, width, height);
          gdk_pixbuf_fill(pixbuf_colorbar, 0xFFFFFF00);
 
@@ -112,13 +115,9 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
 				  x1_bar, y1_bar, GSE_ANCHOR_SOUTH_WEST);
 
          g_object_unref(pixbuf_colorbar);
-         }
 
-      /* Draw and label color-bar tick marks */
-      if ( strcmp(context->plot_param.plot_box, "on") == 0 )
-         {
          /* Draw vertical line */
-         points = gnome_canvas_points_new(4);
+         points = gse_cairo_points_new(4);
          points->coords[0] = x2_bar + 8.0;
          points->coords[1] = y1_bar;
          points->coords[2] = x2_bar + 8.0 + context->tick_major;
@@ -131,10 +130,10 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
 	 gse_cairo_render_line (context->cr, points, 4, 2, context->canvas_fg_color);
 				
 	 
-         gnome_canvas_points_unref(points);
+         gse_cairo_points_unref(points);
 
          /* Draw tick marks and tick-mark labels */
-         if ( strcmp(context->plot_param.z_tick_marks, "on") == 0 )
+         if ( context->plot_param.z_tick_marks )
             {
 	      DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                           x2_bar + 8.0 + context->tick_major, y1_bar, x2_bar + 8.0 + context->tick_major, y2_bar,
@@ -142,7 +141,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
                           context->ztick_labels.offset1, context->ztick_labels.offset2,
                           180*deg2rad);
 
-            if ( strcmp(context->plot_param.z_tick_labels, "on") == 0 )
+            if ( context->plot_param.z_tick_labels )
                {
                zscale = height_bar/(zmax - zmin);
                dz = (zmax - zmin)/(nzvalues - 1);
@@ -174,13 +173,13 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
 
 
    /* Label color-bar */
-   if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
+   if (context->plot_param.draw_box &&
         icolor == 1 && context->zlabel != NULL)
       {
       /* Draw z-axis label */
       y = (y1_box + y2_box)/2.0;
-      if ( strcmp(context->plot_param.z_tick_marks, "on") == 0 &&
-           strcmp(context->plot_param.z_tick_labels, "on") == 0 )
+      if ( context->plot_param.z_tick_marks &&
+           context->plot_param.z_tick_labels )
          x = x2_bar + 8.0 + context->tick_major + 8.0 + width_ztick_labels + 8.0;
       else
          x = x2_bar + 8.0 + context->tick_major + 8.0;
@@ -212,12 +211,12 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
       dx1 = the_plot->samples3d.x[0] - xmin;
       }
 
-   if ( xmax <= the_plot->samples3d.x[0+nx-1] )
+   if ( xmax <= the_plot->samples3d.x[nx-1] )
       x2 = xmax;
    else
       {
-      x2 = the_plot->samples3d.x[0+nx-1];
-      dx2 = xmax - the_plot->samples3d.x[0+nx-1];
+      x2 = the_plot->samples3d.x[nx-1];
+      dx2 = xmax - the_plot->samples3d.x[nx-1];
       }
 
    if ( ymin >= the_plot->samples3d.y[0] )
@@ -228,16 +227,16 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
       dy1 = the_plot->samples3d.y[0] - ymin;
       }
 
-   if ( ymax <= the_plot->samples3d.y[0+ny-1] )
+   if ( ymax <= the_plot->samples3d.y[ny-1] )
       y2 = ymax;
    else
       {
-      y2 = the_plot->samples3d.y[0+ny-1];
-      dy2 = ymax - the_plot->samples3d.y[0+ny-1];
+      y2 = the_plot->samples3d.y[ny-1];
+      dy2 = ymax - the_plot->samples3d.y[ny-1];
       }
 
-   width  = roundint(x2_box - x1_box - (dx1 + dx2)*xscale);
-   height = roundint(y2_box - y1_box - (dy1 + dy2)*yscale);
+   width  = roundl(x2_box - x1_box - (dx1 + dx2)*xscale);
+   height = roundl(y2_box - y1_box - (dy1 + dy2)*yscale);
 
 
    /* Check pixbuf width and height */
@@ -256,7 +255,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
 
 
    /* Get interpolated values of z (bilinear interpolation) */
-   if ( the_plot->styleflags == 8 )
+   if ( the_plot->styleflags != STYLE_BILINEAR )
       for ( i=1; i<=width; i++ )
          for ( j=1; j<=height; j++ )
             interp2(nx, ny, 1, &the_plot->samples3d.x[0], &the_plot->samples3d.y[0], &the_plot->samples3d.z[0],
@@ -264,36 +263,40 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
 
 
    /* Get interpolated values of z (nearest-neighbor interpolation) */
-   else if ( the_plot->styleflags == 9 )
+   else if ( the_plot->styleflags != STYLE_NEAREST )
       for ( i=1; i<=width; i++ )
          {
          if ( xi[i-1] <= the_plot->samples3d.x[0] )
             i1 = 0;
-         else if ( xi[i-1] >= the_plot->samples3d.x[0+nx-1] )
+         else if ( xi[i-1] >= the_plot->samples3d.x[nx-1] )
             i1 = nx - 2;
          else
-            i1 = find_indices(0, nx-1, &the_plot->samples3d.x[0], xi[i-1]);
+	   {
+	     find_indices (0, nx-1, &the_plot->samples3d.x[0], xi[i-1], &i1, NULL);
+	   }
 
          for ( j=1; j<=height; j++ )
             {
             if ( yi[j-1] <= the_plot->samples3d.y[0] )
                j1 = 0;
-            else if ( yi[j-1] >= the_plot->samples3d.y[0+ny-1] )
+            else if ( yi[j-1] >= the_plot->samples3d.y[ny-1] )
                j1 = ny - 2;
             else
-               j1 = find_indices(0, ny-1, &the_plot->samples3d.y[0], yi[j-1]);
+	      {
+		find_indices(0, ny-1, &the_plot->samples3d.y[0], yi[j-1], &j1, NULL);
+	      }
 
-            if ( fabs(xi[i-1] - the_plot->samples3d.x[0+i1]) < fabs(xi[i-1] - the_plot->samples3d.x[0+i1+1]) )
+            if ( fabs(xi[i-1] - the_plot->samples3d.x[i1]) < fabs(xi[i-1] - the_plot->samples3d.x[i1+1]) )
                in = i1;
             else
                in = i1 + 1;
 
-            if ( fabs(yi[j-1] - the_plot->samples3d.y[0+j1]) < fabs(yi[j-1] - the_plot->samples3d.y[0+j1+1]) )
+            if ( fabs(yi[j-1] - the_plot->samples3d.y[j1]) < fabs(yi[j-1] - the_plot->samples3d.y[j1+1]) )
                jn = j1;
             else
                jn = j1 + 1;
 
-            zi[height*(i-1)+(j-1)] = the_plot->samples3d.z[0+ny*in+jn];
+            zi[height*(i-1)+(j-1)] = the_plot->samples3d.z[ny*in+jn];
             }
          }
 
@@ -335,8 +338,6 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int xindex, in
 
    /* Draw grid */
    DrawGrid2d(context);
-   DrawGridLog(context);
-
 
    /* Free memory */
    free(xi);

@@ -1,3 +1,6 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * InitializePlot.c
@@ -10,6 +13,7 @@
 * values, calculates various plot variables, and analyzes various plot
 * variables.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -35,9 +39,7 @@
 #include "ReadParamFile.h"
 #include "CheckParamData.h"
 #include "FileRead.h"
-#include "FileRead3d.h"
 #include "DataMinMax.h"
-#include "DataMinMax3d.h"
 #include "AxisLimits.h"
 #include "AxesEqual.h"
 #include "Misc.h"
@@ -49,35 +51,37 @@
 #include <string.h>
 #include <stdlib.h>
 
-static void
+
+void
 destroy_parser (struct data_parser *p)
 {
+  if (!p)
+    return;
   free (p->formats);
   free (p->formats_mod);
   free (p->nformats);
-  free (p->filenames);
-  free (p->nfilenames);
   free (p->save_filename);
+  free (p);
 }
 
-void InitializePlot (struct gse_ctx *context)
-   {
+struct data_parser *
+InitializePlot (struct gse_ctx *context, const char *filename, message_handler msg, gpointer msg_aux)
+{
    /* Declare variables */
    double window_width, window_height, max_dimension;
   /* Declare axis_type flags */
   int flag_linear, flag_logx, flag_logy, flag_loglog, flag_polar, flag_3d,
-    flag_2d, flag_2d_rect;
+    flag_2d_rect;
 
+  struct data_parser *parser = xzalloc (sizeof *parser);
 
-  struct data_parser data_parser = {0};
+  parser->param_file = g_strdup (filename);
 
-   /* Read plot-parameter file */
-   ReadParamFile(context, &data_parser);
-
+  /* Read plot-parameter file */
+  ReadParamFile(context, parser, msg, msg_aux);
 
    /* Check plot-parameter values */
-   CheckParamData(context, &data_parser);
-
+  CheckParamData(context, parser);
 
    /* Set axis_type flags */
    flag_linear = 0;
@@ -86,27 +90,19 @@ void InitializePlot (struct gse_ctx *context)
    flag_loglog = 0;
    flag_polar = 0;
    flag_3d = 0;
-   flag_2d = 0;
    flag_2d_rect = 0;
-   if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
+   if ( context->plot_param.axes_type == AXES_linear )
       flag_linear = 1;
-   else if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 )
+   else if ( context->plot_param.axes_type == AXES_semilogx )
       flag_logx = 1;
-   else if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 )
+   else if ( context->plot_param.axes_type == AXES_semilogy )
       flag_logy = 1;
-   else if ( strcmp(context->plot_param.axis_type, "loglog") == 0 )
+   else if ( context->plot_param.axes_type == AXES_loglog )
       flag_loglog = 1;
-   else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
+   else if ( context->plot_param.axes_type == AXES_polar )
       flag_polar = 1;
-   else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
+   else if ( context->plot_param.axes_type == AXES_3d )
       flag_3d = 1;
-
-   if ( flag_linear == 1 ||
-        flag_logx   == 1 ||
-        flag_logy   == 1 ||
-        flag_loglog == 1 ||
-        flag_polar  == 1 )
-      flag_2d = 1;
 
    if ( flag_linear == 1 ||
         flag_logx   == 1 ||
@@ -133,7 +129,7 @@ void InitializePlot (struct gse_ctx *context)
    if ( flag_2d_rect == 1 )
       {
       /* Read plot data files */
-	FileRead(context, &data_parser);
+	FileRead(context, parser);
 
       /* Find minimum and maximum values of plot data */
       DataMinMax(context);
@@ -145,7 +141,7 @@ void InitializePlot (struct gse_ctx *context)
    else if ( flag_polar == 1 )
       {
       /* Read plot data files */
-	FileRead(context, &data_parser);
+	FileRead(context, parser);
 
       /* Find minimum and maximum values of plot data */
       DataMinMax(context);
@@ -157,10 +153,10 @@ void InitializePlot (struct gse_ctx *context)
    else if ( flag_3d == 1 )
       {
       /* Read plot data file */
-	FileRead3d(context, &data_parser);
+	FileRead(context, parser);
 
       /* Find minimum and maximum values of plot data */
-      DataMinMax3d(context);
+      DataMinMax(context);
 
       /* Adjust axes */
       AxisLimits(context, 1);
@@ -170,43 +166,41 @@ void InitializePlot (struct gse_ctx *context)
    PlotBox(context);
    
    /* Adjust axes */
-   if ( strcmp(context->plot_param.axis_type, "linear") == 0 &&
+   if ( context->plot_param.axes_type == AXES_linear &&
 	strcmp(context->plot_param.axis_scale, "equal") == 0 )
      AxesEqual(context, 1);
 
-   destroy_parser (&data_parser);
-   }
+   return parser;
+}
 
 
 void
 PlotBox (struct gse_ctx *context)
-   {
-   /* Declare variables */
-   int iplot, nplots, flag;
-
+{
+   int iplot;
 
    /* Specify plot box screen coordinates */
-   nplots = context->plot_param.nplots;
-   flag = 0;
-   if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
+   int nplots = context->plot_param.nplots;
+   gboolean flag = 0;
+   if ( context->plot_param.axes_type == AXES_linear )
       for ( iplot=1; iplot<=nplots; iplot++ )
 	{
 	   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
-         if ( strncmp (the_plot->plot_types, "color", 10) == 0 ||
-              (strncmp (the_plot->plot_types, "contour", 10) == 0 &&
-               the_plot->styleflags == 7) )
+         if ( the_plot->plot_type == PLOT_color ||
+              (the_plot->plot_type == PLOT_contour &&
+               the_plot->styleflags == STYLE_AUTO) )
             flag = 1;
 	}
 
-
+   context->plot_box_data.ymin = 0.09375*context->window_height;
+   context->plot_box_data.ymax = 0.84375*context->window_height;
+   
    /* Plot types: points, contour, and histogram */
    if ( flag == 0 )
       {
       context->plot_box_data.xmin = 0.15625*context->window_width;
       context->plot_box_data.xmax = 0.90625*context->window_width;
-      context->plot_box_data.ymin = 0.09375*context->window_height;
-      context->plot_box_data.ymax = 0.84375*context->window_height;
       }
 
    /* Plot types: points, contour, histogram, and color */
@@ -214,7 +208,5 @@ PlotBox (struct gse_ctx *context)
       {
       context->plot_box_data.xmin = 0.18750*context->window_width;
       context->plot_box_data.xmax = 0.75000*context->window_width;
-      context->plot_box_data.ymin = 0.09375*context->window_height;
-      context->plot_box_data.ymax = 0.84375*context->window_height;
       }
    }

@@ -1,9 +1,13 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * AxisLimits.c
 *
 * Sets axis limits to specified values.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -29,16 +33,37 @@
 #include <math.h>
 #include "gsegraf.h"
 
-#include <string.h> // for strcmp
+gboolean
+data_limits_are_sane (const struct gse_ctx *context)
+{
+  if (context->plot_param.axes_type == AXES_3d)
+    g_return_val_if_fail (context->data_min_max.zmin < context->data_min_max.zmax,
+			  FALSE);
+
+
+  g_return_val_if_fail (context->data_min_max.xmin < context->data_min_max.xmax,
+			FALSE);
+
+  g_return_val_if_fail (context->data_min_max.ymin < context->data_min_max.ymax,
+			FALSE);
+   
+  if (context->plot_param.axes_type == AXES_linear)
+    for (int p = 0; p < context->plot_param.nplots; ++p)
+      {
+	const struct plot_parameters *the_plot = &context->plot_parameters[p];
+	if (the_plot->plot_type == PLOT_contour ||
+	    the_plot->plot_type == PLOT_color)
+	  g_return_val_if_fail (context->data_min_max.zmin <
+				context->data_min_max.zmax, FALSE);
+      }
+  return TRUE;
+}
 
 void AxisLimits (struct gse_ctx *context, int flag_ref )
    {
    /* Declare variables */
-   int i, iplot, nplots, flag1, flag2, nx, ny, nz;
+   int i, iplot, nx, ny, nz;
    double x1, x2, y1, y2, z1, z2, deltax, deltay, deltaz, epsx, epsy, epsz;
-   const char *error_str[] = 
-      { "Axis minimum must be less than axis maximum." };
-
 
    /* Get axis limits */
    if ( context->axis_limits[0])
@@ -54,64 +79,28 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
    if ( context->axis_limits[5])
       context->data_min_max.zmax = context->plot_param.axis_limits[5];
 
-
    /* Check axis limits */
-   if (strcmp(context->plot_param.axis_type, "linear")    == 0 ||
-       strcmp(context->plot_param.axis_type, "semilogx")  == 0 ||
-       strcmp(context->plot_param.axis_type, "semilogy")  == 0 ||
-       strcmp(context->plot_param.axis_type, "loglog")    == 0 ||
-       strcmp(context->plot_param.axis_type, "polar")     == 0)
-     if (context->data_min_max.xmin >= context->data_min_max.xmax ||
-	 context->data_min_max.ymin >= context->data_min_max.ymax)
-      {
-	g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
-	longjmp (context->finish, 1);;
-      }
-
-   nplots = context->plot_param.nplots;
-   if ( strcmp(context->plot_param.axis_type, "linear") == 0 )
-      {
-      for ( iplot=1; iplot<=nplots; iplot++ )
-	{
-	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-         if ( (strncmp (the_plot->plot_types, "contour", 10) == 0 ||
-               strncmp (the_plot->plot_types, "color", 10)   == 0) &&
-              context->data_min_max.zmin >= context->data_min_max.zmax )
-            {
-            g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
-            longjmp (context->finish, 1);;
-            }
-	}
-      }
-
-   if ( strcmp(context->plot_param.axis_type, "3d") == 0 &&
-        (context->data_min_max.xmin >= context->data_min_max.xmax ||
-         context->data_min_max.ymin >= context->data_min_max.ymax ||
-         context->data_min_max.zmin >= context->data_min_max.zmax) )
-      {
-      g_set_error_literal (&context->err, context->domain, 0, error_str[0]);
-      longjmp (context->finish, 1);;
-      }
-
+   if (!data_limits_are_sane (context))
+     return;
 
    /* Get autoscale data */
-   flag1 = 0;
-   flag2 = 0;
-   if ( strcmp(context->plot_param.axis_type, "linear")    == 0 ||
-        strcmp(context->plot_param.axis_type, "semilogx")  == 0 ||
-        strcmp(context->plot_param.axis_type, "semilogy")  == 0 ||
-        strcmp(context->plot_param.axis_type, "loglog")    == 0 )
+   if ( context->plot_param.axes_type == AXES_linear ||
+        context->plot_param.axes_type == AXES_semilogx ||
+        context->plot_param.axes_type == AXES_semilogy ||
+        context->plot_param.axes_type == AXES_loglog )
       {
-      for ( iplot=1; iplot<=nplots; iplot++ )
+	int flag1 = 0;
+	int flag2 = 0;
+      for ( iplot=1; iplot<= context->plot_param.nplots; iplot++ )
          {
-	   	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-         if ( strncmp (the_plot->plot_types, "color", 10) == 0 )
+	   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+         if ( the_plot->plot_type == PLOT_color )
             flag1 = 1;
-         else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 &&
-                   the_plot->styleflags == 7 )
+         else if ( the_plot->plot_type == PLOT_contour &&
+                   the_plot->styleflags == STYLE_AUTO )
             flag1 = 1;
-         else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 &&
-                   (the_plot->styleflags == 1 || the_plot->styleflags == 3) )
+         else if ( the_plot->plot_type == PLOT_contour &&
+                   (the_plot->styleflags == STYLE_CHAR || the_plot->styleflags == STYLE_HEX) )
             flag2 = 1;
          }
 
@@ -123,10 +112,10 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
 	AutoScale(context, 2, 10);
       }
 
-   else if ( strcmp(context->plot_param.axis_type, "polar") == 0 )
+   else if ( context->plot_param.axes_type == AXES_polar )
      AutoScale(context, 2, 5);
 
-   else if ( strcmp(context->plot_param.axis_type, "3d") == 0 )
+   else if ( context->plot_param.axes_type == AXES_3d )
      AutoScale(context, 3, 7);
 
 
@@ -150,8 +139,8 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
 
    /* Get new tick-mark label values*/
    if ( context->axis_limits[0]&&
-        strcmp(context->plot_param.axis_type, "semilogx") != 0 &&
-        strcmp(context->plot_param.axis_type, "loglog")   != 0 )
+        context->plot_param.axes_type != AXES_semilogx &&
+        context->plot_param.axes_type != AXES_loglog )
       {
       if ( context->plot_param.axis_limits[0] - x1 > epsx )
          {
@@ -164,8 +153,8 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
       }
 
    if ( context->axis_limits[1]&& 
-        strcmp(context->plot_param.axis_type, "semilogx") != 0 &&
-        strcmp(context->plot_param.axis_type, "loglog")   != 0 )
+        context->plot_param.axes_type != AXES_semilogx &&
+        context->plot_param.axes_type != AXES_loglog )
       {
       if ( x2 - context->plot_param.axis_limits[1] > epsx )
          {
@@ -178,8 +167,8 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
       }
 
    if ( context->axis_limits[2]&&
-        strcmp(context->plot_param.axis_type, "semilogy") != 0 &&
-        strcmp(context->plot_param.axis_type, "loglog")   != 0 )
+        context->plot_param.axes_type != AXES_semilogy &&
+        context->plot_param.axes_type != AXES_loglog )
       {
       if ( context->plot_param.axis_limits[2] - y1 > epsy )
          {
@@ -192,8 +181,8 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
       }
 
    if ( context->axis_limits[3]&&
-        strcmp(context->plot_param.axis_type, "semilogy") != 0 &&
-        strcmp(context->plot_param.axis_type, "loglog")   != 0 )
+        context->plot_param.axes_type != AXES_semilogy &&
+        context->plot_param.axes_type != AXES_loglog )
       {
       if ( y2 - context->plot_param.axis_limits[3] > epsy )
          {
@@ -248,9 +237,6 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
       context->xtick_labels_ref = context->xtick_labels;
       context->ytick_labels_ref = context->ytick_labels;
       context->ztick_labels_ref = context->ztick_labels;
-      
-      context->plot_param_3d.phi_ref   = context->plot_param_3d.phi;
-      context->plot_param_3d.theta_ref = context->plot_param_3d.theta;
       }
 
    return;

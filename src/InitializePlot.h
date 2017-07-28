@@ -1,3 +1,6 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*
   This file is part of GSEGrafix, a scientific and engineering plotting 
   program.
@@ -18,13 +21,28 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#ifndef INITIALIZE_PLOT
+#define INITIALIZE_PLOT
+
 #include <stdbool.h>
+#include <glib.h>
+#include <setjmp.h>
 
 struct gse_ctx;
 
 
 struct data_parser
 {
+  GError *err;
+  GQuark domain;
+  jmp_buf finish;
+
+  int maxline;
+  char *line;
+  char *string_get;
+
+  char *param_file;
+  
   /* A scanf format string to parse numeric data */
   char  *formats;
 
@@ -33,17 +51,17 @@ struct data_parser
 
   int *nformats;
 
-  char *filenames;
-
-  int *nfilenames;
-
   char *save_filename;
   bool close_after_save;
 };
 
-void     InitializePlot (struct gse_ctx *);
+typedef void (*message_handler) (const char *message, gpointer aux);
+
+struct data_parser * InitializePlot (struct gse_ctx *context, const char *filename,
+				     message_handler msg, gpointer msg_aux);
+
+void destroy_parser (struct data_parser *p);
+
 void PlotBox (struct gse_ctx *context);
 
-
-
-
+#endif

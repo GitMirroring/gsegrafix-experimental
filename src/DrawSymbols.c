@@ -1,3 +1,6 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * DrawSymbols.c
@@ -23,6 +26,7 @@
 *
 * Functions draw lines and plot symbols.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -51,235 +55,103 @@
 #include "gsegraf.h"
 
 #include <stdlib.h> // for free
-#include <string.h> // for strcmp
 
 #include "gse-cairo.h"
 
-void DrawLine (struct gse_ctx *context, GnomeCanvasPoints *points, int n_points,
-	       guint32 fill_color_rgba, unsigned int line_width )
-   {
-     /* Check linewidth */
-     if ( line_width == 0 )
-       return;
+void
+texture_to_dash (const struct gse_ctx *context, enum line_texture texture,
+		 double *dash, int *n_dash)
+{
+  switch (texture)
+    {
+    case SOLID:
+      *n_dash = 0;
+      break;
+    case DASHED:
+      dash[0] = context->dash;
+      dash[1] = context->space_dash;
+      *n_dash = 2;
+      break;
+    case DOTTED:
+      dash[0] = 1;
+      dash[1] = context->space_dot;
+      *n_dash = 2;
+      break;
+    default:
+      g_assert_not_reached ();
+    }
+}
 
-     gse_cairo_render_line (context->cr, points, n_points, line_width,
-			    fill_color_rgba);
-   }
-
-
-void DrawDashedLine (struct gse_ctx *context, GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int line_width )
-   {
-   /* Declare variables */
-   int i, j, j1, j2, k, k1, k2, ipts, npoints, nlines;
-   double *x, *y, *length, length_total, inc, fspace, factor,
-          xinterp[2], yinterp[2], length_interp[2];
-   GnomeCanvasPoints *pts;
-
-   /* Check linewidth */
-   if ( line_width == 0 )
-      return;
-
-
-   /* Calculate line length */
-   npoints = points->num_points;
-   x = xmalloc(npoints*sizeof(double));
-   y = xmalloc(npoints*sizeof(double));
-   length = xmalloc(npoints*sizeof(double));
-   x[0] = points->coords[0];
-   y[0] = points->coords[1];
-   length[0] = 0.0;
-   for ( i=1; i<npoints; i++ )
-      {
-      x[i] = points->coords[2*i];
-      y[i] = points->coords[2*i+1];
-      length[i] = length[i-1] +
-                  sqrt((x[i] - x[i-1])*(x[i] - x[i-1]) +
-                       (y[i] - y[i-1])*(y[i] - y[i-1]));
-      }
-   length_total = length[npoints-1];
-
-
-   /* Draw short lines */
-   if ( length_total < 2.0 )
-      {
-      free(x);
-      free(y);
-      free(length);
-      return;
-      }
-   else if (length_total <= context->dash)
-      {
-      gse_cairo_render_line (context->cr, points, points->num_points,
-			     line_width, fill_color_rgba);
-      
-      free(x);
-      free(y);
-      free(length);
-      return;
-      }
-
-
-   /* Recalculate dash and space lengths */
-   inc = context->dash + context->space_dash;
-   fspace = context->space_dash/inc;
-   if ( sqrt((x[npoints-1] - x[0])*(x[npoints-1] - x[0]) +
-             (y[npoints-1] - y[0])*(y[npoints-1] - y[0])) >= context->space_dash )
-      {
-      /* Line ends with dash */
-      nlines = roundint((length_total + context->space_dash)/inc);
-      inc = length_total/(nlines - fspace);
-      factor = length_total + fspace*inc;
-      }
-   else
-      {
-      /* Line ends with space */
-      nlines = roundint(length_total/inc);
-      inc = length_total/nlines;
-      factor = length_total;
-      }
-
-
-   /* Interpolate and draw dashed line */
-   j1 = 2;
-   j2 = npoints - 1;
-   for ( i=1; i<=nlines; i++ )
-      {
-      /* Find coordinates for dash beginning and end */
-      length_interp[0] = (((double) i - 1.0)/nlines)*factor;
-      length_interp[1] = (((double) i - fspace)/nlines)*factor;
-
-      interp1(npoints, 2, length, x, &length_interp[0], &xinterp[0]);
-      interp1(npoints, 2, length, y, &length_interp[0], &yinterp[0]);
-
-      /* Find data points contained in dash */
-      k1 = j1;
-      k2 = j2;
-      for ( j=j1; j<=j2; j++ )
-         {
-         if ( length[j-1] <= length_interp[0] )
-            k1 = j + 1;
-         if ( length[j-1] >= length_interp[1] )
-            {
-            k2 = j - 1;
-            j1 = j;
-            break;
-            }
-         }
-
-      /* Calculate points-structure components for dash */
-      pts = gnome_canvas_points_new(k2 - k1 + 3);
-      ipts = 0;
-      pts->coords[0] = xinterp[0];
-      pts->coords[1] = yinterp[0];
-      for ( k=k1; k<=k2; k++ )
-         {
-         ipts++;
-         pts->coords[2*ipts]   = x[k-1];
-         pts->coords[2*ipts+1] = y[k-1];
-         }
-      ipts++;
-      pts->coords[2*ipts]   = xinterp[1];
-      pts->coords[2*ipts+1] = yinterp[1];
-
-      /* Draw dash */
-      gse_cairo_render_line (context->cr, pts, pts->num_points,
-			     line_width, fill_color_rgba);
-      }
-
-   free(x);
-   free(y);
-   free(length);
-   gnome_canvas_points_unref(pts);
-   }
-
-
-void DrawDottedLine (struct gse_ctx *context,  GnomeCanvasPoints *points, guint32 fill_color_rgba, unsigned int size )
-   {
-   /* Declare variables */
-   int i, npoints, ndots;
-   double *x, *y, *length, length_total, inc, inc_calc, length_interp, xinterp, yinterp;
-
-
-   /* Check size */
-   if ( size == 0 )
-      return;
-
-
-   /* Calculate line length */
-   npoints = points->num_points;
-   x = xmalloc(npoints*sizeof(double));
-   y = xmalloc(npoints*sizeof(double));
-   length = xmalloc(npoints*sizeof(double));
-   x[0] = points->coords[0];
-   y[0] = points->coords[1];
-   length[0] = 0.0;
-   for ( i=1; i<npoints; i++ )
-      {
-      x[i] = points->coords[2*i];
-      y[i] = points->coords[2*i+1];
-      length[i] = length[i-1] +
-                  sqrt((x[i] - x[i-1])*(x[i] - x[i-1]) +
-                       (y[i] - y[i-1])*(y[i] - y[i-1]));
-      }
-   length_total = length[npoints-1];
-
-
-   /* Check line length */
-   inc = context->space_dot + size;
-   if ( length_total < inc )
-      {
-      free(x);
-      free(y);
-      free(length);
-      return;
-      }
-
-
-   /* Calculate number of dots */
-   ndots = roundint(length_total/inc + 1.0);
-   inc_calc = length_total/(ndots - 1);
-
-
-   /* Interpolate and draw dots */
-   for ( i=1; i<=ndots; i++ )
-      {
-      length_interp = length[0] + (i - 1)*inc_calc;
-      interp1(npoints, 1, length, x, &length_interp, &xinterp);
-      interp1(npoints, 1, length, y, &length_interp, &yinterp);
-      DrawCircle(context, xinterp, yinterp, fill_color_rgba, fill_color_rgba, size);
-      }
-
-   free(x);
-   free(y);
-   free(length);
-   }
-
+#define SQR(X) ((X)*(X))
 
 void
-DrawCircle (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
-	    guint32 outline_color_rgba, unsigned int size )
+DrawLine (const struct gse_ctx *context, GseCairoPoints *points, guint32 color,
+	  unsigned int line_width, enum line_texture texture)
 {
-  /* Draw circle */
-  if ( size == 0 )
-    return;
+  double dashes[4];
+  int n = 0;
+  texture_to_dash (context, texture, dashes, &n);
 
+  if (texture == DOTTED)
+    {
+      int i = 0;
+      DrawCircle (context,
+		  points->coords[0],
+		  points->coords[1],
+		  color, color, line_width);
+      
+      for (i = 1; i < points->num_points; ++i)
+	{
+	  double x0 = points->coords[(i-1) * 2];
+	  double y0 = points->coords[(i-1) * 2 + 1];
+	  
+	  double distance =
+	    sqrt (SQR (points->coords[i * 2] - x0) +
+	  	  SQR (points->coords[i * 2 + 1] - y0));
+
+	  double n_periods = round (distance / (context->space_dot + line_width));
+	  for (int j = 1; j < n_periods; ++j)
+	    {
+	      double x = x0 + (points->coords[i * 2] - x0) * j / n_periods;
+	      double y = y0 + (points->coords[i * 2 + 1] - y0) * j / n_periods;
+
+	      DrawCircle (context,
+			  x, y,
+			  color, color, line_width);
+	    }
+	}
+    }
+  else
+    {
+      cairo_save (context->cr);
+      cairo_set_dash (context->cr, dashes, n, 0);
+      gse_cairo_render_line (context->cr, points, points->num_points, line_width,
+			     color);
+      cairo_restore (context->cr);
+    }
+}
+
+void
+DrawCircle (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+	    guint32 outline_color_rgba, int size )
+{
+  g_return_if_fail (size > 0);
   gse_cairo_render_circle (context->cr, x, y, 0.5 * size, 1, outline_color_rgba,
 		       fill_color_rgba);
 }
 
 
 void
-DrawTriangle (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
-	      guint32 outline_color_rgba, unsigned int size)
+DrawTriangle (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+	      guint32 outline_color_rgba, int size)
 {
   /* Draw triangle */
-  if ( size == 0 )
-    return;
+  g_return_if_fail (size > 0);
 
   double r = 0.666666667*size;
   double dx = 0.577350269*size;
   double dy = 0.333333333*size;
-  GnomeCanvasPoints *points = gnome_canvas_points_new(3);
+  GseCairoPoints *points = gse_cairo_points_new(3);
   points->coords[0] = x;
   points->coords[1] = y - r;
   points->coords[2] = x - dx;
@@ -291,16 +163,15 @@ DrawTriangle (struct gse_ctx *context, double x, double y, guint32 fill_color_rg
 			    outline_color_rgba,
 			    fill_color_rgba);
 
-  gnome_canvas_points_unref(points);
+  gse_cairo_points_unref(points);
 }
 
 void
-DrawSquare (struct gse_ctx *context, double x, double y, guint32 fill_color,
-	    guint32 outline_color, unsigned int size)
+DrawSquare (const struct gse_ctx *context, double x, double y, guint32 fill_color,
+	    guint32 outline_color, int size)
 {
   /* Draw square */
-  if ( size == 0 )
-    return;
+  g_return_if_fail (size > 0);
 
   gse_cairo_render_rectangle (context->cr, 
 			      x - 0.5 * size,
@@ -315,15 +186,14 @@ DrawSquare (struct gse_ctx *context, double x, double y, guint32 fill_color,
 
 
 void
-DrawDiamond (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
-	     guint32 outline_color_rgba, unsigned int size )
+DrawDiamond (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+	     guint32 outline_color_rgba, int size )
 {
   /* Draw diamond */
-  if ( size == 0 )
-    return;
+  g_return_if_fail (size > 0);
 
   double   r = 0.707106781*size;
-  GnomeCanvasPoints *      points = gnome_canvas_points_new(4);
+  GseCairoPoints *      points = gse_cairo_points_new(4);
   points->coords[0] = x;
   points->coords[1] = y - r;
   points->coords[2] = x - r;
@@ -337,17 +207,16 @@ DrawDiamond (struct gse_ctx *context, double x, double y, guint32 fill_color_rgb
 			    outline_color_rgba,
 			    fill_color_rgba);
       
-  gnome_canvas_points_unref(points);
+  gse_cairo_points_unref(points);
 }
 
 
 void
-DrawPentagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
-	      guint32 outline_color_rgba, unsigned int size )
+DrawPentagon (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+	      guint32 outline_color_rgba, int size )
 {
   /* Draw pentagon */
-  if ( size == 0 )
-    return;
+  g_return_if_fail (size > 0);
 
   double r = 0.618033988*size;
   double dx1 = 0.587785252*size;
@@ -355,9 +224,9 @@ DrawPentagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rg
   double dx2 = 0.363271264*size;
   double dy2 = 0.5*size;
 
-  GnomeCanvasPoints *points;
+  GseCairoPoints *points;
 
-  points = gnome_canvas_points_new(5);
+  points = gse_cairo_points_new(5);
   points->coords[0] = x;
   points->coords[1] = y - r;
   points->coords[2] = x - dx1;
@@ -373,23 +242,22 @@ DrawPentagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rg
 			    outline_color_rgba,
 			    fill_color_rgba);
       
-  gnome_canvas_points_unref(points);
+  gse_cairo_points_unref(points);
 }
 
 
 void
-DrawHexagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
-	     guint32 outline_color_rgba, unsigned int size )
+DrawHexagon (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+	     guint32 outline_color_rgba, int size )
 {
   /* Draw hexagon */
-  if ( size == 0 )
-    return;
+  g_return_if_fail (size > 0);
 
   double r = 0.577350269*size;
   double dx = 0.288675134*size;
   double dy = 0.5*size;
 
-  GnomeCanvasPoints *points = gnome_canvas_points_new(6);
+  GseCairoPoints *points = gse_cairo_points_new(6);
   points->coords[0]  = x - dx;
   points->coords[1]  = y - dy;
   points->coords[2]  = x - r;
@@ -407,19 +275,19 @@ DrawHexagon (struct gse_ctx *context, double x, double y, guint32 fill_color_rgb
 			    outline_color_rgba,
 			    fill_color_rgba);
       
-  gnome_canvas_points_unref(points);
+  gse_cairo_points_unref(points);
 }
 
 
 void
-DrawPlus (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, unsigned int size )
+DrawPlus (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+	  guint32 dummy,  int size )
 {
   /* Draw plus sign */
-  if ( size == 0 )
-    return;
+  g_return_if_fail (size > 0);
    
   double r = 0.707106781*size;
-  GnomeCanvasPoints *points = gnome_canvas_points_new(2);
+  GseCairoPoints *points = gse_cairo_points_new(2);
   points->coords[0] = x;
   points->coords[1] = y - r;
   points->coords[2] = x;
@@ -434,21 +302,21 @@ DrawPlus (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, 
 
   gse_cairo_render_line (context->cr, points, 2, 1, fill_color_rgba);
 
-  gnome_canvas_points_unref(points);
+  gse_cairo_points_unref(points);
 }
 
 
 void
-DrawX (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, unsigned int size )
+DrawX (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+       guint32 dummy, int size )
 {
+  g_return_if_fail (size > 0);
   /* Draw x */
-  if ( size == 0 )
-    return;
 
   double dx = 0.5*size;
   double dy = 0.5*size;
 
-  GnomeCanvasPoints *points = gnome_canvas_points_new(2);
+  GseCairoPoints *points = gse_cairo_points_new(2);
   points->coords[0] = x - dx;
   points->coords[1] = y - dy;
   points->coords[2] = x + dx;
@@ -461,16 +329,16 @@ DrawX (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, uns
   points->coords[3] = y + dy;
   gse_cairo_render_line (context->cr, points, 2, 1, fill_color_rgba);
 
-  gnome_canvas_points_unref(points);
+  gse_cairo_points_unref(points);
 }
 
 
 void
-DrawStar (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, unsigned int size )
+DrawStar (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+	  guint32 dummy, int size )
 {
+  g_return_if_fail (size > 0);
   /* Draw star */
-  if ( size == 0 )
-    return;
 
   double r = 0.618033988*size;
   double      dx1 = 0.587785252*size;
@@ -478,7 +346,7 @@ DrawStar (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, 
   double      dx2 = 0.363271264*size;
   double      dy2 = 0.5*size;
 
-  GnomeCanvasPoints *points = gnome_canvas_points_new(3);
+  GseCairoPoints *points = gse_cairo_points_new(3);
   points->coords[0] = x;
   points->coords[1] = y - r;
   points->coords[2] = x;
@@ -508,22 +376,22 @@ DrawStar (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, 
 
   gse_cairo_render_line (context->cr, points, 3, 1, fill_color_rgba);
 
-  gnome_canvas_points_unref(points);
+  gse_cairo_points_unref(points);
 }
 
 
 void
-DrawAsterisk (struct gse_ctx *context, double x, double y, guint32 fill_color_rgba, unsigned int size )
+DrawAsterisk (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+	      guint32 color, int size )
 {
+  g_return_if_fail (size > 0);
   /* Draw asterisk */
-  if ( size == 0 )
-    return;
 
   double r = 0.577350269*size;
   double dx = 0.5*size;
   double dy = 0.288675134*size;
 
-  GnomeCanvasPoints *points = gnome_canvas_points_new(2);
+  GseCairoPoints *points = gse_cairo_points_new(2);
   points->coords[0] = x;
   points->coords[1] = y - r;
   points->coords[2] = x;
@@ -546,12 +414,12 @@ DrawAsterisk (struct gse_ctx *context, double x, double y, guint32 fill_color_rg
 
   gse_cairo_render_line (context->cr, points, 2, 1, fill_color_rgba);
 
-  gnome_canvas_points_unref(points);
+  gse_cairo_points_unref(points);
 }
 
 
 void
-DrawBar (struct gse_ctx *context, double x1, double y1, double x2, double y2,
+DrawBar (const struct gse_ctx *context, double x1, double y1, double x2, double y2,
 	 guint32 fill_color, guint32 outline_color )
 {
   /* Note: y1 >= y2 !! Hence the arguments are in the other
@@ -565,29 +433,26 @@ DrawBar (struct gse_ctx *context, double x1, double y1, double x2, double y2,
 }
 
 
-void DrawMesh (struct gse_ctx *context, double x1, double y1, double x2, double y2,
+void DrawMesh (const struct gse_ctx *context, double x1, double y1, double x2, double y2,
                 guint32 fill_color_rgba, guint32 outline_color_rgba, int flag )
    {
    /* Declare variables */
    int i;
 
    double dx[] = { 0.0, 6.0, 12.0, 18.0, 24.0, 30.0, 36.0, 42.0, 48.0, 54.0, 60.0 };
-   GnomeCanvasItem *rectangle;
-   GnomeCanvasPoints *points;
+   GseCairoPoints *points;
 
    /* Draw rectangle */
-   if ( flag != 7 )
+   if (flag != STYLE_AUTO)
       {
-	rectangle = gnome_canvas_item_new(context->group,
-                                        GNOME_TYPE_CANVAS_RECT,
-                                        "x1", x1,
-                                        "x2", x2,
-                                        "y1", y1 - 6.0,
-                                        "y2", y2 + 6.0,
-                                        "fill_color_rgba", fill_color_rgba,
-                                        "outline_color_rgba", outline_color_rgba,
-                                        "width_pixels", 1,
-                                        NULL);
+	gse_cairo_render_rectangle (context->cr, 
+				    x1,
+				    y1 - 6.0,
+				    x2 - x1,
+				    y2 - y1 + 12.0,
+				    1,
+				    outline_color_rgba,
+				    fill_color_rgba);
       }
    else
       {
@@ -604,12 +469,12 @@ void DrawMesh (struct gse_ctx *context, double x1, double y1, double x2, double 
 					y2 + 12.0 - y1,
 					1,
 					outline_color_rgba,
-					fill_color_rgba);
+					fill_color[i-1]);
 	  }
       }
    
    /* Draw horizontal line */
-   points = gnome_canvas_points_new(2);
+   points = gse_cairo_points_new(2);
 
    points->coords[0] = x1;
    points->coords[1] = y1;
@@ -630,96 +495,67 @@ void DrawMesh (struct gse_ctx *context, double x1, double y1, double x2, double 
       gse_cairo_render_line (context->cr, points, 2, 1, outline_color_rgba);
       }
 
-   gnome_canvas_points_unref(points);
+   gse_cairo_points_unref(points);
    }
 
 
-void DrawContour (struct gse_ctx *context, double x1, double y1, double x2, double y2,
+void
+DrawContour (const struct gse_ctx *context, double x1, double y1, double x2, double y2,
                    guint32 fill_color_rgba, guint32 outline_color_rgba, int flag )
    {
-   /* Declare variables */
-   GnomeCanvasItem *rectangle, *ellipse1, *ellipse2;
-
-
    /* Draw filled rectangle */
-   if ( strcmp(context->plot_param.axis_type, "3d" ) == 0 )
-      rectangle = gnome_canvas_item_new(context->group,
-                                        GNOME_TYPE_CANVAS_RECT,
-                                        "x1", x1,
-                                        "x2", x2,
-                                        "y1", y1 - 6.0,
-                                        "y2", y2 + 6.0,
-                                        "fill_color_rgba", fill_color_rgba,
-                                        "outline_color_rgba", fill_color_rgba,
-                                        "width_pixels", 1,
-                                        NULL);
+   if ( context->plot_param.axes_type == AXES_3d )
+     {
+       gse_cairo_render_rectangle (context->cr, x1, y1 - 6.0,
+			     x2 - x1, y2 - y1 + 12.0,
+			     1, fill_color_rgba, fill_color_rgba);
+     }
 
+   guint32 fill_color = 0xFFFFFF00;
+   guint32 outline_color1;
+   guint32 outline_color2;
+   switch (flag)
+     {
+       /* 2d contour plot */
+     case STYLE_CHAR:
+     case STYLE_HEX:
+       outline_color1 = fill_color_rgba;
+       outline_color2 = fill_color_rgba;
+       break;
+     case STYLE_AUTO:
+       outline_color1 = 0xFF8000FF;
+       outline_color2 = 0xFF0000FF;
+       break;
 
-   /* Initialize ellipses */
-   ellipse1 = gnome_canvas_item_new(context->group,
-                                    GNOME_TYPE_CANVAS_ELLIPSE,
-                                    "x1", x1,
-                                    "x2", x2,
-                                    "y1", y1 - 6.0,
-                                    "y2", y2 + 6.0,
-                                    "width_pixels", 1,
-                                    NULL);
-
-   ellipse2 = gnome_canvas_item_new(context->group,
-                                    GNOME_TYPE_CANVAS_ELLIPSE,
-                                    "x1", 0.75*x1 + 0.25*x2,
-                                    "x2", 0.25*x1 + 0.75*x2,
-                                    "y1", y1 - 3.0,
-                                    "y2", y2 + 3.0,
-                                    "width_pixels", 1,
-                                    NULL);
-
-
-   if ( flag == 1 || flag == 3 )
-      {
-      /* 2d contour plot */
-      gnome_canvas_item_set(ellipse1,
-                            "fill_color_rgba", 0xFFFFFF00,
-                            "outline_color_rgba", fill_color_rgba,
-                            NULL);
-
-      gnome_canvas_item_set(ellipse2,
-                            "fill_color_rgba", 0xFFFFFF00,
-                            "outline_color_rgba", fill_color_rgba,
-                            NULL);
-      }
-
-   else if ( flag == 7 )
-      {
-      /* 2d contour plot */
-      gnome_canvas_item_set(ellipse1,
-                            "fill_color_rgba", 0xFFFFFF00,
-                            "outline_color_rgba", 0xFF8000FF,
-                            NULL);
-
-      gnome_canvas_item_set(ellipse2,
-                            "fill_color_rgba", 0xFFFFFF00,
-                            "outline_color_rgba", 0xFF0000FF,
-                            NULL);
-      }
-
-   else if ( flag == 2 || flag == 4 || flag == 5 || flag == 6 )
-      {
-      /* 3d contour plot */
-      gnome_canvas_item_set(ellipse1,
-                            "fill_color_rgba", 0xFFFFFF00,
-                            "outline_color_rgba", outline_color_rgba,
-                            NULL);
-
-      gnome_canvas_item_set(ellipse2,
-                            "fill_color_rgba", 0xFFFFFF00,
-                            "outline_color_rgba", outline_color_rgba,
-                            NULL);
-      }
+       /* 3d contour plot */
+     case STYLE_CHAR_CHAR:
+     case STYLE_CHAR_HEX:
+     case STYLE_HEX_CHAR:
+     case STYLE_HEX_HEX:
+       outline_color1 = outline_color_rgba;
+       outline_color2 = outline_color_rgba;
+       break;
+     }
+   
+   gse_cairo_render_ellipse (context->cr, x1, y1 - 6.0,
+			     x2 - x1,
+			     y2 - y2 + 12.0,
+			     1,
+			     outline_color1,
+			     fill_color);
+			     
+   gse_cairo_render_ellipse (context->cr,
+			     0.75 * x1 + 0.25 * x2,
+			     y1 - 3.0,
+			     0.5 * (x2 - x1),
+   			     y2 - y1 + 6.0,
+   			     1,
+   			     outline_color2,
+   			     fill_color);
    }
 
 
-void DrawColorPlot (struct gse_ctx *context, double x1, double y1, double x2, double y2 )
+void DrawColorPlot (const struct gse_ctx *context, double x1, double y1, double x2, double y2 )
    {
    int i, j, nx = 11, ny = 3;
    guint32 color;

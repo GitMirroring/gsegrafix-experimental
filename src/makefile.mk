@@ -24,18 +24,23 @@
 ##
 ################################################################################
 
-noinst_PROGRAMS = nsa
+noinst_PROGRAMS = gsetest merge-sort
 
 bin_PROGRAMS = gse
 
 
-noinst_LIBRARIES = libgsegrafix.a
+lib_LTLIBRARIES = libgsegrafix.la
 
-libgsegrafix_a_CFLAGS =  $(PANGO_CAIRO_CFLAGS) $(PANGO_CFLAGS) $(GLIB_CFLAGS) $(GDK_PIXBUF_CFLAGS) $(GDK_CFLAGS) \
+libgsegrafix_la_CFLAGS =  $(PANGO_CAIRO_CFLAGS) $(PANGO_CFLAGS) $(GLIB_CFLAGS) $(GDK_PIXBUF_CFLAGS) $(GDK_CFLAGS) \
 	-I $(top_srcdir)/src
 
 
-libgsegrafix_a_SOURCES = \
+libgsegrafix_la_SOURCES = \
+src/plot-iterator.c \
+src/data-iterator.h \
+src/file-iterator.c \
+src/memory-iterator.c \
+src/memory-iterator.h \
 src/AutoScale.c \
 src/AutoScale.h \
 src/AxesEqual.c \
@@ -52,12 +57,8 @@ src/ColorPlot3d.c \
 src/ColorPlot3d.h \
 src/ContourPlot2d.c \
 src/ContourPlot2d.h \
-src/ContourPlot3d.c \
-src/ContourPlot3d.h \
 src/DataMinMax.c \
 src/DataMinMax.h \
-src/DataMinMax3d.c \
-src/DataMinMax3d.h \
 src/DrawAxisLabels.c \
 src/DrawAxisLabels.h \
 src/DrawBackgroundImage.c \
@@ -74,8 +75,6 @@ src/DrawGrid2d.c \
 src/DrawGrid2d.h \
 src/DrawGrid3d.c \
 src/DrawGrid3d.h \
-src/DrawGridLog.c \
-src/DrawGridLog.h \
 src/DrawImage.c \
 src/DrawImage.h \
 src/DrawLabels3d.c \
@@ -84,7 +83,6 @@ src/DrawLegend.c \
 src/DrawLegend.h \
 src/DrawLines.c \
 src/DrawLines.h \
-src/DrawLines2d.h \
 src/DrawSymbols.c \
 src/DrawSymbols.h \
 src/DrawText.c \
@@ -93,16 +91,12 @@ src/DrawTickLabels.c \
 src/DrawTickLabels.h \
 src/DrawTickLabels2d.c \
 src/DrawTickLabels2d.h \
-src/DrawTickLabelsLog.c \
-src/DrawTickLabelsLog.h \
 src/DrawTickMarks.c \
 src/DrawTickMarks.h \
 src/DrawTickMarks3d.c \
 src/DrawTickMarks3d.h \
 src/FileRead.c \
 src/FileRead.h \
-src/FileRead3d.c \
-src/FileRead3d.h \
 src/GetWindowCoords.c \
 src/GetWindowCoords.h \
 src/Histogram.c \
@@ -111,8 +105,6 @@ src/Initialize3d.c \
 src/Initialize3d.h \
 src/InitializePlot.c \
 src/InitializePlot.h \
-src/MeshPlot3d.c \
-src/MeshPlot3d.h \
 src/Misc.c \
 src/Misc.h \
 src/PlotData2d.c \
@@ -137,34 +129,45 @@ src/PolarPlot.c \
 src/PolarPlot.h \
 src/ReadParamFile.c \
 src/ReadParamFile.h \
+src/SurfacePlot.c \
+src/SurfacePlot.h \
 src/ZoomIn.c \
 src/ZoomIn.h \
 src/ZoomOut.c \
 src/ZoomOut.h \
-src/dummy-gnome.c \
-src/dummy-gnome.h \
 src/gse-cairo.c \
 src/gse-cairo.h \
 src/gse-context.c \
 src/gse-context.h \
+src/merge-sort.c \
+src/merge-sort.h \
 src/gsegraf.h
 
+
+# Tests
+merge_sort_LDADD = libgsegrafix.la
+
+merge_sort_CFLAGS = -I $(top_srcdir)/src
+
+merge_sort_LDFLAGS = $(GTK_LIBS) -lm 
+
+merge_sort_SOURCES = src/test-merge-sort.c
 
 
 
 # New simple application
-nsa_LDADD = libgsegrafix.a
+gsetest_LDADD = libgsegrafix.la
 
-nsa_CFLAGS = $(GTK_CFLAGS) \
+gsetest_CFLAGS = $(GTK_CFLAGS) \
 	-I $(top_srcdir)/src
 
-nsa_LDFLAGS = $(GTK_LIBS) -lm 
+gsetest_LDFLAGS = $(GTK_LIBS) -lm 
 
-nsa_SOURCES = src/nsa.c
+gsetest_SOURCES = src/gsetest.c
 
 
 # Complicated Interactive Application
-gse_LDADD = libgsegrafix.a
+gse_LDADD = libgsegrafix.la
 
 gse_CFLAGS = $(GTK_CFLAGS) \
 	-I $(top_srcdir)/src

@@ -1,3 +1,6 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*
   This file is part of GSEGrafix, a scientific and engineering plotting 
   program.
@@ -22,3 +25,6 @@
 struct gse_ctx;
 void PolarPlot (struct gse_ctx *context);
 
+
+void polar_get_geometry (const struct gse_ctx *context,
+			 double *xorigin, double *yorigin, double *radius);

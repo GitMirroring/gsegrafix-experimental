@@ -1,9 +1,13 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * ZoomIn.c
 *
 * Causes plot to zoom to indicated rectangle.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -29,7 +33,6 @@
 #include "AxesEqual.h"
 #include "DrawBackgroundImage.h"
 #include "DrawGrid2d.h"
-#include "DrawGridLog.h"
 #include "PlotRectangles.h"
 #include "PlotEllipses.h"
 #include "DrawLegend.h"
@@ -40,7 +43,6 @@
 #include "PlotSymbols.h"
 #include "PlotData2d.h"
 #include "DrawTickLabels2d.h"
-#include "DrawTickLabelsLog.h"
 #include "DrawAxisLabels.h"
 #include "DrawGraph.h"
 
@@ -90,15 +92,15 @@ ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double x2_w
    zmin = zmin - context->ztick_labels.offset1;
    zmax = zmax + context->ztick_labels.offset2;
 
-   if ( strcmp(context->plot_param.axis_type, "semilogx") == 0 ||
-        strcmp(context->plot_param.axis_type, "loglog")   == 0 )
+   if ( context->plot_param.axes_type == AXES_semilogx ||
+        context->plot_param.axes_type == AXES_loglog )
       {
       xmin = floor(xmin);
       xmax = ceil(xmax);
       }
 
-   if ( strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
-        strcmp(context->plot_param.axis_type, "loglog")   == 0 )
+   if ( context->plot_param.axes_type == AXES_semilogy ||
+        context->plot_param.axes_type == AXES_loglog )
       {
       ymin = floor(ymin);
       ymax = ceil(ymax);
@@ -158,13 +160,13 @@ ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double x2_w
 
 
    /* Draw plot */
-   if ( strcmp(context->plot_param.axis_type, "linear")   == 0 ||
-        strcmp(context->plot_param.axis_type, "semilogx") == 0 ||
-        strcmp(context->plot_param.axis_type, "semilogy") == 0 ||
-        strcmp(context->plot_param.axis_type, "loglog")   == 0 )
+   if ( context->plot_param.axes_type == AXES_linear ||
+        context->plot_param.axes_type == AXES_semilogx ||
+        context->plot_param.axes_type == AXES_semilogy ||
+        context->plot_param.axes_type == AXES_loglog )
       {
 	AxisLimits(context, 0);
-	if ( strcmp(context->plot_param.axis_type, "linear") == 0 &&
+	if ( context->plot_param.axes_type == AXES_linear &&
 	     strcmp(context->plot_param.axis_scale, "equal") == 0 )
 	  AxesEqual(context, 0);
       }

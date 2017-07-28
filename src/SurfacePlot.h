@@ -1,3 +1,6 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*
   This file is part of GSEGrafix, a scientific and engineering plotting 
   program.
@@ -17,13 +20,6 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-#include <glib.h>
-
 struct gse_ctx;
-struct datum;
-void DrawLines2d (struct gse_ctx *context, int npts,
-		  //double *x, double *y,
-		  const struct datum *data,
-		  double xmin, double xmax,
-                  double ymin, double ymax, double xscale, double yscale,
-		  guint32 color, unsigned int line_width, char *line_type );
+void     ContourPlot3d (struct gse_ctx *, int iplot, int nx, int ny );
+void     MeshPlot3d (struct gse_ctx *context, int iplot, int nx, int ny);

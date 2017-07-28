@@ -1,9 +1,13 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * PlotNormal3d.c
 *
 * Plots 3-dimensional mesh data for polygons that are not truncated.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -30,24 +34,23 @@
 #include <math.h>
 #include "gsegraf.h"
 
-#include <string.h>
 
 #include "gse-cairo.h"
 
-void PlotNormal3d (struct gse_ctx *context, int iplot, 
-                    double xmin, double ymin, double zmin, double zmax,
-                    double xscale, double yscale, double zscale,
-                    double *origin, double *Ryz, guint32 *fill_color,
-                    double *xpoints, double *ypoints, double *zpoints )
-   {
-     	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-
+void
+PlotNormal3d (const struct gse_ctx *context, int iplot, 
+	      double xmin, double ymin, double zmin, double zmax,
+	      double xscale, double yscale, double zscale,
+	      const double *origin, const double *Ryz, const guint32 *fill_color,
+	      double *xpoints, double *ypoints, double *zpoints )
+{
+   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
    /* Declare variables */
-   int i, j, ifill;
+   int i, ifill;
    guint32 color_polygon;
-   double *p, cross_prod, r[4][3], zmin_polygon, zmax_polygon, zavg_polygon, fraction;
-   GnomeCanvasPoints *points_polygon, *points_line;
+   double cross_prod, r[4][3], zmin_polygon, zmax_polygon, zavg_polygon, fraction;
+   GseCairoPoints *points_polygon, *points_line;
 
    /* Specify polygon position vectors */
    for ( i=1; i<=4; i++ )
@@ -61,14 +64,12 @@ void PlotNormal3d (struct gse_ctx *context, int iplot,
    /* Rotate polygon position vectors */
    for ( i=1; i<=4; i++ )
       {
-      p = multiply_mv(Ryz, &r[i-1][0]);
-      for ( j=1; j<=3; j++, p++ )
-         r[i-1][j-1] = *p;
+	multiply_mv  (Ryz, r[i-1]);
       }
 
 
    /* Specify points structure components */
-   points_polygon = gnome_canvas_points_new(4);
+   points_polygon = gse_cairo_points_new(4);
    for ( i=1; i<=4; i++ )
       {
       points_polygon->coords[2*i-2] = origin[1] + r[i-1][1];
@@ -81,9 +82,9 @@ void PlotNormal3d (struct gse_ctx *context, int iplot,
 
 
    /* Draw polygon */
-   if ( strncmp (the_plot->plot_types, "mesh", 10) == 0 )
+   if ( the_plot->plot_type == PLOT_mesh )
       {
-      if ( the_plot->styleflags == 7 )
+      if ( the_plot->styleflags == STYLE_AUTO )
          {
          zmin_polygon = zmax;
          zmax_polygon = zmin;
@@ -104,8 +105,8 @@ void PlotNormal3d (struct gse_ctx *context, int iplot,
          color_polygon = color_polygon - 0xFF + the_plot->alphacolor;
 	 gse_cairo_render_polygon (context->cr, points_polygon, 4,
 				   1,
-				   color_polygon,
-				   the_plot->meshcolors);
+				   the_plot->meshcolors,
+				   color_polygon);
          }
       else
          {
@@ -115,12 +116,14 @@ void PlotNormal3d (struct gse_ctx *context, int iplot,
             ifill = 1;
 
 	 gse_cairo_render_polygon (context->cr, points_polygon, 4,
-				   1, fill_color[ifill],
-				   the_plot->meshcolors);
+				   1,
+				   the_plot->meshcolors,
+				   fill_color[ifill]);
+
          }
       }
 
-   else if ( strncmp (the_plot->plot_types, "contour", 10) == 0 )
+   else if ( the_plot->plot_type == PLOT_contour )
       {
       if ( cross_prod >= 0.0 )
          ifill = 0;
@@ -131,7 +134,7 @@ void PlotNormal3d (struct gse_ctx *context, int iplot,
 				fill_color[ifill],
 				fill_color[ifill]);
       
-      points_line = gnome_canvas_points_new(3);
+      points_line = gse_cairo_points_new(3);
       for ( i=1; i<=3; i++ )
          {
          points_line->coords[2*i-2] = origin[1] + r[i-1][1];
@@ -140,12 +143,12 @@ void PlotNormal3d (struct gse_ctx *context, int iplot,
 
       gse_cairo_render_line (context->cr, points_line, 3, 1, fill_color[ifill]);
 
-      gnome_canvas_points_unref(points_line);
+      gse_cairo_points_unref(points_line);
       }
 
 
    /* Free points structure */
-   gnome_canvas_points_unref(points_polygon);
+   gse_cairo_points_unref(points_polygon);
 
    return;
    }

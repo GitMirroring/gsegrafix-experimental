@@ -1,3 +1,6 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * ContourPlot2d.c
@@ -5,6 +8,7 @@
 * Plots two-dimensional contour lines using contour lines of the same color or
 * contour lines which vary in color.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -36,7 +40,7 @@
 
 #include "gse-cairo.h"
 
-void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex, int yindex, int zindex, int nx, int ny )
+void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int nx, int ny )
    {
    /* Declare variables */
    int i, j, k, nxvalues, nyvalues, nzvalues, width, height, nc, linewidth;
@@ -48,8 +52,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
           dx1, dx2, dy1, dy2, *contours, *xi, *yi, *zi, x, y, dzdx, dzdy, dr, grad, dr0;
    char string[21];
    GdkPixbuf *pixbuf_contour;
-   GnomeCanvasItem *line, *text;
-   GnomeCanvasPoints *points;
+   GseCairoPoints *points;
 
    const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
@@ -98,7 +101,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
 
 
    /* Contour plot with variable-color contour lines */
-   if ( the_plot->styleflags == 7 )
+   if ( the_plot->styleflags == STYLE_AUTO )
       {
       /* Calculate contour-line colors */
       color0 = xmalloc(nc*sizeof(guint32));
@@ -118,9 +121,9 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
          x2_bar = x1_bar + width_bar;
          y1_bar = (y1_box + y2_box)/2.0 + height_bar/2.0;
          y2_bar = (y1_box + y2_box)/2.0 - height_bar/2.0;
-         if ( strcmp(context->plot_param.plot_box, "on") == 0 )
+         if (context->plot_param.draw_box)
             {
-            points = gnome_canvas_points_new(2);
+            points = gse_cairo_points_new(2);
             for ( i=1; i<=nc; i++ )
                {
                points->coords[0] = x1_bar;
@@ -129,15 +132,15 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
                points->coords[3] = points->coords[1];
 	       gse_cairo_render_line (context->cr, points, 2, 2, color0[i-1]);
                }
-            gnome_canvas_points_unref(points);
+            gse_cairo_points_unref(points);
             }
 
 
          /* Draw and label color-bar tick marks */
-         if ( strcmp(context->plot_param.plot_box, "on") == 0 )
+         if (context->plot_param.draw_box)
             {
             /* Draw vertical line */
-            points = gnome_canvas_points_new(4);
+            points = gse_cairo_points_new(4);
             points->coords[0] = x2_bar + 8.0;
             points->coords[1] = y1_bar;
             points->coords[2] = x2_bar + 8.0 + context->tick_major;
@@ -147,10 +150,10 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
             points->coords[6] = x2_bar + 8.0;
             points->coords[7] = y2_bar;
 	    gse_cairo_render_line (context->cr, points, 4, 2, context->canvas_fg_color);
-            gnome_canvas_points_unref(points);
+            gse_cairo_points_unref(points);
 
             /* Draw tick marks and tick-mark labels */
-            if ( strcmp(context->plot_param.z_tick_marks, "on") == 0 )
+            if ( context->plot_param.z_tick_marks )
                {
 		 DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
                              x2_bar + 8.0 + context->tick_major, y1_bar, x2_bar + 8.0 + context->tick_major, y2_bar,
@@ -158,7 +161,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
                              context->ztick_labels.offset1, context->ztick_labels.offset2,
                              180*deg2rad);
 
-               if ( strcmp(context->plot_param.z_tick_labels, "on") == 0 )
+               if ( context->plot_param.z_tick_labels )
                   {
                   zscale = height_bar/(zmax - zmin);
                   dz = (zmax - zmin)/(nzvalues - 1);
@@ -187,35 +190,23 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int xindex
             }
          }
 
-#if 0
-I think this section is a mistake. A 2D contour plot cannot have a Z label!
-      
       /* Label color-bar */
-      if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
-           icontour == 1 && context->zlabel != NULL && context->pixbuf_zlabel != NULL )
+      if (context->plot_param.draw_box &&
+           icontour == 1 && context->zlabel != NULL)
          {
-         /* Draw zlabel pixbuf canvas item */
-         pixbuf_item = gnome_canvas_item_new(context->group,
-                                             GNOME_TYPE_CANVAS_PIXBUF,
-                                             "pixbuf", context->pixbuf_zlabel,
-                                             "x", 0.0,
-                                             "y", 0.0,
-                                             "anchor", GSE_ANCHOR_NORTH,
-                                             NULL);
-
-         /* Rotate and translate zlabel pixbuf canvas item */
-         art_affine_rotate(affine1, -90.0);
-         gnome_canvas_item_affine_absolute(pixbuf_item, affine1);
-         x = -(y1_box + y2_box)/2.0;
-         if ( strcmp(context->plot_param.z_tick_marks, "on") == 0 &&
-              strcmp(context->plot_param.z_tick_labels, "on") == 0 )
-            y = x2_tick + 8.0 + width_ztick_labels + 8.0;
-         else
-            y = x2_tick + 8.0;
-         art_affine_translate(affine2, x, y);
-         gnome_canvas_item_affine_relative(pixbuf_item, affine2);
+         /* Draw z-axis label */
+         y = (y1_box + y2_box)/2.0;
+	 x = x2_bar + 8.0 + context->tick_major + 8.0;
+         if ( context->plot_param.z_tick_marks &&
+              context->plot_param.z_tick_labels )
+	   x += width_ztick_labels + 8.0;
+	 gse_cairo_render_text_with_extents (context->cr, context->zlabel,
+					     x, y, GSE_ANCHOR_WEST,
+					     context->canvas_fg_color,
+					     context->font_axis_labels,
+					     -M_PI / 2.0,
+					     0, 0, 0, 0);
          }
-#endif      
       }
 
 
@@ -257,8 +248,8 @@ I think this section is a mistake. A 2D contour plot cannot have a Z label!
       dy2 = ymax - the_plot->samples3d.y[ny-1];
       }
 
-   width  = roundint(x2_box - x1_box + 1.0 - (dx1 + dx2)*xscale);
-   height = roundint(y2_box - y1_box + 1.0 - (dy1 + dy2)*yscale);
+   width  = roundl(x2_box - x1_box + 1.0 - (dx1 + dx2)*xscale);
+   height = roundl(y2_box - y1_box + 1.0 - (dy1 + dy2)*yscale);
 
 
    /* Check pixbuf width and height */
@@ -290,7 +281,7 @@ I think this section is a mistake. A 2D contour plot cannot have a Z label!
 
 
    /* Contour plot with variable-color contour lines */
-   if ( the_plot->styleflags == 7 )
+   if ( the_plot->styleflags == STYLE_AUTO )
       {
       /* Draw contour lines */
       linewidth = the_plot->stylesizes;
@@ -320,7 +311,7 @@ I think this section is a mistake. A 2D contour plot cannot have a Z label!
       }
 
    /* Contour plot with constant-color contour lines */
-   else if ( the_plot->styleflags == 1 || the_plot->styleflags == 3 )
+   else if ( the_plot->styleflags == STYLE_CHAR || the_plot->styleflags == STYLE_HEX )
       {
       /* Draw contour lines */
       linewidth = the_plot->stylesizes;

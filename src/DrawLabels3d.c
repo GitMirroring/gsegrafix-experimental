@@ -1,9 +1,13 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * DrawLabels3d.c
 *
 * Draws plot box, axes, axis labels, and title for 3-dimensional plots.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -26,7 +30,6 @@
 
 
 #include <math.h>
-#include <string.h>
 #include "gsegraf.h"
 
 #include "gse-cairo.h"
@@ -39,7 +42,7 @@ void DrawLabels3d (struct gse_ctx *context)
           x, y, x0, y0, x1, y1, x2, y2,
           angle1, angle2, phi, theta;
    char *label;
-   GnomeCanvasPoints *points;
+   GseCairoPoints *points;
 
    /* Get quadrant */
    quadrant = context->plot_param_3d.quadrant;
@@ -71,9 +74,9 @@ void DrawLabels3d (struct gse_ctx *context)
 
 
    /* Draw axes */
-   if ( strcmp(context->plot_param.plot_box, "on") == 0 )
+   if (context->plot_param.draw_box)
       {
-      points = gnome_canvas_points_new(2);
+      points = gse_cairo_points_new(2);
 
       for ( i=1; i<=3; i++ )
          {
@@ -101,14 +104,14 @@ void DrawLabels3d (struct gse_ctx *context)
 	 gse_cairo_render_line (context->cr, points, 2, 2, context->canvas_fg_color);
          }
 
-      gnome_canvas_points_unref(points);
+      gse_cairo_points_unref(points);
       }
 
 
    /* Draw plot box */
-   if ( strcmp( context->plot_param.plot_box, "on") == 0 )
+   if (context->plot_param.draw_box)
       {
-      points = gnome_canvas_points_new(6);
+      points = gse_cairo_points_new(6);
       points->coords[0]  = origin[1] + axis1[1];
       points->coords[1]  = origin[2] - axis1[2];
       points->coords[2]  = origin[1] + axis1[1] + axis3[1];
@@ -126,7 +129,7 @@ void DrawLabels3d (struct gse_ctx *context)
 				context->canvas_fg_color,
 				0xFFFFFF00);
       
-      gnome_canvas_points_unref(points);
+      gse_cairo_points_unref(points);
       }
 
 

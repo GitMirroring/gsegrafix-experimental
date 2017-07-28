@@ -1,9 +1,13 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * DrawTickLabels.c
 *
 * Draws tick-mark labels for linear and logarithmic axes.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -33,19 +37,18 @@
 
 #include <string.h> 
 
-double DrawTickLabels (struct gse_ctx *context, char *axis_type,
+double DrawTickLabels (const struct gse_ctx *context, const char *axis_type,
                         double x1_screen, double y1_screen, double x2_screen, double y2_screen,
-                        int nticks, double *tick_values, double offset1, double offset2,
+                        int nticks, const double *tick_values, double offset1, double offset2,
                         double xoffset, double yoffset, int anchor )
    {
    /* Declare variables */
    int i, ndecades, logtickvalue;
    double axis_min, axis_max, xscale, yscale,
           increment, xtick, ytick, tickvalue,
-          x1, x2, y1, y2, width_tick_labels;
+     x1, x2, y1, y2;
    char string[21];
-   GnomeCanvasItem *text;
-
+   double width_tick_labels = 0.0;
 
    /* Draw linear-axis tick-mark labels */
    if ( strcmp(axis_type, "linear") == 0 )
@@ -56,7 +59,6 @@ double DrawTickLabels (struct gse_ctx *context, char *axis_type,
       yscale = (y2_screen - y1_screen)/(axis_max - axis_min);
 
       increment = (tick_values[nticks-1] - tick_values[0])/(nticks - 1);
-      width_tick_labels = 0.0;
       for ( i=1; i<=nticks; i++ )
          {
          xtick = x1_screen + (tick_values[i-1] - axis_min)*xscale;
@@ -87,7 +89,7 @@ double DrawTickLabels (struct gse_ctx *context, char *axis_type,
       {
       axis_min = floor(tick_values[0]);
       axis_max = ceil(tick_values[nticks-1]);
-      ndecades = roundint(axis_max - axis_min);
+      ndecades = roundl(axis_max - axis_min);
       if ( ndecades <= 10 )
          nticks = ndecades + 1;
       else
@@ -100,13 +102,12 @@ double DrawTickLabels (struct gse_ctx *context, char *axis_type,
       yscale = (y2_screen - y1_screen)/(nticks - 1);
 
       increment = (tick_values[nticks-1] - tick_values[0])/(nticks - 1);
-      width_tick_labels = 0.0;
       for ( i=1; i<=nticks; i++ )
          {
          xtick = x1_screen + (i - 1)*xscale;
          ytick = y1_screen + (i - 1)*yscale;
 
-         logtickvalue = roundint(axis_min + (i - 1)*(axis_max - axis_min)/(nticks - 1));
+         logtickvalue = roundl(axis_min + (i - 1)*(axis_max - axis_min)/(nticks - 1));
          tickvalue = pow(10.0, (double) logtickvalue);
          memset(string, 0, sizeof(string));
          snprintf(string, sizeof(string), "%g", tickvalue);

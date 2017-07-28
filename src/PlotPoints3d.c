@@ -1,9 +1,13 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * PlotPoints3d.c
 *
 * Plots a two-dimensional projection of three-dimensional points data.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -33,303 +37,220 @@
 #include "gsegraf.h"
 
 #include <string.h>
+#include "Initialize3d.h"
+#include "data-iterator.h"
 
-static void DrawLineSegments3d (struct gse_ctx *context,
-				int iplot, int npts, double *origin, double *Ryz,
-                          double xmin, double xmax, double ymin, double ymax, double zmin, double zmax,
-				double xscale, double yscale, double zscale, int linechar );
+static void
+DrawLineSegments3d (struct gse_ctx *context,
+		    const struct plot_parameters *the_plot,
+		    double *origin, double *Ryz,
+		    const double *lower, const double *upper,
+		    double xscale, double yscale, double zscale,
+		    enum line_texture texture )
+{
+  int iseg = 0;
+  struct sample_iterator *it = it_create (context, the_plot, true);
+  for (; it; ++iseg)
+    {
+      DrawLines3d (context, 
+		   it,
+		   origin, Ryz,
+		   lower, upper,
+		   xscale, yscale, zscale,
+		   the_plot->fill_colors_rgba, the_plot->stylesizes, texture);
+      it = it_next_segment (it);
+    }
+}
 
-
-void PlotPoints3d (struct gse_ctx *context, int iplot)
-   {
+void
+PlotPoints3d (struct gse_ctx *context, int iplot)
+{
    /* Declare variables */
-     int i, j, ifunc, nxvalues, nyvalues, nzvalues;
-   double phi, theta, axis_length, origin[3], Ry[9], Rz[9], Ryz[9], r[3], rstem[3], *p,
-          xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale, x, y;
-   char *pchar;
-   GnomeCanvasPoints *points;
+     int ifunc, nxvalues, nyvalues, nzvalues;
+     double phi, theta, axis_length, origin[3], Ry[9], Ryz[9];
+     double lower[3];
+     double upper[3];
+     double xscale, yscale, zscale, x, y;
+     char *pchar;
+
 
    const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-   int npts = the_plot->ndata;
 
    /* Specify view angles */
    phi = context->plot_param_3d.phi;       /* view-direction azimuth (deg) from x axis in x-y plane */
    theta = context->plot_param_3d.theta;   /* view-direction elevation (deg) from x-y plane */
 
-
-   /* Specify origin */
-   if ( phi >= 0.0 && phi < 90.0 )
-      {
-      origin[0] = context->plot_param_3d.origin[0];
-      origin[1] = context->plot_param_3d.origin[1];
-      origin[2] = context->plot_param_3d.origin[2];
-      }
-
-   else if ( phi >= 90.0 && phi < 180.0 )
-      {
-      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis2[0];
-      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis2[1];
-      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis2[2];
-      }
-
-   else if ( phi >= 180.0 && phi < 270.0 )
-      {
-      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0] + context->plot_param_3d.axis2[0];
-      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1] + context->plot_param_3d.axis2[1];
-      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2] - context->plot_param_3d.axis2[2];
-      }
-
-   else if ( phi >= 270.0 && phi < 360.0 )
-      {
-      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0];
-      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1];
-      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2];
-      }
-
+   get_origin (context, (int) (phi/90.0) + 1, origin);
 
    /* Calculate rotation matrices */
    phi = phi*deg2rad;
    theta = theta*deg2rad;
 
-   Ry[0] = cos(-theta);
-   Ry[1] = 0.0;
-   Ry[2] = -sin(-theta);
-   Ry[3] = 0.0;
-   Ry[4] = 1.0;
-   Ry[5] = 0.0;
-   Ry[6] = sin(-theta);
-   Ry[7] = 0.0;
-   Ry[8] = cos(-theta);
+   Ry[0] = cos(-theta); Ry[1] = 0.0; Ry[2] = -sin(-theta);
+   Ry[3] = 0.0; Ry[4] = 1.0; Ry[5] = 0.0;
+   Ry[6] = sin(-theta); Ry[7] = 0.0; Ry[8] = cos(-theta);
 
-   Rz[0] = cos(phi);
-   Rz[1] = sin(phi);
-   Rz[2] = 0.0;
-   Rz[3] = -sin(phi);
-   Rz[4] = cos(phi);
-   Rz[5] = 0.0;
-   Rz[6] = 0.0;
-   Rz[7] = 0.0;
-   Rz[8] = 1.0;
+   Ryz[0] = cos(phi); Ryz[1] = sin(phi); Ryz[2] = 0.0;
+   Ryz[3] = -sin(phi); Ryz[4] = cos(phi); Ryz[5] = 0.0;
+   Ryz[6] = 0.0; Ryz[7] = 0.0; Ryz[8] = 1.0;
 
-   p = multiply_mm(Ry, Rz);
-   for ( i=1; i<=9; i++, p++ )
-      Ryz[i-1] = *p;
-
+   multiply_mm (Ry, Ryz);
 
    /* Specify axis length */
-   axis_length = context->plot_param_3d.axis_length;
+   axis_length = axis_length_3d (context);
 
 
    /* Specify minimum and maximum axis values */
    nxvalues = context->xtick_labels.nvalues;
    nyvalues = context->ytick_labels.nvalues;
    nzvalues = context->ztick_labels.nvalues;
-   xmin = context->xtick_labels.values[0];
-   xmax = context->xtick_labels.values[nxvalues-1];
-   ymin = context->ytick_labels.values[0];
-   ymax = context->ytick_labels.values[nyvalues-1];
-   zmin = context->ztick_labels.values[0];
-   zmax = context->ztick_labels.values[nzvalues-1];
-   xmin = xmin - context->xtick_labels.offset1;
-   xmax = xmax + context->xtick_labels.offset2;
-   ymin = ymin - context->ytick_labels.offset1;
-   ymax = ymax + context->ytick_labels.offset2;
-   zmin = zmin - context->ztick_labels.offset1;
-   zmax = zmax + context->ztick_labels.offset2;
+   lower[0] = context->xtick_labels.values[0];
+   upper[0] = context->xtick_labels.values[nxvalues-1];
+   lower[1] = context->ytick_labels.values[0];
+   upper[1] = context->ytick_labels.values[nyvalues-1];
+   lower[2] = context->ztick_labels.values[0];
+   upper[2] = context->ztick_labels.values[nzvalues-1];
+   lower[0] = lower[0] - context->xtick_labels.offset1;
+   upper[0] = upper[0] + context->xtick_labels.offset2;
+   lower[1] = lower[1] - context->ytick_labels.offset1;
+   upper[1] = upper[1] + context->ytick_labels.offset2;
+   lower[2] = lower[2] - context->ztick_labels.offset1;
+   upper[2] = upper[2] + context->ztick_labels.offset2;
 
 
    /* Calculate axis scale factors */
-   xscale = axis_length/(xmax - xmin);
-   yscale = axis_length/(ymax - ymin);
-   zscale = axis_length/(zmax - zmin);
+   xscale = axis_length/(upper[0] - lower[0]);
+   yscale = axis_length/(upper[1] - lower[1]);
+   zscale = axis_length/(upper[2] - lower[2]);
 
 
    /* Draw stem lines */
-   if ( strncmp (the_plot->stemflags,  "on", 9) == 0 || 
-        strncmp (the_plot->stemflags, "num", 9) == 0 )
+   if (the_plot->stem_type != STEM_OFF)
       {
-      points = gnome_canvas_points_new(2);
-
+	double stemz;
       /* Calculate z coordinate of stem point 1 */
-      if ( strncmp (the_plot->stemflags, "on", 9) == 0 )
-         rstem[2] = 0.0;
-      else if ( strncmp (the_plot->stemflags, "num", 9) == 0 )
+	if (the_plot->stem_type == STEM_VALUE)
          {
-         if ( zmin <= the_plot->stemvalues && the_plot->stemvalues <= zmax )
-            rstem[2] = (the_plot->stemvalues - zmin)*zscale;
-         else if ( the_plot->stemvalues < zmin )
-            rstem[2] = 0.0;
-         else if ( the_plot->stemvalues > zmax )
-            rstem[2] = axis_length;
+         if ( lower[2] <= the_plot->stemvalues && the_plot->stemvalues <= upper[2] )
+            stemz = (the_plot->stemvalues - lower[2])*zscale;
+         else if ( the_plot->stemvalues < lower[2] )
+            stemz = 0.0;
+         else if ( the_plot->stemvalues > upper[2] )
+            stemz = axis_length;
          }
+      else
+	stemz = 0.0;
 
-      for ( i=1; i<=npts; i++ )
-         if ( xmin <= the_plot->samples[i-1].x && the_plot->samples[i-1].x <= xmax &&
-              ymin <= the_plot->samples[i-1].y && the_plot->samples[i-1].y <= ymax &&
-              zmin <= the_plot->samples[i-1].z && the_plot->samples[i-1].z <= zmax )
+
+      struct sample_iterator *it = it_create (context, the_plot, false);
+      for (; ! it_last(it); it_next (it))
+	{
+	  const struct datum *sample = it_get(it);
+
+	  if ( lower[0] <= sample->x && sample->x <= upper[0] &&
+	       lower[1] <= sample->y && sample->y <= upper[1] &&
+	       lower[2] <= sample->z && sample->z <= upper[2] )
             {
-            /* Calculate coordinates of stem point 1 */
-            rstem[0] = (the_plot->samples[i-1].x - xmin)*xscale;
-            rstem[1] = (the_plot->samples[i-1].y - ymin)*yscale;
+	      double rstem[3];
+	      double r[3];
+	      GseCairoPoints *points = gse_cairo_points_new(2);
+	  
+	      /* Calculate coordinates of stem point 1 */
+	      rstem[0] = (sample->x - lower[0])*xscale;
+	      rstem[1] = (sample->y - lower[1])*yscale;
+	      rstem[2] = stemz;
 
-            p = multiply_mv(Ryz, rstem);
-            for ( j=1; j<=3; j++, p++ )
-               r[j-1] = *p;
+	      multiply_mv (Ryz, rstem);
 
-            x = origin[1] + r[1];
-            y = origin[2] - r[2];
-            points->coords[0] = x;
-            points->coords[1] = y;
+	      x = origin[1] + rstem[1];
+	      y = origin[2] - rstem[2];
+	      points->coords[0] = x;
+	      points->coords[1] = y;
 
-            /* Calculate coordinates of stem point 2 */
-            r[0] = (the_plot->samples[i-1].x - xmin)*xscale;
-            r[1] = (the_plot->samples[i-1].y - ymin)*yscale;
-            r[2] = (the_plot->samples[i-1].z - zmin)*zscale;
-            p = multiply_mv(Ryz, r);
-            for ( j=1; j<=3; j++, p++ )
-               r[j-1] = *p;
+	      /* Calculate coordinates of stem point 2 */
+	      r[0] = (sample->x - lower[0])*xscale;
+	      r[1] = (sample->y - lower[1])*yscale;
+	      r[2] = (sample->z - lower[2])*zscale;
+	      multiply_mv (Ryz, r);
 
-            x = origin[1] + r[1];
-            y = origin[2] - r[2];
-            points->coords[2] = x;
-            points->coords[3] = y;
+	      x = origin[1] + r[1];
+	      y = origin[2] - r[2];
+	      points->coords[2] = x;
+	      points->coords[3] = y;
 
-            DrawLine(context, points, 2, the_plot->outline_colors_rgba, 1);
+	      DrawLine (context, points, the_plot->outline_colors_rgba, 1, SOLID);
+	      gse_cairo_points_unref(points);
             }
-
-      gnome_canvas_points_unref(points);
+	}
+      it_destroy (it);
       }
 
-
    /* Draw lines */
-   if ( the_plot->stylechar1 == 'l' )
-     DrawLineSegments3d(context, iplot, npts, &origin[0], &Ryz[0],
-                         xmin, xmax, ymin, ymax, zmin, zmax,
-                         xscale, yscale, zscale, 'l');
-
-
-   /* Draw dashed lines */
-   else if ( the_plot->stylechar1 == 'd' )
-     DrawLineSegments3d(context, iplot, npts, &origin[0], &Ryz[0],
-                         xmin, xmax, ymin, ymax, zmin, zmax,
-                         xscale, yscale, zscale, 'd');
-
-
-   /* Draw dotted lines */
-   else if ( the_plot->stylechar1 == '.' )
-     DrawLineSegments3d(context, iplot, npts, &origin[0], &Ryz[0],
-                         xmin, xmax, ymin, ymax, zmin, zmax,
-                         xscale, yscale, zscale, '.');
-
+   if ( the_plot->texture != NONE)
+     DrawLineSegments3d (context, the_plot, &origin[0], &Ryz[0],
+			 lower, upper,
+                         xscale, yscale, zscale, the_plot->texture);
 
    /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
    else if ( (pchar = strchr(symbol_string1, the_plot->stylechar1)) != NULL )
       {
       ifunc = pchar - symbol_string1;
-      for ( i=1; i<=npts; i++ )
-         if ( xmin <= the_plot->samples[i-1].x && the_plot->samples[i-1].x <= xmax &&
-              ymin <= the_plot->samples[i-1].y && the_plot->samples[i-1].y <= ymax &&
-              zmin <= the_plot->samples[i-1].z && the_plot->samples[i-1].z <= zmax )
+      
+      struct sample_iterator *it = it_create (context, the_plot, false);
+      for (; ! it_last(it); it_next (it))
+	{
+	  const struct datum *sample = it_get(it);
+	  if ( lower[0] <= sample->x && sample->x <= upper[0] &&
+	       lower[1] <= sample->y && sample->y <= upper[1] &&
+	       lower[2] <= sample->z && sample->z <= upper[2] )
             {
-            r[0] = (the_plot->samples[i-1].x - xmin)*xscale;
-            r[1] = (the_plot->samples[i-1].y - ymin)*yscale;
-            r[2] = (the_plot->samples[i-1].z - zmin)*zscale;
+	      double r[3];
+	      r[0] = (sample->x - lower[0])*xscale;
+	      r[1] = (sample->y - lower[1])*yscale;
+	      r[2] = (sample->z - lower[2])*zscale;
 
-            p = multiply_mv(Ryz, r);
-            for ( j=1; j<=3; j++, p++ )
-               r[j-1] = *p;
+	      multiply_mv (Ryz, r);
 
-            x = origin[1] + r[1];
-            y = origin[2] - r[2];
-            context->symbol_func1[ifunc](context, x, y, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba,
-                                the_plot->stylesizes);
+	      x = origin[1] + r[1];
+	      y = origin[2] - r[2];
+	      context->symbol_func1[ifunc](context, x, y, the_plot->fill_colors_rgba,
+					   the_plot->outline_colors_rgba,
+					   the_plot->stylesizes);
             }
+	}
+      it_destroy (it);
       }
-
 
    /* Draw symbols in symbol_string2 ("+xra") */
    else if ( (pchar = strchr(symbol_string2, the_plot->stylechar1)) != NULL )
-      {
-      ifunc = pchar - symbol_string2;
-      for ( i=1; i<=npts; i++ )
-         if ( xmin <= the_plot->samples[i-1].x && the_plot->samples[i-1].x <= xmax &&
-              ymin <= the_plot->samples[i-1].y && the_plot->samples[i-1].y <= ymax &&
-              zmin <= the_plot->samples[i-1].z && the_plot->samples[i-1].z <= zmax )
-            {
-            r[0] = (the_plot->samples[i-1].x - xmin)*xscale;
-            r[1] = (the_plot->samples[i-1].y - ymin)*yscale;
-            r[2] = (the_plot->samples[i-1].z - zmin)*zscale;
-
-            p = multiply_mv(Ryz, r);
-            for ( j=1; j<=3; j++, p++ )
-               r[j-1] = *p;
-
-            x = origin[1] + r[1];
-            y = origin[2] - r[2];
-            context->symbol_func2[ifunc](context, x, y, the_plot->fill_colors_rgba, the_plot->stylesizes);
-            }
-      }
-
-   return;
-   }
-
-
-static void
-DrawLineSegments3d (struct gse_ctx *context,
-		    int iplot, int npts, double *origin, double *Ryz,
-		    double xmin, double xmax, double ymin, double ymax, double zmin, double zmax,
-		    double xscale, double yscale, double zscale, int linechar )
-   {
-   /* Declare variables */
-   int idraw, iseg, npts_seg, iseg1;
-   char linetype[7];
-
-
-   /* Create linetype string */
-   memset(linetype, 0, sizeof(linetype));
-   if ( linechar == 'l' )
-      strcpy(linetype, "solid");
-   else if ( linechar == 'd' )
-      strcpy(linetype, "dashed");
-   else if ( linechar == '.' )
-      strcpy(linetype, "dotted");
-
-
-   /* Draw all line segments except last */
-   idraw = 0;
-   iseg1 = 0;
-   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-   int nseg = the_plot->nlinebreaks;
-   for (iseg=1; iseg<=nseg; iseg++ )
      {
-       int nlb = the_plot->nlinebreak[iseg-1];
-       idraw++;
-       npts_seg = nlb - iseg1;
-       DrawLines3d(context, npts_seg,
-		   &the_plot->samples[iseg1],
-		   origin, Ryz,
-		   xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
-		   the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
-       iseg1 = nlb;
+       ifunc = pchar - symbol_string2;
+       struct sample_iterator *it = it_create (context, the_plot, false);
+       for (; ! it_last(it); it_next (it))
+	 {
+	   const struct datum *sample = it_get(it);
+
+	   if ( lower[0] <= sample->x && sample->x <= upper[0] &&
+		lower[1] <= sample->y && sample->y <= upper[1] &&
+		lower[2] <= sample->z && sample->z <= upper[2] )
+	     {
+	       double r[3];
+	       r[0] = (sample->x - lower[0]) * xscale;
+	       r[1] = (sample->y - lower[1]) * yscale;
+	       r[2] = (sample->z - lower[2]) * zscale;
+
+	       multiply_mv (Ryz, r);
+
+	       x = origin[1] + r[1];
+	       y = origin[2] - r[2];
+	       context->symbol_func2[ifunc](context, x, y,
+					    the_plot->fill_colors_rgba,
+					    the_plot->outline_colors_rgba,
+					    the_plot->stylesizes);
+	     }
+	 }
+       it_destroy (it);
      }
-
-
-   /* Draw last line segment */
-   if ( idraw > 0 )
-      {
-	npts_seg = npts - iseg1;
-	DrawLines3d(context, npts_seg,
-		    &the_plot->samples[iseg1],
-		    origin, Ryz,
-		    xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
-		    the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
-      }
-
-   /* Draw continuous line */
-   else
-     DrawLines3d(context, npts,
-		 &the_plot->samples[0],
-		 origin, Ryz,
-                  xmin, xmax, ymin, ymax, zmin, zmax, xscale, yscale, zscale,
-                  the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
    }
+
+

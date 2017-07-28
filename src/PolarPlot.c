@@ -1,9 +1,13 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * PolarPlot.c
 *
 * Calculates polar plot of input data.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -39,41 +43,60 @@
 
 #include "gse-cairo.h"
 
-static void     DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int index, int npts,
-                                 double xorigin, double yorigin, double rmin, double rmax,
-                                 double rscale, int linechar );
-
+#include "data-iterator.h"
+#include "DrawText.h"
 
 static void     DrawDashedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgba );
 static void     DrawDottedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgba );
 
 
-void PolarPlot (struct gse_ctx *context)
-   {
+void
+polar_get_geometry (const struct gse_ctx *context,
+     double *xorigin, double *yorigin, double *radius)
+{
+  /* Specify plot-circle location and radius */
+  double window_width  = context->window_width;
+  double window_height = context->window_height;
+  *xorigin = 0.375*window_width;
+  *yorigin = 0.500*window_height;
+  if ( window_width >= window_height )
+    *radius  = 0.375*window_height;
+  else
+    *radius  = 0.375*window_width;
+}
+
+static void
+DrawLineSegmentsPolar (struct gse_ctx *context, const struct plot_parameters *the_plot,
+		       double xorigin, double yorigin, double rmin, double rmax,
+		       double rscale, enum line_texture texture)
+{
+  int iseg = 0;
+  struct sample_iterator *it = it_create (context, the_plot, true);
+  for (; it ; iseg++)
+    {
+      DrawLinesPolar(context, it,
+		     xorigin, yorigin, rmin, rmax, rscale,
+		     the_plot->fill_colors_rgba, the_plot->stylesizes,
+		     texture);
+      it = it_next_segment (it);
+    }
+}
+
+void
+PolarPlot (struct gse_ctx *context)
+{
    /* Declare variables */
-   int i, j, ifunc, nyvalues, nrvalues, iplot, nplots, npts, index, 
-       anchor, window_width, window_height;
-   guint32 fill_color, outline_color;
+   int i, j, ifunc, nyvalues, nrvalues, iplot, nplots, anchor;
    double rmin, rmax, xorigin, yorigin, radius, radius_grid, rscale,
-          x, y, x1, y1, x2, y2, xtext1, xtext2, ytext1, ytext2,
+          x, y, x1, y1, x2, y2, 
           theta, theta_minor, r, r1, dr, width_xtick_label;
    char string[21], *pchar;
 
-   GnomeCanvasPoints *points;
-   GnomeCanvasItem *text;
+   GseCairoPoints *points;
 
+   polar_get_geometry (context, &xorigin, &yorigin, &radius);
 
-   /* Specify plot-circle location and radius */
-   window_width  = context->window_width;
-   window_height = context->window_height;
-   xorigin = 0.375*window_width;
-   yorigin = 0.500*window_height;
-   if ( window_width >= window_height )
-      radius  = 0.375*window_height;
-   else
-      radius  = 0.375*window_width;
-
-
+   
    /* Save plot-box data */
    context->plot_box_data.xmin = xorigin - radius;
    context->plot_box_data.xmax = xorigin + radius;
@@ -92,14 +115,14 @@ void PolarPlot (struct gse_ctx *context)
 
 
    /* Draw grid lines */
-   if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
+   if ( context->plot_param.draw_box &&
         (strcmp(context->plot_param.grid, "on1") == 0 ||
          strcmp(context->plot_param.grid, "on2") == 0 ) )
       {
       /* Draw constant-theta grid lines */
-      if ( strcmp(context->plot_param.x_tick_marks, "on") == 0 )
+      if ( context->plot_param.x_tick_marks )
          {
-         points = gnome_canvas_points_new(2);
+         points = gse_cairo_points_new(2);
          for ( i=1; i<=12; i++ )
             {
             theta = (i - 1.0)*30.0*deg2rad;
@@ -109,18 +132,18 @@ void PolarPlot (struct gse_ctx *context)
             points->coords[3] = yorigin - radius*sin(theta);
 
             if ( context->gridchar1 == 'l' )
-	      DrawLine(context, points, 2, context->gridcolor, 1);
+	      DrawLine (context, points, context->gridcolor, 1, SOLID);
             else if ( context->gridchar1 == 'd' )
-	      DrawDashedLine(context, points, context->gridcolor, 1);
+	      DrawLine (context, points, context->gridcolor, 1, DASHED);
             else if ( context->gridchar1 == '.' )
-	      DrawDottedLine(context, points, context->gridcolor, 1);
+	      DrawLine (context, points, context->gridcolor, 1, DOTTED);
             }
-         gnome_canvas_points_unref(points);
+         gse_cairo_points_unref(points);
          }
 
 
       /* Draw constant-r grid lines */
-      if ( strcmp(context->plot_param.y_tick_marks, "on") == 0 )
+      if ( context->plot_param.y_tick_marks )
          {
 	   for ( i=1; i<=nrvalues; i++ )
 	     {
@@ -161,10 +184,10 @@ void PolarPlot (struct gse_ctx *context)
 
 
    /* Draw theta tick marks */
-   if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
-        strcmp(context->plot_param.x_tick_marks, "on") == 0 )
+   if ( context->plot_param.draw_box &&
+        context->plot_param.x_tick_marks )
       {
-      points = gnome_canvas_points_new(2);
+      points = gse_cairo_points_new(2);
       for ( i=1; i<=12; i++ )
          {
          theta = (i - 1)*30.0*deg2rad;
@@ -189,15 +212,15 @@ void PolarPlot (struct gse_ctx *context)
                }
             }
          }
-      gnome_canvas_points_unref(points);
+      gse_cairo_points_unref(points);
       }
 
 
    /* Draw r axis and tick marks */
-   if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
-        strcmp(context->plot_param.y_tick_marks, "on") == 0 )
+   if ( context->plot_param.draw_box &&
+        context->plot_param.y_tick_marks )
       {
-      points = gnome_canvas_points_new(2);
+      points = gse_cairo_points_new(2);
 
       theta = 45.0*deg2rad;
       points->coords[0] = xorigin;
@@ -213,12 +236,12 @@ void PolarPlot (struct gse_ctx *context)
                     context->ytick_labels.offset1, context->ytick_labels.offset2,
                     135.0*deg2rad);
 
-      gnome_canvas_points_unref(points);
+      gse_cairo_points_unref(points);
       }
 
 
    /* Draw plot circle */
-   if ( strcmp(context->plot_param.plot_box, "on") == 0 )
+   if ( context->plot_param.draw_box )
      {
        gse_cairo_render_ellipse (context->cr,
 				 xorigin - radius,
@@ -232,9 +255,9 @@ void PolarPlot (struct gse_ctx *context)
 
 
    /* Draw theta tick-mark labels */
-   if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
-        strcmp(context->plot_param.x_tick_marks, "on") == 0 &&
-        strcmp(context->plot_param.x_tick_labels, "on") == 0 )
+   if ( context->plot_param.draw_box &&
+        context->plot_param.x_tick_marks &&
+        context->plot_param.x_tick_labels )
       {
       width_xtick_label = 0.0;
       for ( i=1; i<=12; i++ )
@@ -278,7 +301,7 @@ void PolarPlot (struct gse_ctx *context)
    /* Draw theta-axis label */
    if ( context->xlabel != NULL )
      {
-       if ( strcmp(context->plot_param.plot_box, "on") == 0 )
+       if ( context->plot_param.draw_box )
          {
 	   double label_offset = 20.0;
 	   double theta_max = 45.0/(radius + label_offset + width_xtick_label);
@@ -321,7 +344,7 @@ void PolarPlot (struct gse_ctx *context)
    if ( context->ylabel != NULL )
      {
        theta = 45.0*deg2rad;
-       if ( strcmp(context->plot_param.plot_box, "on") == 0 )
+       if ( context->plot_param.draw_box )
          {
 	   {
 	     /* Draw the arrowhead */
@@ -340,7 +363,7 @@ void PolarPlot (struct gse_ctx *context)
 	   }
 	   
 	   {
-	     GnomeCanvasPoints *points = gnome_canvas_points_new(2);
+	     GseCairoPoints *points = gse_cairo_points_new(2);
 
 	     points->coords[0] = xorigin + (radius + 15.0)*cos(theta);
 	     points->coords[1] = yorigin - (radius + 15.0)*sin(theta);
@@ -349,7 +372,7 @@ void PolarPlot (struct gse_ctx *context)
 
 	     gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
 	 
-	     gnome_canvas_points_unref(points);
+	     gse_cairo_points_unref(points);
 	   }
          }
 
@@ -364,9 +387,9 @@ void PolarPlot (struct gse_ctx *context)
    if ( context->title != NULL )
       {
       x = xorigin;
-      if ( strcmp(context->plot_param.plot_box, "on") == 0 &&
-           strcmp(context->plot_param.x_tick_marks, "on") == 0 &&
-           strcmp(context->plot_param.x_tick_labels, "on") == 0 )
+      if ( context->plot_param.draw_box &&
+           context->plot_param.x_tick_marks &&
+           context->plot_param.x_tick_labels )
          y = yorigin - radius - 8.0 - context->font_size_tick_labels - 8.0;
       else
          y = yorigin - radius - 8.0;
@@ -377,24 +400,17 @@ void PolarPlot (struct gse_ctx *context)
 
    /* Plot data */
    nplots = context->plot_param.nplots;
-   index = 0;
    for ( iplot=1; iplot<=nplots; iplot++ )
       {
 	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
-
-      npts = the_plot->ndata;
-
       /* Draw stem lines */
-      if ( strncmp (the_plot->stemflags,  "on", 9) == 0 ||
-           strncmp (the_plot->stemflags, "num", 9) == 0 )
+      if (the_plot->stem_type != STEM_OFF)
          {
-         points = gnome_canvas_points_new(2);
+         points = gse_cairo_points_new(2);
 
          /* Calculate r coordinate of stem point 1 */
-         if ( strncmp (the_plot->stemflags, "on", 9) == 0 )
-            r1 = rmin;
-         else if ( strncmp (the_plot->stemflags, "num", 9) == 0 )
+	 if (the_plot->stem_type == STEM_VALUE)
             {
             if ( rmin <= the_plot->stemvalues && the_plot->stemvalues <= rmax )
                r1 = the_plot->stemvalues;
@@ -403,88 +419,87 @@ void PolarPlot (struct gse_ctx *context)
             else if ( the_plot->stemvalues > rmax )
                r1 = rmax;
             }
+	 else
+	   r1 = rmin;
 
-         for ( i=1; i<=npts; i++ )
-            {
-            theta = the_plot->samples[i-1].x;
-            r     = the_plot->samples[i-1].y;
-            if ( r <= rmax )
+	 struct sample_iterator *it = it_create (context, the_plot, false);
+	 for (; ! it_last(it); it_next (it))
+	   {
+	     const struct datum *sample = it_get (it);
+	     theta = sample->x;
+	     r     = sample->y;
+	     if ( r <= rmax )
                {
-               /* Calculate coordinates of stem point 1 */
-               x = xorigin + (r1 - rmin)*cos(theta)*rscale;
-               y = yorigin - (r1 - rmin)*sin(theta)*rscale;
-               points->coords[0] = x;
-               points->coords[1] = y;
+		 /* Calculate coordinates of stem point 1 */
+		 x = xorigin + (r1 - rmin)*cos(theta)*rscale;
+		 y = yorigin - (r1 - rmin)*sin(theta)*rscale;
+		 points->coords[0] = x;
+		 points->coords[1] = y;
 
-               /* Calculate coordinates of stem point 2 */
-               if ( r < rmin )
-                  r = rmin;
-               x = xorigin + (r - rmin)*cos(theta)*rscale;
-               y = yorigin - (r - rmin)*sin(theta)*rscale;
-               points->coords[2] = x;
-               points->coords[3] = y;
-               DrawLine(context, points, 2, the_plot->outline_colors_rgba, 1);
+		 /* Calculate coordinates of stem point 2 */
+		 if ( r < rmin )
+		   r = rmin;
+		 x = xorigin + (r - rmin)*cos(theta)*rscale;
+		 y = yorigin - (r - rmin)*sin(theta)*rscale;
+		 points->coords[2] = x;
+		 points->coords[3] = y;
+		 DrawLine (context, points, the_plot->outline_colors_rgba, 1, SOLID);
                }
-            }
+	   }
+	 it_destroy (it);
 
-         gnome_canvas_points_unref(points);
+         gse_cairo_points_unref(points);
          }
-
 
       /* Draw lines */
-      if ( the_plot->stylechar1 == 'l' )
-	DrawLineSegmentsPolar(context, iplot, index, npts, xorigin, yorigin, rmin, rmax, rscale, 'l');
-
-
-      /* Draw dashed lines */
-      else if ( the_plot->stylechar1 == 'd' )
-	DrawLineSegmentsPolar(context, iplot, index, npts, xorigin, yorigin, rmin, rmax, rscale, 'd');
-
-
-      /* Draw dashed lines */
-      else if ( the_plot->stylechar1 == '.' )
-	DrawLineSegmentsPolar(context, iplot, index, npts, xorigin, yorigin, rmin, rmax, rscale, '.');
-
-
+      if ( the_plot->texture != NONE)
+	DrawLineSegmentsPolar(context, the_plot, xorigin, yorigin, rmin, rmax, rscale, the_plot->texture);
+      
       /* Draw symbols in symbol_string1 ("cCtTsSiIpPhH") */
       else if ( (pchar = strchr(symbol_string1, the_plot->stylechar1)) != NULL )
-         {
-         ifunc = pchar - symbol_string1;
-         for ( i=1; i<=npts; i++ )
-            {
-            theta = the_plot->samples[i-1].x;
-            r     = the_plot->samples[i-1].y;
-            if ( rmin <= r && r <= rmax )
-               {
-               x = xorigin + (r - rmin)*cos(theta)*rscale;
-               y = yorigin - (r - rmin)*sin(theta)*rscale;
-               context->symbol_func1[ifunc](context, x, y,
-				   the_plot->fill_colors_rgba,
-				   the_plot->outline_colors_rgba,
-                                   the_plot->stylesizes);
-               }
+	{
+	  ifunc = pchar - symbol_string1;
+	  struct sample_iterator *it = it_create (context, the_plot, false);
+	  for (; ! it_last(it); it_next (it))
+	    {
+	      const struct datum *sample = it_get (it);
+	      theta = sample->x;
+	      r     = sample->y;
+	      if ( rmin <= r && r <= rmax )
+		{
+		  x = xorigin + (r - rmin)*cos(theta)*rscale;
+		  y = yorigin - (r - rmin)*sin(theta)*rscale;
+		  context->symbol_func1[ifunc](context, x, y,
+					       the_plot->fill_colors_rgba,
+					       the_plot->outline_colors_rgba,
+					       the_plot->stylesizes);
+		}
             }
-         }
-
+	  it_destroy (it);
+	}
 
       /* Draw symbols in symbol_string2 ("+xra") */
       else if ( (pchar = strchr(symbol_string2, the_plot->stylechar1)) != NULL )
-         {
-         ifunc = pchar - symbol_string2;
-         for ( i=1; i<=npts; i++ )
-            {
-            theta = the_plot->samples[i-1].x;
-            r     = the_plot->samples[i-1].y;
-            if ( rmin <= r && r <= rmax )
-               {
-               x = xorigin + (r - rmin)*cos(theta)*rscale;
-               y = yorigin - (r - rmin)*sin(theta)*rscale;
-               context->symbol_func2[ifunc](context, x, y, the_plot->fill_colors_rgba, the_plot->stylesizes);
-               }
+	{
+	  ifunc = pchar - symbol_string2;
+	  struct sample_iterator *it = it_create (context, the_plot, false);
+	  for (; ! it_last(it); it_next (it))
+	    {
+	      const struct datum *sample = it_get (it);
+	      theta = sample->x;
+	      r     = sample->y;
+	      if ( rmin <= r && r <= rmax )
+		{
+		  x = xorigin + (r - rmin)*cos(theta)*rscale;
+		  y = yorigin - (r - rmin)*sin(theta)*rscale;
+		  context->symbol_func2[ifunc](context, x, y,
+					       the_plot->fill_colors_rgba,
+					       the_plot->outline_colors_rgba,
+					       the_plot->stylesizes);
+		}
             }
-         }
-
-      index = index + the_plot->ndata;
+	  it_destroy (it);
+	}
       }
 
 
@@ -494,181 +509,56 @@ void PolarPlot (struct gse_ctx *context)
 
 
    /* Draw r tick-mark labels on translucent rectangles */
-   if ( strcmp(context->plot_param.plot_box, "on")      == 0 &&
-        strcmp(context->plot_param.y_tick_marks, "on")  == 0 &&
-        strcmp(context->plot_param.y_tick_labels, "on") == 0 )
+   if (context->plot_param.draw_box &&
+        context->plot_param.y_tick_marks &&
+        context->plot_param.y_tick_labels )
       {
       dr = (rmax - rmin)/(nrvalues - 1);
       for ( i=1; i<=nrvalues; i++ )
          {
-         theta = 45.0*deg2rad;
+         theta = 45.0 * deg2rad;
          x = xorigin + (context->ytick_labels.values[i-1] - rmin)*rscale*cos(theta);
          y = yorigin - (context->ytick_labels.values[i-1] - rmin)*rscale*sin(theta);
 
          memset(string, 0, sizeof(string));
          if ( fabs(context->ytick_labels.values[i-1]) < 0.01*dr )
-            snprintf(string, sizeof(string), "%1.0f", 0.0);
+	   snprintf(string, sizeof(string), "%1.0f", 0.0);
          else
-            snprintf(string, sizeof(string), "%g", context->ytick_labels.values[i-1]);
+	   snprintf(string, sizeof(string), "%g", context->ytick_labels.values[i-1]);
 
-	 gse_cairo_render_text_with_extents (context->cr, string, x - 10.0, y, GSE_ANCHOR_EAST,
-					     context->canvas_fg_color, context->font_tick_labels, 0,
-				&xtext1, &ytext1, &xtext2, &ytext2);
-
-         fill_color = context->canvas_bg_color - 0xFF + 0xC0;
-         outline_color = context->canvas_bg_color - 0xFF + 0xC0;
-         gnome_canvas_item_new(context->group,
-                               GNOME_TYPE_CANVAS_RECT,
-                               "x1", xtext1,
-                               "x2", xtext2,
-                               "y1", ytext1,
-                               "y2", ytext2,
-                               "fill_color_rgba", fill_color,
-                               "outline_color_rgba", outline_color,
-                               "width_pixels", 1,
-                               NULL);
-
-         gnome_canvas_item_raise_to_top(text);
+	 background_text (context, string, x - 10.0, y,
+			  GSE_ANCHOR_EAST);
          }
       }
-
-   return;
-   }
-
-
-void DrawLineSegmentsPolar (struct gse_ctx *context, int iplot, int index, int npts,
-                             double xorigin, double yorigin, double rmin, double rmax,
-                             double rscale, int linechar )
-   {
-   /* Declare variables */
-   int idraw, iseg, nseg, npts_seg, iseg1;
-   char linetype[7];
-
-   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-
-   /* Create linetype string */
-   memset(linetype, 0, sizeof(linetype));
-   if ( linechar == 'l' )
-      strcpy(linetype, "solid");
-   else if ( linechar == 'd' )
-      strcpy(linetype, "dashed");
-   else if ( linechar == '.' )
-      strcpy(linetype, "dotted");
-
-
-   /* Draw all line segments except last */
-   idraw = 0;
-   nseg = the_plot->nlinebreaks;
-   iseg1 = index;
-   for (iseg=1; iseg<=nseg; iseg++ )
-      {
-      if ( index < the_plot->nlinebreak[iseg-1] &&
-	   the_plot->nlinebreak[iseg-1] < index + npts )
-         {
-         idraw++;
-         npts_seg = the_plot->nlinebreak[iseg-1] - iseg1;
-         DrawLinesPolar(context, npts_seg,
-			&the_plot->samples[iseg1 - index],
-			xorigin, yorigin, rmin, rmax, rscale,
-                        the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
-         iseg1 = the_plot->nlinebreak[iseg-1];
-         }
-      }
-
-
-   /* Draw last line segment */
-   if ( idraw > 0 )
-      {
-      npts_seg = index + npts - iseg1;
-      DrawLinesPolar(context, npts_seg,
-		     &the_plot->samples[iseg1 - index],
-		     xorigin, yorigin, rmin, rmax, rscale,
-                     the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
-      }
-
-   /* Draw continuous line */
-   else
-     DrawLinesPolar(context, npts,
-		    &the_plot->samples[0],
-		    xorigin, yorigin, rmin, rmax, rscale,
-                     the_plot->fill_colors_rgba, the_plot->stylesizes, linetype);
-
-   return;
    }
 
 
 static void
-DrawDashedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgba)
+DrawDashedCircle (struct gse_ctx *context, double radius, guint32 color)
 {
-  /* Declare variables */
-  int i, j;
+  double dashes[4];
+  int n = 2;
+  dashes[0] = context->dash;
+  dashes[1] = context->space_dash;
+  cairo_save (context->cr);
+  cairo_set_dash (context->cr, dashes, n, 0);
 
-  /* Check radius */
-  if ( radius == 0.0 )
-    return;
-  
-  /* Draw dashed circle */
-  int ndashes = roundint(2.0*M_PI*radius/(context->dash + context->space_dash));
-  double dtheta1 = 2.0*M_PI/ndashes;
-  double dtheta2 = 0.5*M_PI*context->dash/(ndashes*(context->dash + context->space_dash));
-
-  GnomeCanvasPoints *points = gnome_canvas_points_new(5);
-
-  for ( i=1; i<=ndashes; i++ )
-    {
-      double theta1 = (i - 1)*dtheta1;
-      points->coords[0] = radius*cos(theta1);
-      points->coords[1] = -radius*sin(theta1);
-      for ( j=1; j<=4; j++ )
-	{
-	  double theta2 = theta1 + j*dtheta2;
-	  points->coords[2*j]   = radius*cos(theta2);
-	  points->coords[2*j+1] = -radius*sin(theta2);
-	}
-
-      gse_cairo_render_line (context->cr, points, 5, 1, fill_color_rgba);
-    }
-
-  gnome_canvas_points_unref(points);
+  gse_cairo_render_circle (context->cr, 0, 0, radius, 1, color, 0xFFFFFF00);
+  cairo_restore (context->cr);
 }
 
 
 static void
-DrawDottedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgba)
-   {
-   /* Declare variables */
-   int i, npoints, ndots;
-   double theta[361], length[361], length_total, inc, inc_calc, length_interp, theta_interp;
+DrawDottedCircle (struct gse_ctx *context, double radius, guint32 color)
+{
+  double dashes[4];
+  int n = 2;
+  dashes[0] = 1;
+  dashes[1] = context->space_dot;
+  cairo_save (context->cr);
+  cairo_set_dash (context->cr, dashes, n, 0);
 
-
-   /* Check radius */
-   if ( radius == 0 )
-      return;
-
-
-   /* Calculate circle length */
-   npoints = 361;
-   for ( i=1; i<=npoints; i++ )
-      {
-      theta[i-1] = (i - 1)*M_PI/180.0;
-      length[i-1] = radius*theta[i-1];
-      }
-   length_total = length[npoints-1];
-
-
-   /* Calculate number of dots */
-   inc = context->space_dot + 1.0;
-   ndots = roundint(length_total/inc + 1.0);
-   inc_calc = length_total/(ndots - 1);
-
-
-   /* Interpolate and draw dots */
-   for ( i=1; i<ndots; i++ )
-      {
-      length_interp = length[0] + (i - 1)*inc_calc;
-      interp1(npoints, 1, length, theta, &length_interp, &theta_interp);
-      DrawCircle(context, radius*cos(theta_interp), radius*sin(theta_interp),
-                 fill_color_rgba, fill_color_rgba, 1);
-      }
-   }
+  gse_cairo_render_circle (context->cr, 0, 0, radius, 2, color, 0xFFFFFF00);
+  cairo_restore (context->cr);
+}
 

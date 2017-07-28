@@ -1,9 +1,13 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*******************************************************************************
 *
 * ColorPlot3d.c
 *
 * Plots three-dimensional contour information as a function of color.
 *
+* Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
 * http://savannah.gnu.org/projects/gsegrafix
 *
@@ -30,7 +34,7 @@
 #include "gsegraf.h"
 
 #include <stdlib.h>  // for free
-
+#include "Initialize3d.h"
 #include "gse-cairo.h"
 
 void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
@@ -43,9 +47,9 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
    double x1_box, x2_box, y1_box, y2_box,
           xmin, xmax, ymin, ymax, zmin, zmax,
           xscale, yscale, zscale, axis_length, origin[3],
-          *xi, *yi, *zi, dx, dy, *Ryz, *p, r[3], zscale2, fraction;
+     *xi, *yi, *zi, dx, dy, *Ryz;
+   double  r[3], zscale2, fraction;
    GdkPixbuf *pixbuf_color;
-   GnomeCanvasItem *pixbuf_item;
 
    const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 	   
@@ -55,8 +59,8 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
    x2_box = context->plot_box_data.xmax;
    y1_box = context->plot_box_data.ymin;
    y2_box = context->plot_box_data.ymax;
-   width  = roundint(x2_box - x1_box);
-   height = roundint(y2_box - y1_box);
+   width  = roundl(x2_box - x1_box);
+   height = roundl(y2_box - y1_box);
 
 
    /* Get minimum and maximum axis values */
@@ -78,64 +82,38 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
 
 
    /* Calculate axis scale factors */
-   axis_length = context->plot_param_3d.axis_length;
+   axis_length = axis_length_3d (context);
    xscale = axis_length/(xmax - xmin);
    yscale = axis_length/(ymax - ymin);
    zscale = axis_length/(zmax - zmin);
 
-
-   /* Get origin */
    quadrant = context->plot_param_3d.quadrant;
-   if ( quadrant == 1 )
-      {
-      origin[0] = context->plot_param_3d.origin[0];
-      origin[1] = context->plot_param_3d.origin[1];
-      origin[2] = context->plot_param_3d.origin[2];
-      }
-   else if ( quadrant == 2 )
-      {
-      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis2[0];
-      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis2[1];
-      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis2[2];
-      }
-   else if ( quadrant == 3 )
-      {
-      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0] + context->plot_param_3d.axis2[0];
-      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1] + context->plot_param_3d.axis2[1];
-      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2] - context->plot_param_3d.axis2[2];
-      }
-   else if ( quadrant == 4 )
-      {
-      origin[0] = context->plot_param_3d.origin[0] + context->plot_param_3d.axis1[0];
-      origin[1] = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1];
-      origin[2] = context->plot_param_3d.origin[2] - context->plot_param_3d.axis1[2];
-      }
-
+   get_origin (context, context->plot_param_3d.quadrant, origin);
 
    /* Find data indices in range */
    for ( i=1; i<=nx; i++ )
-     if ( xmin <= the_plot->samples3d.x[0+i-1] )
+     if ( xmin <= the_plot->samples3d.x[i-1] )
        {
          i11 = i;
          break;
        }
 
    for ( i=nx; i>=1; i-- )
-      if ( the_plot->samples3d.x[0+i-1] <= xmax )
+      if ( the_plot->samples3d.x[i-1] <= xmax )
 	{
 	  i22 = i;
 	  break;
 	}
    
    for ( j=1; j<=ny; j++ )
-      if ( ymin <= the_plot->samples3d.y[0+j-1] )
+      if ( ymin <= the_plot->samples3d.y[j-1] )
 	{
 	  j11 = j;
 	  break;
 	}
    
    for ( j=ny; j>=1; j-- )
-      if ( the_plot->samples3d.y[0+j-1] <= ymax )
+      if ( the_plot->samples3d.y[j-1] <= ymax )
 	{
 	  j22 = j;
 	  break;
@@ -151,20 +129,20 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
    yi = xzalloc(ny_interp*sizeof(double));
    zi = xzalloc(nx_interp*ny_interp*sizeof(double));
 
-   xi[0] = the_plot->samples3d.x[0+i11-1];
+   xi[0] = the_plot->samples3d.x[i11-1];
    for ( i=i11; i<i22; i++ )
       {
-      dx = (the_plot->samples3d.x[0+i] - the_plot->samples3d.x[0+i-1])/the_plot->ninterp;
+      dx = (the_plot->samples3d.x[i] - the_plot->samples3d.x[i-1])/the_plot->ninterp;
       for ( k=1; k<=the_plot->ninterp; k++ )
-         xi[the_plot->ninterp*(i-i11)+k] = the_plot->samples3d.x[0+i-1] + k*dx;
+         xi[the_plot->ninterp*(i-i11)+k] = the_plot->samples3d.x[i-1] + k*dx;
       }
 
-   yi[0] = the_plot->samples3d.y[0+j11-1];
+   yi[0] = the_plot->samples3d.y[j11-1];
    for ( j=j11; j<j22; j++ )
       {
-      dy = (the_plot->samples3d.y[0+j] - the_plot->samples3d.y[0+j-1])/the_plot->ninterp;
+      dy = (the_plot->samples3d.y[j] - the_plot->samples3d.y[j-1])/the_plot->ninterp;
       for ( k=0; k<the_plot->ninterp; k++ )
-         yi[the_plot->ninterp*(j-j11)+k] = the_plot->samples3d.y[0+j-1] + k*dy;
+         yi[the_plot->ninterp*(j-j11)+k] = the_plot->samples3d.y[j-1] + k*dy;
       }
 
 
@@ -192,11 +170,9 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
             r[0] = (xi[i-1] - xmin)*xscale;
             r[1] = (yi[j-1] - ymin)*yscale;
             r[2] = (zi[ny_interp*(i-1)+(j-1)] - zmin)*zscale;
-            p = multiply_mv(Ryz, &r[0]);
-            for ( k=1; k<=3; k++, p++ )
-               r[k-1] = *p;
-            ipixel = roundint(origin[1] + r[1] - x1_box);
-            jpixel = roundint(origin[2] - r[2] - y1_box);
+            multiply_mv (Ryz, r);
+            ipixel = roundl(origin[1] + r[1] - x1_box);
+            jpixel = roundl(origin[2] - r[2] - y1_box);
 
             index_colors = height*(ipixel - 1) + (jpixel - 1);
             if ( index_colors < 0 || index_colors > width*height )
@@ -215,11 +191,9 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
             r[0] = (xi[i-1] - xmin)*xscale;
             r[1] = (yi[j-1] - ymin)*yscale;
             r[2] = (zi[ny_interp*(i-1)+(j-1)] - zmin)*zscale;
-            p = multiply_mv(Ryz, &r[0]);
-            for ( k=1; k<=3; k++, p++ )
-               r[k-1] = *p;
-            ipixel = roundint(origin[1] + r[1] - x1_box);
-            jpixel = roundint(origin[2] - r[2] - y1_box);
+	    multiply_mv(Ryz, r);
+            ipixel = roundl(origin[1] + r[1] - x1_box);
+            jpixel = roundl(origin[2] - r[2] - y1_box);
 
             index_colors = height*(ipixel - 1) + (jpixel - 1);
             if ( index_colors < 0 || index_colors > width*height )

@@ -1,3 +1,6 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*
   This file is part of GSEGrafix, a scientific and engineering plotting 
   program.
@@ -31,8 +34,6 @@
 struct gse_ctx *
 gse_context_create (const char *param_file_name)
 {
-  /* Declare variables */
-  int i;
   unsigned int size;
   time_t time_current;
 
@@ -40,8 +41,6 @@ gse_context_create (const char *param_file_name)
 
   context->domain = g_quark_from_string ("GSE");
 
-  context->p_param_file = param_file_name;
-  
   /* Define function arrays */
   context->symbol_func1[0]  = DrawCircle;
   context->symbol_func1[1]  = DrawCircle;
@@ -61,7 +60,6 @@ gse_context_create (const char *param_file_name)
   context->symbol_func2[2] = DrawStar;
   context->symbol_func2[3] = DrawAsterisk;
 
-
   /* Get date and time */
   memset(context->date_time, 0, sizeof(context->date_time));
   time_current = time(NULL);
@@ -77,31 +75,28 @@ gse_context_create (const char *param_file_name)
   strcpy(context->plot_param.axis_scale,       "auto");
   strcpy(context->plot_param.grid,             "off");
   strcpy(context->plot_param.minor_ticks,      "off");
-  strcpy(context->plot_param.date_time_anchor, "off");
-  strcpy(context->plot_param.plot_box,         "on");
-  strcpy(context->plot_param.x_tick_marks,     "on");
-  strcpy(context->plot_param.y_tick_marks,     "on");
-  strcpy(context->plot_param.z_tick_marks,     "on");
-  strcpy(context->plot_param.x_tick_labels,    "on");
-  strcpy(context->plot_param.y_tick_labels,    "on");
-  strcpy(context->plot_param.z_tick_labels,    "on");
+  context->plot_param.page_note_anchor = GSE_ANCHOR_NONE;
+  context->plot_param.draw_box = TRUE;
+  context->plot_param.x_tick_marks  =    TRUE;
+  context->plot_param.y_tick_marks  =    TRUE;
+  context->plot_param.z_tick_marks  =    TRUE;
+  context->plot_param.x_tick_labels =    TRUE;
+  context->plot_param.y_tick_labels =    TRUE;
+  context->plot_param.z_tick_labels =    TRUE;
 
   context->canvas_bg_color = 0xFFFFFFFF;   /* white */
   context->canvas_fg_color = 0x000000FF;   /* black */
   context->gridchar1 = 'l';                /* solid line */
   context->gridchar2 = 's';                /* silver */
   context->gridcolor = 0xC0C0C0FF;         /* silver */
-  context->background_image_style = 2;     /* fill */
+  context->background_image_style = FILL;     /* fill */
 
-  context->data_min_max.xmin = 0.0;
-  context->data_min_max.xmax = 1.0;
-  context->data_min_max.ymin = 0.0;
-  context->data_min_max.ymax = 1.0;
-  context->data_min_max.zmin = 0.0;
-  context->data_min_max.zmax = 1.0;
-
-  for ( i=1; i<=6; i++ )
-    context->axis_limits[i-1] = FALSE;
+  context->data_min_max.xmin = DBL_MAX;
+  context->data_min_max.xmax = -DBL_MAX;
+  context->data_min_max.ymin = DBL_MAX;
+  context->data_min_max.ymax = -DBL_MAX;
+  context->data_min_max.zmin = DBL_MAX;
+  context->data_min_max.zmax = -DBL_MAX;
 
   context->plot_param_3d.phi   = 30.0;
   context->plot_param_3d.theta = 30.0;
@@ -113,15 +108,10 @@ gse_context_create (const char *param_file_name)
   context->font_name = xmalloc(size + 1);
   strcpy(context->font_name, "FreeSans");
    
-
   /* Specify font style and weight */
   context->font_date_time = pango_font_description_new();
   pango_font_description_set_style(context->font_date_time, PANGO_STYLE_NORMAL);
   pango_font_description_set_weight(context->font_date_time, PANGO_WEIGHT_NORMAL);
-
-  context->font_legend = pango_font_description_new();
-  pango_font_description_set_style(context->font_legend, PANGO_STYLE_NORMAL);
-  pango_font_description_set_weight(context->font_legend, PANGO_WEIGHT_NORMAL);
 
   context->font_text = pango_font_description_new();
   pango_font_description_set_style(context->font_text, PANGO_STYLE_NORMAL);
@@ -142,7 +132,6 @@ gse_context_create (const char *param_file_name)
 
   /* Specify default font point sizes */
   context->font_size_date_time   = 12;
-  context->font_size_legend      = 14;
   context->font_size_text        = 14;
   context->font_size_tick_labels = 14;
   context->font_size_axis_labels = 16;
@@ -180,6 +169,7 @@ gse_context_create (const char *param_file_name)
    ****************************************************************************/
   context->n_color_spectrum_1 = 1021;
   context->color_spectrum_1[0] = 0x0000FFFF;                        /*               0x0000FFFF; index =           0 */
+  unsigned int i;
   for ( i=1; i<= 255; i++ )
     context->color_spectrum_1[i]     = 0x0000FFFF + 0x10000*i;     /* 0x0001FFFF to 0x00FFFFFF; index =   1 to  255 */
   for ( i=1; i<= 255; i++ )
@@ -196,6 +186,7 @@ gse_context_create (const char *param_file_name)
    *    used for lower-surface colors of 3d mesh plots with plot_style = "auto"
    *
    ****************************************************************************/
+
   context->n_color_spectrum_2 = 769;
   context->color_spectrum_2[0] = 0x0000C0FF;                        /*               0x0000C0FF; index =          0 */
   for ( i=1; i<= 192; i++ )
@@ -207,6 +198,10 @@ gse_context_create (const char *param_file_name)
   for ( i=1; i<= 192; i++ )
     context->color_spectrum_2[576+i] = 0xC0C000FF - 0x10000*i;     /* 0xC0BF00FF to 0xC00000FF; index = 577 to 768 */
 
+  for (i = 0; i < context->n_texts; ++i)
+    free (context->texts[i].text);
+  free (context->texts);
+  
   return context;
 }
 
@@ -214,18 +209,48 @@ gse_context_create (const char *param_file_name)
 void
 gse_context_destroy (struct gse_ctx *context)
 {
-   free(context->line);
-   free(context->string_get);
    free(context->xlabel);
    free(context->ylabel);
    free(context->zlabel);
    free(context->title);
    free(context->background_image_file);
-   free(context->plot_parameters);
+
    free(context->font_name);
 
+   int i;
+   for (i = 0; i < context->plot_param.nplots; ++i)
+     {
+       struct plot_parameters *plot = &context->plot_parameters[i];
+
+       free(plot->samples3d.x);
+       free(plot->samples3d.y);
+       free(plot->samples3d.z);
+
+       free(plot->yhist);
+       free(plot->filename);
+       free(plot->template);
+     }
+   free(context->plot_parameters);
+
+   for (i = 0; i < context->n_texts; ++i)
+     free (context->texts[i].text);
+   free (context->texts);
+   
+   free (context->images);
+   free (context->lines);
+   free (context->symbols);
+   free (context->rectangles);
+   free (context->ellipses);
+
+   if (context->legend)
+     free (context->legend->legend_str);
+   free (context->legend);
+
+   
    pango_font_description_free(context->font_date_time);
-   pango_font_description_free(context->font_legend);
+
+   if (context->legend)
+     pango_font_description_free(context->legend->font);
    pango_font_description_free(context->font_text);
    pango_font_description_free(context->font_tick_labels);
    pango_font_description_free(context->font_axis_labels);

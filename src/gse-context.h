@@ -1,3 +1,6 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
 /*
   This file is part of GSEGrafix, a scientific and engineering plotting 
   program.
@@ -19,4 +22,4 @@
 */
 struct gse_ctx;
 void gse_context_destroy (struct gse_ctx *context);
-struct gse_ctx *gse_context_create (const char *param_file_name);
+struct gse_ctx *gse_context_create ();
