@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include "merge-sort.h"
 
 
 #include <assert.h>
@@ -234,15 +235,5 @@ merge_sort (const char *input_file, const char *template, int dimensions)
   free (ff);
 
   return retval;
-}
-
-
-int
-main (int argc, char **argv)
-{
-  char *ret = merge_sort (argv[1], "%lf", 1);
-  printf ("Sorted file is %s\n", ret);
-  free (ret);
-  return 0;
 }
 

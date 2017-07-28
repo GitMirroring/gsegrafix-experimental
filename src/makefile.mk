@@ -139,6 +139,8 @@ src/gse-cairo.c \
 src/gse-cairo.h \
 src/gse-context.c \
 src/gse-context.h \
+src/merge-sort.c \
+src/merge-sort.h \
 src/gsegraf.h
 
 
@@ -149,7 +151,7 @@ merge_sort_CFLAGS = -I $(top_srcdir)/src
 
 merge_sort_LDFLAGS = $(GTK_LIBS) -lm 
 
-merge_sort_SOURCES = src/merge-sort.c
+merge_sort_SOURCES = src/test-merge-sort.c
 
 
 

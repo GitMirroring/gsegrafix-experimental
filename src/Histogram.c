@@ -32,6 +32,8 @@
 #include "Misc.h"
 #include "DrawSymbols.h"
 
+#include "merge-sort.h"
+
 #include <math.h>
 #include "gsegraf.h"
 
@@ -56,6 +58,10 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
   int i;
   double ndata = 0;
 
+  char *sorted_file = merge_sort (plot->filename, plot->template, 1);
+  free (plot->filename);
+  plot->filename = sorted_file;
+  
   {
     struct sample_iterator *it = it_create (context, plot, false);
     for (; ! it_last(it); it_next (it))
