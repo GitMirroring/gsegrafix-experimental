@@ -8,11 +8,6 @@
 
 #include <assert.h>
 
-
-//const char *template="%lf %lf %lf";
-const char *template="%lf";
-int dimensions = 1;
-
 int
 cmp (const void *d0_, const void *d1_)
 {
@@ -26,17 +21,16 @@ cmp (const void *d0_, const void *d1_)
 }
 
 void
-shipout (FILE *fp, const struct datum *d)
+shipout (FILE *fp, const struct datum *d, const char *template)
 {
   fprintf (fp, template, d->x, d->y, d->z);
   fprintf (fp, "\n");
 }
 
-
-
-
+/* Merge the files F0 and F1 into OUTPUT */
 bool
-merge_pair (const char *f0, const char *f1, const char *output)
+merge_pair (const char *f0, const char *f1, const char *output,
+	    const char *template, int dimensions)
 {
   struct sample_iterator *i0 = it_create_from_file (f0, template, dimensions);
   if (!i0)
@@ -68,23 +62,23 @@ merge_pair (const char *f0, const char *f1, const char *output)
 	{
 	  if (cmp (s0, s1) < 0)
 	    {
-	      shipout (fp, s0);
+	      shipout (fp, s0, template);
 	      it_next (i0);
 	    }
 	  else
 	    {
-	      shipout (fp, s1);
+	      shipout (fp, s1, template);
 	      it_next (i1);
 	    }
 	}
       else if (s1)
 	{
-	  shipout (fp, s1);
+	  shipout (fp, s1, template);
 	  it_next (i1);
 	}
       else if (s0)
 	{
-	  shipout (fp, s0);
+	  shipout (fp, s0, template);
 	  it_next (i0);
 	}
       else
@@ -99,19 +93,22 @@ merge_pair (const char *f0, const char *f1, const char *output)
 
 
 /* Merge the *N files whose names are in the array IN,
-   into (*N + 1) / 2 files.  These names of these files
-   will be placed in OUT */
+   into (*N + 1) / 2 files. 
+   IN and N will be automatically updated with the names
+   of the new files, and the quantity of them */
 bool
-merge_step (char ***in, int *n)
+merge_step (char ***in, int *n, const char *template, int dimensions)
 {
   int x = 0;
   int i = 0;
   char **out = calloc ((*n + 1) / 2 , sizeof (char *));
   for (i = 0; i < *n - 1; i+=2)
     {
-      out[x] = strdup ("/tmp/outXXXXXX");
-      out[x] = mktemp (out[x]);
-      if (!merge_pair ((*in)[i], (*in)[i+1], out[x]))
+      out[x] = strdup (P_tmpdir "/outXXXXXX");
+      int fd = mkstemp (out[x]);
+      if (fd >= 0)
+	close (fd);
+      if (!merge_pair ((*in)[i], (*in)[i+1], out[x], template, dimensions))
 	return false;
       ++x;
     }
@@ -140,12 +137,12 @@ merge_step (char ***in, int *n)
   return true;
 }
 
-char *
-save_chunk (struct datum *chunk, size_t n)
+
+static char *
+save_chunk (struct datum *chunk, size_t n, const char *template)
 {
   qsort (chunk, n, sizeof (struct datum), cmp);
-  char buf[512];
-  char *name = strdup ("/tmp/outXXXXXX");
+  char *name = strdup (P_tmpdir "/outXXXXXX");
   int fd = mkstemp (name);
   if (fd < 0)
     {
@@ -169,15 +166,26 @@ save_chunk (struct datum *chunk, size_t n)
   return name;
 }
 
-int
-main (int argc, char **argv)
+/* Sort INPUT_FILE.
+   Returns the name of the sorted file. */
+char *
+merge_sort (const char *input_file, const char *template, int dimensions)
 {
+  const size_t CHUNKSIZE = 256;
+  struct datum *chunk = calloc (CHUNKSIZE, sizeof (*chunk));
+  if (chunk == NULL)
+    return NULL;
+
+  FILE *fp = fopen (input_file, "r");
+  if (!fp)
+    {
+      perror ("fopen");
+      return NULL;
+    }
+
   char **ff = NULL;
-  const int CHUNKSIZE = 3;
-  struct datum chunk[CHUNKSIZE];
   char *lineptr = NULL;
   size_t linelen = 0;
-  FILE *fp = fopen ("input", "r");
   int i = 0;
   int c_idx = 0;
   for (;!feof (fp);)
@@ -196,7 +204,7 @@ main (int argc, char **argv)
       if (i == CHUNKSIZE)
 	{
 	  ff = realloc (ff, sizeof (char *) * ++c_idx);
-	  ff[c_idx-1] = save_chunk (chunk, i);
+	  ff[c_idx-1] = save_chunk (chunk, i, template);
 	}
       i = i%CHUNKSIZE;
     }
@@ -208,26 +216,33 @@ main (int argc, char **argv)
   if (i > 0)
     {
       ff = realloc (ff, sizeof (char *) * ++c_idx);
-      ff[c_idx-1] = save_chunk (chunk, i);
+      ff[c_idx-1] = save_chunk (chunk, i, template);
     }
 
   int n = c_idx;
   while (n > 1)
     {
-      if (! merge_step (&ff, &n))
+      if (! merge_step (&ff, &n, template, dimensions))
 	{
 	  printf ("Merge failed\n");
 	  break;
 	}
     }
 
-  for (int i = 0; i < n ; ++i)
-    {
-      printf ("%s\n", ff[i]);
-      free (ff[i]);
-    }
-
-  free (ff);
+  char *retval = ff[0];
   
+  free (ff);
+
+  return retval;
+}
+
+
+int
+main (int argc, char **argv)
+{
+  char *ret = merge_sort (argv[1], "%lf", 1);
+  printf ("Sorted file is %s\n", ret);
+  free (ret);
   return 0;
 }
+
