@@ -23,10 +23,9 @@
 #include <config.h>
 #include <gtk/gtk.h>
 #include <cairo.h>
+
 #include "gse-context.h"
-
 #include "gsegraf.h"
-
 #include "InitializePlot.h"
 #include "DrawGraph.h"
 
