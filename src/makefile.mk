@@ -185,3 +185,23 @@ gse_CFLAGS = $(GTK_CFLAGS) \
 gse_LDFLAGS = $(GTK_LIBS) -lm 
 
 gse_SOURCES = src/gse.c
+
+gsegrafix.pc: gsegrafix.pc.in
+	$(SED) -e 's/%glib_dep%/$(GLIB_MODULES)/' \
+	-e 's/%gdk_dep%/$(GDK_MODULES)/' \
+	-e 's/%gdk_pixbuf_dep%/$(GDK_PIXBUF_MODULES)/' \
+	-e 's/%pango_cairo_dep%/$(PANGO_MODULES)/' \
+	-e 's|%prefix%|$(prefix)|' $< > $@
+
+install-exec-local: gsegrafix.pc
+	$(MKDIR_P) $(DESTDIR)$(libdir)
+	chmod u+w $(DESTDIR)$(libdir)
+	$(INSTALL) -D $< $(DESTDIR)$(libdir)/pkgconfig/gsegrafix.pc
+
+uninstall-local:
+	$(RM) $(DESTDIR)$(libdir)/pkgconfig/gsegrafix.pc
+
+EXTRA_DIST+=gsegrafix.pc.in
+
+CLEANFILES = gsegrafix.pc
+

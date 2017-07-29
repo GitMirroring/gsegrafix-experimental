@@ -1,0 +1,11 @@
+prefix=%prefix%
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+
+Name: gsegrafix-experimental
+Description: An experimental fork of gsegrafix
+Version: %version%
+Requires: %glib_dep% %gdk_dep% %gdk_pixbuf_dep% %pango_cairo_dep%
+Libs: -L${libdir} -lgsegrafix
+Cflags: -I${includedir}
