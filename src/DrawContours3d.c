@@ -56,10 +56,8 @@ void DrawContours3d (struct gse_ctx *context, int icontour,
    for ( i=1; i<=9; i++ )
       Ryz[i-1] = context->plot_param_3d.Ryz[i-1];
 
-
    /* Get axis length */
    axis_length = axis_length_3d (context);
-
 
    /* Get minimum and maximum axis values */
    nxvalues = context->xtick_labels.nvalues;
@@ -96,18 +94,15 @@ void DrawContours3d (struct gse_ctx *context, int icontour,
       ztest[i+3] = zpoints[i-1];
       }
 
-
    /* Find polygon zmin and zmax */
    zmin_polygon = min(4, zpoints);
    zmax_polygon = max(4, zpoints);
-
 
    /* Calculate number of contour lines */
    if ( context->ncontours < 2 )
       nc = 2*nzvalues - 1;
    else
       nc = context->ncontours;
-
 
    /* Calculate contour-line coordinates */
    points = gse_cairo_points_new(2);
@@ -116,17 +111,15 @@ void DrawContours3d (struct gse_ctx *context, int icontour,
       /* Calculate contour value */
       contour = zmin + (ic-1)*(zmax - zmin)/(nc - 1);
 
-
       /* Check if all points equal */
       if ( ztest[0] == ztest[1] && ztest[0] == ztest[2] && ztest[0] == ztest[3] )
          continue;
-
 
       /* Check if contour line goes through polygon */
       if ( zmin_polygon < contour && contour < zmax_polygon )
          {
          /* Find coordinates of intersecting contour line */
-	   int flag = 0;
+	   gboolean flag = FALSE;
          for ( i=1; i<=4; i++ )
             {
             /* Case 1: two adjacent sides */
@@ -138,7 +131,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour,
                x2 = interp_rect(ztest[i], ztest[i+1], xtest[i], xtest[i+1], contour);
                y2 = interp_rect(ztest[i], ztest[i+1], ytest[i], ytest[i+1], contour);
                z2 = contour;
-               flag = 1;
+               flag = TRUE;;
                break;
                }
 
@@ -150,7 +143,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour,
                x2 = interp_rect(ztest[i], ztest[i+1], xtest[i], xtest[i+1], contour);
                y2 = interp_rect(ztest[i], ztest[i+1], ytest[i], ytest[i+1], contour);
                z2 = contour;
-               flag = 1;
+               flag = TRUE;;
                break;
                }
 
@@ -164,7 +157,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour,
                x2 = interp_rect(ztest[i+1], ztest[i+2], xtest[i+1], xtest[i+2], contour);
                y2 = interp_rect(ztest[i+1], ztest[i+2], ytest[i+1], ytest[i+2], contour);
                z2 = contour;
-               flag = 1;
+               flag = TRUE;;
                break;
                }
 
@@ -176,7 +169,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour,
                x2 = interp_rect(ztest[i+1], ztest[i+2], xtest[i+1], xtest[i+2], contour);
                y2 = interp_rect(ztest[i+1], ztest[i+2], ytest[i+1], ytest[i+2], contour);
                z2 = contour;
-               flag = 1;
+               flag = TRUE;;
                break;
                }
 
@@ -190,7 +183,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour,
                x2 = interp_rect(ztest[i+1], ztest[i+2], xtest[i+1], xtest[i+2], contour);
                y2 = interp_rect(ztest[i+1], ztest[i+2], ytest[i+1], ytest[i+2], contour);
                z2 = contour;
-               flag = 1;
+               flag = TRUE;;
                break;
                }
 
@@ -202,7 +195,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour,
                x2 = interp_rect(ztest[i+1], ztest[i+2], xtest[i+1], xtest[i+2], contour);
                y2 = interp_rect(ztest[i+1], ztest[i+2], ytest[i+1], ytest[i+2], contour);
                z2 = contour;
-               flag = 1;
+               flag = TRUE;;
                break;
                }
 
@@ -216,7 +209,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour,
                x2 = interp_rect(ztest[i], ztest[i+1], xtest[i], xtest[i+1], contour);
                y2 = interp_rect(ztest[i], ztest[i+1], ytest[i], ytest[i+1], contour);
                z2 = contour;
-               flag = 1;
+               flag = TRUE;;
                break;
                }
 
@@ -228,7 +221,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour,
                x2 = interp_rect(ztest[i], ztest[i+1], xtest[i], xtest[i+1], contour);
                y2 = interp_rect(ztest[i], ztest[i+1], ytest[i], ytest[i+1], contour);
                z2 = contour;
-               flag = 1;
+               flag = TRUE;;
                break;
                }
 
@@ -240,7 +233,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour,
                x2 = interp_rect(ztest[i+1], ztest[i+2], xtest[i+1], xtest[i+2], contour);
                y2 = interp_rect(ztest[i+1], ztest[i+2], ytest[i+1], ytest[i+2], contour);
                z2 = contour;
-               flag = 1;
+               flag = TRUE;;
                break;
                }
 
@@ -252,7 +245,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour,
                x2 = interp_rect(ztest[i+1], ztest[i+2], xtest[i+1], xtest[i+2], contour);
                y2 = interp_rect(ztest[i+1], ztest[i+2], ytest[i+1], ytest[i+2], contour);
                z2 = contour;
-               flag = 1;
+               flag = TRUE;;
                break;
                }
 
@@ -266,7 +259,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour,
                x2 = xtest[i];
                y2 = ytest[i];
                z2 = contour;
-               flag = 1;
+               flag = TRUE;;
                break;
                }
 
@@ -280,7 +273,7 @@ void DrawContours3d (struct gse_ctx *context, int icontour,
                x2 = xtest[i+1];
                y2 = ytest[i+1];
                z2 = contour;
-               flag = 1;
+               flag = TRUE;;
                break;
                }
 
@@ -294,19 +287,12 @@ void DrawContours3d (struct gse_ctx *context, int icontour,
                x2 = xtest[i+1];
                y2 = ytest[i+1];
                z2 = contour;
-               flag = 1;
+               flag = TRUE;;
                break;
                }
             }
 
-
-         /* Check for solution */
-         if ( flag == 0 )
-            {
-            printf("\n No solution\n\n");
-            longjmp (context->finish, 1);
-            }
-
+	 g_assert (flag);
 
          /* Calculate contour-line position vectors */
          r1[0] = (x1 - xmin)*xscale;
