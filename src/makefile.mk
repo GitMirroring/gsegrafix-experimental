@@ -36,6 +36,9 @@ libgsegrafix_la_CFLAGS =  $(PANGO_CAIRO_CFLAGS) $(PANGO_CFLAGS) $(GLIB_CFLAGS) $
 
 
 libgsegrafix_la_SOURCES = \
+src/data-iterator-private.h \
+src/data.h \
+src/merge-sort.h \
 src/plot-iterator.c \
 src/data-iterator.h \
 src/file-iterator.c \
