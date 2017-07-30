@@ -64,6 +64,25 @@ destroy_parser (struct data_parser *p)
   free (p);
 }
 
+#include <glib/gprintf.h>
+
+static void
+emit_warning (message_handler hdlr, gpointer aux, const char *fmt, ...)
+{
+  va_list args;
+  va_start (args, fmt);
+  
+  gchar *string = NULL;
+  g_vasprintf (&string, fmt, args);
+  
+  if (hdlr)
+    hdlr (string, aux);
+  
+  g_free (string);
+  
+  va_end (args);
+}
+
 struct data_parser *
 InitializePlot (struct gse_ctx *context, const char *filename, message_handler msg, gpointer msg_aux)
 {
@@ -79,7 +98,11 @@ InitializePlot (struct gse_ctx *context, const char *filename, message_handler m
   parser->domain = g_quark_from_string ("GSE");
 
   /* Read plot-parameter file */
-  ReadParamFile(context, parser, msg, msg_aux);
+  GError *err = NULL;
+  if (! ReadParamFile(context, parser, /* msg, msg_aux,  */ &err))
+    {
+      emit_warning (msg, msg_aux, "%s", err->message);
+    }
 
    /* Check plot-parameter values */
   CheckParamData(context, parser);

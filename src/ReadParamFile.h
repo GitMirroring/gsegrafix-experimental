@@ -24,7 +24,7 @@ struct gse_ctx;
 struct data_parser;
 #include "gsegraf.h"
 #include "InitializePlot.h"
-void     ReadParamFile (struct gse_ctx *, struct data_parser *, message_handler m, gpointer m_aux);
+gboolean ReadParamFile (struct gse_ctx *, struct data_parser *, GError **err);
 enum GseAnchorType anchor_from_string (const char *str);
 
 enum line_texture char_to_texture (char c);
