@@ -103,7 +103,7 @@ PlotNormal3d (const struct gse_ctx *context, int iplot,
          else
 	   color_polygon = interp_color_2(context, fraction);
          color_polygon = color_polygon - 0xFF + the_plot->alphacolor;
-	 gse_cairo_render_polygon (context->cr, points_polygon, 4,
+	 gse_cairo_render_polygon (context->target.cr, points_polygon, 4,
 				   1,
 				   the_plot->meshcolors,
 				   color_polygon);
@@ -115,7 +115,7 @@ PlotNormal3d (const struct gse_ctx *context, int iplot,
          else
             ifill = 1;
 
-	 gse_cairo_render_polygon (context->cr, points_polygon, 4,
+	 gse_cairo_render_polygon (context->target.cr, points_polygon, 4,
 				   1,
 				   the_plot->meshcolors,
 				   fill_color[ifill]);
@@ -130,7 +130,7 @@ PlotNormal3d (const struct gse_ctx *context, int iplot,
       else
          ifill = 1;
 
-      gse_cairo_render_polygon (context->cr, points_polygon, 4, 1,
+      gse_cairo_render_polygon (context->target.cr, points_polygon, 4, 1,
 				fill_color[ifill],
 				fill_color[ifill]);
       
@@ -141,7 +141,7 @@ PlotNormal3d (const struct gse_ctx *context, int iplot,
          points_line->coords[2*i-1] = origin[2] - r[i-1][2];
          }
 
-      gse_cairo_render_line (context->cr, points_line, 3, 1, fill_color[ifill]);
+      gse_cairo_render_line (context->target.cr, points_line, 3, 1, fill_color[ifill]);
 
       gse_cairo_points_unref(points_line);
       }

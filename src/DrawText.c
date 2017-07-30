@@ -55,10 +55,10 @@ DrawText (const struct gse_ctx *context)
       double xanchor = -1;
       double yanchor = -1;
       /* Get plot box minimum and maximum values */
-      double x1_box = context->plot_box_data.xmin;
-      double x2_box = context->plot_box_data.xmax;
-      double y1_box = context->plot_box_data.ymin;
-      double y2_box = context->plot_box_data.ymax;
+      double x1_box = context->target.xmin;
+      double x2_box = context->target.xmax;
+      double y1_box = context->target.ymin;
+      double y2_box = context->target.ymax;
 
       switch (ts->coords_ref)
 	{
@@ -105,7 +105,7 @@ background_text (const struct gse_ctx *context, const char *text_str,
 
       PangoRectangle rect;
       PangoLayout *layout =
-	gse_cairo_create_layout (context->cr,
+	gse_cairo_create_layout (context->target.cr,
 				 start, end-start, context->font_text,
 				 &rect);
       double x1rec = rect.x / PANGO_SCALE;
@@ -125,7 +125,7 @@ background_text (const struct gse_ctx *context, const char *text_str,
 				&xshift, &yshift);
 
       
-	  gse_cairo_render_rectangle (context->cr,
+	  gse_cairo_render_rectangle (context->target.cr,
 				      x1 + x11 + xshift,
 				      y1 + y11 + yshift,
 				      x22 - x11,
@@ -134,7 +134,7 @@ background_text (const struct gse_ctx *context, const char *text_str,
 				      context->canvas_bg_color & 0xFFFFFFC0,
 				      context->canvas_bg_color & 0xFFFFFFC0);
 
-	  gse_cairo_render_layout (context->cr, layout,
+	  gse_cairo_render_layout (context->target.cr, layout,
 				   &rect, x1 + x11, y1 + y11,
 				   anchor, context->canvas_fg_color);
 	}

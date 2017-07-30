@@ -40,10 +40,10 @@ PlotEllipses (const struct gse_ctx *context)
 {
   double lower[3], upper[3];
    
-  double x1_box = context->plot_box_data.xmin;
-  double x2_box = context->plot_box_data.xmax;
-  double y1_box = context->plot_box_data.ymin;
-  double y2_box = context->plot_box_data.ymax;
+  double x1_box = context->target.xmin;
+  double x2_box = context->target.xmax;
+  double y1_box = context->target.ymin;
+  double y2_box = context->target.ymax;
 
   int nx = context->xtick_labels.nvalues;
   lower[0] = context->xtick_labels.values[0];

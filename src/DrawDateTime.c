@@ -40,8 +40,8 @@ DrawDateTime (const struct gse_ctx *context)
     return;
 
   /* Specify window minimum and maximum values */
-  double width = context->window_width;
-  double height = context->window_height;
+  double width = context->target.window_width;
+  double height = context->target.window_height;
 
   double xposition = 0;
   double yposition = 0;
@@ -55,7 +55,7 @@ DrawDateTime (const struct gse_ctx *context)
   xposition -= xshift;
   yposition -= yshift;
   
-  gse_cairo_render_text (context->cr, context->date_time,
+  gse_cairo_render_text (context->target.cr, context->date_time,
 			 xposition, yposition,
 			 context->plot_param.page_note_anchor,
 			 context->canvas_fg_color,

@@ -34,8 +34,8 @@ on_configure (GtkWidget *w, GdkEventConfigure *e, gpointer ud)
 {
   struct gse_ctx *context = ud;
 
-  context->window_width = e->width;
-  context->window_height = e->height;
+  context->target.window_width = e->width;
+  context->target.window_height = e->height;
   
   return TRUE;
 }
@@ -48,7 +48,7 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
 {
   struct gse_ctx *context = ud;
 
-  context->cr = cr;
+  context->target.cr = cr;
 
   DrawGraph(context);
 

@@ -60,10 +60,10 @@ DrawBackgroundImage (const struct gse_ctx *context, GError **err)
         context->plot_param.axes_type == AXES_semilogy ||
         context->plot_param.axes_type == AXES_loglog )
       {
-      x1_box = context->plot_box_data.xmin;
-      x2_box = context->plot_box_data.xmax;
-      y1_box = context->plot_box_data.ymin;
-      y2_box = context->plot_box_data.ymax;
+      x1_box = context->target.xmin;
+      x2_box = context->target.xmax;
+      y1_box = context->target.ymin;
+      y2_box = context->target.ymax;
       xcenter = (x1_box + x2_box)/2.0;
       ycenter = (y1_box + y2_box)/2.0;
       width_plot = roundl(x2_box - x1_box);
@@ -239,12 +239,12 @@ DrawBackgroundImage (const struct gse_ctx *context, GError **err)
             }
       }
 
-   gse_cairo_render_pixbuf (context->cr, image, xcenter, ycenter,
+   gse_cairo_render_pixbuf (context->target.cr, image, xcenter, ycenter,
 			    GSE_ANCHOR_CENTER);
    
    if ( context->plot_param.axes_type == AXES_polar )
      {
-     gse_cairo_render_rectangle (context->cr, 
+     gse_cairo_render_rectangle (context->target.cr, 
 				 xcenter - radius,
 				 ycenter - radius,
 				 2*radius, 2*radius,

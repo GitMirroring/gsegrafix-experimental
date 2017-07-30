@@ -1160,7 +1160,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 
       else if ( strncmp(parser->line, "window_size", 11) == 0 )
          {
-         if ( sscanf(&parser->line[11], "%d %d", &context->window_width, &context->window_height ) != 2 )
+         if ( sscanf(&parser->line[11], "%d %d", &context->target.window_width, &context->target.window_height ) != 2 )
             {
             g_set_error_literal (&parser->err, parser->domain, 0, error_str[12]);
             longjmp (parser->finish, 1);

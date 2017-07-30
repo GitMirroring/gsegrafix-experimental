@@ -55,10 +55,10 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
 	   
 
    /* Get plot box minimum and maximum values */
-   x1_box = context->plot_box_data.xmin;
-   x2_box = context->plot_box_data.xmax;
-   y1_box = context->plot_box_data.ymin;
-   y2_box = context->plot_box_data.ymax;
+   x1_box = context->target.xmin;
+   x2_box = context->target.xmax;
+   y1_box = context->target.ymin;
+   y2_box = context->target.ymax;
    width  = roundl(x2_box - x1_box);
    height = roundl(y2_box - y1_box);
 
@@ -230,7 +230,7 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
             put_pixel(pixbuf_color, i-1, j-1, colors[height*(i-1)+(j-1)]);
 
 
-   gse_cairo_render_pixbuf (context->cr, pixbuf_color,
+   gse_cairo_render_pixbuf (context->target.cr, pixbuf_color,
 			    (x1_box + x2_box)/2.0,
 			    (y1_box + y2_box)/2.0,
 			    GSE_ANCHOR_CENTER);

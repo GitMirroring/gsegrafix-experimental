@@ -150,8 +150,8 @@ void Initialize3d (struct gse_ctx *context)
     plot_width  = axis2[1] - axis1[1];
     plot_height = axis3[2] - axis1[2] - axis2[2];
     origin[0] = 0.0;
-    origin[1] = (context->window_width - plot_width)/2.0 - axis1[1];
-    origin[2] = (context->window_height - 30 - plot_height)/2.0 + axis3[2];
+    origin[1] = (context->target.window_width - plot_width)/2.0 - axis1[1];
+    origin[2] = (context->target.window_height - 30 - plot_height)/2.0 + axis3[2];
 
     /* Save quadrant */
     context->plot_param_3d.quadrant = quadrant;
@@ -169,10 +169,10 @@ void Initialize3d (struct gse_ctx *context)
       context->plot_param_3d.origin[i-1] = origin[i-1];
 
     /* Save plot box parameters */
-    context->plot_box_data.xmin = origin[1] + axis1[1];
-    context->plot_box_data.xmax = origin[1] + axis2[1];
-    context->plot_box_data.ymin = origin[2] - axis3[2];
-    context->plot_box_data.ymax = origin[2] - axis1[2] - axis2[2];
+    context->target.xmin = origin[1] + axis1[1];
+    context->target.xmax = origin[1] + axis2[1];
+    context->target.ymin = origin[2] - axis3[2];
+    context->target.ymax = origin[2] - axis1[2] - axis2[2];
 
     /* Save plot width and height */
     context->plot_param_3d.plot_width  = plot_width;

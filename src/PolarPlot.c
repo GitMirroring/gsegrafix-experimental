@@ -55,8 +55,8 @@ polar_get_geometry (const struct gse_ctx *context,
      double *xorigin, double *yorigin, double *radius)
 {
   /* Specify plot-circle location and radius */
-  double window_width  = context->window_width;
-  double window_height = context->window_height;
+  double window_width  = context->target.window_width;
+  double window_height = context->target.window_height;
   *xorigin = 0.375*window_width;
   *yorigin = 0.500*window_height;
   if ( window_width >= window_height )
@@ -98,10 +98,10 @@ PolarPlot (struct gse_ctx *context)
 
    
    /* Save plot-box data */
-   context->plot_box_data.xmin = xorigin - radius;
-   context->plot_box_data.xmax = xorigin + radius;
-   context->plot_box_data.ymin = yorigin - radius;
-   context->plot_box_data.ymax = yorigin + radius;
+   context->target.xmin = xorigin - radius;
+   context->target.xmax = xorigin + radius;
+   context->target.ymin = yorigin - radius;
+   context->target.ymax = yorigin + radius;
 
 
    /* Specify axis minimum and maximum values */
@@ -152,13 +152,13 @@ PolarPlot (struct gse_ctx *context)
 	       double y1 = - (context->ytick_labels.values[i-1] - rmin) * rscale;
 	       double y2 =   (context->ytick_labels.values[i-1] - rmin) * rscale;
 
-	       cairo_save (context->cr);
+	       cairo_save (context->target.cr);
 
-	       cairo_translate (context->cr, xorigin, yorigin);
+	       cairo_translate (context->target.cr, xorigin, yorigin);
 	       
 	       if ( context->gridchar1 == 'l' )
 		 {
-		   gse_cairo_render_ellipse (context->cr,
+		   gse_cairo_render_ellipse (context->target.cr,
 					     x1, y1,
 					     x2 - x1,
 					     y2 - y1,
@@ -177,7 +177,7 @@ PolarPlot (struct gse_ctx *context)
 		   radius_grid = (context->ytick_labels.values[i-1] - rmin)*rscale;
 		   DrawDottedCircle(context, radius_grid, context->gridcolor);
 		 }
-	       cairo_restore (context->cr);	    
+	       cairo_restore (context->target.cr);	    
 	     }
          }
       }
@@ -196,7 +196,7 @@ PolarPlot (struct gse_ctx *context)
          points->coords[2] = xorigin + (radius - context->tick_major)*cos(theta);
          points->coords[3] = yorigin - (radius - context->tick_major)*sin(theta);
 
-	 gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
+	 gse_cairo_render_line (context->target.cr, points, 2, 1, context->canvas_fg_color);
 
          if ( context->minor_ticks_flag == 1 )
             {
@@ -208,7 +208,7 @@ PolarPlot (struct gse_ctx *context)
                points->coords[2] = xorigin + (radius - context->tick_minor)*cos(theta_minor);
                points->coords[3] = yorigin - (radius - context->tick_minor)*sin(theta_minor);
 
-	       gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
+	       gse_cairo_render_line (context->target.cr, points, 2, 1, context->canvas_fg_color);
                }
             }
          }
@@ -228,7 +228,7 @@ PolarPlot (struct gse_ctx *context)
       points->coords[2] = xorigin + radius*cos(theta);
       points->coords[3] = yorigin - radius*sin(theta);
 
-      gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
+      gse_cairo_render_line (context->target.cr, points, 2, 1, context->canvas_fg_color);
 
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 1,
                     xorigin, yorigin, xorigin + radius*cos(45.0*deg2rad), yorigin - radius*sin(theta),
@@ -243,7 +243,7 @@ PolarPlot (struct gse_ctx *context)
    /* Draw plot circle */
    if ( context->plot_param.draw_box )
      {
-       gse_cairo_render_ellipse (context->cr,
+       gse_cairo_render_ellipse (context->target.cr,
 				 xorigin - radius,
 				 yorigin - radius,
 				 2 * radius,
@@ -285,7 +285,7 @@ PolarPlot (struct gse_ctx *context)
          else if ( i == 11  || i == 12 )
             anchor = GSE_ANCHOR_NORTH_WEST;
 
-	 gse_cairo_render_text_with_extents (context->cr, string, x, y, anchor,
+	 gse_cairo_render_text_with_extents (context->target.cr, string, x, y, anchor,
 					     context->canvas_fg_color,
 					     context->font_tick_labels, 0,
 					     &x1, &y1, &x2, &y2);
@@ -308,33 +308,33 @@ PolarPlot (struct gse_ctx *context)
 
 	   {
 	     /* Draw the arrowhead */
-	     cairo_save (context->cr);
-	     cairo_translate (context->cr, xorigin, yorigin);
+	     cairo_save (context->target.cr);
+	     cairo_translate (context->target.cr, xorigin, yorigin);
 
-	     cairo_translate (context->cr, 
+	     cairo_translate (context->target.cr, 
 			      +(radius + label_offset) * cos (theta_max),
 			      -(radius + label_offset) * sin (theta_max));
 
-	     cairo_rotate (context->cr,  -theta_max);
+	     cairo_rotate (context->target.cr,  -theta_max);
 
-	     gse_cairo_render_arrowhead (context->cr, 25.0,
+	     gse_cairo_render_arrowhead (context->target.cr, 25.0,
 					 context->canvas_fg_color);
-	     cairo_restore (context->cr);
+	     cairo_restore (context->target.cr);
 	   }
 	 
 	   {
 	     /* Draw the arc */
-	     cairo_new_path (context->cr);
-	     cairo_set_line_width (context->cr, 1);
-	     cairo_arc (context->cr,  xorigin, yorigin, radius + label_offset, -theta_max, 0);
-	     gse_cairo_set_source_rgba (context->cr, context->canvas_fg_color);
-	     cairo_stroke (context->cr);
+	     cairo_new_path (context->target.cr);
+	     cairo_set_line_width (context->target.cr, 1);
+	     cairo_arc (context->target.cr,  xorigin, yorigin, radius + label_offset, -theta_max, 0);
+	     gse_cairo_set_source_rgba (context->target.cr, context->canvas_fg_color);
+	     cairo_stroke (context->target.cr);
 	   }
          }
 
        x = xorigin + radius + 28.0 + width_xtick_label;
        y = yorigin;
-       gse_cairo_render_text (context->cr, context->xlabel, x, y, GSE_ANCHOR_WEST,
+       gse_cairo_render_text (context->target.cr, context->xlabel, x, y, GSE_ANCHOR_WEST,
 			      context->canvas_fg_color,
 			      context->font_axis_labels);
      }
@@ -348,18 +348,18 @@ PolarPlot (struct gse_ctx *context)
          {
 	   {
 	     /* Draw the arrowhead */
-	     cairo_save (context->cr);
-	     cairo_translate (context->cr, xorigin, yorigin);
+	     cairo_save (context->target.cr);
+	     cairo_translate (context->target.cr, xorigin, yorigin);
 
-	     cairo_translate (context->cr,
+	     cairo_translate (context->target.cr,
 			      + (radius + 60.0)*cos(theta),
 			      - (radius + 60.0)*sin(theta));
 
-	     cairo_rotate (context->cr, theta);
+	     cairo_rotate (context->target.cr, theta);
 	     
-	     gse_cairo_render_arrowhead (context->cr, 25.0,
+	     gse_cairo_render_arrowhead (context->target.cr, 25.0,
 					 context->canvas_fg_color);
-	     cairo_restore (context->cr);
+	     cairo_restore (context->target.cr);
 	   }
 	   
 	   {
@@ -370,7 +370,7 @@ PolarPlot (struct gse_ctx *context)
 	     points->coords[2] = xorigin + (radius + 60.0)*cos(theta);
 	     points->coords[3] = yorigin - (radius + 60.0)*sin(theta);
 
-	     gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
+	     gse_cairo_render_line (context->target.cr, points, 2, 1, context->canvas_fg_color);
 	 
 	     gse_cairo_points_unref(points);
 	   }
@@ -378,7 +378,7 @@ PolarPlot (struct gse_ctx *context)
 
        x = xorigin + (radius + 70.0)*cos(theta);
        y = yorigin - (radius + 70.0)*sin(theta);
-       gse_cairo_render_text (context->cr, context->ylabel, x, y, GSE_ANCHOR_WEST,
+       gse_cairo_render_text (context->target.cr, context->ylabel, x, y, GSE_ANCHOR_WEST,
 			      context->canvas_fg_color, context->font_axis_labels);
      }
 
@@ -393,7 +393,7 @@ PolarPlot (struct gse_ctx *context)
          y = yorigin - radius - 8.0 - context->font_size_tick_labels - 8.0;
       else
          y = yorigin - radius - 8.0;
-      gse_cairo_render_text (context->cr, context->title, x, y, GSE_ANCHOR_SOUTH,
+      gse_cairo_render_text (context->target.cr, context->title, x, y, GSE_ANCHOR_SOUTH,
 			     context->canvas_fg_color, context->font_title);
       }
 
@@ -540,11 +540,11 @@ DrawDashedCircle (struct gse_ctx *context, double radius, guint32 color)
   int n = 2;
   dashes[0] = context->dash;
   dashes[1] = context->space_dash;
-  cairo_save (context->cr);
-  cairo_set_dash (context->cr, dashes, n, 0);
+  cairo_save (context->target.cr);
+  cairo_set_dash (context->target.cr, dashes, n, 0);
 
-  gse_cairo_render_circle (context->cr, 0, 0, radius, 1, color, 0xFFFFFF00);
-  cairo_restore (context->cr);
+  gse_cairo_render_circle (context->target.cr, 0, 0, radius, 1, color, 0xFFFFFF00);
+  cairo_restore (context->target.cr);
 }
 
 
@@ -555,10 +555,10 @@ DrawDottedCircle (struct gse_ctx *context, double radius, guint32 color)
   int n = 2;
   dashes[0] = 1;
   dashes[1] = context->space_dot;
-  cairo_save (context->cr);
-  cairo_set_dash (context->cr, dashes, n, 0);
+  cairo_save (context->target.cr);
+  cairo_set_dash (context->target.cr, dashes, n, 0);
 
-  gse_cairo_render_circle (context->cr, 0, 0, radius, 2, color, 0xFFFFFF00);
-  cairo_restore (context->cr);
+  gse_cairo_render_circle (context->target.cr, 0, 0, radius, 2, color, 0xFFFFFF00);
+  cairo_restore (context->target.cr);
 }
 

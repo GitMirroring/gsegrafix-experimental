@@ -177,8 +177,8 @@ on_configure (GtkWidget *w, GdkEventConfigure *e, gpointer ud)
   if (ctx == NULL)
     return TRUE;
 
-  ctx->window_width = e->width;
-  ctx->window_height = e->height;
+  ctx->target.window_width = e->width;
+  ctx->target.window_height = e->height;
   
   return TRUE;
 }
@@ -196,14 +196,14 @@ motion_notify (GtkWidget *widget,
   GVariant *coords = g_action_get_state (G_ACTION (gse->coords_action));
   if (g_variant_get_boolean (coords))
     {
-      double x = event->x - ctx->plot_box_data.xmin;
-      double y = ctx->plot_box_data.ymax - event->y;
+      double x = event->x - ctx->target.xmin;
+      double y = ctx->target.ymax - event->y;
 
       /* Get plot box minimum and maximum values */
-      double x1_box = ctx->plot_box_data.xmin;
-      double x2_box = ctx->plot_box_data.xmax;
-      double y1_box = ctx->plot_box_data.ymin;
-      double y2_box = ctx->plot_box_data.ymax;
+      double x1_box = ctx->target.xmin;
+      double x2_box = ctx->target.xmax;
+      double y1_box = ctx->target.ymin;
+      double y2_box = ctx->target.ymax;
 
       if ((x < 0)
 	  ||
@@ -274,7 +274,7 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
   gtk_style_context_add_provider (sc, GTK_STYLE_PROVIDER (cp),
 				  GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
 
-  gse->context->cr = cr;
+  gse->context->target.cr = cr;
 
   DrawGraph (gse->context);
 
@@ -292,7 +292,7 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
       gse_cairo_render_text (cr,
 			     gse->coords_string,
 			     10.0,
-			     gse->context->window_height  - 10.0,
+			     gse->context->target.window_height  - 10.0,
 			     GSE_ANCHOR_SOUTH_WEST,
 			     gse->context->canvas_fg_color,
 			     gse->context->font_text
@@ -402,9 +402,9 @@ draw_page (GtkPrintOperation *operation,
   gdouble height = gtk_print_context_get_height (context);
 
 
-  gse->context->window_width = width;
-  gse->context->window_height = height;
-  gse->context->cr = cr;
+  gse->context->target.window_width = width;
+  gse->context->target.window_height = height;
+  gse->context->target.cr = cr;
   
   DrawGraph (gse->context);
 }
@@ -471,7 +471,7 @@ on_save (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
       cairo_set_source_rgb (cr, 1.0, 1.0, 1.0);
       cairo_paint (cr);
       
-      gse->context->cr = cr;
+      gse->context->target.cr = cr;
 
       DrawGraph (gse->context);
       cairo_surface_write_to_png (surface,
@@ -513,8 +513,8 @@ on_open (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 	  if (gse->context)
 	    gse_context_destroy (gse->context);
 	  gse->context = gse_context_create (filename);
-	  gse->context->window_height = gtk_widget_get_allocated_height (gse->drawing_area);
-	  gse->context->window_width = gtk_widget_get_allocated_width (gse->drawing_area);
+	  gse->context->target.window_height = gtk_widget_get_allocated_height (gse->drawing_area);
+	  gse->context->target.window_width = gtk_widget_get_allocated_width (gse->drawing_area);
 
 	  destroy_parser (gse->parser);
 	  gse->parser = InitializePlot(gse->context, filename, gse_message_handler, gse);

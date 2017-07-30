@@ -105,7 +105,7 @@ DrawTickMarks (const struct gse_ctx *context, const char *axis_type,
             points->coords[2] = points->coords[2] - 0.5*context->tick_major*cos(tick_angle);
             points->coords[3] = points->coords[3] - 0.5*context->tick_major*sin(tick_angle);
             }
-	 gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
+	 gse_cairo_render_line (context->target.cr, points, 2, 1, context->canvas_fg_color);
          }
 
       /* Draw minor tick marks */
@@ -131,7 +131,7 @@ DrawTickMarks (const struct gse_ctx *context, const char *axis_type,
                   points->coords[3] = points->coords[3] - 0.5*context->tick_minor*sin(tick_angle);
                   }
 
-	 gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
+	 gse_cairo_render_line (context->target.cr, points, 2, 1, context->canvas_fg_color);
                }
             }
          }
@@ -157,7 +157,7 @@ DrawTickMarks (const struct gse_ctx *context, const char *axis_type,
                   points->coords[3] = points->coords[3] - 0.5*context->tick_minor*sin(tick_angle);
                   }
 
-	       gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
+	       gse_cairo_render_line (context->target.cr, points, 2, 1, context->canvas_fg_color);
                }
             }
 
@@ -179,7 +179,7 @@ DrawTickMarks (const struct gse_ctx *context, const char *axis_type,
                   points->coords[3] = points->coords[3] - 0.5*context->tick_minor*sin(tick_angle);
                   }
 
-	 gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
+	 gse_cairo_render_line (context->target.cr, points, 2, 1, context->canvas_fg_color);
                }
             }
          }
@@ -215,7 +215,7 @@ DrawTickMarks (const struct gse_ctx *context, const char *axis_type,
             points->coords[3] = points->coords[3] - 0.5*context->tick_major*sin(tick_angle);
             }
 
-	 gse_cairo_render_line (context->cr, points, 2, 1, context->canvas_fg_color);
+	 gse_cairo_render_line (context->target.cr, points, 2, 1, context->canvas_fg_color);
          }
 
       /* Draw minor tick marks */
@@ -240,7 +240,7 @@ DrawTickMarks (const struct gse_ctx *context, const char *axis_type,
                   points->coords[3] = points->coords[3] - 0.5*context->tick_minor*sin(tick_angle);
                   }
 
-	       gse_cairo_render_line (context->cr, points, 2, 1,
+	       gse_cairo_render_line (context->target.cr, points, 2, 1,
 				      context->canvas_fg_color);
                }
             }

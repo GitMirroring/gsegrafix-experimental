@@ -200,10 +200,10 @@ DrawLegend (const struct gse_ctx *context)
     return;
   
    /* Get plot box minimum and maximum values */
-   double x1_box = context->plot_box_data.xmin;
-   double x2_box = context->plot_box_data.xmax;
-   double y1_box = context->plot_box_data.ymin;
-   double y2_box = context->plot_box_data.ymax;
+   double x1_box = context->target.xmin;
+   double x2_box = context->target.xmax;
+   double y1_box = context->target.ymin;
+   double y2_box = context->target.ymax;
    double dx_text, dx_symbol, dy_symbol;
    double plot_coords[3], window_coords[2];
    double xanchor_text, yanchor_text;
@@ -212,7 +212,7 @@ DrawLegend (const struct gse_ctx *context)
    
    PangoRectangle rect;
    PangoLayout *layout =
-     gse_cairo_create_layout (context->cr, context->legend->legend_str, -1, context->legend->font,
+     gse_cairo_create_layout (context->target.cr, context->legend->legend_str, -1, context->legend->font,
 			      &rect);
 
    double width_text = rect.width / PANGO_SCALE;

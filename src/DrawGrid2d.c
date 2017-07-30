@@ -46,10 +46,10 @@ DrawGrid2d (const struct gse_ctx *context)
     return;
 
   /* Get plot box minimum and maximum values */
-  double x1_box = context->plot_box_data.xmin;
-  double x2_box = context->plot_box_data.xmax;
-  double y1_box = context->plot_box_data.ymin;
-  double y2_box = context->plot_box_data.ymax;
+  double x1_box = context->target.xmin;
+  double x2_box = context->target.xmax;
+  double y1_box = context->target.ymin;
+  double y2_box = context->target.ymax;
 
   /* Draw grid lines */
   if ( strcmp(context->plot_param.grid, "on1") == 0 ||

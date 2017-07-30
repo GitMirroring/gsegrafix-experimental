@@ -52,16 +52,16 @@ DrawLines2d (const struct gse_ctx *context,
 	     guint32 color, unsigned int line_width, enum line_texture texture)
 {
   /* Specify plot box minimum and maximum values */
-  double x1_box = context->plot_box_data.xmin;
-  double y2_box = context->plot_box_data.ymax;
+  double x1_box = context->target.xmin;
+  double y2_box = context->target.ymax;
 
-  cairo_save (context->cr);
+  cairo_save (context->target.cr);
   
   double dashes[4]; int n_dashes;
   texture_to_dash (context, texture, dashes, &n_dashes);
-  cairo_set_dash (context->cr,  dashes, n_dashes, 0);
-  cairo_set_line_width (context->cr, line_width);
-  gse_cairo_set_source_rgba (context->cr, color);
+  cairo_set_dash (context->target.cr,  dashes, n_dashes, 0);
+  cairo_set_line_width (context->target.cr, line_width);
+  gse_cairo_set_source_rgba (context->target.cr, color);
   
   /* Draw continuous lines */
   struct sample_iterator *it_2 = NULL;
@@ -77,26 +77,26 @@ DrawLines2d (const struct gse_ctx *context,
 	  line_coords[3] = it_get (it_2)->y;
 	  if (Clip2d (lower, upper, line_coords))
             {
-	      if (! cairo_has_current_point (context->cr))
-		cairo_move_to (context->cr,
+	      if (! cairo_has_current_point (context->target.cr))
+		cairo_move_to (context->target.cr,
 			       x1_box + (line_coords[0] - lower[0])*xscale,
 			       y2_box - (line_coords[1] - lower[1])*yscale);
 	      
-	      cairo_line_to (context->cr,
+	      cairo_line_to (context->target.cr,
 			     x1_box + (line_coords[2] - lower[0])*xscale,
 			     y2_box - (line_coords[3] - lower[1])*yscale);
             }
 	  else
 	    {
 	      /* The line is clipped out.  Break it here. */
-	      cairo_stroke (context->cr);
+	      cairo_stroke (context->target.cr);
 	    }
 	}
       it_destroy (it_2);
       it_2 = it_clone (it);
     }
-  cairo_stroke (context->cr);
-  cairo_restore (context->cr);
+  cairo_stroke (context->target.cr);
+  cairo_restore (context->target.cr);
   it_destroy (it_2);
 }
 
@@ -108,12 +108,12 @@ DrawLinesPolar (struct gse_ctx *context,
 		double rmin, double rmax, double rscale,
 		guint32 color, unsigned int line_width, enum line_texture texture)
 {
-  cairo_save (context->cr);
+  cairo_save (context->target.cr);
   double dashes[4]; int n_dashes;
   texture_to_dash (context, texture, dashes, &n_dashes);
-  cairo_set_dash (context->cr,  dashes, n_dashes, 0);
-  cairo_set_line_width (context->cr, line_width);
-  gse_cairo_set_source_rgba (context->cr, color);
+  cairo_set_dash (context->target.cr,  dashes, n_dashes, 0);
+  cairo_set_line_width (context->target.cr, line_width);
+  gse_cairo_set_source_rgba (context->target.cr, color);
   
   struct sample_iterator *it_2 = NULL;
   for (; !it_last (it); it_next (it))
@@ -133,28 +133,28 @@ DrawLinesPolar (struct gse_ctx *context,
 	      double theta2 = line_coords[2];
 	      double r2     = line_coords[3];
 
-	      if (! cairo_has_current_point (context->cr))
+	      if (! cairo_has_current_point (context->target.cr))
 		{
-		  cairo_move_to (context->cr,
+		  cairo_move_to (context->target.cr,
 				 xorigin + (r1 - rmin)*cos(theta1)*rscale,
 				 yorigin - (r1 - rmin)*sin(theta1)*rscale);
 		}
 	      
-	      cairo_line_to (context->cr,
+	      cairo_line_to (context->target.cr,
 			     xorigin + (r2 - rmin)*cos(theta2)*rscale,
 			     yorigin - (r2 - rmin)*sin(theta2)*rscale);
 	    }
 	  else
 	    {
 	      /* The line is clipped out.  Break it here. */
-	      cairo_stroke (context->cr);
+	      cairo_stroke (context->target.cr);
 	    }
 	}
       it_destroy (it_2);
       it_2 = it_clone (it);
     }
-  cairo_stroke (context->cr);
-  cairo_restore (context->cr);
+  cairo_stroke (context->target.cr);
+  cairo_restore (context->target.cr);
   it_destroy (it_2);
 }
 

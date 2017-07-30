@@ -72,10 +72,10 @@ PlotData2d (struct gse_ctx *context)
   char *pchar;
    
   /* Get plot box minimum and maximum values */
-  double x1_box = context->plot_box_data.xmin;
-  double x2_box = context->plot_box_data.xmax;
-  double y1_box = context->plot_box_data.ymin;
-  double y2_box = context->plot_box_data.ymax;
+  double x1_box = context->target.xmin;
+  double x2_box = context->target.xmax;
+  double y1_box = context->target.ymin;
+  double y2_box = context->target.ymax;
 
   /* Get minimum and maximum axis values */
   if ( context->plot_param.axes_type == AXES_linear )

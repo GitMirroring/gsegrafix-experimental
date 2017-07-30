@@ -136,10 +136,10 @@ PlotSymbols (const struct gse_ctx *context)
        context->plot_param.axes_type == AXES_semilogy ||
        context->plot_param.axes_type == AXES_loglog )
     {
-      x1_box = context->plot_box_data.xmin;
-      x2_box = context->plot_box_data.xmax;
-      y1_box = context->plot_box_data.ymin;
-      y2_box = context->plot_box_data.ymax;
+      x1_box = context->target.xmin;
+      x2_box = context->target.xmax;
+      y1_box = context->target.ymin;
+      y2_box = context->target.ymax;
       xscale = (x2_box - x1_box)/(xmax - xmin);
       yscale = (y2_box - y1_box)/(ymax - ymin);
     }

@@ -47,10 +47,10 @@ DrawImage (const struct gse_ctx *context)
 	continue;
 
       /* Get plot box minimum and maximum values */
-      double   x1_box = context->plot_box_data.xmin;
-      double   x2_box = context->plot_box_data.xmax;
-      double   y1_box = context->plot_box_data.ymin;
-      double   y2_box = context->plot_box_data.ymax;
+      double   x1_box = context->target.xmin;
+      double   x2_box = context->target.xmax;
+      double   y1_box = context->target.ymin;
+      double   y2_box = context->target.ymax;
       double xanchor = -1;
       double yanchor = -1;
   
@@ -81,6 +81,6 @@ DrawImage (const struct gse_ctx *context)
 	   (xanchor < 0 || yanchor < 0) )
 	return;
 
-      gse_cairo_render_pixbuf (context->cr, is->pixbuf, xanchor, yanchor, is->anchor);
+      gse_cairo_render_pixbuf (context->target.cr, is->pixbuf, xanchor, yanchor, is->anchor);
     }
 }

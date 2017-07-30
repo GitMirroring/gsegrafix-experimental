@@ -96,12 +96,6 @@ enum GseAnchorType
   GSE_ANCHOR_EAST,
 };
 
-typedef struct
-   {
-   double xmin, xmax, ymin, ymax;
-   } plot_box_data_type;
-
-
 enum axes_type
   {
     AXES_semilogx,
@@ -292,16 +286,21 @@ struct plot_parameters
   char *template;
 };
 
-struct gse_ctx
+
+struct target
 {
   cairo_t *cr;
-
+  
   int window_height;
   int window_width;
   
-  /* Declare structure pointers */
+  double xmin, xmax, ymin, ymax;
+};
+
+struct gse_ctx
+{
+  struct target target;
   plot_param_type    plot_param;
-  plot_box_data_type plot_box_data;
 
   struct tick_labels xtick_labels;
   struct tick_labels ytick_labels;
@@ -403,7 +402,7 @@ double font_size_date_time,
 static inline double
 axis_length_3d (const struct gse_ctx *context)
 {
-  return 0.4375 * context->window_height;
+  return 0.4375 * context->target.window_height;
 }
 
 #endif

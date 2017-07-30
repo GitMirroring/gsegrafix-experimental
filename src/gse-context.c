@@ -67,8 +67,8 @@ gse_context_create (const char *param_file_name)
 	   localtime(&time_current));
 
   /* Specify default plot parameters */
-  context->window_width  = 768;
-  context->window_height = 1.5 * 576;
+  context->target.window_width  = 768;
+  context->target.window_height = 1.5 * 576;
    
   strcpy(context->plot_param.axis_scale,       "auto");
   strcpy(context->plot_param.grid,             "off");

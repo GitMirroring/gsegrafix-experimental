@@ -40,15 +40,15 @@ void DrawAxisLabels (struct gse_ctx *context)
    double x1_box, x2_box, y1_box, y2_box, x, y;
 
    /* Get plot box minimum and maximum values */
-   x1_box = context->plot_box_data.xmin;
-   x2_box = context->plot_box_data.xmax;
-   y1_box = context->plot_box_data.ymin;
-   y2_box = context->plot_box_data.ymax;
+   x1_box = context->target.xmin;
+   x2_box = context->target.xmax;
+   y1_box = context->target.ymin;
+   y2_box = context->target.ymax;
 
    /* Draw plot box rectangle */
    if (context->plot_param.draw_box)
      {
-       gse_cairo_render_rectangle (context->cr,
+       gse_cairo_render_rectangle (context->target.cr,
 				   x1_box, y1_box,
 				   x2_box - x1_box,
 				   y2_box - y1_box,
@@ -67,7 +67,7 @@ void DrawAxisLabels (struct gse_ctx *context)
          y = y2_box + 8.0 + context->font_size_tick_labels + 8.0;
       else
          y = y2_box + 8.0;
-      gse_cairo_render_text (context->cr, context->xlabel,
+      gse_cairo_render_text (context->target.cr, context->xlabel,
 			     x, y,
 			     GSE_ANCHOR_NORTH,
 			     context->canvas_fg_color,
@@ -87,7 +87,7 @@ void DrawAxisLabels (struct gse_ctx *context)
       y = (y1_box + y2_box)/2.0;
 
 
-      gse_cairo_render_text_with_extents (context->cr, context->ylabel, x, y,
+      gse_cairo_render_text_with_extents (context->target.cr, context->ylabel, x, y,
 			     GSE_ANCHOR_WEST,
 			     context->canvas_fg_color,
 			     context->font_axis_labels,
@@ -101,7 +101,7 @@ void DrawAxisLabels (struct gse_ctx *context)
       {
       x = (x1_box + x2_box)/2.0;
       y = y1_box - 8.0;
-      gse_cairo_render_text (context->cr, context->title,
+      gse_cairo_render_text (context->target.cr, context->title,
 			     x, y,
 			     GSE_ANCHOR_SOUTH,
 			     context->canvas_fg_color,
