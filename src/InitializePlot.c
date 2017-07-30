@@ -76,6 +76,7 @@ InitializePlot (struct gse_ctx *context, const char *filename, message_handler m
   struct data_parser *parser = xzalloc (sizeof *parser);
 
   parser->param_file = g_strdup (filename);
+  parser->domain = g_quark_from_string ("GSE");
 
   /* Read plot-parameter file */
   ReadParamFile(context, parser, msg, msg_aux);

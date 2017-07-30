@@ -106,12 +106,6 @@ main (int argc, char **argv)
 
   struct gse_ctx *context = gse_context_create ();
 
-  GError **err = &context->err;
-  if (setjmp (context->finish))
-    {
-      g_print ("%s\n", (*err)->message);
-      return 1;
-    }
   struct data_parser *p = InitializePlot (context, filename, rudimentary_message_handler, NULL);
   destroy_parser (p);
   

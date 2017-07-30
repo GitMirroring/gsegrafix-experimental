@@ -516,19 +516,10 @@ on_open (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 	  gse->context->window_height = gtk_widget_get_allocated_height (gse->drawing_area);
 	  gse->context->window_width = gtk_widget_get_allocated_width (gse->drawing_area);
 
-	  GError **err = &gse->context->err;
-	  if (setjmp (gse->context->finish))
-	    {
-	      gse_message_handler ((*err)->message, gse);
-	      g_clear_error (err);
-	    }
-	  else
-	    {
-	      destroy_parser (gse->parser);
-	      gse->parser = InitializePlot(gse->context, filename, gse_message_handler, gse);
-	      g_simple_action_set_enabled (gse->save_action, TRUE);
-	      g_simple_action_set_enabled (gse->print_action, TRUE);
-	    }
+	  destroy_parser (gse->parser);
+	  gse->parser = InitializePlot(gse->context, filename, gse_message_handler, gse);
+	  g_simple_action_set_enabled (gse->save_action, TRUE);
+	  g_simple_action_set_enabled (gse->print_action, TRUE);
 	  gtk_widget_queue_draw (gse->drawing_area);
 	}
     }
@@ -777,18 +768,9 @@ gse_app_activate (GApplication *app)
   if (gse->filename)
     {
       gse->context = gse_context_create ();
-      GError **err = &gse->context->err;
-      if (setjmp (gse->context->finish))
-	{
-	  gse_message_handler ((*err)->message, gse);
-	  g_clear_error (err);
-	}
-      else
-	{
-	  gse->parser = InitializePlot(gse->context, gse->filename, gse_message_handler, gse);
-	  g_simple_action_set_enabled (gse->save_action, TRUE);
-	  g_simple_action_set_enabled (gse->print_action, TRUE);
-	}
+      gse->parser = InitializePlot(gse->context, gse->filename, gse_message_handler, gse);
+      g_simple_action_set_enabled (gse->save_action, TRUE);
+      g_simple_action_set_enabled (gse->print_action, TRUE);
     }
 
   GtkGesture *drag = gtk_gesture_drag_new (gse->drawing_area);

@@ -65,10 +65,10 @@ FileRead (struct gse_ctx *context, struct data_parser *parser)
       if ( fptr == NULL )
 	{
 	  char *reason = strerror (errno);
-	  g_set_error (&context->err, context->domain, 0,
+	  g_set_error (&parser->err, parser->domain, 0,
 		       _("Cannot open data file \"%s\": %s"),
 		       the_plot->filename, reason);
-	  longjmp (context->finish, 1);
+	  longjmp (parser->finish, 1);
 	}
 
 	if ( (the_plot->plot_type == PLOT_contour)
@@ -80,8 +80,8 @@ FileRead (struct gse_ctx *context, struct data_parser *parser)
 	{
 	  if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
 	    {
-	      g_set_error_literal (&context->err, context->domain, 0, _("Error reading data file"));
-	      longjmp (context->finish, 1);
+	      g_set_error_literal (&parser->err, parser->domain, 0, _("Error reading data file"));
+	      longjmp (parser->finish, 1);
 	    }
 	  the_plot->samples3d.nx = nx;
 	  the_plot->samples3d.ny = ny;
@@ -117,8 +117,8 @@ FileRead (struct gse_ctx *context, struct data_parser *parser)
 	  int j;
 	  if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
 	    {
-	      g_set_error_literal (&context->err, context->domain, 0, _("Error reading data file"));
-	      longjmp (context->finish, 1);
+	      g_set_error_literal (&parser->err, parser->domain, 0, _("Error reading data file"));
+	      longjmp (parser->finish, 1);
 	    }
 	  g_assert (nx == the_plot->samples3d.nx);
 	  g_assert (ny == the_plot->samples3d.ny);
@@ -128,8 +128,8 @@ FileRead (struct gse_ctx *context, struct data_parser *parser)
 	      double x;
 	      if ( fscanf(fptr, "%lf", &x) != 1 )
 		{
-		  g_set_error_literal (&context->err, context->domain, 0, _("Error reading data file"));
-		  longjmp (context->finish, 1);
+		  g_set_error_literal (&parser->err, parser->domain, 0, _("Error reading data file"));
+		  longjmp (parser->finish, 1);
 		}
 	      the_plot->samples3d.x[i-1] = x;
 	    }
@@ -139,8 +139,8 @@ FileRead (struct gse_ctx *context, struct data_parser *parser)
 	      double y;
 	      if ( fscanf(fptr, "%lf", &y) != 1 )
 		{
-		  g_set_error_literal (&context->err, context->domain, 0, _("Error reading data file"));
-		  longjmp (context->finish, 1);
+		  g_set_error_literal (&parser->err, parser->domain, 0, _("Error reading data file"));
+		  longjmp (parser->finish, 1);
 		}
 	      the_plot->samples3d.y[j-1] = y;
 	    }
@@ -151,8 +151,8 @@ FileRead (struct gse_ctx *context, struct data_parser *parser)
 		double z;
 		if ( fscanf(fptr, "%lf", &z) != 1 )
 		  {
-		    g_set_error_literal (&context->err, context->domain, 0, _("Error reading data file"));
-		    longjmp (context->finish, 1);
+		    g_set_error_literal (&parser->err, parser->domain, 0, _("Error reading data file"));
+		    longjmp (parser->finish, 1);
 		  }
 		the_plot->samples3d.z[ny*(i-1)+j-1] = z;
 	      }

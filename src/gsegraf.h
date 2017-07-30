@@ -294,10 +294,6 @@ struct plot_parameters
 
 struct gse_ctx
 {
-  GError *err;
-  GQuark domain;
-  jmp_buf finish;
-
   cairo_t *cr;
 
   int window_height;

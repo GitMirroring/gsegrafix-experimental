@@ -39,8 +39,6 @@ gse_context_create (const char *param_file_name)
 
   struct gse_ctx *context = xzalloc (sizeof *context);
 
-  context->domain = g_quark_from_string ("GSE");
-
   /* Define function arrays */
   context->symbol_func1[0]  = DrawCircle;
   context->symbol_func1[1]  = DrawCircle;
