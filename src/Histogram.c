@@ -41,8 +41,6 @@
 
 #include "data-iterator.h"
 
-#define _(X) X
-
 static inline void
 advance_by (struct sample_iterator *it, int diff)
 {
@@ -94,8 +92,7 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
     {
       if (q[i-1] > q[i])
   	{
-  	  g_set_error_literal (&context->err, context->domain, 0, _("Histogram data are not sorted."));
-  	  longjmp (context->finish, 1);
+  	  g_return_if_fail ("Histogram data are not sorted.");
   	}
     }
 
@@ -153,8 +150,7 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
       double this_sample = it_get(it)->x;
       if (this_sample < prev_sample)
 	{
-	  g_set_error_literal (&context->err, context->domain, 0, _("Histogram data are not sorted."));
-	  longjmp (context->finish, 1);
+	  g_return_if_fail ("Histogram data are not sorted.");
 	}
       prev_j = j;
       while ( (j < ndata) && (bin1 <= this_sample) && (this_sample < bin2) )
@@ -163,8 +159,7 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
 	  this_sample = it_get(it)->x;
 	  if (this_sample < prev_sample)
 	    {
-	      g_set_error_literal (&context->err, context->domain, 0, _("Histogram data are not sorted."));
-	      longjmp (context->finish, 1);
+	      g_return_if_fail ("Histogram data are not sorted.");
 	    }
 	  plot->yhist[i-1] = plot->yhist[i-1] + 1.0;
 	  prev_j = j;
