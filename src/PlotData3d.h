@@ -21,4 +21,4 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void     PlotData3d (struct gse_ctx *);
+void     PlotData3d (const struct gse_ctx *);

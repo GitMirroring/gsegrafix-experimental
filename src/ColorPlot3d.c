@@ -37,7 +37,7 @@
 #include "Initialize3d.h"
 #include "gse-cairo.h"
 
-void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
+void ColorPlot3d (const struct gse_ctx *context, int iplot, int nx, int ny )
    {
    /* Declare variables */
    int width, height, nxvalues, nyvalues, nzvalues, quadrant,
@@ -47,7 +47,8 @@ void ColorPlot3d (struct gse_ctx *context, int iplot, int nx, int ny )
    double x1_box, x2_box, y1_box, y2_box,
           xmin, xmax, ymin, ymax, zmin, zmax,
           xscale, yscale, zscale, axis_length, origin[3],
-     *xi, *yi, *zi, dx, dy, *Ryz;
+     *xi, *yi, *zi, dx, dy;
+   const double *Ryz;
    double  r[3], zscale2, fraction;
    GdkPixbuf *pixbuf_color;
 

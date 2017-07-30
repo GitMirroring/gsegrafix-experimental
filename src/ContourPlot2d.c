@@ -40,7 +40,7 @@
 
 #include "gse-cairo.h"
 
-void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int nx, int ny )
+void ContourPlot2d (const struct gse_ctx *context, int iplot, int icontour, int nx, int ny )
    {
    /* Declare variables */
    int i, j, k, nxvalues, nyvalues, nzvalues, width, height, nc, linewidth;

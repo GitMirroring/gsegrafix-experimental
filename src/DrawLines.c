@@ -102,7 +102,7 @@ DrawLines2d (const struct gse_ctx *context,
 
 
 void
-DrawLinesPolar (struct gse_ctx *context,
+DrawLinesPolar (const struct gse_ctx *context,
 		struct sample_iterator *it,
 		double xorigin, double yorigin,
 		double rmin, double rmax, double rscale,
@@ -160,7 +160,7 @@ DrawLinesPolar (struct gse_ctx *context,
 
 
 void
-DrawLines3d (struct gse_ctx *context, 
+DrawLines3d (const struct gse_ctx *context, 
 	     struct sample_iterator *it,
 	     const double *origin, const double *Ryz,
 	     const double *lower, const double *upper,

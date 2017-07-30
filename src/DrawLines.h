@@ -33,13 +33,13 @@ void DrawLines2d (const struct gse_ctx *context,
 	     guint32 color, unsigned int line_width, enum line_texture texture);
 
 
-void DrawLinesPolar (struct gse_ctx *context,
+void DrawLinesPolar (const struct gse_ctx *context,
 		struct sample_iterator *it,
 		double xorigin, double yorigin,
 		double rmin, double rmax, double rscale,
 		guint32 color, unsigned int line_width, enum line_texture texture);
 
-void DrawLines3d (struct gse_ctx *context, 
+void DrawLines3d (const struct gse_ctx *context, 
 	     struct sample_iterator *it,
 	     const double *origin, const double *Ryz,
 	     const double *lower, const double *upper,

@@ -40,7 +40,7 @@
 
 #include "gse-cairo.h"
 
-void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny )
+void ColorPlot2d (const struct gse_ctx *context, int iplot, int icolor, int nx, int ny )
    {
    /* Declare variables */
    int i, j, i1, j1, in, jn, nxvalues, nyvalues, nzvalues, width, height;

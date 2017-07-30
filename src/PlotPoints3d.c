@@ -41,7 +41,7 @@
 #include "data-iterator.h"
 
 static void
-DrawLineSegments3d (struct gse_ctx *context,
+DrawLineSegments3d (const struct gse_ctx *context,
 		    const struct plot_parameters *the_plot,
 		    double *origin, double *Ryz,
 		    const double *lower, const double *upper,
@@ -63,7 +63,7 @@ DrawLineSegments3d (struct gse_ctx *context,
 }
 
 void
-PlotPoints3d (struct gse_ctx *context, int iplot)
+PlotPoints3d (const struct gse_ctx *context, int iplot)
 {
    /* Declare variables */
      int ifunc, nxvalues, nyvalues, nzvalues;

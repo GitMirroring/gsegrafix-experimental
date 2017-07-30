@@ -44,7 +44,7 @@
 #include "data-iterator.h"
 
 static void
-DrawLineSegments (struct gse_ctx *context, const struct plot_parameters *the_plot,
+DrawLineSegments (const struct gse_ctx *context, const struct plot_parameters *the_plot,
 		  const double *lower, const double *upper,
 		  double xscale, double yscale, enum line_texture texture)
 {
@@ -65,7 +65,7 @@ DrawLineSegments (struct gse_ctx *context, const struct plot_parameters *the_plo
 
 
 void
-PlotData2d (struct gse_ctx *context)
+PlotData2d (const struct gse_ctx *context)
 {
   int iplot;
   double lower[3], upper[3];

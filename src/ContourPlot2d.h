@@ -21,6 +21,6 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void     ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int nx, int ny );
+void     ContourPlot2d (const struct gse_ctx *context, int iplot, int icontour, int nx, int ny );
 
 
