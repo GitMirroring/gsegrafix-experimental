@@ -204,7 +204,7 @@ PlotData2d (const struct gse_ctx *context)
 		    {
 		      double x = x1_box + (sample->x - lower[0])*xscale;
 		      double y = y2_box - (sample->y - lower[1])*yscale;
-		      context->symbol_func1[ifunc](context, x, y, the_plot->fill_colors_rgba,
+		      context->symbol_func1[ifunc](&context->target, x, y, the_plot->fill_colors_rgba,
 						   the_plot->outline_colors_rgba,
 						   the_plot->stylesizes);
 		    }
@@ -225,7 +225,7 @@ PlotData2d (const struct gse_ctx *context)
 		    {
 		      double x = x1_box + (sample->x - lower[0])*xscale;
 		      double y = y2_box - (sample->y - lower[1])*yscale;
-		      context->symbol_func2[ifunc](context, x, y, the_plot->fill_colors_rgba,
+		      context->symbol_func2[ifunc](&context->target, x, y, the_plot->fill_colors_rgba,
 						   the_plot->outline_colors_rgba,
 						   the_plot->stylesizes);
 		    }

@@ -95,7 +95,7 @@ DrawLine (const struct gse_ctx *context, GseCairoPoints *points, guint32 color,
   if (texture == DOTTED)
     {
       int i = 0;
-      DrawCircle (context,
+      DrawCircle (&context->target,
 		  points->coords[0],
 		  points->coords[1],
 		  color, color, line_width);
@@ -115,7 +115,7 @@ DrawLine (const struct gse_ctx *context, GseCairoPoints *points, guint32 color,
 	      double x = x0 + (points->coords[i * 2] - x0) * j / n_periods;
 	      double y = y0 + (points->coords[i * 2 + 1] - y0) * j / n_periods;
 
-	      DrawCircle (context,
+	      DrawCircle (&context->target,
 			  x, y,
 			  color, color, line_width);
 	    }
@@ -132,17 +132,17 @@ DrawLine (const struct gse_ctx *context, GseCairoPoints *points, guint32 color,
 }
 
 void
-DrawCircle (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+DrawCircle (const struct target *target, double x, double y, guint32 fill_color_rgba,
 	    guint32 outline_color_rgba, int size )
 {
   g_return_if_fail (size > 0);
-  gse_cairo_render_circle (context->target.cr, x, y, 0.5 * size, 1, outline_color_rgba,
+  gse_cairo_render_circle (target->cr, x, y, 0.5 * size, 1, outline_color_rgba,
 		       fill_color_rgba);
 }
 
 
 void
-DrawTriangle (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+DrawTriangle (const struct target *target, double x, double y, guint32 fill_color_rgba,
 	      guint32 outline_color_rgba, int size)
 {
   /* Draw triangle */
@@ -159,7 +159,7 @@ DrawTriangle (const struct gse_ctx *context, double x, double y, guint32 fill_co
   points->coords[4] = x + dx;
   points->coords[5] = y + dy;
 
-  gse_cairo_render_polygon (context->target.cr, points, 3, 1,
+  gse_cairo_render_polygon (target->cr, points, 3, 1,
 			    outline_color_rgba,
 			    fill_color_rgba);
 
@@ -167,13 +167,13 @@ DrawTriangle (const struct gse_ctx *context, double x, double y, guint32 fill_co
 }
 
 void
-DrawSquare (const struct gse_ctx *context, double x, double y, guint32 fill_color,
+DrawSquare (const struct target *target, double x, double y, guint32 fill_color,
 	    guint32 outline_color, int size)
 {
   /* Draw square */
   g_return_if_fail (size > 0);
 
-  gse_cairo_render_rectangle (context->target.cr, 
+  gse_cairo_render_rectangle (target->cr, 
 			      x - 0.5 * size,
 			      y - 0.5 * size,
 			      size,
@@ -186,7 +186,7 @@ DrawSquare (const struct gse_ctx *context, double x, double y, guint32 fill_colo
 
 
 void
-DrawDiamond (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+DrawDiamond (const struct target *target, double x, double y, guint32 fill_color_rgba,
 	     guint32 outline_color_rgba, int size )
 {
   /* Draw diamond */
@@ -203,7 +203,7 @@ DrawDiamond (const struct gse_ctx *context, double x, double y, guint32 fill_col
   points->coords[6] = x + r;
   points->coords[7] = y;
 
-  gse_cairo_render_polygon (context->target.cr, points, 4, 1,
+  gse_cairo_render_polygon (target->cr, points, 4, 1,
 			    outline_color_rgba,
 			    fill_color_rgba);
       
@@ -212,7 +212,7 @@ DrawDiamond (const struct gse_ctx *context, double x, double y, guint32 fill_col
 
 
 void
-DrawPentagon (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+DrawPentagon (const struct target *target, double x, double y, guint32 fill_color_rgba,
 	      guint32 outline_color_rgba, int size )
 {
   /* Draw pentagon */
@@ -238,7 +238,7 @@ DrawPentagon (const struct gse_ctx *context, double x, double y, guint32 fill_co
   points->coords[8] = x + dx1;
   points->coords[9] = y - dy1;
 
-  gse_cairo_render_polygon (context->target.cr, points, 5, 1,
+  gse_cairo_render_polygon (target->cr, points, 5, 1,
 			    outline_color_rgba,
 			    fill_color_rgba);
       
@@ -247,7 +247,7 @@ DrawPentagon (const struct gse_ctx *context, double x, double y, guint32 fill_co
 
 
 void
-DrawHexagon (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+DrawHexagon (const struct target *target, double x, double y, guint32 fill_color_rgba,
 	     guint32 outline_color_rgba, int size )
 {
   /* Draw hexagon */
@@ -271,7 +271,7 @@ DrawHexagon (const struct gse_ctx *context, double x, double y, guint32 fill_col
   points->coords[10] = x + dx;
   points->coords[11] = y - dy;
 
-  gse_cairo_render_polygon (context->target.cr, points, 6, 1,
+  gse_cairo_render_polygon (target->cr, points, 6, 1,
 			    outline_color_rgba,
 			    fill_color_rgba);
       
@@ -280,7 +280,7 @@ DrawHexagon (const struct gse_ctx *context, double x, double y, guint32 fill_col
 
 
 void
-DrawPlus (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+DrawPlus (const struct target *target, double x, double y, guint32 fill_color_rgba,
 	  guint32 dummy,  int size )
 {
   /* Draw plus sign */
@@ -293,21 +293,21 @@ DrawPlus (const struct gse_ctx *context, double x, double y, guint32 fill_color_
   points->coords[2] = x;
   points->coords[3] = y + r;
 
-  gse_cairo_render_line (context->target.cr, points, 2, 1, fill_color_rgba);
+  gse_cairo_render_line (target->cr, points, 2, 1, fill_color_rgba);
 
   points->coords[0] = x - r;
   points->coords[1] = y;
   points->coords[2] = x + r;
   points->coords[3] = y;
 
-  gse_cairo_render_line (context->target.cr, points, 2, 1, fill_color_rgba);
+  gse_cairo_render_line (target->cr, points, 2, 1, fill_color_rgba);
 
   gse_cairo_points_unref(points);
 }
 
 
 void
-DrawX (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+DrawX (const struct target *target, double x, double y, guint32 fill_color_rgba,
        guint32 dummy, int size )
 {
   g_return_if_fail (size > 0);
@@ -321,20 +321,20 @@ DrawX (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgb
   points->coords[1] = y - dy;
   points->coords[2] = x + dx;
   points->coords[3] = y + dy;
-  gse_cairo_render_line (context->target.cr, points, 2, 1, fill_color_rgba);
+  gse_cairo_render_line (target->cr, points, 2, 1, fill_color_rgba);
       
   points->coords[0] = x + dx;
   points->coords[1] = y - dy;
   points->coords[2] = x - dx;
   points->coords[3] = y + dy;
-  gse_cairo_render_line (context->target.cr, points, 2, 1, fill_color_rgba);
+  gse_cairo_render_line (target->cr, points, 2, 1, fill_color_rgba);
 
   gse_cairo_points_unref(points);
 }
 
 
 void
-DrawStar (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+DrawStar (const struct target *target, double x, double y, guint32 fill_color_rgba,
 	  guint32 dummy, int size )
 {
   g_return_if_fail (size > 0);
@@ -354,7 +354,7 @@ DrawStar (const struct gse_ctx *context, double x, double y, guint32 fill_color_
   points->coords[4] = x - dx2;
   points->coords[5] = y + dy2;
 
-  gse_cairo_render_line (context->target.cr, points, 3, 1, fill_color_rgba);
+  gse_cairo_render_line (target->cr, points, 3, 1, fill_color_rgba);
 
       
   points->coords[0] = x;
@@ -364,7 +364,7 @@ DrawStar (const struct gse_ctx *context, double x, double y, guint32 fill_color_
   points->coords[4] = x + dx2;
   points->coords[5] = y + dy2;
 
-  gse_cairo_render_line (context->target.cr, points, 3, 1, fill_color_rgba);
+  gse_cairo_render_line (target->cr, points, 3, 1, fill_color_rgba);
 
       
   points->coords[0] = x - dx1;
@@ -374,14 +374,14 @@ DrawStar (const struct gse_ctx *context, double x, double y, guint32 fill_color_
   points->coords[4] = x + dx1;
   points->coords[5] = y - dy1;
 
-  gse_cairo_render_line (context->target.cr, points, 3, 1, fill_color_rgba);
+  gse_cairo_render_line (target->cr, points, 3, 1, fill_color_rgba);
 
   gse_cairo_points_unref(points);
 }
 
 
 void
-DrawAsterisk (const struct gse_ctx *context, double x, double y, guint32 fill_color_rgba,
+DrawAsterisk (const struct target *target, double x, double y, guint32 fill_color_rgba,
 	      guint32 color, int size )
 {
   g_return_if_fail (size > 0);
@@ -397,14 +397,14 @@ DrawAsterisk (const struct gse_ctx *context, double x, double y, guint32 fill_co
   points->coords[2] = x;
   points->coords[3] = y + r;
       
-  gse_cairo_render_line (context->target.cr, points, 2, 1, fill_color_rgba);
+  gse_cairo_render_line (target->cr, points, 2, 1, fill_color_rgba);
       
   points->coords[0] = x + dx;
   points->coords[1] = y + dy;
   points->coords[2] = x - dx;
   points->coords[3] = y - dy;
 
-  gse_cairo_render_line (context->target.cr, points, 2, 1, fill_color_rgba);
+  gse_cairo_render_line (target->cr, points, 2, 1, fill_color_rgba);
 
       
   points->coords[0] = x - dx;
@@ -412,19 +412,19 @@ DrawAsterisk (const struct gse_ctx *context, double x, double y, guint32 fill_co
   points->coords[2] = x + dx;
   points->coords[3] = y - dy;
 
-  gse_cairo_render_line (context->target.cr, points, 2, 1, fill_color_rgba);
+  gse_cairo_render_line (target->cr, points, 2, 1, fill_color_rgba);
 
   gse_cairo_points_unref(points);
 }
 
 
 void
-DrawBar (const struct gse_ctx *context, double x1, double y1, double x2, double y2,
+DrawBar (const struct target *target, double x1, double y1, double x2, double y2,
 	 guint32 fill_color, guint32 outline_color )
 {
   /* Note: y1 >= y2 !! Hence the arguments are in the other
      way around to what you might expect! */
-  gse_cairo_render_rectangle (context->target.cr,
+  gse_cairo_render_rectangle (target->cr,
 			      x1, y2,
 			      x2 - x1,
 			      y1 - y2, 1,
@@ -433,7 +433,7 @@ DrawBar (const struct gse_ctx *context, double x1, double y1, double x2, double 
 }
 
 
-void DrawMesh (const struct gse_ctx *context, double x1, double y1, double x2, double y2,
+void DrawMesh (const struct target *target, double x1, double y1, double x2, double y2,
                 guint32 fill_color_rgba, guint32 outline_color_rgba, int flag )
    {
    /* Declare variables */
@@ -445,7 +445,7 @@ void DrawMesh (const struct gse_ctx *context, double x1, double y1, double x2, d
    /* Draw rectangle */
    if (flag != STYLE_AUTO)
       {
-	gse_cairo_render_rectangle (context->target.cr, 
+	gse_cairo_render_rectangle (target->cr, 
 				    x1,
 				    y1 - 6.0,
 				    x2 - x1,
@@ -462,7 +462,7 @@ void DrawMesh (const struct gse_ctx *context, double x1, double y1, double x2, d
 	  {
 	    fill_color[i-1] = fill_color[i-1] + alpha_mesh;
 	    
-	    gse_cairo_render_rectangle (context->target.cr, 
+	    gse_cairo_render_rectangle (target->cr, 
 					x1 + dx[2*(i-1)],
 					y1 - 6.0,
 				        dx[2*i] - dx[2*(i-1)],
@@ -481,7 +481,7 @@ void DrawMesh (const struct gse_ctx *context, double x1, double y1, double x2, d
    points->coords[2] = x2;
    points->coords[3] = y2;
 
-   gse_cairo_render_line (context->target.cr, points, 2, 1, outline_color_rgba);
+   gse_cairo_render_line (target->cr, points, 2, 1, outline_color_rgba);
 
 
    /* Draw vertical lines */
@@ -492,7 +492,7 @@ void DrawMesh (const struct gse_ctx *context, double x1, double y1, double x2, d
       points->coords[2] = x1 + dx[i-1];
       points->coords[3] = y2 + 6.0;
 
-      gse_cairo_render_line (context->target.cr, points, 2, 1, outline_color_rgba);
+      gse_cairo_render_line (target->cr, points, 2, 1, outline_color_rgba);
       }
 
    gse_cairo_points_unref(points);
@@ -500,13 +500,15 @@ void DrawMesh (const struct gse_ctx *context, double x1, double y1, double x2, d
 
 
 void
-DrawContour (const struct gse_ctx *context, double x1, double y1, double x2, double y2,
-                   guint32 fill_color_rgba, guint32 outline_color_rgba, int flag )
-   {
+DrawContour (const struct gse_ctx *context,
+	     double x1, double y1, double x2, double y2,
+	     guint32 fill_color_rgba, guint32 outline_color_rgba, int flag)
+{
+  const struct target *target = &context->target;
    /* Draw filled rectangle */
    if ( context->plot_param.axes_type == AXES_3d )
      {
-       gse_cairo_render_rectangle (context->target.cr, x1, y1 - 6.0,
+       gse_cairo_render_rectangle (target->cr, x1, y1 - 6.0,
 			     x2 - x1, y2 - y1 + 12.0,
 			     1, fill_color_rgba, fill_color_rgba);
      }
@@ -537,14 +539,14 @@ DrawContour (const struct gse_ctx *context, double x1, double y1, double x2, dou
        break;
      }
    
-   gse_cairo_render_ellipse (context->target.cr, x1, y1 - 6.0,
+   gse_cairo_render_ellipse (target->cr, x1, y1 - 6.0,
 			     x2 - x1,
 			     y2 - y2 + 12.0,
 			     1,
 			     outline_color1,
 			     fill_color);
 			     
-   gse_cairo_render_ellipse (context->target.cr,
+   gse_cairo_render_ellipse (target->cr,
 			     0.75 * x1 + 0.25 * x2,
 			     y1 - 3.0,
 			     0.5 * (x2 - x1),

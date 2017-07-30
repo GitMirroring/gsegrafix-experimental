@@ -213,7 +213,7 @@ PlotPoints3d (const struct gse_ctx *context, int iplot)
 
 	      x = origin[1] + r[1];
 	      y = origin[2] - r[2];
-	      context->symbol_func1[ifunc](context, x, y, the_plot->fill_colors_rgba,
+	      context->symbol_func1[ifunc](&context->target, x, y, the_plot->fill_colors_rgba,
 					   the_plot->outline_colors_rgba,
 					   the_plot->stylesizes);
             }
@@ -243,7 +243,7 @@ PlotPoints3d (const struct gse_ctx *context, int iplot)
 
 	       x = origin[1] + r[1];
 	       y = origin[2] - r[2];
-	       context->symbol_func2[ifunc](context, x, y,
+	       context->symbol_func2[ifunc](&context->target, x, y,
 					    the_plot->fill_colors_rgba,
 					    the_plot->outline_colors_rgba,
 					    the_plot->stylesizes);
