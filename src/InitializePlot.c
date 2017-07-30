@@ -87,11 +87,7 @@ struct data_parser *
 InitializePlot (struct gse_ctx *context, const char *filename,
 		message_handler msg, gpointer msg_aux)
 {
-   /* Declare variables */
-   double window_width, window_height, max_dimension;
-  /* Declare axis_type flags */
-  int flag_linear, flag_logx, flag_logy, flag_loglog, flag_polar, flag_3d,
-    flag_2d_rect;
+  double window_width, window_height, max_dimension;
 
   struct data_parser *parser = xzalloc (sizeof *parser);
 
@@ -114,32 +110,21 @@ InitializePlot (struct gse_ctx *context, const char *filename,
     }
 
    /* Set axis_type flags */
-   flag_linear = 0;
-   flag_logx = 0;
-   flag_logy = 0;
-   flag_loglog = 0;
-   flag_polar = 0;
-   flag_3d = 0;
-   flag_2d_rect = 0;
+   int flag_polar = 0;
+   int flag_3d = 0;
+   int flag_2d_rect = 0;
    if ( context->plot_param.axes_type == AXES_linear )
-      flag_linear = 1;
+      flag_2d_rect = 1;
    else if ( context->plot_param.axes_type == AXES_semilogx )
-      flag_logx = 1;
+      flag_2d_rect = 1;
    else if ( context->plot_param.axes_type == AXES_semilogy )
-      flag_logy = 1;
+      flag_2d_rect = 1;
    else if ( context->plot_param.axes_type == AXES_loglog )
-      flag_loglog = 1;
+      flag_2d_rect = 1;
    else if ( context->plot_param.axes_type == AXES_polar )
       flag_polar = 1;
    else if ( context->plot_param.axes_type == AXES_3d )
       flag_3d = 1;
-
-   if ( flag_linear == 1 ||
-        flag_logx   == 1 ||
-        flag_logy   == 1 ||
-        flag_loglog == 1 )
-      flag_2d_rect = 1;
-
 
    /* Calculate tick-mark and dashed-line variables */
    window_width  = context->target.window_width;
@@ -154,46 +139,21 @@ InitializePlot (struct gse_ctx *context, const char *filename,
    context->space_dash = 0.5*context->dash;
    context->space_dot = context->space_dash - 1.0;
 
-
    /* Analyze plot data */
-   if ( flag_2d_rect == 1 )
-      {
-      /* Read plot data files */
-	FileRead(context, parser);
+   if (flag_2d_rect == 1 || flag_polar == 1 || flag_3d == 1)
+     {
+       /* Read plot data file */
+       FileRead (context, parser);
 
-      /* Find minimum and maximum values of plot data */
-      DataMinMax(context);
+       /* Find minimum and maximum values of plot data */
+       DataMinMax(context);
 
-      /* Calculate axes */
-      AxisLimits(context);
-      }
-
-   else if ( flag_polar == 1 )
-      {
-      /* Read plot data files */
-	FileRead(context, parser);
-
-      /* Find minimum and maximum values of plot data */
-      DataMinMax(context);
-
-      /* Adjust axes */
-      AxisLimits(context);
-      }
-
-   else if ( flag_3d == 1 )
-      {
-      /* Read plot data file */
-	FileRead(context, parser);
-
-      /* Find minimum and maximum values of plot data */
-      DataMinMax(context);
-
-      /* Adjust axes */
-      AxisLimits(context);
-      }
+       /* Adjust axes */
+       AxisLimits (context);
+     }
 
    /* Specify plot-box coordinates */
-   PlotBox(context);
+   PlotBox (context);
    
    /* Adjust axes */
    if ( context->plot_param.axes_type == AXES_linear &&
