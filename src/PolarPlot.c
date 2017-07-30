@@ -46,8 +46,8 @@
 #include "data-iterator.h"
 #include "DrawText.h"
 
-static void     DrawDashedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgba );
-static void     DrawDottedCircle (struct gse_ctx *context, double radius, guint32 fill_color_rgba );
+static void     DrawDashedCircle (const struct gse_ctx *context, double radius, guint32 fill_color_rgba );
+static void     DrawDottedCircle (const struct gse_ctx *context, double radius, guint32 fill_color_rgba );
 
 
 void
@@ -66,7 +66,7 @@ polar_get_geometry (const struct gse_ctx *context,
 }
 
 static void
-DrawLineSegmentsPolar (struct gse_ctx *context, const struct plot_parameters *the_plot,
+DrawLineSegmentsPolar (const struct gse_ctx *context, const struct plot_parameters *the_plot,
 		       double xorigin, double yorigin, double rmin, double rmax,
 		       double rscale, enum line_texture texture)
 {
@@ -534,7 +534,7 @@ PolarPlot (struct gse_ctx *context)
 
 
 static void
-DrawDashedCircle (struct gse_ctx *context, double radius, guint32 color)
+DrawDashedCircle (const struct gse_ctx *context, double radius, guint32 color)
 {
   double dashes[4];
   int n = 2;
@@ -549,7 +549,7 @@ DrawDashedCircle (struct gse_ctx *context, double radius, guint32 color)
 
 
 static void
-DrawDottedCircle (struct gse_ctx *context, double radius, guint32 color)
+DrawDottedCircle (const struct gse_ctx *context, double radius, guint32 color)
 {
   double dashes[4];
   int n = 2;
