@@ -84,7 +84,8 @@ emit_warning (message_handler hdlr, gpointer aux, const char *fmt, ...)
 }
 
 struct data_parser *
-InitializePlot (struct gse_ctx *context, const char *filename, message_handler msg, gpointer msg_aux)
+InitializePlot (struct gse_ctx *context, const char *filename,
+		message_handler msg, gpointer msg_aux)
 {
    /* Declare variables */
    double window_width, window_height, max_dimension;

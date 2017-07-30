@@ -32,7 +32,6 @@
 #define GSEGRAF_H
 
 #include <glib.h>
-#include <setjmp.h>
 
 #include <pango/pango.h>
 #include <gdk-pixbuf/gdk-pixbuf.h>

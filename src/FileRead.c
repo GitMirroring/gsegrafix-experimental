@@ -7,9 +7,8 @@
 *
 * Contains functions:
 *    FileRead
-*    compare
 *
-* Reads 2d data files.
+* Reads 3d data files.
 *
 * Copyright 2017 John Darrington
 * Copyright © 2008, 2009, 2010, 2011, 2012 Spencer A. Buckner
@@ -33,13 +32,11 @@
 *******************************************************************************/
 
 #include "FileRead.h"
-#include "InitializePlot.h"
-#include "Misc.h"
-#include <math.h>
 #include "gsegraf.h"
 #include "errno.h"
-
-#include <string.h> // for strlen
+#include "InitializePlot.h"
+#include <string.h>
+#include "Misc.h"
 #include <stdlib.h>
 
 #define _(X) X
@@ -47,13 +44,19 @@
 void
 FileRead (struct gse_ctx *context, struct data_parser *parser)
 {
-  int i, iplot;
-
   for (int iplot=1; iplot<= context->plot_param.nplots; iplot++ )
     {
       int nx, ny;
 	 
       struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+
+      if ((the_plot->plot_type != PLOT_contour)
+	  &&
+	  (the_plot->plot_type != PLOT_color)
+	  &&
+	  (the_plot->plot_type != PLOT_mesh))
+	continue;
+
       /* Open the data file */
       FILE *fptr = fopen(the_plot->filename, "r");
       if ( fptr == NULL )
@@ -65,90 +68,50 @@ FileRead (struct gse_ctx *context, struct data_parser *parser)
 	  longjmp (parser->finish, 1);
 	}
 
-	if ( (the_plot->plot_type == PLOT_contour)
-		||
-		(the_plot->plot_type == PLOT_color)
-		||
-		( the_plot->plot_type == PLOT_mesh )
-		)
+      if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
 	{
-	  if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
+	  g_set_error_literal (&parser->err, parser->domain, 0, _("Error reading data file"));
+	  longjmp (parser->finish, 1);
+	}
+      the_plot->samples3d.nx = nx;
+      the_plot->samples3d.ny = ny;
+      the_plot->samples3d.x = xmalloc (nx * sizeof (double));
+      the_plot->samples3d.y = xmalloc (ny * sizeof (double));
+      the_plot->samples3d.z = xmalloc (ny * nx * sizeof (double));
+
+      for (int i=1; i<=nx; i++ )
+	{
+	  double x;
+	  if ( fscanf(fptr, "%lf", &x) != 1 )
 	    {
 	      g_set_error_literal (&parser->err, parser->domain, 0, _("Error reading data file"));
 	      longjmp (parser->finish, 1);
 	    }
-	  the_plot->samples3d.nx = nx;
-	  the_plot->samples3d.ny = ny;
-	  the_plot->samples3d.x = xmalloc (nx * sizeof (double));
-	  the_plot->samples3d.y = xmalloc (ny * sizeof (double));
-	  the_plot->samples3d.z = xmalloc (ny * nx * sizeof (double));
+	  the_plot->samples3d.x[i-1] = x;
 	}
 
-      /* Increment indices */
-      fclose(fptr);
-    }
-
-  /* Read data files */
-  for ( iplot=1; iplot <= context->plot_param.nplots; iplot++ )
-    {
-      struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-
-      /* Open data file */
-      FILE *fptr = fopen(the_plot->filename, "r");
-
-      if (( the_plot->plot_type == PLOT_contour )
-	       ||
-	       ( the_plot->plot_type == PLOT_color )
-	       ||
-	       ( the_plot->plot_type == PLOT_mesh )
-	       )
+      for (int j=1; j<=ny; j++ )
 	{
-	  int nx, ny;
-	  int j;
-	  if ( fscanf(fptr, "%d %d", &nx, &ny) != 2 )
+	  double y;
+	  if ( fscanf(fptr, "%lf", &y) != 1 )
 	    {
 	      g_set_error_literal (&parser->err, parser->domain, 0, _("Error reading data file"));
 	      longjmp (parser->finish, 1);
 	    }
-	  g_assert (nx == the_plot->samples3d.nx);
-	  g_assert (ny == the_plot->samples3d.ny);
-	    
-	  for ( i=1; i<=nx; i++ )
-	    {
-	      double x;
-	      if ( fscanf(fptr, "%lf", &x) != 1 )
-		{
-		  g_set_error_literal (&parser->err, parser->domain, 0, _("Error reading data file"));
-		  longjmp (parser->finish, 1);
-		}
-	      the_plot->samples3d.x[i-1] = x;
-	    }
+	  the_plot->samples3d.y[j-1] = y;
+	}
 
-	  for ( j=1; j<=ny; j++ )
-	    {
-	      double y;
-	      if ( fscanf(fptr, "%lf", &y) != 1 )
-		{
-		  g_set_error_literal (&parser->err, parser->domain, 0, _("Error reading data file"));
-		  longjmp (parser->finish, 1);
-		}
-	      the_plot->samples3d.y[j-1] = y;
-	    }
-
-	  for ( i=1; i<=nx; i++ )
-	    for ( j=1; j<=ny; j++ )
+      for (int i=1; i<=nx; i++ )
+	for (int j=1; j<=ny; j++ )
+	  {
+	    double z;
+	    if ( fscanf(fptr, "%lf", &z) != 1 )
 	      {
-		double z;
-		if ( fscanf(fptr, "%lf", &z) != 1 )
-		  {
-		    g_set_error_literal (&parser->err, parser->domain, 0, _("Error reading data file"));
-		    longjmp (parser->finish, 1);
-		  }
-		the_plot->samples3d.z[ny*(i-1)+j-1] = z;
+		g_set_error_literal (&parser->err, parser->domain, 0, _("Error reading data file"));
+		longjmp (parser->finish, 1);
 	      }
-	}
-
-      /* Increment indices */
-      fclose(fptr);
+	    the_plot->samples3d.z[ny*(i-1)+j-1] = z;
+	  }
+      fclose (fptr);
     }
 }
