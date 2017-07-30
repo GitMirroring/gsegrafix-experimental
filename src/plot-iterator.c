@@ -125,10 +125,8 @@ plot_last (const struct sample_iterator *it_)
 
 
 static void
-output_transformation (struct datum *d, gpointer aux)
+output_transformation (struct datum *d, const struct gse_ctx *context)
 {
-  struct gse_ctx *context = aux;
-
   /* Modify data for logarithmic axes */
   if  (context->plot_param.axes_type == AXES_semilogx ||
        context->plot_param.axes_type == AXES_loglog)

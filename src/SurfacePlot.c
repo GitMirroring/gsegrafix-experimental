@@ -36,12 +36,14 @@
 
 #include "gsegraf.h"
 
-typedef void   fill_surface_func (struct gse_ctx *context, int icontour, double *xpoints, double *ypoints, double *zpoints);
+typedef void   fill_surface_func (struct gse_ctx *context, int icontour,
+				  const double *xpoints, const double *ypoints,
+				  const double *zpoints);
 
 
 static void
 no_fill (struct gse_ctx *context, int icontour,
-		     double *xpoints, double *ypoints, double *zpoints)
+	 const double *xpoints, const double *ypoints, const double *zpoints)
 {
   /* Do nothing */
 }

@@ -48,15 +48,9 @@ void
 FileRead (struct gse_ctx *context, struct data_parser *parser)
 {
   int i, iplot;
-  int index_formats = 0;
-  int ipoints = 0;
-  int ihist = 0;
-
-  const int dimensions = (context->plot_param.axes_type == AXES_3d) ? 3 : 2;
 
   for (int iplot=1; iplot<= context->plot_param.nplots; iplot++ )
     {
-      double x, y, z;
       int nx, ny;
 	 
       struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
@@ -95,14 +89,10 @@ FileRead (struct gse_ctx *context, struct data_parser *parser)
     }
 
   /* Read data files */
-  index_formats = 0;
-  ipoints = 0;
-  ihist = 0;
   for ( iplot=1; iplot <= context->plot_param.nplots; iplot++ )
     {
       struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
-      int ichar = 0;
       /* Open data file */
       FILE *fptr = fopen(the_plot->filename, "r");
 
