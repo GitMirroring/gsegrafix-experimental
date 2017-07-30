@@ -33,8 +33,10 @@
 #include "gsegraf.h"
 
 #include "gse-cairo.h"
+#include "DrawAxisLabels.h"
 
-void DrawAxisLabels (struct gse_ctx *context)
+void
+DrawAxisLabels (const struct gse_ctx *context, const struct tick_label_widths *tlw)
    {
    /* Declare variables */
    double x1_box, x2_box, y1_box, y2_box, x, y;
@@ -81,7 +83,7 @@ void DrawAxisLabels (struct gse_ctx *context)
       if (context->plot_param.draw_box &&
            context->plot_param.y_tick_marks &&
            context->plot_param.y_tick_labels )
-         x = x1_box - 8.0 - context->width_ytick_labels - 8.0;
+	x = x1_box - 8.0 - tlw->width_ytick_labels - 8.0;
       else
          x = x1_box - 8.0;
       y = (y1_box + y2_box)/2.0;

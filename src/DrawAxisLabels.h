@@ -21,7 +21,16 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void     DrawAxisLabels (struct gse_ctx *);
+
+struct tick_label_widths
+{
+  double width_ytick_labels;
+  double width_axis1_tick_labels;
+  double width_axis2_tick_labels;
+  double width_axis3_tick_labels;
+};
+
+void DrawAxisLabels (const struct gse_ctx *, const struct tick_label_widths *);
 
 
 

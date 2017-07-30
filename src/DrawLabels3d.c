@@ -34,10 +34,13 @@
 
 #include "gse-cairo.h"
 
-void DrawLabels3d (struct gse_ctx *context)
-   {
-   /* Declare variables */
-   int i, quadrant;
+#include "DrawLabels3d.h"
+#include "DrawAxisLabels.h"
+
+void
+DrawLabels3d (const struct gse_ctx *context, const struct tick_label_widths *tlw)
+{
+  int i;
    double axis1[3], axis2[3], axis3[3], origin[3],
           x, y, x0, y0, x1, y1, x2, y2,
           angle1, angle2, phi, theta;
@@ -45,7 +48,7 @@ void DrawLabels3d (struct gse_ctx *context)
    GseCairoPoints *points;
 
    /* Get quadrant */
-   quadrant = context->plot_param_3d.quadrant;
+   int quadrant = context->plot_param_3d.quadrant;
    
    /* Get azimuth and elevation */
    phi   = context->plot_param_3d.phi;
@@ -149,9 +152,9 @@ void DrawLabels3d (struct gse_ctx *context)
       y0 = (y1 + y2)/2.0;
       angle2 = atan2(axis2[2], axis2[1]);
 
-      x = x0 + (8.0 + context->width_axis1_tick_labels + 8.0)*fabs(cos(angle2))*sin(phi)*sin(theta)
-             + (8.0 + context->width_axis1_tick_labels + 8.0)*cos(phi);
-      y = y0 + (8.0 + context->width_axis1_tick_labels + 8.0)*fabs(sin(angle2))*sin(phi)*sin(theta)
+      x = x0 + (8.0 + tlw->width_axis1_tick_labels + 8.0)*fabs(cos(angle2))*sin(phi)*sin(theta)
+             + (8.0 + tlw->width_axis1_tick_labels + 8.0)*cos(phi);
+      y = y0 + (8.0 + tlw->width_axis1_tick_labels + 8.0)*fabs(sin(angle2))*sin(phi)*sin(theta)
              + (8.0 + context->font_size_tick_labels + 8.0)*sin(phi)*cos(theta);
                       
       gse_cairo_render_text (context->target.cr, label, x, y,
@@ -177,9 +180,9 @@ void DrawLabels3d (struct gse_ctx *context)
       y0 = (y1 + y2)/2.0;
       angle1 = atan2(axis1[2], axis1[1]);
 
-      x = x0 - (8.0 + context->width_axis2_tick_labels + 8.0)*fabs(cos(angle1))*cos(phi)*sin(theta)
-             - (8.0 + context->width_axis2_tick_labels + 8.0)*sin(phi);
-      y = y0 + (8.0 + context->width_axis2_tick_labels + 8.0)*fabs(sin(angle1))*cos(phi)*sin(theta)
+      x = x0 - (8.0 + tlw->width_axis2_tick_labels + 8.0)*fabs(cos(angle1))*cos(phi)*sin(theta)
+             - (8.0 + tlw->width_axis2_tick_labels + 8.0)*sin(phi);
+      y = y0 + (8.0 + tlw->width_axis2_tick_labels + 8.0)*fabs(sin(angle1))*cos(phi)*sin(theta)
              + (8.0 + context->font_size_tick_labels + 8.0)*cos(phi)*cos(theta);
 
       gse_cairo_render_text (context->target.cr, label, x, y,
@@ -197,7 +200,7 @@ void DrawLabels3d (struct gse_ctx *context)
       x2 = origin[1] + axis1[1] + axis3[1];
       y2 = origin[2] - axis1[2] - axis3[2];
       y = -(y1 + y2)/2.0;
-      x = x1 - 8.0 - context->width_axis3_tick_labels - 8.0;
+      x = x1 - 8.0 - tlw->width_axis3_tick_labels - 8.0;
       y = (y1 + y2)/2.0;
 
       cairo_save (context->target.cr);

@@ -33,21 +33,20 @@
 #include "DrawTickMarks3d.h"
 #include "DrawTickMarks.h"
 #include "DrawTickLabels.h"
+#include "DrawAxisLabels.h"
 
 #include <math.h>
 #include "gsegraf.h"
 
-
-
-void DrawTickMarks3d (struct gse_ctx *context)
-   {
-   /* Declare variables */
+void
+DrawTickMarks3d (const struct gse_ctx *context, struct tick_label_widths *tlw)
+{
    int quadrant, i, nxticks, nyticks, nzticks, nticks;
    double origin[3], axis1[3], axis2[3], axis3[3],
           xmin, xmax, ymin, ymax, zmin, zmax,
-          offset1, offset2,
-          *tickvalues, 
-          x1, x2, y1, y2, x11, y11, x22, y22, angle;
+     offset1, offset2;
+   const double *tickvalues;
+   double x1, x2, y1, y2, x11, y11, x22, y22, angle;
 
 
    /* Check plot box on */
@@ -154,7 +153,7 @@ void DrawTickMarks3d (struct gse_ctx *context)
       if ( ((quadrant == 1 || quadrant == 3) && context->plot_param.x_tick_labels) ||
            ((quadrant == 2 || quadrant == 4) && context->plot_param.y_tick_labels) )
          {
-	   context->width_axis1_tick_labels = DrawTickLabels(context, "linear",
+	   tlw->width_axis1_tick_labels = DrawTickLabels(context, "linear",
                                    x1, y1, x2, y2,
                                    nticks, tickvalues, offset1, offset2,
                                    -context->tick_major*cos(angle), context->tick_major*sin(angle),
@@ -257,7 +256,7 @@ void DrawTickMarks3d (struct gse_ctx *context)
       if ( ((quadrant == 2 || quadrant == 4) && context->plot_param.x_tick_labels) ||
            ((quadrant == 1 || quadrant == 3) && context->plot_param.y_tick_labels) )
          {
-	   context->width_axis2_tick_labels = DrawTickLabels(context, "linear",
+	   tlw->width_axis2_tick_labels = DrawTickLabels(context, "linear",
                                    x1, y1, x2, y2,
                                    nticks, tickvalues, offset1, offset2,
                                    -context->tick_major*cos(angle), context->tick_major*sin(angle),
@@ -313,7 +312,7 @@ void DrawTickMarks3d (struct gse_ctx *context)
 
       if ( context->plot_param.z_tick_labels )
          {
-	   context->width_axis3_tick_labels = DrawTickLabels(context, "linear",
+	   tlw->width_axis3_tick_labels = DrawTickLabels(context, "linear",
                                    x1, y1, x2, y2,
                                    context->ztick_labels.nvalues, &context->ztick_labels.values[0],
                                    context->ztick_labels.offset1, context->ztick_labels.offset2,

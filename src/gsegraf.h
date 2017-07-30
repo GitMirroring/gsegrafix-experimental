@@ -339,12 +339,6 @@ double font_size_date_time,
        font_size_axis_labels,
        font_size_title;
 
-  /* Declare tick-label size variables */
-  double width_ytick_labels,
-    width_axis1_tick_labels,
-    width_axis2_tick_labels,
-    width_axis3_tick_labels;
-
   /* Declare plot-parameter variables and pointers */
   gboolean axis_limits[6];
   int minor_ticks_flag;

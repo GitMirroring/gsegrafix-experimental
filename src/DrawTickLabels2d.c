@@ -30,14 +30,13 @@
 
 #include "DrawTickLabels2d.h"
 #include "DrawTickLabels.h"
+#include "DrawAxisLabels.h"
 
 #include <math.h>
 #include "gsegraf.h"
 
-
-
 void
-DrawTickLabels2d (struct gse_ctx *context)
+DrawTickLabels2d (const struct gse_ctx *context, struct tick_label_widths *tlw)
 {
   /* Check plot_box parameter */
   if (!context->plot_param.draw_box)
@@ -82,23 +81,23 @@ DrawTickLabels2d (struct gse_ctx *context)
       if (context->plot_param.axes_type == AXES_linear ||
 	  context->plot_param.axes_type == AXES_semilogx)
 	{
-	  context->width_ytick_labels = DrawTickLabels (context, "linear",
-							x1_box, y2_box, x1_box, y1_box,
-							context->ytick_labels.nvalues, &context->ytick_labels.values[0],
-							context->ytick_labels.offset1, context->ytick_labels.offset2,
-							-8.0, 0.0,
-							GSE_ANCHOR_EAST);
+	  tlw->width_ytick_labels = DrawTickLabels (context, "linear",
+						    x1_box, y2_box, x1_box, y1_box,
+						    context->ytick_labels.nvalues, &context->ytick_labels.values[0],
+						    context->ytick_labels.offset1, context->ytick_labels.offset2,
+						    -8.0, 0.0,
+						    GSE_ANCHOR_EAST);
 	}
        
 
       if (context->plot_param.axes_type == AXES_semilogy ||
 	  context->plot_param.axes_type == AXES_loglog)
 	{
-	  context->width_ytick_labels = DrawTickLabels(context, "log",
-						       x1_box, y2_box, x1_box, y1_box,
-						       context->ytick_labels.nvalues, &context->ytick_labels.values[0],
-						       context->ytick_labels.offset1, context->ytick_labels.offset2,
-						       -8.0, 0.0, GSE_ANCHOR_EAST);
+	  tlw->width_ytick_labels = DrawTickLabels (context, "log",
+						   x1_box, y2_box, x1_box, y1_box,
+						   context->ytick_labels.nvalues, &context->ytick_labels.values[0],
+						   context->ytick_labels.offset1, context->ytick_labels.offset2,
+						   -8.0, 0.0, GSE_ANCHOR_EAST);
 	}
     }
 }

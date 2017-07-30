@@ -74,8 +74,10 @@ DrawCartesian (struct gse_ctx *context)
     }
   PlotLines(context);
   PlotSymbols(context);
-  DrawTickLabels2d(context);
-  DrawAxisLabels(context);
+
+  struct tick_label_widths tlw;
+  DrawTickLabels2d (context, &tlw);
+  DrawAxisLabels (context, &tlw);
 }
 
 void
@@ -83,8 +85,9 @@ DrawCartesian3d (struct gse_ctx *context)
 {
   Initialize3d(context);
   DrawGrid3d(context);
-  DrawTickMarks3d(context);
-  DrawLabels3d(context);
+  struct tick_label_widths tlw;
+  DrawTickMarks3d (context, &tlw);
+  DrawLabels3d (context, &tlw);
   PlotData3d(context);
   PlotLines(context);
   PlotSymbols(context);

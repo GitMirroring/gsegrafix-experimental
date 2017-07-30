@@ -21,5 +21,6 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void DrawTickMarks3d (struct gse_ctx *context);
+struct tick_label_widths;
+void DrawTickMarks3d (const struct gse_ctx *context, struct tick_label_widths *tlw);
 
