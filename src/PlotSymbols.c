@@ -43,7 +43,6 @@ PlotSymbols (const struct gse_ctx *context)
 {
   int nx, ny, nz;
   double origin[3], Ry[9], Ryz[9], r[3];
-  double x1_box, x2_box, y1_box, y2_box;
   double xmin, xmax, ymin, ymax, zmin, zmax, rmin, rmax;
   double xscale, yscale, zscale;
   double rscale, xorigin, yorigin, radius;
@@ -129,6 +128,8 @@ PlotSymbols (const struct gse_ctx *context)
       zmax = zmax + context->ztick_labels.offset2;
     }
 
+  cairo_rectangle_t box;
+  get_box (context, &box);
 
   /* Calculate axis scale factors */
   if ( context->plot_param.axes_type == AXES_linear ||
@@ -136,12 +137,8 @@ PlotSymbols (const struct gse_ctx *context)
        context->plot_param.axes_type == AXES_semilogy ||
        context->plot_param.axes_type == AXES_loglog )
     {
-      x1_box = context->target.xmin;
-      x2_box = context->target.xmax;
-      y1_box = context->target.ymin;
-      y2_box = context->target.ymax;
-      xscale = (x2_box - x1_box)/(xmax - xmin);
-      yscale = (y2_box - y1_box)/(ymax - ymin);
+      xscale = box.width/(xmax - xmin);
+      yscale = box.height/(ymax - ymin);
     }
 
   else if ( context->plot_param.axes_type == AXES_polar )
@@ -196,8 +193,8 @@ PlotSymbols (const struct gse_ctx *context)
 	  if ( xmin <= ss->symbol_coords[0] && ss->symbol_coords[0] <= xmax &&
 	       ymin <= ss->symbol_coords[1] && ss->symbol_coords[1] <= ymax )
 	    {
-	      x = x1_box + (ss->symbol_coords[0] - xmin)*xscale;
-	      y = y2_box - (ss->symbol_coords[1] - ymin)*yscale;
+	      x = box.x + (ss->symbol_coords[0] - xmin)*xscale;
+	      y = box.y + box.height - (ss->symbol_coords[1] - ymin)*yscale;
 	    }
 	  else
 	    continue;

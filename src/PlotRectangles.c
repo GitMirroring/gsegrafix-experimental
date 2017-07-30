@@ -42,12 +42,6 @@ PlotRectangles (const struct gse_ctx *context)
 
   double lower[3], upper[3];
 
-  /* Get plot box minimum and maximum values */
-  double x1_box = context->target.xmin;
-  double x2_box = context->target.xmax;
-  double y1_box = context->target.ymin;
-  double y2_box = context->target.ymax;
-
   int nx = context->xtick_labels.nvalues;
   lower[0] = context->xtick_labels.values[0];
   upper[0] = context->xtick_labels.values[nx-1];
@@ -59,8 +53,11 @@ PlotRectangles (const struct gse_ctx *context)
   lower[1] = lower[1] - context->ytick_labels.offset1;
   upper[1] = upper[1] + context->ytick_labels.offset2;
 
-  double xscale = (x2_box - x1_box)/(upper[0] - lower[0]);
-  double yscale = (y2_box - y1_box)/(upper[1] - lower[1]);
+  cairo_rectangle_t box;
+  get_box (context, &box);
+  
+  double xscale = box.width / (upper[0] - lower[0]);
+  double yscale = box.height / (upper[1] - lower[1]);
 
   /* Draw rectangles */
   int i;

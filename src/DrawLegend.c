@@ -199,11 +199,6 @@ DrawLegend (const struct gse_ctx *context)
   if (context->legend == NULL)
     return;
   
-   /* Get plot box minimum and maximum values */
-   double x1_box = context->target.xmin;
-   double x2_box = context->target.xmax;
-   double y1_box = context->target.ymin;
-   double y2_box = context->target.ymax;
    double dx_text, dx_symbol, dy_symbol;
    double plot_coords[3], window_coords[2];
    double xanchor_text, yanchor_text;
@@ -219,6 +214,9 @@ DrawLegend (const struct gse_ctx *context)
    double height_text = rect.height / PANGO_SCALE;
    double width_legend = 70.0 + width_text;
    double height_legend = height_text;
+
+   cairo_rectangle_t box;
+   get_box (context, &box);
 
    switch (context->legend->anchor_text)
      {
@@ -280,8 +278,8 @@ DrawLegend (const struct gse_ctx *context)
       }
    else if (context->legend->coords_ref == GSE_COORDS_REL)
      {
-       xanchor = (1.0 - context->legend->xlegend)*x1_box + context->legend->xlegend*x2_box;
-       yanchor = (1.0 - context->legend->ylegend)*y2_box + context->legend->ylegend*y1_box;
+       xanchor = (1.0 - context->legend->xlegend)*box.x + context->legend->xlegend*(box.x + box.width);
+       yanchor = (1.0 - context->legend->ylegend)*(box.y + box.height) + context->legend->ylegend*box.y;
       }
 
    /* Check legend is within plot box for absolute coordinates */

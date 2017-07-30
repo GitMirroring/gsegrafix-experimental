@@ -43,13 +43,6 @@ void AxesEqual (struct gse_ctx *context)
   if ( strcmp(context->plot_param.axis_scale, "equal") != 0 )
     return;
 
-  /* Get plot box minimum and maximum values */
-  double x1_box = context->target.xmin;
-  double x2_box = context->target.xmax;
-  double y1_box = context->target.ymin;
-  double y2_box = context->target.ymax;
-
-
   /* Get initial tick-mark label values */
   int nx = context->xtick_labels.nvalues;
   int ny = context->ytick_labels.nvalues;
@@ -69,9 +62,11 @@ void AxesEqual (struct gse_ctx *context)
   double ydata_min = context->data_min_max.ymin;
   double ydata_max = context->data_min_max.ymax;
 
+  cairo_rectangle_t box;
+  get_box (context, &box);
 
   /* Expand x data range if necessary */
-  double ratio = (y2_box - y1_box) / (x2_box - x1_box);
+  double ratio = box.height/box.width;
   if ( ratio*(xmax - xmin) < (ymax - ymin) )
     {
       double xmid = (xdata_min + xdata_max)/2.0;

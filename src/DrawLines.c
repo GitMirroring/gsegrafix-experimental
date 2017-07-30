@@ -51,10 +51,6 @@ DrawLines2d (const struct gse_ctx *context,
 	     double xscale, double yscale,
 	     guint32 color, unsigned int line_width, enum line_texture texture)
 {
-  /* Specify plot box minimum and maximum values */
-  double x1_box = context->target.xmin;
-  double y2_box = context->target.ymax;
-
   cairo_save (context->target.cr);
   
   double dashes[4]; int n_dashes;
@@ -67,6 +63,9 @@ DrawLines2d (const struct gse_ctx *context,
   struct sample_iterator *it_2 = NULL;
   for (; !it_last (it); it_next (it))
     {
+      cairo_rectangle_t box;
+      get_box (context, &box);
+
       if (it_2)
 	{
 	  double line_coords[4];
@@ -79,12 +78,12 @@ DrawLines2d (const struct gse_ctx *context,
             {
 	      if (! cairo_has_current_point (context->target.cr))
 		cairo_move_to (context->target.cr,
-			       x1_box + (line_coords[0] - lower[0])*xscale,
-			       y2_box - (line_coords[1] - lower[1])*yscale);
+			       box.x + (line_coords[0] - lower[0])*xscale,
+			       (box.y + box.height) - (line_coords[1] - lower[1])*yscale);
 	      
 	      cairo_line_to (context->target.cr,
-			     x1_box + (line_coords[2] - lower[0])*xscale,
-			     y2_box - (line_coords[3] - lower[1])*yscale);
+			     box.x + (line_coords[2] - lower[0])*xscale,
+			     (box.y + box.height) - (line_coords[3] - lower[1])*yscale);
             }
 	  else
 	    {

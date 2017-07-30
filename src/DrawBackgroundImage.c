@@ -45,7 +45,7 @@ DrawBackgroundImage (const struct gse_ctx *context, GError **err)
    int i, j, width_plot, height_plot, width_image, height_image,
        x_image, y_image, width_image_copied, height_image_copied,
        width_image_scaled, height_image_scaled, width, height;
-   double x1_box, x2_box, y1_box, y2_box, xcenter, ycenter,
+   double xcenter, ycenter,
           radius, ratio_plot, ratio_image, i0, j0, rsq;
 
 
@@ -60,15 +60,13 @@ DrawBackgroundImage (const struct gse_ctx *context, GError **err)
         context->plot_param.axes_type == AXES_semilogy ||
         context->plot_param.axes_type == AXES_loglog )
       {
-      x1_box = context->target.xmin;
-      x2_box = context->target.xmax;
-      y1_box = context->target.ymin;
-      y2_box = context->target.ymax;
-      xcenter = (x1_box + x2_box)/2.0;
-      ycenter = (y1_box + y2_box)/2.0;
-      width_plot = roundl(x2_box - x1_box);
-      height_plot = roundl(y2_box - y1_box);
-      ratio_plot = (y2_box - y1_box)/(x2_box - x1_box);
+	cairo_rectangle_t box;
+	get_box (context, &box);
+	xcenter = box.x +  box.width / 2.0;
+	ycenter = box.y +  box.height / 2.0;
+	width_plot = roundl (box.width);
+	height_plot = roundl (box.height);
+	ratio_plot = box.height/box.width;
       }
 
    else if ( context->plot_param.axes_type == AXES_polar )

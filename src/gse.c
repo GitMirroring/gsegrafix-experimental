@@ -202,19 +202,16 @@ motion_notify (GtkWidget *widget,
       double x = event->x - ctx->target.xmin;
       double y = ctx->target.ymax - event->y;
 
-      /* Get plot box minimum and maximum values */
-      double x1_box = ctx->target.xmin;
-      double x2_box = ctx->target.xmax;
-      double y1_box = ctx->target.ymin;
-      double y2_box = ctx->target.ymax;
+      cairo_rectangle_t box;
+      get_box (ctx, &box);
 
       if ((x < 0)
 	  ||
 	  (y < 0)
 	  ||
-	  (x > x2_box - x1_box)
+	  (x > (box.x + box.width) - box.x)
 	  ||
-	  (y > y2_box - y1_box))
+	  (y > (box.y + box.height) - box.y))
 	{
 	  gse->coords_string[0] = '\0';
 	  goto done;
@@ -238,8 +235,8 @@ motion_notify (GtkWidget *widget,
       zmax +=  ctx->ztick_labels.offset2;
 
       /* Calculate axis scale factors */
-      double xscale = (x2_box - x1_box) / (xmax - xmin);
-      double yscale = (y2_box - y1_box) / (ymax - ymin);
+      double xscale = box.width / (xmax - xmin);
+      double yscale = box.height / (ymax - ymin);
 
       snprintf (gse->coords_string, 256, _("%g, %g"), x/xscale + xmin,
 		y/yscale + ymin);

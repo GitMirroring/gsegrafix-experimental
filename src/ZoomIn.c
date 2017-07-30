@@ -51,18 +51,10 @@ ZoomIn (struct gse_ctx *context,
      
    /* Declare variables */
    int i, nxvalues, nyvalues, nzvalues;
-   double x1_box, y1_box, x2_box, y2_box,
+   double  
           xmin, xmax, ymin, ymax, zmin, zmax,
           xscale, yscale,
           x1, y1, x2, y2;
-
-
-   /* Get plot box minimum and maximum values */
-   x1_box = context->target.xmin;
-   x2_box = context->target.xmax;
-   y1_box = context->target.ymin;
-   y2_box = context->target.ymax;
-
 
    /* Get axis minimum and maximum values */
    nxvalues = context->xtick_labels.nvalues;
@@ -100,13 +92,16 @@ ZoomIn (struct gse_ctx *context,
       }
 
 
+   cairo_rectangle_t box;
+   get_box (context, &box);
+   
    /* Calculate new data minimum and maximum values */
-   xscale = (x2_box - x1_box)/(xmax - xmin);
-   yscale = (y2_box - y1_box)/(ymax - ymin);
-   x1 = xmin + (x1_window - x1_box)/xscale;
-   x2 = xmin + (x2_window - x1_box)/xscale;
-   y1 = ymin - (y1_window - y2_box)/yscale;
-   y2 = ymin - (y2_window - y2_box)/yscale;
+   xscale = box.width/(xmax - xmin);
+   yscale = box.height/(ymax - ymin);
+   x1 = xmin + (x1_window - box.x)/xscale;
+   x2 = xmin + (x2_window - box.x)/xscale;
+   y1 = ymin - (y1_window - (box.y + box.height))/yscale;
+   y2 = ymin - (y2_window - (box.y + box.height))/yscale;
 
 
    /* Save new data minimum and maximum values */

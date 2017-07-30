@@ -37,15 +37,14 @@
 #include "Initialize3d.h"
 #include "gse-cairo.h"
 
-void ColorPlot3d (const struct gse_ctx *context, int iplot, int nx, int ny )
-   {
-   /* Declare variables */
-   int width, height, nxvalues, nyvalues, nzvalues, quadrant,
+void
+ColorPlot3d (const struct gse_ctx *context, int iplot, int nx, int ny )
+{
+   int nxvalues, nyvalues, nzvalues, quadrant,
        i, j, k, i11, i22, j11, j22, nxdata, nydata, nx_interp, ny_interp,
        ipixel, jpixel, index_colors, index_zi;
    guint32 *colors;
-   double x1_box, x2_box, y1_box, y2_box,
-          xmin, xmax, ymin, ymax, zmin, zmax,
+   double xmin, xmax, ymin, ymax, zmin, zmax,
           xscale, yscale, zscale, axis_length, origin[3],
      *xi, *yi, *zi, dx, dy;
    const double *Ryz;
@@ -54,15 +53,11 @@ void ColorPlot3d (const struct gse_ctx *context, int iplot, int nx, int ny )
 
    const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 	   
+   cairo_rectangle_t box;
+   get_box (context, &box);
 
-   /* Get plot box minimum and maximum values */
-   x1_box = context->target.xmin;
-   x2_box = context->target.xmax;
-   y1_box = context->target.ymin;
-   y2_box = context->target.ymax;
-   width  = roundl(x2_box - x1_box);
-   height = roundl(y2_box - y1_box);
-
+   int width  = roundl (box.width);
+   int height = roundl (box.height);
 
    /* Get minimum and maximum axis values */
    nxvalues = context->xtick_labels.nvalues;
@@ -172,8 +167,8 @@ void ColorPlot3d (const struct gse_ctx *context, int iplot, int nx, int ny )
             r[1] = (yi[j-1] - ymin)*yscale;
             r[2] = (zi[ny_interp*(i-1)+(j-1)] - zmin)*zscale;
             multiply_mv (Ryz, r);
-            ipixel = roundl(origin[1] + r[1] - x1_box);
-            jpixel = roundl(origin[2] - r[2] - y1_box);
+            ipixel = roundl(origin[1] + r[1] - box.x);
+            jpixel = roundl(origin[2] - r[2] - box.y);
 
             index_colors = height*(ipixel - 1) + (jpixel - 1);
             if ( index_colors < 0 || index_colors > width*height )
@@ -193,8 +188,8 @@ void ColorPlot3d (const struct gse_ctx *context, int iplot, int nx, int ny )
             r[1] = (yi[j-1] - ymin)*yscale;
             r[2] = (zi[ny_interp*(i-1)+(j-1)] - zmin)*zscale;
 	    multiply_mv(Ryz, r);
-            ipixel = roundl(origin[1] + r[1] - x1_box);
-            jpixel = roundl(origin[2] - r[2] - y1_box);
+            ipixel = roundl(origin[1] + r[1] - box.x);
+            jpixel = roundl(origin[2] - r[2] - box.y);
 
             index_colors = height*(ipixel - 1) + (jpixel - 1);
             if ( index_colors < 0 || index_colors > width*height )
@@ -232,8 +227,8 @@ void ColorPlot3d (const struct gse_ctx *context, int iplot, int nx, int ny )
 
 
    gse_cairo_render_pixbuf (context->target.cr, pixbuf_color,
-			    (x1_box + x2_box)/2.0,
-			    (y1_box + y2_box)/2.0,
+			    (box.x + (box.x + box.width))/2.0,
+			    (box.y + (box.y + box.height))/2.0,
 			    GSE_ANCHOR_CENTER);
 
 

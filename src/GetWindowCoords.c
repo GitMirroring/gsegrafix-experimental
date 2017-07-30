@@ -42,7 +42,7 @@ GetWindowCoords (const struct gse_ctx *context, double *plot_coords, double *win
    {
    /* Declare variables */
      int nx, ny, nz;
-   double x1_box, x2_box, y1_box, y2_box,
+     double
           xmin, xmax, ymin, ymax, zmin, zmax, rmin, rmax,
           xscale, yscale, zscale, 
           rscale, xorigin, yorigin, radius, theta, phi,
@@ -130,19 +130,17 @@ GetWindowCoords (const struct gse_ctx *context, double *plot_coords, double *win
       zmax = zmax + context->ztick_labels.offset2;
       }
 
-
+   cairo_rectangle_t box;
+   get_box (context, &box);
+   
    /* Calculate axis scale factors */
    if ( context->plot_param.axes_type == AXES_linear ||
         context->plot_param.axes_type == AXES_semilogx ||
         context->plot_param.axes_type == AXES_semilogy ||
         context->plot_param.axes_type == AXES_loglog )
       {
-      x1_box = context->target.xmin;
-      x2_box = context->target.xmax;
-      y1_box = context->target.ymin;
-      y2_box = context->target.ymax;
-      xscale = (x2_box - x1_box)/(xmax - xmin);
-      yscale = (y2_box - y1_box)/(ymax - ymin);
+      xscale = ((box.x + box.width) - box.x) / (xmax - xmin);
+      yscale = ((box.y + box.height) - box.y) / (ymax - ymin);
       }
 
    else if ( context->plot_param.axes_type == AXES_polar )
@@ -217,8 +215,8 @@ GetWindowCoords (const struct gse_ctx *context, double *plot_coords, double *win
       if ( xmin <= plot_coords[0] && plot_coords[0] <= xmax &&
            ymin <= plot_coords[1] && plot_coords[1] <= ymax )
          {
-         window_coords[0] = x1_box + (plot_coords[0] - xmin)*xscale;
-         window_coords[1] = y2_box - (plot_coords[1] - ymin)*yscale;
+         window_coords[0] = box.x + (plot_coords[0] - xmin)*xscale;
+         window_coords[1] = (box.y + box.height) - (plot_coords[1] - ymin)*yscale;
          }
       }
 

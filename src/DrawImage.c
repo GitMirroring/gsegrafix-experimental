@@ -46,13 +46,10 @@ DrawImage (const struct gse_ctx *context)
       if (is->pixbuf == NULL)
 	continue;
 
-      /* Get plot box minimum and maximum values */
-      double   x1_box = context->target.xmin;
-      double   x2_box = context->target.xmax;
-      double   y1_box = context->target.ymin;
-      double   y2_box = context->target.ymax;
       double xanchor = -1;
       double yanchor = -1;
+      cairo_rectangle_t box;
+      get_box (context, &box);
   
       switch (is->coords_ref)
 	{
@@ -69,8 +66,8 @@ DrawImage (const struct gse_ctx *context)
 	  }
 	  break;
 	case GSE_COORDS_REL:
-	  xanchor = (1.0 - is->x)*x1_box + is->x*x2_box;
-	  yanchor = (1.0 - is->y)*y2_box + is->y*y1_box;
+	  xanchor = (1.0 - is->x)*box.x + is->x*(box.x + box.width);
+	  yanchor = (1.0 - is->y)*(box.y + box.height) + is->y*box.y;
 	  break;
 	default:
 	  g_assert_not_reached ();

@@ -37,23 +37,19 @@
 
 void
 DrawAxisLabels (const struct gse_ctx *context, const struct tick_label_widths *tlw)
-   {
-   /* Declare variables */
-   double x1_box, x2_box, y1_box, y2_box, x, y;
+{
+  double x, y;
 
-   /* Get plot box minimum and maximum values */
-   x1_box = context->target.xmin;
-   x2_box = context->target.xmax;
-   y1_box = context->target.ymin;
-   y2_box = context->target.ymax;
-
+  cairo_rectangle_t box;
+  get_box (context, &box);
+     
    /* Draw plot box rectangle */
    if (context->plot_param.draw_box)
      {
        gse_cairo_render_rectangle (context->target.cr,
-				   x1_box, y1_box,
-				   x2_box - x1_box,
-				   y2_box - y1_box,
+				   box.x, box.y,
+				   box.width,
+				   box.height,
 				   2,
 				   context->canvas_fg_color,
 				   0xFFFFFF00);
@@ -62,13 +58,14 @@ DrawAxisLabels (const struct gse_ctx *context, const struct tick_label_widths *t
    /* Draw x-axis label */
    if ( context->xlabel != NULL )
       {
-      x = (x1_box + x2_box)/2.0;
+      x = (box.x + (box.x +  box.width))/2.0;
       if ( context->plot_param.draw_box &&
            context->plot_param.x_tick_marks &&
            context->plot_param.x_tick_labels )
-         y = y2_box + 8.0 + context->font_size_tick_labels + 8.0;
+         y = (box.y + box.height) + 8.0 + context->font_size_tick_labels + 8.0;
       else
-         y = y2_box + 8.0;
+         y = (box.y + box.height) + 8.0;
+      g_print ("X pos is %g\n", x);
       gse_cairo_render_text (context->target.cr, context->xlabel,
 			     x, y,
 			     GSE_ANCHOR_NORTH,
@@ -83,10 +80,10 @@ DrawAxisLabels (const struct gse_ctx *context, const struct tick_label_widths *t
       if (context->plot_param.draw_box &&
            context->plot_param.y_tick_marks &&
            context->plot_param.y_tick_labels )
-	x = x1_box - 8.0 - tlw->width_ytick_labels - 8.0;
+	x = box.x - 8.0 - tlw->width_ytick_labels - 8.0;
       else
-         x = x1_box - 8.0;
-      y = (y1_box + y2_box)/2.0;
+         x = box.x - 8.0;
+      y = box.y + box.height/2.0;
 
 
       gse_cairo_render_text_with_extents (context->target.cr, context->ylabel, x, y,
@@ -101,8 +98,8 @@ DrawAxisLabels (const struct gse_ctx *context, const struct tick_label_widths *t
    /* Draw plot title */
    if ( context->title != NULL )
       {
-      x = (x1_box + x2_box)/2.0;
-      y = y1_box - 8.0;
+      x = box.x + box.width/2.0;
+      y = box.y - 8.0;
       gse_cairo_render_text (context->target.cr, context->title,
 			     x, y,
 			     GSE_ANCHOR_SOUTH,
