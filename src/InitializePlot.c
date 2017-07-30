@@ -207,36 +207,34 @@ InitializePlot (struct gse_ctx *context, const char *filename,
 void
 PlotBox (struct gse_ctx *context)
 {
-   int iplot;
-
-   /* Specify plot box screen coordinates */
-   int nplots = context->plot_param.nplots;
-   gboolean flag = 0;
-   if ( context->plot_param.axes_type == AXES_linear )
-      for ( iplot=1; iplot<=nplots; iplot++ )
-	{
-	   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-
-         if ( the_plot->plot_type == PLOT_color ||
-              (the_plot->plot_type == PLOT_contour &&
-               the_plot->styleflags == STYLE_AUTO) )
-            flag = 1;
-	}
-
-   context->target.ymin = 0.09375*context->target.window_height;
-   context->target.ymax = 0.84375*context->target.window_height;
-   
-   /* Plot types: points, contour, and histogram */
-   if ( flag == 0 )
+  /* Specify plot box screen coordinates */
+  int nplots = context->plot_param.nplots;
+  gboolean flag = 0;
+  if (context->plot_param.axes_type == AXES_linear)
+    for (int iplot=1; iplot<=nplots; iplot++)
       {
+	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+	
+	if ( the_plot->plot_type == PLOT_color ||
+	     (the_plot->plot_type == PLOT_contour &&
+	      the_plot->styleflags == STYLE_AUTO) )
+	  flag = 1;
+      }
+  
+  context->target.ymin = 0.09375 * context->target.window_height;
+  context->target.ymax = 0.84375 * context->target.window_height;
+  
+  /* Plot types: points, contour, and histogram */
+  if ( flag == 0 )
+    {
       context->target.xmin = 0.15625*context->target.window_width;
       context->target.xmax = 0.90625*context->target.window_width;
-      }
-
-   /* Plot types: points, contour, histogram, and color */
-   else if ( flag == 1 )
-      {
+    }
+  
+  /* Plot types: points, contour, histogram, and color */
+  else if ( flag == 1 )
+    {
       context->target.xmin = 0.18750*context->target.window_width;
       context->target.xmax = 0.75000*context->target.window_width;
-      }
-   }
+    }
+}
