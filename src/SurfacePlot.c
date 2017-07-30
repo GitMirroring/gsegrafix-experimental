@@ -36,36 +36,36 @@
 
 #include "gsegraf.h"
 
-typedef void   fill_surface_func (struct gse_ctx *context, int icontour,
+typedef void fill_surface_func (const struct gse_ctx *context, int icontour,
 				  const double *xpoints, const double *ypoints,
 				  const double *zpoints);
 
 
 static void
-no_fill (struct gse_ctx *context, int icontour,
+no_fill (const struct gse_ctx *context, int icontour,
 	 const double *xpoints, const double *ypoints, const double *zpoints)
 {
   /* Do nothing */
 }
 
 
-void SurfacePlot (struct gse_ctx *context, int iplot, int nx, int ny, fill_surface_func *fill);
+void SurfacePlot (const struct gse_ctx *context, int iplot, int nx, int ny, fill_surface_func *fill);
 
 void
-ContourPlot3d (struct gse_ctx *context, int iplot, int nx, int ny)
+ContourPlot3d (const struct gse_ctx *context, int iplot, int nx, int ny)
 {
   SurfacePlot (context, iplot, nx, ny, DrawContours3d);
 }
 
 void
-MeshPlot3d (struct gse_ctx *context, int iplot, int nx, int ny)
+MeshPlot3d (const struct gse_ctx *context, int iplot, int nx, int ny)
 {
   SurfacePlot (context, iplot, nx, ny, no_fill);
 }
 
 
 void
-SurfacePlot (struct gse_ctx *context, int iplot, int nx, int ny, fill_surface_func *fill)
+SurfacePlot (const struct gse_ctx *context, int iplot, int nx, int ny, fill_surface_func *fill)
 {
   /* Declare variables */
   int i, j, nxvalues, nyvalues, nzvalues;
@@ -182,10 +182,10 @@ SurfacePlot (struct gse_ctx *context, int iplot, int nx, int ny, fill_surface_fu
 		      /* Not all z coordinates within range */
 		      else
 			{
-			  PlotInterp3d(context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+			  PlotInterp3d (context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
 				       &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
 				       &xpoints[0], &ypoints[0], &zpoints[0]);
-			  fill(context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
+			  fill (context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
 			}
 		    }
 		}

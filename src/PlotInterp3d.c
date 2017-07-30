@@ -36,11 +36,11 @@
 
 #include "gse-cairo.h"
 
-void  PlotInterp3d (struct gse_ctx *context, int iplot,
-                     double xmin, double ymin, double zmin, double zmax,
-                     double xscale, double yscale, double zscale,
-                     double *origin, double *Ryz, guint32 *fill_color,
-                     double *xpoints, double *ypoints, double *zpoints )
+void  PlotInterp3d (const struct gse_ctx *context, int iplot,
+		    double xmin, double ymin, double zmin, double zmax,
+		    double xscale, double yscale, double zscale,
+		    const double *origin, const double *Ryz, const guint32 *fill_color,
+		    const double *xpoints, const double *ypoints, const double *zpoints )
    {
      const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
