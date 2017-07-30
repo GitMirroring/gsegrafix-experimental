@@ -62,6 +62,9 @@ struct _GseApp
   char coords_string[256];
   struct data_parser *parser;
 
+  /* Saved tick labels when zooming */
+  struct tick_labels saved_tick_labels[3];
+
   GtkWidget *sb[6];
 };
 
@@ -357,7 +360,8 @@ de (GtkGestureDrag *gest, gdouble offsetx, gdouble offsety, gpointer ud)
   g_free (g_object_get_data (G_OBJECT (drawing_area), "zoom-area"));
   g_object_set_data (G_OBJECT (drawing_area), "zoom-area", NULL);
 
-  ZoomIn (context, startx, starty, startx + offsetx, starty + offsety);
+  ZoomIn (context, startx, starty, startx + offsetx, starty + offsety,
+	  gse->saved_tick_labels);
   gtk_widget_queue_draw (drawing_area);
 }
 
@@ -369,7 +373,7 @@ released (GtkWidget *drawing_area, GdkEventButton *event, gpointer ud)
 
   if (event->button != 3)
     return FALSE;
-  ZoomOut (context);
+  ZoomOut (context, gse->saved_tick_labels);
   gtk_widget_queue_draw (drawing_area);
 
   return FALSE;
@@ -556,7 +560,7 @@ on_limit_change (GtkSpinButton *sb, GseApp *gse)
       gse->context->axis_limits[i] = TRUE;
     }
 
-  AxisLimits (gse->context, 1);
+  AxisLimits (gse->context);
   gtk_widget_queue_draw (gse->drawing_area);
 }
 

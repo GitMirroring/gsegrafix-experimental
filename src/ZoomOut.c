@@ -32,10 +32,10 @@
 #include "gsegraf.h"
 
 void
-ZoomOut (struct gse_ctx *context)
+ZoomOut (struct gse_ctx *context, const struct tick_labels *saved)
 {
   /* Get tick-mark reference values */
-  context->xtick_labels = context->xtick_labels_ref;
-  context->ytick_labels = context->ytick_labels_ref;
-  context->ztick_labels = context->ztick_labels_ref;
+  context->xtick_labels = saved[0];
+  context->ytick_labels = saved[1];
+  context->ztick_labels = saved[2];
 }

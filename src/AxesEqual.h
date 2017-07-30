@@ -21,4 +21,4 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void     AxesEqual (struct gse_ctx *context, int flag_ref );
+void AxesEqual (struct gse_ctx *context);

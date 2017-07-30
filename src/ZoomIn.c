@@ -31,20 +31,6 @@
 #include "ZoomIn.h"
 #include "AxisLimits.h"
 #include "AxesEqual.h"
-#include "DrawBackgroundImage.h"
-#include "DrawGrid2d.h"
-#include "PlotRectangles.h"
-#include "PlotEllipses.h"
-#include "DrawLegend.h"
-#include "DrawImage.h"
-#include "DrawDateTime.h"
-#include "DrawText.h"
-#include "PlotLines.h"
-#include "PlotSymbols.h"
-#include "PlotData2d.h"
-#include "DrawTickLabels2d.h"
-#include "DrawAxisLabels.h"
-#include "DrawGraph.h"
 
 #include <math.h>
 #include "gsegraf.h"
@@ -52,13 +38,16 @@
 #include <string.h>
 
 void
-ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double x2_window, double y2_window )
-   {
-     if (x1_window == x2_window)
-       return;
-
-     if (y1_window == y2_window)
-       return;
+ZoomIn (struct gse_ctx *context,
+	double x1_window, double y1_window,
+	double x2_window, double y2_window,
+	struct tick_labels *original_tick_labels)
+{
+  if (x1_window == x2_window)
+    return;
+  
+  if (y1_window == y2_window)
+    return;
      
    /* Declare variables */
    int i, nxvalues, nyvalues, nzvalues;
@@ -92,6 +81,10 @@ ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double x2_w
    zmin = zmin - context->ztick_labels.offset1;
    zmax = zmax + context->ztick_labels.offset2;
 
+   original_tick_labels[0] = context->xtick_labels;
+   original_tick_labels[1] = context->ytick_labels;
+   original_tick_labels[2] = context->ztick_labels;
+   
    if ( context->plot_param.axes_type == AXES_semilogx ||
         context->plot_param.axes_type == AXES_loglog )
       {
@@ -165,9 +158,9 @@ ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double x2_w
         context->plot_param.axes_type == AXES_semilogy ||
         context->plot_param.axes_type == AXES_loglog )
       {
-	AxisLimits(context, 0);
+	AxisLimits (context);
 	if ( context->plot_param.axes_type == AXES_linear &&
 	     strcmp(context->plot_param.axis_scale, "equal") == 0 )
-	  AxesEqual(context, 0);
+	  AxesEqual (context);
       }
-   }
+}

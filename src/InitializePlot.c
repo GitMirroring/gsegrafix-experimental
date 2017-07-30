@@ -136,7 +136,7 @@ InitializePlot (struct gse_ctx *context, const char *filename, message_handler m
       DataMinMax(context);
 
       /* Calculate axes */
-      AxisLimits(context, 1);
+      AxisLimits(context);
       }
 
    else if ( flag_polar == 1 )
@@ -148,7 +148,7 @@ InitializePlot (struct gse_ctx *context, const char *filename, message_handler m
       DataMinMax(context);
 
       /* Adjust axes */
-      AxisLimits(context, 1);
+      AxisLimits(context);
       }
 
    else if ( flag_3d == 1 )
@@ -160,7 +160,7 @@ InitializePlot (struct gse_ctx *context, const char *filename, message_handler m
       DataMinMax(context);
 
       /* Adjust axes */
-      AxisLimits(context, 1);
+      AxisLimits(context);
       }
 
    /* Specify plot-box coordinates */
@@ -169,7 +169,7 @@ InitializePlot (struct gse_ctx *context, const char *filename, message_handler m
    /* Adjust axes */
    if ( context->plot_param.axes_type == AXES_linear &&
 	strcmp(context->plot_param.axis_scale, "equal") == 0 )
-     AxesEqual(context, 1);
+     AxesEqual(context);
 
    return parser;
 }

@@ -37,7 +37,7 @@
 
 #include <string.h> // for strcmp
 
-void AxesEqual (struct gse_ctx *context, int flag_ref )
+void AxesEqual (struct gse_ctx *context)
 {
   /* Return if equal axes not requested */
   if ( strcmp(context->plot_param.axis_scale, "equal") != 0 )
@@ -81,7 +81,7 @@ void AxesEqual (struct gse_ctx *context, int flag_ref )
       context->axis_limits[1] = TRUE;
       context->plot_param.axis_limits[0] = x1;
       context->plot_param.axis_limits[1] = x2;
-      AxisLimits(context, 0);
+      AxisLimits(context);
       nx = context->xtick_labels.nvalues;
       xmin = context->xtick_labels.values[0];
       xmax = context->xtick_labels.values[nx-1];
@@ -99,5 +99,5 @@ void AxesEqual (struct gse_ctx *context, int flag_ref )
   context->plot_param.axis_limits[3] = y2;
 
   /* Calculate new tick-mark label values */
-  AxisLimits(context,flag_ref);
+  AxisLimits(context);
 }
