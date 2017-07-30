@@ -29,54 +29,13 @@
 *******************************************************************************/
 
 #include "ZoomOut.h"
-#include "PlotData2d.h"
-#include "DrawBackgroundImage.h"
-#include "DrawGrid2d.h"
-#include "PlotRectangles.h"
-#include "PlotEllipses.h"
-#include "DrawDateTime.h"
-#include "DrawText.h"
-#include "PlotLines.h"
-#include "PlotSymbols.h"
-#include "DrawLegend.h"
-#include "DrawImage.h"
-#include "PlotData3d.h"
-#include "DrawLabels3d.h"
-#include "DrawTickLabels2d.h"
-#include "DrawAxisLabels.h"
-#include "DrawGrid3d.h"
-#include "DrawTickMarks3d.h"
-#include "DrawGraph.h"
-
 #include "gsegraf.h"
 
-
-void ZoomOut (struct gse_ctx *context)
-   {
-   /* Draw original plot */
-   if ( context->plot_param.axes_type == AXES_linear ||
-        context->plot_param.axes_type == AXES_semilogx ||
-        context->plot_param.axes_type == AXES_semilogy ||
-        context->plot_param.axes_type == AXES_loglog )
-      {
-	/* Get tick-mark reference values */
-	context->xtick_labels = context->xtick_labels_ref;
-	context->ytick_labels = context->ytick_labels_ref;
-	context->ztick_labels = context->ztick_labels_ref;
-      }
-
-   else if ( context->plot_param.axes_type == AXES_polar )
-      {
-	/* Get tick-mark reference values */
-	context->xtick_labels = context->xtick_labels_ref;
-	context->ytick_labels = context->ytick_labels_ref;
-      }
-
-   else if ( context->plot_param.axes_type == AXES_3d )
-      {
-      /* Get tick-mark reference values */
-	context->xtick_labels = context->xtick_labels_ref;
-	context->ytick_labels = context->ytick_labels_ref;
-	context->ztick_labels = context->ztick_labels_ref;
-      }
-   }
+void
+ZoomOut (struct gse_ctx *context)
+{
+  /* Get tick-mark reference values */
+  context->xtick_labels = context->xtick_labels_ref;
+  context->ytick_labels = context->ytick_labels_ref;
+  context->ztick_labels = context->ztick_labels_ref;
+}
