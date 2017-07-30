@@ -99,13 +99,18 @@ InitializePlot (struct gse_ctx *context, const char *filename, message_handler m
 
   /* Read plot-parameter file */
   GError *err = NULL;
-  if (! ReadParamFile(context, parser, /* msg, msg_aux,  */ &err))
+  if (! ReadParamFile(context, parser, &err))
     {
       emit_warning (msg, msg_aux, "%s", err->message);
+      g_clear_error (&err);
     }
 
    /* Check plot-parameter values */
-  CheckParamData(context, parser);
+  if (! CheckParamData(context, parser, &err))
+    {
+      emit_warning (msg, msg_aux, "%s", err->message);
+      g_clear_error (&err);
+    }
 
    /* Set axis_type flags */
    flag_linear = 0;
