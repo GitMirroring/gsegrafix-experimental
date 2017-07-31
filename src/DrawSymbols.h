@@ -51,7 +51,7 @@ void     DrawBar (const struct target *,  double x1, double y1, double x2, doubl
                    guint32 fill_color_rgba, guint32 outline_color_rgba );
 void     DrawMesh (const struct target *,  double x1, double y1, double x2, double y2,
                     guint32 fill_color_rgba, guint32 outline_color_rgba, int flag );
-void     DrawContour (const struct gse_ctx *, double x1, double y1, double x2, double y2,
+void     DrawContour (struct target *, const struct gse_ctx *, double x1, double y1, double x2, double y2,
                        guint32 fill_color_rgba, guint32 outline_color_rgba, int flag );
 void     DrawColorPlot (struct target *, const struct gse_ctx *, double x1, double y1, double x2, double y2 );
 

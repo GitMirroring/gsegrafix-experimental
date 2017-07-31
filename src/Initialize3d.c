@@ -73,12 +73,8 @@ void Initialize3d (struct gse_ctx *context)
   {
     int i, quadrant;
     double phi, theta;
-    double origin[3],
-      Ry1[9], Ryz1[9],
-      axis1[3], axis2[3], axis3[3],
-      plot_width, plot_height;
 
-    double axis_length = axis_length_3d (context);
+      double Ry1[9], Ryz1[9];
 
     /* Define quadrants */
     phi   = context->plot_param_3d.phi;
@@ -104,6 +100,9 @@ void Initialize3d (struct gse_ctx *context)
     else if ( quadrant == 4 )
       phi = phi - 270.0;
 
+    /* Save quadrant */
+    context->plot_param_3d.quadrant = quadrant;
+    
     /* Calculate rotation matrices for quadrant 1 */
     phi *= deg2rad;
     theta *= deg2rad;
@@ -130,50 +129,50 @@ void Initialize3d (struct gse_ctx *context)
 
     multiply_mm (Ry1, Ryz1);
 
-    /* Calculate axes */
-    axis1[0] = axis_length;
-    axis1[1] = 0.0;
-    axis1[2] = 0.0;
-    multiply_mv (Ryz1, axis1);
 
-    axis2[0] = 0.0;
-    axis2[1] = axis_length;
-    axis2[2] = 0.0;
-    multiply_mv (Ryz1, axis2);
+    {
+      double axis1[3], axis2[3], axis3[3];
+      double axis_length = axis_length_3d (context);
+      double origin[3];
+      /* Calculate axes */
+      axis1[0] = axis_length;
+      axis1[1] = 0.0;
+      axis1[2] = 0.0;
+      multiply_mv (Ryz1, axis1);
 
-    axis3[0] = 0.0;
-    axis3[1] = 0.0;
-    axis3[2] = axis_length;
-    multiply_mv (Ryz1, axis3);
+      axis2[0] = 0.0;
+      axis2[1] = axis_length;
+      axis2[2] = 0.0;
+      multiply_mv (Ryz1, axis2);
 
-    /* Calculate origin and plot-box width and height */
-    plot_width  = axis2[1] - axis1[1];
-    plot_height = axis3[2] - axis1[2] - axis2[2];
-    origin[0] = 0.0;
-    origin[1] = (context->target.window_width - plot_width)/2.0 - axis1[1];
-    origin[2] = (context->target.window_height - 30 - plot_height)/2.0 + axis3[2];
+      axis3[0] = 0.0;
+      axis3[1] = 0.0;
+      axis3[2] = axis_length;
+      multiply_mv (Ryz1, axis3);
 
-    /* Save quadrant */
-    context->plot_param_3d.quadrant = quadrant;
+      /* Calculate origin and plot-box width and height */
+      double plot_width  = axis2[1] - axis1[1];
+      double plot_height = axis3[2] - axis1[2] - axis2[2];
+      origin[0] = 0.0;
+      origin[1] = (context->target.window_width - plot_width)/2.0 - axis1[1];
+      origin[2] = (context->target.window_height - 30 - plot_height)/2.0 + axis3[2];
 
-    /* Save axis parameters */
-    for ( i=1; i<=3; i++ )
-      {
-	context->plot_param_3d.axis1[i-1] = axis1[i-1];
-	context->plot_param_3d.axis2[i-1] = axis2[i-1];
-	context->plot_param_3d.axis3[i-1] = axis3[i-1];
-      }
+      /* Save axis and origin */
+      for ( i=1; i<=3; i++ )
+	{
+	  context->plot_param_3d.axis1[i-1] = axis1[i-1];
+	  context->plot_param_3d.axis2[i-1] = axis2[i-1];
+	  context->plot_param_3d.axis3[i-1] = axis3[i-1];
+	  context->plot_param_3d.origin[i-1] = origin[i-1];
+	}
 
-    /* Save origin parameters */
-    for ( i=1; i<=3; i++ )
-      context->plot_param_3d.origin[i-1] = origin[i-1];
-
-    /* Save plot width and height */
-    context->plot_param_3d.plot_width  = plot_width;
-    context->plot_param_3d.plot_height = plot_height;
+      /* Save plot width and height */
+      context->plot_param_3d.plot_width  = plot_width;
+      context->plot_param_3d.plot_height = plot_height;
+    }
   }
 }
-
+  
 void
 get_origin (const struct gse_ctx *context, int quadrant, double *origin)
 {

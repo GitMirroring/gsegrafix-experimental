@@ -261,8 +261,8 @@ PlotHistogram (struct target *target, const struct gse_ctx *context, int iplot)
 	  double x1 = box.x + (x1_bar - xmin)*xscale;
 	  double x2 = box.x + (x2_bar - xmin)*xscale;
 
-	  DrawBar (&context->target, x1+1.0, y1, x2-1.0, y2, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba);
-	  DrawBar (&context->target, x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, context->canvas_bg_color);
+	  DrawBar (target, x1+1.0, y1, x2-1.0, y2, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba);
+	  DrawBar (target, x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, context->canvas_bg_color);
 	}
       else if ( the_plot->texture == SOLID )
 	{

@@ -39,10 +39,6 @@ DrawDateTime (struct target *target, const struct gse_ctx *context)
   if (context->plot_param.page_note_anchor == GSE_ANCHOR_NONE)
     return;
 
-  /* Specify window minimum and maximum values */
-  double width = context->target.window_width;
-  double height = context->target.window_height;
-
   double xposition = 0;
   double yposition = 0;
 
@@ -50,7 +46,7 @@ DrawDateTime (struct target *target, const struct gse_ctx *context)
   double yshift = 0;
   
   get_shift_for_anchor (context->plot_param.page_note_anchor,
-			width, height, &xshift, &yshift);
+			target->window_width, target->window_height, &xshift, &yshift);
   
   xposition -= xshift;
   yposition -= yshift;

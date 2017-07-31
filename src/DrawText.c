@@ -67,7 +67,7 @@ DrawText (struct target *target, const struct gse_ctx *context)
 	    plot_coords[0] = ts->x;
 	    plot_coords[1] = ts->y;
 	    plot_coords[2] = ts->z;
-	    GetWindowCoords(context, plot_coords, window_coords);
+	    GetWindowCoords (target, context, plot_coords, window_coords);
 	    xanchor = window_coords[0];
 	    yanchor = window_coords[1];
 	  }

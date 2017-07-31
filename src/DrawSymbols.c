@@ -95,7 +95,7 @@ DrawLine (struct target *target, const struct gse_ctx *context, GseCairoPoints *
   if (texture == DOTTED)
     {
       int i = 0;
-      DrawCircle (&context->target,
+      DrawCircle (target,
 		  points->coords[0],
 		  points->coords[1],
 		  color, color, line_width);
@@ -115,7 +115,7 @@ DrawLine (struct target *target, const struct gse_ctx *context, GseCairoPoints *
 	      double x = x0 + (points->coords[i * 2] - x0) * j / n_periods;
 	      double y = y0 + (points->coords[i * 2 + 1] - y0) * j / n_periods;
 
-	      DrawCircle (&context->target,
+	      DrawCircle (target,
 			  x, y,
 			  color, color, line_width);
 	    }
@@ -500,12 +500,11 @@ void DrawMesh (const struct target *target, double x1, double y1, double x2, dou
 
 
 void
-DrawContour (const struct gse_ctx *context,
+DrawContour (struct target *target, const struct gse_ctx *context,
 	     double x1, double y1, double x2, double y2,
 	     guint32 fill_color_rgba, guint32 outline_color_rgba, int flag)
 {
-  const struct target *target = &context->target;
-   /* Draw filled rectangle */
+  /* Draw filled rectangle */
    if ( context->plot_param.axes_type == AXES_3d )
      {
        gse_cairo_render_rectangle (target->cr, x1, y1 - 6.0,

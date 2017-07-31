@@ -463,7 +463,7 @@ PolarPlot (struct target *target, struct gse_ctx *context)
 		{
 		  x = xorigin + (r - rmin)*cos(theta)*rscale;
 		  y = yorigin - (r - rmin)*sin(theta)*rscale;
-		  context->symbol_func1[ifunc](&context->target, x, y,
+		  context->symbol_func1[ifunc](target, x, y,
 					       the_plot->fill_colors_rgba,
 					       the_plot->outline_colors_rgba,
 					       the_plot->stylesizes);
@@ -486,7 +486,7 @@ PolarPlot (struct target *target, struct gse_ctx *context)
 		{
 		  x = xorigin + (r - rmin)*cos(theta)*rscale;
 		  y = yorigin - (r - rmin)*sin(theta)*rscale;
-		  context->symbol_func2[ifunc](&context->target, x, y,
+		  context->symbol_func2[ifunc](target, x, y,
 					       the_plot->fill_colors_rgba,
 					       the_plot->outline_colors_rgba,
 					       the_plot->stylesizes);

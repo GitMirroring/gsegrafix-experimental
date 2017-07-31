@@ -60,7 +60,7 @@ DrawImage (struct target *target, const struct gse_ctx *context)
 	    plot_coords[0] = is->x;
 	    plot_coords[1] = is->y;
 	    plot_coords[2] = is->z;
-	    GetWindowCoords(context, plot_coords, window_coords);
+	    GetWindowCoords (target, context, plot_coords, window_coords);
 	    xanchor = window_coords[0];
 	    yanchor = window_coords[1];
 	  }

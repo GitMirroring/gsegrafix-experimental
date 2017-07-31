@@ -99,7 +99,6 @@ PlotPoints3d (struct target *target, const struct gse_ctx *context, int iplot)
    /* Specify axis length */
    axis_length = axis_length_3d (context);
 
-
    /* Specify minimum and maximum axis values */
    nxvalues = context->xtick_labels.nvalues;
    nyvalues = context->ytick_labels.nvalues;
@@ -213,7 +212,7 @@ PlotPoints3d (struct target *target, const struct gse_ctx *context, int iplot)
 
 	      x = origin[1] + r[1];
 	      y = origin[2] - r[2];
-	      context->symbol_func1[ifunc](&context->target, x, y, the_plot->fill_colors_rgba,
+	      context->symbol_func1[ifunc](target, x, y, the_plot->fill_colors_rgba,
 					   the_plot->outline_colors_rgba,
 					   the_plot->stylesizes);
             }
@@ -243,7 +242,7 @@ PlotPoints3d (struct target *target, const struct gse_ctx *context, int iplot)
 
 	       x = origin[1] + r[1];
 	       y = origin[2] - r[2];
-	       context->symbol_func2[ifunc](&context->target, x, y,
+	       context->symbol_func2[ifunc](target, x, y,
 					    the_plot->fill_colors_rgba,
 					    the_plot->outline_colors_rgba,
 					    the_plot->stylesizes);

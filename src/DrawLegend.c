@@ -76,7 +76,7 @@ draw_legend_symbol (struct target *target, const struct gse_ctx *context, const 
 	    {
 	      x = xanchor_symbol + 10.0 + (i-1)*20.0;
 	      y = yanchor_symbol + yoffset;
-	      context->symbol_func1[ifunc](&context->target, x, y, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba,
+	      context->symbol_func1[ifunc](target, x, y, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba,
 					   the_plot->stylesizes);
 	    }
 	}
@@ -89,7 +89,7 @@ draw_legend_symbol (struct target *target, const struct gse_ctx *context, const 
 	    {
 	      x = xanchor_symbol + 10.0 + (i-1)*20.0;
 	      y = yanchor_symbol + yoffset;
-	      context->symbol_func2[ifunc](&context->target, x, y, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba,
+	      context->symbol_func2[ifunc](target, x, y, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba,
 					   the_plot->stylesizes);
 	    }
 	}
@@ -107,8 +107,8 @@ draw_legend_symbol (struct target *target, const struct gse_ctx *context, const 
 	      y1 = y + 6.0;
 	      y2 = y - dy_bar[i-1];
 
-	      DrawBar (&context->target, x1+1.0, y1, x2-1.0, y2, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba);
-	      DrawBar (&context->target, x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, context->canvas_bg_color);
+	      DrawBar (target, x1+1.0, y1, x2-1.0, y2, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba);
+	      DrawBar (target, x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, context->canvas_bg_color);
 	    }
 	}
     }
@@ -126,14 +126,14 @@ draw_legend_symbol (struct target *target, const struct gse_ctx *context, const 
 	  if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )
 	    {
 	      index = pchar - &color_string[0];
-	      DrawMesh (&context->target, x1, y1, x2, y2, context->color_rgba[index], the_plot->meshcolors, the_plot->styleflags);
+	      DrawMesh (target, x1, y1, x2, y2, context->color_rgba[index], the_plot->meshcolors, the_plot->styleflags);
 	    }
 	}
       else if ( the_plot->styleflags == STYLE_HEX_CHAR || the_plot->styleflags == STYLE_HEX_HEX )
-	DrawMesh(&context->target, x1, y1, x2, y2, the_plot->stylecolor1, the_plot->meshcolors, the_plot->styleflags);
+	DrawMesh(target, x1, y1, x2, y2, the_plot->stylecolor1, the_plot->meshcolors, the_plot->styleflags);
 
       else if ( the_plot->styleflags == STYLE_AUTO )
-	DrawMesh(&context->target, x1, y1, x2, y2, the_plot->alphacolor, the_plot->meshcolors, the_plot->styleflags);
+	DrawMesh(target, x1, y1, x2, y2, the_plot->alphacolor, the_plot->meshcolors, the_plot->styleflags);
     }
 
   else if ( the_plot->plot_type == PLOT_contour )
@@ -149,20 +149,20 @@ draw_legend_symbol (struct target *target, const struct gse_ctx *context, const 
 	  if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )
 	    {
 	      index = pchar - &color_string[0];
-	      DrawContour (context,  x1, y1, x2, y2, context->color_rgba[index], 0xFFFFFF00, the_plot->styleflags);
+	      DrawContour (target, context,  x1, y1, x2, y2, context->color_rgba[index], 0xFFFFFF00, the_plot->styleflags);
 	    }
 	}
 
       else if ( the_plot->styleflags == STYLE_HEX )
 	{
 	  /* 2d contour plot */
-	  DrawContour (context,  x1, y1, x2, y2, the_plot->stylecolor1, 0xFFFFFF00, the_plot->styleflags);
+	  DrawContour (target, context,  x1, y1, x2, y2, the_plot->stylecolor1, 0xFFFFFF00, the_plot->styleflags);
 	}
 
       else if ( the_plot->styleflags == STYLE_AUTO )
 	{
 	  /* 2d contour plot */
-	  DrawContour (context,  x1, y1, x2, y2, context->color_rgba[3], 0xFFFFFF00, the_plot->styleflags);
+	  DrawContour (target, context,  x1, y1, x2, y2, context->color_rgba[3], 0xFFFFFF00, the_plot->styleflags);
 	}
 
       else if ( the_plot->styleflags == STYLE_CHAR_CHAR || the_plot->styleflags == STYLE_CHAR_HEX )
@@ -171,14 +171,14 @@ draw_legend_symbol (struct target *target, const struct gse_ctx *context, const 
 	  if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )
 	    {
 	      index = pchar - &color_string[0];
-	      DrawContour (context,  x1, y1, x2, y2, context->color_rgba[index], the_plot->contourcolors, the_plot->styleflags);
+	      DrawContour (target, context,  x1, y1, x2, y2, context->color_rgba[index], the_plot->contourcolors, the_plot->styleflags);
 	    }
 	}
 
       else if ( the_plot->styleflags == STYLE_HEX_CHAR || the_plot->styleflags == STYLE_HEX_HEX )
 	{
 	  /* 3d contour plot */
-	  DrawContour (context,  x1, y1, x2, y2, the_plot->stylecolor1, the_plot->contourcolors, the_plot->styleflags);
+	  DrawContour (target, context,  x1, y1, x2, y2, the_plot->stylecolor1, the_plot->contourcolors, the_plot->styleflags);
 	}
     }
 
@@ -272,7 +272,7 @@ DrawLegend (struct target *target, const struct gse_ctx *context)
 	plot_coords[0] = context->legend->xlegend;
 	plot_coords[1] = context->legend->ylegend;
 	plot_coords[2] = context->legend->zlegend;
-	GetWindowCoords(context, plot_coords, window_coords);
+	GetWindowCoords (target, context, plot_coords, window_coords);
 	xanchor = window_coords[0];
 	yanchor = window_coords[1];
       }

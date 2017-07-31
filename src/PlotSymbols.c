@@ -235,16 +235,16 @@ PlotSymbols (struct target *target, const struct gse_ctx *context)
 	{
 	  int ifunc = pchar - symbol_string1;
 	  if ( isupper(*pchar) == 0 )
-	    context->symbol_func1[ifunc](&context->target, x, y, context->color_rgba[3], ss->symbol_color, ss->symbol_size);
+	    context->symbol_func1[ifunc](target, x, y, context->color_rgba[3], ss->symbol_color, ss->symbol_size);
 	  else
-	    context->symbol_func1[ifunc](&context->target, x, y, ss->symbol_color, ss->symbol_color, ss->symbol_size);
+	    context->symbol_func1[ifunc](target, x, y, ss->symbol_color, ss->symbol_color, ss->symbol_size);
 	}
 
       /* Draw symbols in symbol_string2 ("+xra") */
       else if ( (pchar = strchr(symbol_string2, ss->symbol_char)) != NULL )
 	{
 	  int ifunc = pchar - symbol_string2;
-	  context->symbol_func2[ifunc](&context->target, x, y, ss->symbol_color,
+	  context->symbol_func2[ifunc](target, x, y, ss->symbol_color,
 				       ss->symbol_color, ss->symbol_size);
 	}
     }
