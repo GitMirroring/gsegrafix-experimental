@@ -39,7 +39,7 @@
 #include <math.h>
 
 void
-DrawGrid2d (const struct gse_ctx *context)
+DrawGrid2d (struct target *target, const struct gse_ctx *context)
 {
   /* Check plot_box parameter */
   if (! context->plot_param.draw_box)
@@ -57,7 +57,7 @@ DrawGrid2d (const struct gse_ctx *context)
 	  if (context->plot_param.axes_type == AXES_linear ||
 	      context->plot_param.axes_type == AXES_semilogy)
 	    {
-	      DrawGrid(context, "linear",
+	      DrawGrid (target, context, "linear",
 		       box.x, box.y + box.height, box.x + box.width, box.y + box.height, box.x, box.y,
 		       context->xtick_labels.nvalues, &context->xtick_labels.values[0],
 		       context->xtick_labels.offset1, context->xtick_labels.offset2);
@@ -66,7 +66,7 @@ DrawGrid2d (const struct gse_ctx *context)
 	  if (context->plot_param.axes_type == AXES_semilogx ||
 	      context->plot_param.axes_type == AXES_loglog)
 	    {
-	      DrawGrid(context, "log",
+	      DrawGrid (target, context, "log",
 		       box.x, box.y + box.height, box.x + box.width, box.y + box.height, box.x, box.y,
 		       context->xtick_labels.nvalues, &context->xtick_labels.values[0],
 		       context->xtick_labels.offset1, context->xtick_labels.offset2);
@@ -78,7 +78,7 @@ DrawGrid2d (const struct gse_ctx *context)
 	  if (context->plot_param.axes_type == AXES_linear ||
 	      context->plot_param.axes_type == AXES_semilogx)
 	    {
-	      DrawGrid(context, "linear",
+	      DrawGrid (target, context, "linear",
 		       box.x, box.y + box.height, box.x, box.y, box.x + box.width, box.y + box.height,
 		       context->ytick_labels.nvalues, &context->ytick_labels.values[0],
 		       context->ytick_labels.offset1, context->ytick_labels.offset2);
@@ -87,7 +87,7 @@ DrawGrid2d (const struct gse_ctx *context)
 	  if (context->plot_param.axes_type == AXES_semilogy ||
 	      context->plot_param.axes_type == AXES_loglog)
 	    {
-	      DrawGrid(context, "log",
+	      DrawGrid (target, context, "log",
 		       box.x, box.y + box.height, box.x, box.y, box.x + box.width, box.y + box.height,
 		       context->ytick_labels.nvalues, &context->ytick_labels.values[0],
 		       context->ytick_labels.offset1, context->ytick_labels.offset2);

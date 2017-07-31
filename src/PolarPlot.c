@@ -83,7 +83,7 @@ DrawLineSegmentsPolar (const struct gse_ctx *context, const struct plot_paramete
 }
 
 void
-PolarPlot (struct gse_ctx *context)
+PolarPlot (struct target *target, struct gse_ctx *context)
 {
    /* Declare variables */
    int i, j, ifunc, nyvalues, nrvalues, iplot, nplots, anchor;
@@ -497,9 +497,8 @@ PolarPlot (struct gse_ctx *context)
 
 
    /* Plot specified lines and symbols */
-   PlotLines(context);
-   PlotSymbols(context);
-
+   PlotLines (target, context);
+   PlotSymbols (target, context);
 
    /* Draw r tick-mark labels on translucent rectangles */
    if (context->plot_param.draw_box &&

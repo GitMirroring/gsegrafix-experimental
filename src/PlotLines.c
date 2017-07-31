@@ -40,7 +40,7 @@
 #include <string.h>
 
 void
-PlotLines (const struct gse_ctx *context)
+PlotLines (struct target *target, const struct gse_ctx *context)
 {
   int i, nx, ny, nz;
   double  lower[3], upper[3];

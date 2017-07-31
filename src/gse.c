@@ -275,7 +275,7 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
 
   gse->context->target.cr = cr;
 
-  DrawGraph (gse->context);
+  DrawGraph (&gse->context->target, gse->context);
 
   
   cairo_rectangle_t *zoom = g_object_get_data (G_OBJECT (w), "zoom-area");
@@ -406,7 +406,7 @@ draw_page (GtkPrintOperation *operation,
   gse->context->target.window_height = height;
   gse->context->target.cr = cr;
   
-  DrawGraph (gse->context);
+  DrawGraph (&gse->context->target, gse->context);
 }
 
 
@@ -473,7 +473,7 @@ on_save (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
       
       gse->context->target.cr = cr;
 
-      DrawGraph (gse->context);
+      DrawGraph (&gse->context->target, gse->context);
       cairo_surface_write_to_png (surface,
 				  gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (dialog)));
     }

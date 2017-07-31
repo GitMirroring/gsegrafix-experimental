@@ -39,7 +39,7 @@
 #include "PolarPlot.h"
 
 void
-PlotSymbols (const struct gse_ctx *context)
+PlotSymbols (struct target *target, const struct gse_ctx *context)
 {
   int nx, ny, nz;
   double origin[3], Ry[9], Ryz[9], r[3];

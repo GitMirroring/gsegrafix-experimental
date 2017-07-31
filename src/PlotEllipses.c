@@ -36,7 +36,7 @@
 #include "data-iterator.h"
 
 void
-PlotEllipses (const struct gse_ctx *context)
+PlotEllipses (struct target *target, const struct gse_ctx *context)
 {
   double lower[3], upper[3];
    
@@ -86,7 +86,7 @@ PlotEllipses (const struct gse_ctx *context)
 	}
 
       struct sample_iterator *it = it_create_from_data (data, npts);
-      DrawLines2d (context, 
+      DrawLines2d (target, context, 
 		   it,
 		   lower, upper, 
 		   xscale, yscale,

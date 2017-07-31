@@ -42,7 +42,7 @@
 #include <string.h>
 
 void
-DrawText (const struct gse_ctx *context)
+DrawText (struct target *target, const struct gse_ctx *context)
 {
   /* Draw texts */
   for (int i = 0; i < context->n_texts; ++i)

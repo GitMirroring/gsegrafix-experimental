@@ -30,7 +30,9 @@ struct tick_label_widths
   double width_axis3_tick_labels;
 };
 
-void DrawAxisLabels (const struct gse_ctx *, const struct tick_label_widths *);
+struct target;
+
+void DrawAxisLabels (struct target *, const struct gse_ctx *, const struct tick_label_widths *);
 
 
 

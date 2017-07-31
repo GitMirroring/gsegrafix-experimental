@@ -37,7 +37,7 @@
 #include "ReadParamFile.h"
 
 void
-DrawImage (const struct gse_ctx *context)
+DrawImage (struct target *target, const struct gse_ctx *context)
 {
   for (int i = 0; i < context->n_images; ++i)
     {

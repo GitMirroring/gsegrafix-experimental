@@ -45,7 +45,7 @@
 #include <stdlib.h>
 
 static void
-draw_legend_symbol (const struct gse_ctx *context, const struct plot_parameters *the_plot,
+draw_legend_symbol (struct target *target, const struct gse_ctx *context, const struct plot_parameters *the_plot,
       double yoffset,
       double xanchor_symbol, double yanchor_symbol)
 {
@@ -194,7 +194,7 @@ draw_legend_symbol (const struct gse_ctx *context, const struct plot_parameters 
 }
 
 void
-DrawLegend (const struct gse_ctx *context)
+DrawLegend (struct target *target, const struct gse_ctx *context)
 {
   if (context->legend == NULL)
     return;
@@ -308,7 +308,7 @@ DrawLegend (const struct gse_ctx *context)
    for ( iplot=1; iplot <= context->plot_param.nplots; iplot++ )
       {
 	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-	draw_legend_symbol (context, the_plot,
+	draw_legend_symbol (target, context, the_plot,
 	      yinc1*(iplot - 1) + yinc2,
 	      xanchor_symbol, yanchor_symbol);
       }

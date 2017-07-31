@@ -44,7 +44,7 @@
 #include "data-iterator.h"
 
 static void
-DrawLineSegments (const struct gse_ctx *context, const struct plot_parameters *the_plot,
+DrawLineSegments (struct target *target, const struct gse_ctx *context, const struct plot_parameters *the_plot,
 		  const double *lower, const double *upper,
 		  double xscale, double yscale, enum line_texture texture)
 {
@@ -53,7 +53,7 @@ DrawLineSegments (const struct gse_ctx *context, const struct plot_parameters *t
   struct sample_iterator *it = it_create (context, the_plot, true);
   for (; it; ++iseg)
     {
-      DrawLines2d(context,
+      DrawLines2d(target, context,
 		  it,
 		  lower, upper,
 		  xscale, yscale, the_plot->fill_colors_rgba,
@@ -65,7 +65,7 @@ DrawLineSegments (const struct gse_ctx *context, const struct plot_parameters *t
 
 
 void
-PlotData2d (const struct gse_ctx *context)
+PlotData2d (struct target *target, const struct gse_ctx *context)
 {
   int iplot;
   double lower[3], upper[3];
@@ -184,7 +184,7 @@ PlotData2d (const struct gse_ctx *context)
 
 	  /* Draw lines */
 	  if (the_plot->texture != NONE)
-	    DrawLineSegments(context, the_plot,
+	    DrawLineSegments (target, context, the_plot,
 			     lower, upper,
                              xscale, yscale, the_plot->texture);
 
@@ -249,7 +249,7 @@ PlotData2d (const struct gse_ctx *context)
 	  icolor++;
 	  int nxcolorplot = the_plot->samples3d.nx;
 	  int nycolorplot = the_plot->samples3d.ny;
-	  ColorPlot2d(context, iplot, icolor, nxcolorplot, nycolorplot);
+	  ColorPlot2d (target, context, iplot, icolor, nxcolorplot, nycolorplot);
 	}
     }
 }

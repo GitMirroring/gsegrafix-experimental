@@ -45,7 +45,7 @@
 #include "data-iterator.h"
 
 void
-DrawLines2d (const struct gse_ctx *context,
+DrawLines2d (struct target *target, const struct gse_ctx *context,
 	     struct sample_iterator *it,
 	     const double *lower, const double *upper,
 	     double xscale, double yscale,

@@ -22,5 +22,6 @@
 */
 struct gse_ctx;
 struct tick_label_widths;
-void DrawTickMarks3d (const struct gse_ctx *context, struct tick_label_widths *tlw);
+struct target;
+void DrawTickMarks3d (struct target *, const struct gse_ctx *context, struct tick_label_widths *tlw);
 

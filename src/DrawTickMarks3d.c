@@ -39,7 +39,7 @@
 #include "gsegraf.h"
 
 void
-DrawTickMarks3d (const struct gse_ctx *context, struct tick_label_widths *tlw)
+DrawTickMarks3d (struct target *target, const struct gse_ctx *context, struct tick_label_widths *tlw)
 {
    int quadrant, i, nxticks, nyticks, nzticks, nticks;
    double origin[3], axis1[3], axis2[3], axis3[3],

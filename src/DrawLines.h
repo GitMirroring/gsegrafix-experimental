@@ -25,8 +25,9 @@
 #include "gsegraf.h"
 
 struct sample_iterator;
+struct target;
 
-void DrawLines2d (const struct gse_ctx *context,
+void DrawLines2d (struct target *, const struct gse_ctx *context,
 	     struct sample_iterator *it,
 	     const double *lower, const double *upper,
 	     double xscale, double yscale,

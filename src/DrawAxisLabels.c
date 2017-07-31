@@ -36,7 +36,7 @@
 #include "DrawAxisLabels.h"
 
 void
-DrawAxisLabels (const struct gse_ctx *context, const struct tick_label_widths *tlw)
+DrawAxisLabels (struct target *target, const struct gse_ctx *context, const struct tick_label_widths *tlw)
 {
   double x, y;
 

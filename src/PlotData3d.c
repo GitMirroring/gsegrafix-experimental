@@ -37,7 +37,7 @@
 
 
 void
-PlotData3d (const struct gse_ctx *context)
+PlotData3d (struct target *target, const struct gse_ctx *context)
 {
   int iplot, nplots;
   /* Plot data */

@@ -41,7 +41,7 @@
 #include "gse-cairo.h"
 
 void
-ColorPlot2d (const struct gse_ctx *context, int iplot, int icolor, int nx, int ny )
+ColorPlot2d (struct target *target, const struct gse_ctx *context, int iplot, int icolor, int nx, int ny )
 {
    int i, j, i1, j1, in, jn, nxvalues, nyvalues, nzvalues, width, height;
    guint32 color;
@@ -330,7 +330,7 @@ ColorPlot2d (const struct gse_ctx *context, int iplot, int icolor, int nx, int n
 
 
    /* Draw grid */
-   DrawGrid2d(context);
+   DrawGrid2d (target, context);
 
    /* Free memory */
    free(xi);

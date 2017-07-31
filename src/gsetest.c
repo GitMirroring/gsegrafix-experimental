@@ -50,7 +50,7 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
 
   context->target.cr = cr;
 
-  DrawGraph(context);
+  DrawGraph (&context->target, context);
 
   if (test_mode)
     {

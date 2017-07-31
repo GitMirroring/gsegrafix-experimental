@@ -35,7 +35,7 @@
 #include "gsegraf.h"
 
 void
-PlotRectangles (const struct gse_ctx *context)
+PlotRectangles (struct target *target, const struct gse_ctx *context)
 {
   if (context->plot_param.axes_type != AXES_linear)
     return;
@@ -91,7 +91,7 @@ PlotRectangles (const struct gse_ctx *context)
       data[4].y = data[0].y;
 
       struct sample_iterator *it = it_create_from_data (data, 5);
-      DrawLines2d(context, 
+      DrawLines2d (target, context, 
 		  it,
 		  lower, upper,
 		  xscale, yscale,

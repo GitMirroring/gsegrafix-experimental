@@ -21,4 +21,5 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void     PlotRectangles (const struct gse_ctx *);
+struct target;
+void     PlotRectangles (struct target *, const struct gse_ctx *);

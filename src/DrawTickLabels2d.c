@@ -36,7 +36,7 @@
 #include "gsegraf.h"
 
 void
-DrawTickLabels2d (const struct gse_ctx *context, struct tick_label_widths *tlw)
+DrawTickLabels2d (struct target *target, const struct gse_ctx *context, struct tick_label_widths *tlw)
 {
   /* Check plot_box parameter */
   if (!context->plot_param.draw_box)

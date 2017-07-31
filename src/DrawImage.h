@@ -21,5 +21,6 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void     DrawImage (const struct gse_ctx *);
+struct target;
+void     DrawImage (struct target *, const struct gse_ctx *);
 

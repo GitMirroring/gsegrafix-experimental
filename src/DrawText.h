@@ -21,7 +21,7 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "gsegraf.h"
-void     DrawText (const struct gse_ctx *);
+void     DrawText (struct target *, const struct gse_ctx *);
 void background_text (const struct gse_ctx *context, const char *text_str,
 		      double x1, double y1, enum GseAnchorType anthor);
 

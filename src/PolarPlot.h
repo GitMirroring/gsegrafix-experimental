@@ -20,11 +20,10 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-#include <glib.h>
 /* PolarPlot.c */
 struct gse_ctx;
-void PolarPlot (struct gse_ctx *context);
-
+struct target;
+void PolarPlot (struct target *, struct gse_ctx *context);
 
 void polar_get_geometry (const struct gse_ctx *context,
 			 double *xorigin, double *yorigin, double *radius);

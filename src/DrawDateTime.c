@@ -34,7 +34,7 @@
 #include "gse-cairo.h"
 
 void
-DrawDateTime (const struct gse_ctx *context)
+DrawDateTime (struct target *target, const struct gse_ctx *context)
 {
   if (context->plot_param.page_note_anchor == GSE_ANCHOR_NONE)
     return;
