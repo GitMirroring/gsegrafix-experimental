@@ -65,7 +65,7 @@ DrawAxisLabels (struct target *target, const struct gse_ctx *context, const stru
          y = (box.y + box.height) + 8.0 + context->font_size_tick_labels + 8.0;
       else
          y = (box.y + box.height) + 8.0;
-      g_print ("X pos is %g\n", x);
+
       gse_cairo_render_text (target->cr, context->xlabel,
 			     x, y,
 			     GSE_ANCHOR_NORTH,
