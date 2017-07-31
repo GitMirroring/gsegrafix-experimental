@@ -231,7 +231,7 @@ PolarPlot (struct gse_ctx *context)
       gse_cairo_render_line (context->target.cr, points, 2, 1, context->canvas_fg_color);
 
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 1,
-                    xorigin, yorigin, xorigin + radius*cos(45.0*deg2rad), yorigin - radius*sin(theta),
+		    xorigin, radius*cos(45.0*deg2rad), yorigin, - radius*sin(theta),
                     context->ytick_labels.nvalues, &context->ytick_labels.values[0],
                     context->ytick_labels.offset1, context->ytick_labels.offset2,
                     135.0*deg2rad);

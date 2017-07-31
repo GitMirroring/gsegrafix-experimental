@@ -42,18 +42,18 @@
 void
 DrawTickMarks (const struct gse_ctx *context, const char *axis_type,
 	       int minor_ticks_flag, int center_flag,
-	       double x1_screen, double y1_screen,
-	       double x2_screen, double y2_screen,
+	       double x1_screen, double x_range, double y1_screen, double y_range,
 	       int nticks, const double *tick_values, double offset1, double offset2,
 	       double tick_angle )
-   {
-   /* Declare variables */
+{
    int i, j, i1, i2, increment_type, ndecades,
        n_offset1_minor_ticks, n_offset2_minor_ticks;
    double axis_min, axis_max, xscale, yscale,
           major_increment, minor_increment,
           x1_tick, y1_tick;
    GseCairoPoints *points;
+   /* double x_range = x2_screen - x1_screen; */
+   /* double y_range = y2_screen - y1_screen; */
 
    /* Correct tick_angle for screen coordinates that increase downward */
    tick_angle = -tick_angle;
@@ -65,8 +65,8 @@ DrawTickMarks (const struct gse_ctx *context, const char *axis_type,
 	 int n_minor_ticks = 0;
 	 axis_min = tick_values[0] - offset1;
       axis_max = tick_values[nticks-1] + offset2;
-      xscale = (x2_screen - x1_screen)/(axis_max - axis_min);
-      yscale = (y2_screen - y1_screen)/(axis_max - axis_min);
+      xscale = (x_range)/(axis_max - axis_min);
+      yscale = (y_range)/(axis_max - axis_min);
 
       /* Calculate minor tick-mark parameters */
       if ( minor_ticks_flag == 1 )
@@ -166,8 +166,8 @@ DrawTickMarks (const struct gse_ctx *context, const char *axis_type,
             n_offset2_minor_ticks = roundl(floor(offset2/minor_increment));
             for ( j=1; j<=n_offset2_minor_ticks; j++ )
                {
-               points->coords[0] = x2_screen - (offset2 - j*minor_increment)*xscale;
-               points->coords[1] = y2_screen - (offset2 - j*minor_increment)*yscale;
+               points->coords[0] = x1_screen + x_range - (offset2 - j*minor_increment)*xscale;
+               points->coords[1] = y1_screen + y_range - (offset2 - j*minor_increment)*yscale;
                points->coords[2] = points->coords[0] + context->tick_minor*cos(tick_angle);
                points->coords[3] = points->coords[1] + context->tick_minor*sin(tick_angle);
 
@@ -195,8 +195,8 @@ DrawTickMarks (const struct gse_ctx *context, const char *axis_type,
       if ( ndecades <= 10 )
          nticks = ndecades + 1;
 
-      xscale = (x2_screen - x1_screen)/(nticks - 1);
-      yscale = (y2_screen - y1_screen)/(nticks - 1);
+      xscale = x_range/(nticks - 1);
+      yscale = y_range/(nticks - 1);
 
       /* Draw major tick marks */
       points = gse_cairo_points_new(2);

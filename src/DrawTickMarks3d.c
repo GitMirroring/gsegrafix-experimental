@@ -48,15 +48,12 @@ DrawTickMarks3d (const struct gse_ctx *context, struct tick_label_widths *tlw)
    const double *tickvalues;
    double x1, x2, y1, y2, x11, y11, x22, y22, angle;
 
-
    /* Check plot box on */
    if (!context->plot_param.draw_box)
       return;
 
-
    /* Get quadrant */
    quadrant = context->plot_param_3d.quadrant;
-
 
    /* Get axes */
    for ( i=1; i<=3; i++ )
@@ -66,11 +63,9 @@ DrawTickMarks3d (const struct gse_ctx *context, struct tick_label_widths *tlw)
       axis3[i-1] = context->plot_param_3d.axis3[i-1];
       }
 
-
    /* Get origin */
    for ( i=1; i<=3; i++ )
       origin[i-1] = context->plot_param_3d.origin[i-1];
-
 
    /* Get minimum and maximum axis values */
    nxticks = context->xtick_labels.nvalues;
@@ -146,7 +141,7 @@ DrawTickMarks3d (const struct gse_ctx *context, struct tick_label_widths *tlw)
       {
       angle = atan2(axis2[2], axis2[1]) - M_PI;
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
-                    x1, y1, x2, y2,
+		     x1, x2 - x1, y1, y2 - y1,
                     nticks, tickvalues, offset1, offset2,
                     angle);
 
@@ -167,7 +162,7 @@ DrawTickMarks3d (const struct gse_ctx *context, struct tick_label_widths *tlw)
       y22 = y2 + axis2[2];
       angle = atan2(axis2[2], axis2[1]);
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
-                    x11, y11, x22, y22,
+		     x11, x22 - x11, y11, y22 - y11,
                     nticks, tickvalues, offset1, offset2,
                     angle);
 
@@ -177,9 +172,9 @@ DrawTickMarks3d (const struct gse_ctx *context, struct tick_label_widths *tlw)
       y22 = y2 + axis2[2];
       angle = atan2(axis3[2], axis3[1]);
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
-                    x11, y11, x22, y22,
-                    nticks, tickvalues, offset1, offset2,
-                    angle);
+		     x11, x22 - x11, y11, y22 - y11,
+		     nticks, tickvalues, offset1, offset2,
+		     angle);
 
       x11 = x1 - axis2[1] + axis3[1];
       y11 = y1 + axis2[2] - axis3[2];
@@ -187,9 +182,9 @@ DrawTickMarks3d (const struct gse_ctx *context, struct tick_label_widths *tlw)
       y22 = y2 + axis2[2] - axis3[2];
       angle = atan2(axis3[2], axis3[1]) - M_PI;
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
-                    x11, y11, x22, y22,
-                    nticks, tickvalues, offset1, offset2,
-                    angle);
+		    x11, x22 - x11, y11, y22 - y11,
+		    nticks, tickvalues, offset1, offset2,
+		    angle);
       }
 
 
@@ -249,9 +244,9 @@ DrawTickMarks3d (const struct gse_ctx *context, struct tick_label_widths *tlw)
       {
       angle = atan2(axis1[2], axis1[1]) - M_PI;
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
-                    x1, y1, x2, y2,
-                    nticks, tickvalues, offset1, offset2,
-                    angle);
+		    x1, x2 - x1, y1, y2 - y1,
+		     nticks, tickvalues, offset1, offset2,
+		     angle);
 
       if ( ((quadrant == 2 || quadrant == 4) && context->plot_param.x_tick_labels) ||
            ((quadrant == 1 || quadrant == 3) && context->plot_param.y_tick_labels) )
@@ -270,7 +265,7 @@ DrawTickMarks3d (const struct gse_ctx *context, struct tick_label_widths *tlw)
       y22 = y2 + axis1[2];
       angle = atan2(axis1[2], axis1[1]);
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
-                    x11, y11, x22, y22,
+		    x11, x22 - x11, y11, y22 - y11,
                     nticks, tickvalues, offset1, offset2,
                     angle);
 
@@ -280,7 +275,7 @@ DrawTickMarks3d (const struct gse_ctx *context, struct tick_label_widths *tlw)
       y22 = y2 + axis1[2];
       angle = atan2(axis3[2], axis3[1]);
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
-                    x11, y11, x22, y22,
+		    x11, x22 - x11, y11, y22 - y11,
                     nticks, tickvalues, offset1, offset2,
                     angle);
 
@@ -290,7 +285,7 @@ DrawTickMarks3d (const struct gse_ctx *context, struct tick_label_widths *tlw)
       y22 = y2 + axis1[2] - axis3[2];
       angle = atan2(axis3[2], axis3[1]) - M_PI;
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
-                    x11, y11, x22, y22,
+		    x11, x22 - x11, y11, y22 - y11,
                     nticks, tickvalues, offset1, offset2,
                     angle);
       }
@@ -305,7 +300,7 @@ DrawTickMarks3d (const struct gse_ctx *context, struct tick_label_widths *tlw)
       y2 = origin[2] - axis1[2] - axis3[2];
       angle = atan2(axis1[2], axis1[1]) - M_PI;
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
-                    x1, y1, x2, y2,
+		     x1, x2 - x1, y1, y2 - y1,
                     context->ztick_labels.nvalues, &context->ztick_labels.values[0],
                     context->ztick_labels.offset1, context->ztick_labels.offset2,
                     angle);
@@ -326,7 +321,7 @@ DrawTickMarks3d (const struct gse_ctx *context, struct tick_label_widths *tlw)
       y2 = origin[2] - axis3[2];
       angle = atan2(axis1[2], axis1[1]);
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
-                    x1, y1, x2, y2,
+		    x1, x2 - x1, y1, y2 - y1,
                     context->ztick_labels.nvalues, &context->ztick_labels.values[0],
                     context->ztick_labels.offset1, context->ztick_labels.offset2,
                     angle);
@@ -337,7 +332,7 @@ DrawTickMarks3d (const struct gse_ctx *context, struct tick_label_widths *tlw)
       y2 = origin[2] - axis3[2];
       angle = atan2(axis2[2], axis2[1]);
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
-                    x1, y1, x2, y2,
+		     x1, x2 - x1, y1, y2 - y1,
                     context->ztick_labels.nvalues, &context->ztick_labels.values[0],
                     context->ztick_labels.offset1, context->ztick_labels.offset2,
                     angle);
@@ -348,12 +343,10 @@ DrawTickMarks3d (const struct gse_ctx *context, struct tick_label_widths *tlw)
       y2 = origin[2] - axis2[2] - axis3[2];
       angle = atan2(axis2[2], axis2[1]) - M_PI;
       DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
-                    x1, y1, x2, y2,
+		     x1, x2 - x1, y1, y2 - y1,
                     context->ztick_labels.nvalues, &context->ztick_labels.values[0],
                     context->ztick_labels.offset1, context->ztick_labels.offset2,
                     angle);
       }
-
-   return;
    }
 

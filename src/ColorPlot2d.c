@@ -129,7 +129,7 @@ ColorPlot2d (const struct gse_ctx *context, int iplot, int icolor, int nx, int n
          if ( context->plot_param.z_tick_marks )
             {
 	      DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
-                          x2_bar + 8.0 + context->tick_major, y1_bar, x2_bar + 8.0 + context->tick_major, y2_bar,
+			    x2_bar + 8.0 + context->tick_major, 0, y1_bar, y2_bar - y1_bar,
                           context->ztick_labels.nvalues, &context->ztick_labels.values[0],
                           context->ztick_labels.offset1, context->ztick_labels.offset2,
                           180*deg2rad);
