@@ -140,7 +140,6 @@ typedef struct
 {
   int quadrant;
   double phi, theta;
-  double plot_width, plot_height;
   double origin[3], axis1[3], axis2[3], axis3[3], Ryz[9];
 }
 plot_param_3d_type;

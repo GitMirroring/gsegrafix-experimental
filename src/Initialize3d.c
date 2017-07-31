@@ -165,10 +165,6 @@ void Initialize3d (struct gse_ctx *context)
 	  context->plot_param_3d.axis3[i-1] = axis3[i-1];
 	  context->plot_param_3d.origin[i-1] = origin[i-1];
 	}
-
-      /* Save plot width and height */
-      context->plot_param_3d.plot_width  = plot_width;
-      context->plot_param_3d.plot_height = plot_height;
     }
   }
 }
