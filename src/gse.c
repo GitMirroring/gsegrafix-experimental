@@ -508,8 +508,6 @@ on_open (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 	  if (gse->context)
 	    gse_context_destroy (gse->context);
 	  gse->context = gse_context_create (filename);
-	  gse->context->target.window_height = gtk_widget_get_allocated_height (gse->drawing_area);
-	  gse->context->target.window_width = gtk_widget_get_allocated_width (gse->drawing_area);
 
 	  destroy_parser (gse->parser);
 	  gse->parser = InitializePlot(gse->context, filename, gse_message_handler, gse);
