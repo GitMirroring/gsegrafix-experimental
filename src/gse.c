@@ -172,20 +172,6 @@ create_menu ()
   return menu;
 }
 
-gboolean
-on_configure (GtkWidget *w, GdkEventConfigure *e, gpointer ud)
-{
-  GseApp *gse = GSE_APP (ud);
-  struct gse_ctx *ctx = gse->context;
-  if (ctx == NULL)
-    return TRUE;
-
-  ctx->target.window_width = e->width;
-  ctx->target.window_height = e->height;
-  
-  return TRUE;
-}
-
 static gboolean version = FALSE;
 
 
@@ -273,10 +259,14 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
   gtk_style_context_add_provider (sc, GTK_STYLE_PROVIDER (cp),
 				  GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
 
-  gse->context->target.cr = cr;
 
-  DrawGraph (&gse->context->target, gse->context);
+  struct target target;
+  target.cr = cr;
+  target.window_height = gtk_widget_get_allocated_height (w);
+  target.window_width = gtk_widget_get_allocated_width (w);
+  gse->context->target = target;
 
+  DrawGraph (&target, gse->context);
   
   cairo_rectangle_t *zoom = g_object_get_data (G_OBJECT (w), "zoom-area");
 
@@ -291,7 +281,7 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
       gse_cairo_render_text (cr,
 			     gse->coords_string,
 			     10.0,
-			     gse->context->target.window_height  - 10.0,
+			     target.window_height  - 10.0,
 			     GSE_ANCHOR_SOUTH_WEST,
 			     gse->context->canvas_fg_color,
 			     gse->context->font_text
@@ -317,7 +307,6 @@ du (GtkGestureDrag *gest, gdouble offsetx, gdouble offsety, gpointer ud)
 {
   GseApp *gse = GSE_APP (ud);
   GtkWidget *drawing_area = gse->drawing_area;
-  //  struct gse_ctx *context = gse->context;
 
   gdouble startx, starty;
   gtk_gesture_drag_get_start_point (gest, &startx, &starty);
@@ -401,12 +390,13 @@ draw_page (GtkPrintOperation *operation,
   gdouble width = gtk_print_context_get_width (context);
   gdouble height = gtk_print_context_get_height (context);
 
+  struct target target;
+  target.cr = cr;
+  target.window_height = height;
+  target.window_width = width;
+  gse->context->target = target;
 
-  gse->context->target.window_width = width;
-  gse->context->target.window_height = height;
-  gse->context->target.cr = cr;
-  
-  DrawGraph (&gse->context->target, gse->context);
+  DrawGraph (&target, gse->context);
 }
 
 
@@ -470,10 +460,15 @@ on_save (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
       cairo_t *cr = cairo_create (surface);
       cairo_set_source_rgb (cr, 1.0, 1.0, 1.0);
       cairo_paint (cr);
-      
-      gse->context->target.cr = cr;
 
-      DrawGraph (&gse->context->target, gse->context);
+
+      struct target target;
+      target.cr = cr;
+      target.window_height = height;
+      target.window_width = width;
+      gse->context->target = target;
+      
+      DrawGraph (&target, gse->context);
       cairo_surface_write_to_png (surface,
 				  gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (dialog)));
     }
@@ -785,9 +780,6 @@ gse_app_activate (GApplication *app)
   g_signal_connect (gse->drawing_area, "motion-notify-event",
 		    G_CALLBACK (motion_notify), gse);
   gtk_widget_add_events (gse->drawing_area, GDK_POINTER_MOTION_MASK);
-
-  g_signal_connect (gse->drawing_area, "configure-event",
-		    G_CALLBACK (on_configure), gse);
 
   gtk_widget_show_all (gse->window);
 }

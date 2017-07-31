@@ -29,28 +29,21 @@
 #include "InitializePlot.h"
 #include "DrawGraph.h"
 
-gboolean
-on_configure (GtkWidget *w, GdkEventConfigure *e, gpointer ud)
-{
-  struct gse_ctx *context = ud;
-
-  context->target.window_width = e->width;
-  context->target.window_height = e->height;
-  
-  return TRUE;
-}
-
 static gboolean version = FALSE;
 static gboolean test_mode = FALSE;
 
 gboolean
 draw (GtkWidget *w, cairo_t *cr, gpointer ud)
 {
+  struct target target;
   struct gse_ctx *context = ud;
+  target.cr = cr;
+  target.window_height = gtk_widget_get_allocated_height (w);
+  target.window_width = gtk_widget_get_allocated_width (w);
 
-  context->target.cr = cr;
-
-  DrawGraph (&context->target, context);
+  context->target = target;
+  
+  DrawGraph (&target, context);
 
   if (test_mode)
     {
@@ -110,9 +103,6 @@ main (int argc, char **argv)
   destroy_parser (p);
   
   g_signal_connect (drawing_area, "draw", G_CALLBACK (draw), context);
-  g_signal_connect (drawing_area, "configure-event",
-		    G_CALLBACK (on_configure), context);
-
   
   gtk_widget_show_all (window);
   
