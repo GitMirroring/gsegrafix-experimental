@@ -289,11 +289,8 @@ struct plot_parameters
 struct target
 {
   cairo_t *cr;
-  
   int window_height;
   int window_width;
-  
-  double xmin, xmax, ymin, ymax;
 };
 
 struct gse_ctx
