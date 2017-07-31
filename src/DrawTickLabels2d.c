@@ -42,12 +42,9 @@ DrawTickLabels2d (const struct gse_ctx *context, struct tick_label_widths *tlw)
   if (!context->plot_param.draw_box)
     return;
 
-  /* Get plot box minimum and maximum values */
-  double x1_box = context->target.xmin;
-  double x2_box = context->target.xmax;
-  double y1_box = context->target.ymin;
-  double y2_box = context->target.ymax;
-
+  cairo_rectangle_t box;
+  get_box (context, &box);
+  
   /* Draw x-axis tick-mark labels */
   if ( context->plot_param.x_tick_marks &&
        context->plot_param.x_tick_labels)
@@ -57,20 +54,20 @@ DrawTickLabels2d (const struct gse_ctx *context, struct tick_label_widths *tlw)
 	  context->plot_param.axes_type == AXES_semilogy)
 	{
 	  DrawTickLabels(context, "linear",
-			 x1_box, y2_box, x2_box, y2_box,
-			 context->xtick_labels.nvalues, &context->xtick_labels.values[0],
-			 context->xtick_labels.offset1, context->xtick_labels.offset2,
-			 0.0, 8.0, GSE_ANCHOR_NORTH);
+			  box.x, box.width, box.y + box.height, 0,
+			  context->xtick_labels.nvalues, &context->xtick_labels.values[0],
+			  context->xtick_labels.offset1, context->xtick_labels.offset2,
+			  0.0, 8.0, GSE_ANCHOR_NORTH);
 	}
 
       if (context->plot_param.axes_type == AXES_semilogx ||
 	  context->plot_param.axes_type == AXES_loglog)
 	{
 	  DrawTickLabels(context, "log",
-			 x1_box, y2_box, x2_box, y2_box,
-			 context->xtick_labels.nvalues, &context->xtick_labels.values[0],
-			 context->xtick_labels.offset1, context->xtick_labels.offset2,
-			 0.0, 8.0, GSE_ANCHOR_NORTH);
+			  box.x, box.width, box.y + box.height, 0,
+			  context->xtick_labels.nvalues, &context->xtick_labels.values[0],
+			  context->xtick_labels.offset1, context->xtick_labels.offset2,
+			  0.0, 8.0, GSE_ANCHOR_NORTH);
 	}
     }
 
@@ -81,23 +78,25 @@ DrawTickLabels2d (const struct gse_ctx *context, struct tick_label_widths *tlw)
       if (context->plot_param.axes_type == AXES_linear ||
 	  context->plot_param.axes_type == AXES_semilogx)
 	{
-	  tlw->width_ytick_labels = DrawTickLabels (context, "linear",
-						    x1_box, y2_box, x1_box, y1_box,
-						    context->ytick_labels.nvalues, &context->ytick_labels.values[0],
-						    context->ytick_labels.offset1, context->ytick_labels.offset2,
-						    -8.0, 0.0,
-						    GSE_ANCHOR_EAST);
+	  tlw->width_ytick_labels =
+	    DrawTickLabels (context, "linear",
+			    box.x, 0, box.y + box.height, -box.height,
+			    context->ytick_labels.nvalues, &context->ytick_labels.values[0],
+			    context->ytick_labels.offset1, context->ytick_labels.offset2,
+			    -8.0, 0.0,
+			    GSE_ANCHOR_EAST);
 	}
        
 
       if (context->plot_param.axes_type == AXES_semilogy ||
 	  context->plot_param.axes_type == AXES_loglog)
 	{
-	  tlw->width_ytick_labels = DrawTickLabels (context, "log",
-						   x1_box, y2_box, x1_box, y1_box,
-						   context->ytick_labels.nvalues, &context->ytick_labels.values[0],
-						   context->ytick_labels.offset1, context->ytick_labels.offset2,
-						   -8.0, 0.0, GSE_ANCHOR_EAST);
+	  tlw->width_ytick_labels =
+	    DrawTickLabels (context, "log",
+			    box.x, 0, box.y + box.height, -box.height,
+			    context->ytick_labels.nvalues, &context->ytick_labels.values[0],
+			    context->ytick_labels.offset1, context->ytick_labels.offset2,
+			    -8.0, 0.0, GSE_ANCHOR_EAST);
 	}
     }
 }

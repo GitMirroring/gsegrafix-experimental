@@ -148,12 +148,12 @@ DrawTickMarks3d (const struct gse_ctx *context, struct tick_label_widths *tlw)
       if ( ((quadrant == 1 || quadrant == 3) && context->plot_param.x_tick_labels) ||
            ((quadrant == 2 || quadrant == 4) && context->plot_param.y_tick_labels) )
          {
-	   tlw->width_axis1_tick_labels = DrawTickLabels(context, "linear",
-                                   x1, y1, x2, y2,
-                                   nticks, tickvalues, offset1, offset2,
-                                   -context->tick_major*cos(angle), context->tick_major*sin(angle),
-                                   GSE_ANCHOR_NORTH_WEST);
-
+	   tlw->width_axis1_tick_labels =
+	     DrawTickLabels(context, "linear",
+			    x1, x2 - x1, y1, y2 - y1,
+			    nticks, tickvalues, offset1, offset2,
+			    -context->tick_major*cos(angle), context->tick_major*sin(angle),
+			    GSE_ANCHOR_NORTH_WEST);
          }
 
       x11 = x1 - axis2[1];
@@ -251,12 +251,12 @@ DrawTickMarks3d (const struct gse_ctx *context, struct tick_label_widths *tlw)
       if ( ((quadrant == 2 || quadrant == 4) && context->plot_param.x_tick_labels) ||
            ((quadrant == 1 || quadrant == 3) && context->plot_param.y_tick_labels) )
          {
-	   tlw->width_axis2_tick_labels = DrawTickLabels(context, "linear",
-                                   x1, y1, x2, y2,
-                                   nticks, tickvalues, offset1, offset2,
-                                   -context->tick_major*cos(angle), context->tick_major*sin(angle),
-                                   GSE_ANCHOR_NORTH_EAST);
-
+	   tlw->width_axis2_tick_labels =
+	     DrawTickLabels(context, "linear",
+			    x1, x2 - x1, y1, y2 - y1,
+			    nticks, tickvalues, offset1, offset2,
+			    -context->tick_major*cos(angle), context->tick_major*sin(angle),
+			    GSE_ANCHOR_NORTH_EAST);
          }
 
       x11 = x1 - axis1[1];
@@ -307,12 +307,12 @@ DrawTickMarks3d (const struct gse_ctx *context, struct tick_label_widths *tlw)
 
       if ( context->plot_param.z_tick_labels )
          {
-	   tlw->width_axis3_tick_labels = DrawTickLabels(context, "linear",
-                                   x1, y1, x2, y2,
-                                   context->ztick_labels.nvalues, &context->ztick_labels.values[0],
-                                   context->ztick_labels.offset1, context->ztick_labels.offset2,
-                                   -context->tick_major, 0.0, GSE_ANCHOR_EAST);
-
+	   tlw->width_axis3_tick_labels =
+	     DrawTickLabels(context, "linear",
+			    x1, x2 - x1, y1, y2 - y1,
+			    context->ztick_labels.nvalues, &context->ztick_labels.values[0],
+			    context->ztick_labels.offset1, context->ztick_labels.offset2,
+			    -context->tick_major, 0.0, GSE_ANCHOR_EAST);
          }
 
       x1 = origin[1];
