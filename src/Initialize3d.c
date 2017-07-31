@@ -168,12 +168,6 @@ void Initialize3d (struct gse_ctx *context)
     for ( i=1; i<=3; i++ )
       context->plot_param_3d.origin[i-1] = origin[i-1];
 
-    /* Save plot box parameters */
-    context->target.xmin = origin[1] + axis1[1];
-    context->target.xmax = origin[1] + axis2[1];
-    context->target.ymin = origin[2] - axis3[2];
-    context->target.ymax = origin[2] - axis1[2] - axis2[2];
-
     /* Save plot width and height */
     context->plot_param_3d.plot_width  = plot_width;
     context->plot_param_3d.plot_height = plot_height;

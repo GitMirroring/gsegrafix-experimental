@@ -54,12 +54,10 @@ DrawText (const struct gse_ctx *context)
 
       double xanchor = -1;
       double yanchor = -1;
-      /* Get plot box minimum and maximum values */
-      double x1_box = context->target.xmin;
-      double x2_box = context->target.xmax;
-      double y1_box = context->target.ymin;
-      double y2_box = context->target.ymax;
 
+      cairo_rectangle_t box;
+      get_box (context, &box);
+      
       switch (ts->coords_ref)
 	{
 	case GSE_COORDS_ABS:
@@ -75,8 +73,8 @@ DrawText (const struct gse_ctx *context)
 	  }
 	  break;
 	case GSE_COORDS_REL:
-	  xanchor = (1.0 - ts->x)*x1_box + ts->x*x2_box;
-	  yanchor = (1.0 - ts->y)*y2_box + ts->y*y1_box;
+	  xanchor = box.x + ts->x * box.width;
+	  yanchor = box.y + box.height * (1.0 - ts->y);
 	  break;
 	default:
 	  g_assert_not_reached ();

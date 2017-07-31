@@ -204,32 +204,44 @@ get_box (const struct gse_ctx *context, cairo_rectangle_t *rect)
 {
   /* Specify plot box screen coordinates */
   int nplots = context->plot_param.nplots;
-  gboolean flag = FALSE;
-  if (context->plot_param.axes_type == AXES_linear)
+
+  if (context->plot_param.axes_type == AXES_3d)
     {
-      for (int iplot=1; iplot<=nplots; iplot++)
-	{
-	  const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-	  if ( the_plot->plot_type == PLOT_color ||
-	       (the_plot->plot_type == PLOT_contour &&
-		the_plot->styleflags == STYLE_AUTO) )
-	    flag = TRUE;
-	}
+      rect->x = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1];
+      rect->width = context->plot_param_3d.axis2[1] - context->plot_param_3d.axis1[1];
+      
+      rect->y = context->plot_param_3d.origin[2] - context->plot_param_3d.axis3[2];
+      rect->height = - context->plot_param_3d.axis1[2] - context->plot_param_3d.axis2[2] + context->plot_param_3d.axis3[2];
     }
-  
-  rect->y = 0.09375 * context->target.window_height;
-  rect->height = 0.84375 * context->target.window_height - rect->y;
-  
-  /* Plot types: contour and color */
-  if (flag)
-    {
-      rect->x = 0.18750 * context->target.window_width;
-      rect->width = 0.75000 * context->target.window_width - rect->x;
-    }
-  /* Plot types: Points, Mesh, Histograms, Polar, 3D plots, and logarithmic plots.*/
   else
     {
-      rect->x = 0.15625 * context->target.window_width;
-      rect->width = 0.90625 * context->target.window_width - rect->x;
+      gboolean flag = FALSE;
+      if (context->plot_param.axes_type == AXES_linear)
+	{
+	  for (int iplot=1; iplot<=nplots; iplot++)
+	    {
+	      const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+	      if ( the_plot->plot_type == PLOT_color ||
+		   (the_plot->plot_type == PLOT_contour &&
+		    the_plot->styleflags == STYLE_AUTO) )
+		flag = TRUE;
+	    }
+	}
+
+      rect->y = 0.09375 * context->target.window_height;
+      rect->height = 0.84375 * context->target.window_height - rect->y;
+  
+      /* Plot types: contour and color */
+      if (flag)
+	{
+	  rect->x = 0.18750 * context->target.window_width;
+	  rect->width = 0.75000 * context->target.window_width - rect->x;
+	}
+      /* Plot types: Points(2D), Histograms, Polar, and logarithmic plots.*/
+      else
+	{
+	  rect->x = 0.15625 * context->target.window_width;
+	  rect->width = 0.90625 * context->target.window_width - rect->x;
+	}
     }
 }
