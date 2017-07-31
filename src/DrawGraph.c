@@ -120,8 +120,6 @@ DrawGraph (struct gse_ctx *context)
        context->plot_param.axes_type == AXES_semilogy ||
        context->plot_param.axes_type == AXES_loglog )
     {
-      PlotBox (context);
-      /* Draw Plot */
       DrawCartesian (context);
     }
   else if ( context->plot_param.axes_type == AXES_polar )

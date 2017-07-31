@@ -43,7 +43,7 @@
 #include "AxisLimits.h"
 #include "AxesEqual.h"
 #include "Misc.h"
-
+#include "PolarPlot.h"
 
 #include <math.h>
 #include "gsegraf.h"
@@ -152,9 +152,6 @@ InitializePlot (struct gse_ctx *context, const char *filename,
        AxisLimits (context);
      }
 
-   /* Specify plot-box coordinates */
-   PlotBox (context);
-   
    /* Adjust axes */
    if ( context->plot_param.axes_type == AXES_linear &&
 	strcmp(context->plot_param.axis_scale, "equal") == 0 )
@@ -162,42 +159,6 @@ InitializePlot (struct gse_ctx *context, const char *filename,
 
    return parser;
 }
-
-void
-PlotBox (struct gse_ctx *context)
-{
-  /* Specify plot box screen coordinates */
-  int nplots = context->plot_param.nplots;
-  gboolean flag = FALSE;
-  if (context->plot_param.axes_type == AXES_linear)
-    {
-      for (int iplot=1; iplot<=nplots; iplot++)
-	{
-	  const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-	  if ( the_plot->plot_type == PLOT_color ||
-	       (the_plot->plot_type == PLOT_contour &&
-		the_plot->styleflags == STYLE_AUTO) )
-	    flag = TRUE;
-	}
-    }
-  
-  context->target.ymin = 0.09375 * context->target.window_height;
-  context->target.ymax = 0.84375 * context->target.window_height;
-  
-  /* Plot types: contour and color */
-  if (flag)
-    {
-      context->target.xmin = 0.18750*context->target.window_width;
-      context->target.xmax = 0.75000*context->target.window_width;
-    }
-  /* Plot types: Points, Mesh, Histograms, Polar, 3D plots, and logarithmic plots.*/
-  else
-    {
-      context->target.xmin = 0.15625*context->target.window_width;
-      context->target.xmax = 0.90625*context->target.window_width;
-    }
-}
-
 
 void
 get_box (const struct gse_ctx *context, cairo_rectangle_t *rect)
@@ -213,6 +174,15 @@ get_box (const struct gse_ctx *context, cairo_rectangle_t *rect)
       rect->y = context->plot_param_3d.origin[2] - context->plot_param_3d.axis3[2];
       rect->height = - context->plot_param_3d.axis1[2] - context->plot_param_3d.axis2[2] + context->plot_param_3d.axis3[2];
     }
+  else if (context->plot_param.axes_type == AXES_polar)
+    {
+      double xorigin, yorigin, radius;
+      polar_get_geometry (context, &xorigin, &yorigin, &radius);
+      rect->x = xorigin - radius;
+      rect->width = 2 * radius;
+      rect->y = yorigin - radius;
+      rect->height = 2 * radius;
+     }
   else
     {
       gboolean flag = FALSE;

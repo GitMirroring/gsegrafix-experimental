@@ -96,13 +96,6 @@ PolarPlot (struct gse_ctx *context)
 
    polar_get_geometry (context, &xorigin, &yorigin, &radius);
 
-   
-   /* Save plot-box data */
-   context->target.xmin = xorigin - radius;
-   context->target.xmax = xorigin + radius;
-   context->target.ymin = yorigin - radius;
-   context->target.ymax = yorigin + radius;
-
 
    /* Specify axis minimum and maximum values */
    nyvalues = context->ytick_labels.nvalues;
