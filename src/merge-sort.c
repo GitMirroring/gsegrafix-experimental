@@ -110,7 +110,10 @@ merge_step (char ***in, int *n, const char *template, int dimensions)
       if (fd >= 0)
 	close (fd);
       if (!merge_pair ((*in)[i], (*in)[i+1], out[x], template, dimensions))
-	return false;
+	{
+	  free (out);
+	  return false;
+	}
       ++x;
     }
 
@@ -181,6 +184,7 @@ merge_sort (const char *input_file, const char *template, int dimensions)
   if (!fp)
     {
       perror ("fopen");
+      free (chunk);
       return NULL;
     }
 
