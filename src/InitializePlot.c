@@ -87,8 +87,6 @@ struct data_parser *
 InitializePlot (struct gse_ctx *context, const char *filename,
 		message_handler msg, gpointer msg_aux)
 {
-  double window_width, window_height, max_dimension;
-
   struct data_parser *parser = xzalloc (sizeof *parser);
 
   parser->param_file = g_strdup (filename);
@@ -126,14 +124,7 @@ InitializePlot (struct gse_ctx *context, const char *filename,
    else if ( context->plot_param.axes_type == AXES_3d )
       flag_3d = 1;
 
-   /* Calculate tick-mark and dashed-line variables */
-   window_width  = context->target.window_width;
-   window_height = context->target.window_height;
-   if ( window_width >= window_height )
-      max_dimension = window_width;
-   else
-      max_dimension = window_height;
-   context->tick_major = (8.0/768.0)*max_dimension;
+   context->tick_major = 9;
    context->tick_minor = 0.5*context->tick_major;
    context->dash = context->tick_major;
    context->space_dash = 0.5*context->dash;

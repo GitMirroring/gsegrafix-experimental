@@ -66,10 +66,6 @@ gse_context_create (const char *param_file_name)
 	   "%d-%b-%Y %H:%M:%S",
 	   localtime(&time_current));
 
-  /* Specify default plot parameters */
-  context->target.window_width  = 768;
-  context->target.window_height = 1.5 * 576;
-   
   strcpy(context->plot_param.axis_scale,       "auto");
   strcpy(context->plot_param.grid,             "off");
   strcpy(context->plot_param.minor_ticks,      "off");
