@@ -199,11 +199,10 @@ motion_notify (GtkWidget *widget,
   GVariant *coords = g_action_get_state (G_ACTION (gse->coords_action));
   if (g_variant_get_boolean (coords))
     {
-      double x = event->x - ctx->target.xmin;
-      double y = ctx->target.ymax - event->y;
-
       cairo_rectangle_t box;
       get_box (ctx, &box);
+      double x = event->x - box.x;
+      double y = box.y + box.height - event->y;
 
       if ((x < 0)
 	  ||
