@@ -64,7 +64,7 @@ draw_legend_symbol (struct target *target, const struct gse_ctx *context, const 
 	  points->coords[1] = yanchor_symbol + yoffset;
 	  points->coords[2] = xanchor_symbol + 60.0;
 	  points->coords[3] = yanchor_symbol + yoffset;
-	  DrawLine (context, points, the_plot->fill_colors_rgba, the_plot->stylesizes, the_plot->texture);
+	  DrawLine (target, context, points, the_plot->fill_colors_rgba, the_plot->stylesizes, the_plot->texture);
 	  gse_cairo_points_unref(points);
 	}
 
@@ -189,7 +189,7 @@ draw_legend_symbol (struct target *target, const struct gse_ctx *context, const 
       y1 = yanchor_symbol + yoffset;
       x2 = xanchor_symbol + 60.0;
       y2 = yanchor_symbol + yoffset;
-      DrawColorPlot (context, x1, y1, x2, y2);                                            /* 2d color plot */
+      DrawColorPlot (target, context, x1, y1, x2, y2);                                            /* 2d color plot */
     }
 }
 
@@ -207,7 +207,7 @@ DrawLegend (struct target *target, const struct gse_ctx *context)
    
    PangoRectangle rect;
    PangoLayout *layout =
-     gse_cairo_create_layout (context->target.cr, context->legend->legend_str, -1, context->legend->font,
+     gse_cairo_create_layout (target->cr, context->legend->legend_str, -1, context->legend->font,
 			      &rect);
 
    double width_text = rect.width / PANGO_SCALE;
@@ -295,7 +295,7 @@ DrawLegend (struct target *target, const struct gse_ctx *context)
 
    g_object_unref (layout);
 
-   background_text (context, context->legend->legend_str,
+   background_text (target, context, context->legend->legend_str,
 		    xanchor_text, yanchor_text,
 		    context->legend->anchor_text);
 

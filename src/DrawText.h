@@ -22,6 +22,6 @@
 */
 #include "gsegraf.h"
 void     DrawText (struct target *, const struct gse_ctx *);
-void background_text (const struct gse_ctx *context, const char *text_str,
+void background_text (struct target *target, const struct gse_ctx *context, const char *text_str,
 		      double x1, double y1, enum GseAnchorType anthor);
 

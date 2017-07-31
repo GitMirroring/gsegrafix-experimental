@@ -64,11 +64,11 @@ void DrawGrid (struct target *target, const struct gse_ctx *context, char *axis_
          points->coords[2] = x21_screen + (tick_values[i-1] - axis_min)*xscale;
          points->coords[3] = y21_screen + (tick_values[i-1] - axis_min)*yscale;
          if ( context->gridchar1 == 'l' )
-	   DrawLine (context, points, context->gridcolor, 1, SOLID);
+	   DrawLine (target, context, points, context->gridcolor, 1, SOLID);
          else if ( context->gridchar1 == 'd' )
-	   DrawLine (context, points, context->gridcolor, 1, DASHED);
+	   DrawLine (target, context, points, context->gridcolor, 1, DASHED);
          else if ( context->gridchar1 == '.' )
-	   DrawLine (context, points, context->gridcolor, 1, DOTTED);
+	   DrawLine (target, context, points, context->gridcolor, 1, DOTTED);
          }
       gse_cairo_points_unref(points);
       }
@@ -91,11 +91,11 @@ void DrawGrid (struct target *target, const struct gse_ctx *context, char *axis_
          points->coords[2] = x21_screen + (i - 1)*xscale;
          points->coords[3] = y21_screen + (i - 1)*yscale;
          if ( context->gridchar1 == 'l' )
-	   DrawLine (context, points, context->gridcolor, 1, SOLID);
+	   DrawLine (target, context, points, context->gridcolor, 1, SOLID);
          else if ( context->gridchar1 == 'd' )
-	   DrawLine (context, points, context->gridcolor, 1, DASHED);
+	   DrawLine (target, context, points, context->gridcolor, 1, DASHED);
          else if ( context->gridchar1 == '.' )
-	   DrawLine (context, points, context->gridcolor, 1, DOTTED);
+	   DrawLine (target, context, points, context->gridcolor, 1, DOTTED);
          }
       gse_cairo_points_unref(points);
       }

@@ -204,7 +204,7 @@ PlotLines (struct target *target, const struct gse_ctx *context)
 	      points->coords[1] = (box.y + box.height) - (coords[1] - lower[1])*yscale;
 	      points->coords[2] = box.x + (coords[2] - lower[0])*xscale;
 	      points->coords[3] = (box.y + box.height) - (coords[3] - lower[1])*yscale;
-	      DrawLine (context, points,
+	      DrawLine (target, context, points,
 			ls->line_color, ls->line_width, ls->texture);
 	      gse_cairo_points_unref(points);
 	    }
@@ -219,7 +219,7 @@ PlotLines (struct target *target, const struct gse_ctx *context)
 	      points->coords[1] = yorigin - (coords[1] - rmin)*sin(coords[0])*rscale;
 	      points->coords[2] = xorigin + (coords[3] - rmin)*cos(coords[2])*rscale;
 	      points->coords[3] = yorigin - (coords[3] - rmin)*sin(coords[2])*rscale;
-	      DrawLine (context, points, ls->line_color, ls->line_width, ls->texture);
+	      DrawLine (target, context, points, ls->line_color, ls->line_width, ls->texture);
 	      gse_cairo_points_unref(points);
 	    }
 	}
@@ -245,7 +245,7 @@ PlotLines (struct target *target, const struct gse_ctx *context)
 	      points->coords[1] = origin[2] - r1[2];
 	      points->coords[2] = origin[1] + r2[1];
 	      points->coords[3] = origin[2] - r2[2];
-	      DrawLine (context, points, ls->line_color, ls->line_width, ls->texture);
+	      DrawLine (target, context, points, ls->line_color, ls->line_width, ls->texture);
 	      gse_cairo_points_unref(points);
 	    }
 	}

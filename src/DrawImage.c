@@ -78,6 +78,6 @@ DrawImage (struct target *target, const struct gse_ctx *context)
 	   (xanchor < 0 || yanchor < 0) )
 	return;
 
-      gse_cairo_render_pixbuf (context->target.cr, is->pixbuf, xanchor, yanchor, is->anchor);
+      gse_cairo_render_pixbuf (target->cr, is->pixbuf, xanchor, yanchor, is->anchor);
     }
 }

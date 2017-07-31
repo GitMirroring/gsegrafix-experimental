@@ -35,11 +35,11 @@
 #include "Initialize3d.h"
 #include "gse-cairo.h"
 
-void DrawContours3d (const struct gse_ctx *context, int icontour,
+void
+DrawContours3d (struct target *target, const struct gse_ctx *context, int icontour,
 		     const double *xpoints, const double *ypoints,
 		     const double *zpoints)
-   {
-   /* Declare variables */
+{
      int i, ic, nc, nxvalues, nyvalues, nzvalues;
    double axis_length;
    double origin[3], Ryz[9],
@@ -322,7 +322,7 @@ void DrawContours3d (const struct gse_ctx *context, int icontour,
          points->coords[1] = y1 - dy;
          points->coords[2] = x2 + dx;
          points->coords[3] = y2 + dy;
-	 gse_cairo_render_line (context->target.cr, points, 2, 1,
+	 gse_cairo_render_line (target->cr, points, 2, 1,
 				context->plot_parameters[icontour-1].contourcolors);
 	 
          }

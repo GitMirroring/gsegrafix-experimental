@@ -101,13 +101,13 @@ DrawGrid2d (struct target *target, const struct gse_ctx *context)
       if (context->plot_param.axes_type == AXES_linear ||
 	  context->plot_param.axes_type == AXES_semilogy)
 	{
-	  DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
+	  DrawTickMarks (target, context, "linear", context->minor_ticks_flag, 0,
 			box.x, box.width, box.y + box.height, 0,
 			context->xtick_labels.nvalues, &context->xtick_labels.values[0],
 			context->xtick_labels.offset1, context->xtick_labels.offset2,
 			90.0*deg2rad);   /* lower x-axis */
 
-	  DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
+	  DrawTickMarks (target, context, "linear", context->minor_ticks_flag, 0,
 			box.x, box.x + box.width  - box.x, box.y, 0,
 			context->xtick_labels.nvalues, &context->xtick_labels.values[0],
 			context->xtick_labels.offset1, context->xtick_labels.offset2,
@@ -117,13 +117,13 @@ DrawGrid2d (struct target *target, const struct gse_ctx *context)
       if (context->plot_param.axes_type == AXES_semilogx ||
 	  context->plot_param.axes_type == AXES_loglog)
 	{
-	  DrawTickMarks(context, "log", context->minor_ticks_flag, 0,
+	  DrawTickMarks (target, context, "log", context->minor_ticks_flag, 0,
 			box.x, box.width, box.y + box.height, 0,
 			context->xtick_labels.nvalues, &context->xtick_labels.values[0],
 			context->xtick_labels.offset1, context->xtick_labels.offset2,
 			90.0*deg2rad);   /* lower x-axis */
 	   
-	  DrawTickMarks(context, "log", context->minor_ticks_flag, 0,
+	  DrawTickMarks (target, context, "log", context->minor_ticks_flag, 0,
 			 box.x, box.width, box.y, 0,
 			context->xtick_labels.nvalues, &context->xtick_labels.values[0],
 			context->xtick_labels.offset1, context->xtick_labels.offset2,
@@ -137,13 +137,13 @@ DrawGrid2d (struct target *target, const struct gse_ctx *context)
       if  (context->plot_param.axes_type == AXES_linear ||
 	   context->plot_param.axes_type == AXES_semilogx)
 	{
-	  DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
+	  DrawTickMarks (target, context, "linear", context->minor_ticks_flag, 0,
 			 box.x, 0, box.y + box.height, -box.height,
 			context->ytick_labels.nvalues, &context->ytick_labels.values[0],
 			context->ytick_labels.offset1, context->ytick_labels.offset2,
 			0.0*deg2rad);   /* left y-axis */
 
-	  DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
+	  DrawTickMarks (target, context, "linear", context->minor_ticks_flag, 0,
 			 box.x + box.width, 0, box.y + box.height, -box.height,
 			context->ytick_labels.nvalues, &context->ytick_labels.values[0],
 			context->ytick_labels.offset1, context->ytick_labels.offset2,
@@ -153,13 +153,13 @@ DrawGrid2d (struct target *target, const struct gse_ctx *context)
       if (context->plot_param.axes_type == AXES_semilogy ||
 	  context->plot_param.axes_type == AXES_loglog)
 	{
-	  DrawTickMarks(context, "log", context->minor_ticks_flag, 0,
+	  DrawTickMarks (target, context, "log", context->minor_ticks_flag, 0,
 			 box.x, 0, box.y + box.height, -box.height,
 			context->ytick_labels.nvalues, &context->ytick_labels.values[0],
 			context->ytick_labels.offset1, context->ytick_labels.offset2,
 			0.0*deg2rad);   /* left y-axis */
 
-	  DrawTickMarks(context, "log", context->minor_ticks_flag, 0,
+	  DrawTickMarks (target, context, "log", context->minor_ticks_flag, 0,
 			 box.x + box.width, 0, box.y + box.height, -box.height,
 			context->ytick_labels.nvalues, &context->ytick_labels.values[0],
 			context->ytick_labels.offset1, context->ytick_labels.offset2,

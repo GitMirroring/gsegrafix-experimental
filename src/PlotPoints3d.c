@@ -41,7 +41,7 @@
 #include "data-iterator.h"
 
 static void
-DrawLineSegments3d (const struct gse_ctx *context,
+DrawLineSegments3d (struct target *target, const struct gse_ctx *context,
 		    const struct plot_parameters *the_plot,
 		    double *origin, double *Ryz,
 		    const double *lower, const double *upper,
@@ -52,7 +52,7 @@ DrawLineSegments3d (const struct gse_ctx *context,
   struct sample_iterator *it = it_create (context, the_plot, true);
   for (; it; ++iseg)
     {
-      DrawLines3d (context, 
+      DrawLines3d (target, context, 
 		   it,
 		   origin, Ryz,
 		   lower, upper,
@@ -63,7 +63,7 @@ DrawLineSegments3d (const struct gse_ctx *context,
 }
 
 void
-PlotPoints3d (const struct gse_ctx *context, int iplot)
+PlotPoints3d (struct target *target, const struct gse_ctx *context, int iplot)
 {
    /* Declare variables */
      int ifunc, nxvalues, nyvalues, nzvalues;
@@ -178,7 +178,7 @@ PlotPoints3d (const struct gse_ctx *context, int iplot)
 	      points->coords[2] = x;
 	      points->coords[3] = y;
 
-	      DrawLine (context, points, the_plot->outline_colors_rgba, 1, SOLID);
+	      DrawLine (target, context, points, the_plot->outline_colors_rgba, 1, SOLID);
 	      gse_cairo_points_unref(points);
             }
 	}
@@ -187,7 +187,7 @@ PlotPoints3d (const struct gse_ctx *context, int iplot)
 
    /* Draw lines */
    if ( the_plot->texture != NONE)
-     DrawLineSegments3d (context, the_plot, &origin[0], &Ryz[0],
+     DrawLineSegments3d (target, context, the_plot, &origin[0], &Ryz[0],
 			 lower, upper,
                          xscale, yscale, zscale, the_plot->texture);
 

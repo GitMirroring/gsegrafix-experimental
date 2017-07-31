@@ -37,7 +37,8 @@
 
 #include <string.h> 
 
-double DrawTickLabels (const struct gse_ctx *context, const char *axis_type,
+double
+DrawTickLabels (struct target *target, const struct gse_ctx *context, const char *axis_type,
 		       double x1_screen , double x_range, double y1_screen, double y_range,
 		       int nticks, const double *tick_values, double offset1, double offset2,
 		       double xoffset, double yoffset, int anchor )
@@ -69,7 +70,7 @@ double DrawTickLabels (const struct gse_ctx *context, const char *axis_type,
          else
             snprintf(string, sizeof(string), "%g", tick_values[i-1]);
 
-	 gse_cairo_render_text_with_extents (context->target.cr,
+	 gse_cairo_render_text_with_extents (target->cr,
 					     string,
 					     xtick + xoffset,
 					     ytick + yoffset,
@@ -111,7 +112,7 @@ double DrawTickLabels (const struct gse_ctx *context, const char *axis_type,
          memset(string, 0, sizeof(string));
          snprintf(string, sizeof(string), "%g", tickvalue);
 
-	 gse_cairo_render_text_with_extents (context->target.cr, string,
+	 gse_cairo_render_text_with_extents (target->cr, string,
 					     xtick + xoffset,
 					     ytick + yoffset,
 					     anchor,

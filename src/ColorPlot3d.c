@@ -38,7 +38,7 @@
 #include "gse-cairo.h"
 
 void
-ColorPlot3d (const struct gse_ctx *context, int iplot, int nx, int ny )
+ColorPlot3d (struct target *target, const struct gse_ctx *context, int iplot, int nx, int ny )
 {
    int nxvalues, nyvalues, nzvalues, quadrant,
        i, j, k, i11, i22, j11, j22, nxdata, nydata, nx_interp, ny_interp,
@@ -226,7 +226,7 @@ ColorPlot3d (const struct gse_ctx *context, int iplot, int nx, int ny )
             put_pixel(pixbuf_color, i-1, j-1, colors[height*(i-1)+(j-1)]);
 
 
-   gse_cairo_render_pixbuf (context->target.cr, pixbuf_color,
+   gse_cairo_render_pixbuf (target->cr, pixbuf_color,
 			    (box.x + (box.x + box.width))/2.0,
 			    (box.y + (box.y + box.height))/2.0,
 			    GSE_ANCHOR_CENTER);

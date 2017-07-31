@@ -40,9 +40,9 @@
 
 #include "gse-cairo.h"
 
-void ContourPlot2d (const struct gse_ctx *context, int iplot, int icontour, int nx, int ny )
-   {
-   /* Declare variables */
+void
+ContourPlot2d (struct target *target, const struct gse_ctx *context, int iplot, int icontour, int nx, int ny )
+{
    int i, j, k, nxvalues, nyvalues, nzvalues, width, height, nc, linewidth;
    guint32 color, *color0 = NULL;
      double xmin, xmax, ymin, ymax, zmin, zmax,
@@ -124,7 +124,7 @@ void ContourPlot2d (const struct gse_ctx *context, int iplot, int icontour, int 
                points->coords[1] = y1_bar + (i - 1.0)*(y2_bar - y1_bar)/(nc - 1.0);
                points->coords[2] = x2_bar;
                points->coords[3] = points->coords[1];
-	       gse_cairo_render_line (context->target.cr, points, 2, 2, color0[i-1]);
+	       gse_cairo_render_line (target->cr, points, 2, 2, color0[i-1]);
                }
             gse_cairo_points_unref(points);
             }
@@ -143,13 +143,13 @@ void ContourPlot2d (const struct gse_ctx *context, int iplot, int icontour, int 
             points->coords[5] = y2_bar;
             points->coords[6] = x2_bar + 8.0;
             points->coords[7] = y2_bar;
-	    gse_cairo_render_line (context->target.cr, points, 4, 2, context->canvas_fg_color);
+	    gse_cairo_render_line (target->cr, points, 4, 2, context->canvas_fg_color);
             gse_cairo_points_unref(points);
 
             /* Draw tick marks and tick-mark labels */
             if ( context->plot_param.z_tick_marks )
                {
-		 DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
+		 DrawTickMarks (target, context, "linear", context->minor_ticks_flag, 0,
 			       x2_bar + 8.0 + context->tick_major, 0, y1_bar, y2_bar - y1_bar,
 			       context->ztick_labels.nvalues, &context->ztick_labels.values[0],
                              context->ztick_labels.offset1, context->ztick_labels.offset2,
@@ -168,7 +168,7 @@ void ContourPlot2d (const struct gse_ctx *context, int iplot, int icontour, int 
                      else
                         snprintf(string, sizeof(string), "%g", context->ztick_labels.values[i-1]);
 		     
-		     gse_cairo_render_text_with_extents (context->target.cr, string, 
+		     gse_cairo_render_text_with_extents (target->cr, string, 
 							 x2_bar + 8.0 + context->tick_major + 8.0,
 							 y1_bar - (context->ztick_labels.values[i-1] - zmin)*zscale,
 							 GSE_ANCHOR_WEST,
@@ -194,7 +194,7 @@ void ContourPlot2d (const struct gse_ctx *context, int iplot, int icontour, int 
          if ( context->plot_param.z_tick_marks &&
               context->plot_param.z_tick_labels )
 	   x += width_ztick_labels + 8.0;
-	 gse_cairo_render_text_with_extents (context->target.cr, context->zlabel,
+	 gse_cairo_render_text_with_extents (target->cr, context->zlabel,
 					     x, y, GSE_ANCHOR_WEST,
 					     context->canvas_fg_color,
 					     context->font_axis_labels,
@@ -339,7 +339,7 @@ void ContourPlot2d (const struct gse_ctx *context, int iplot, int icontour, int 
    x = box.x + dx1*xscale;
    y = (box.y + box.height) - dy1*yscale;
 
-   gse_cairo_render_pixbuf (context->target.cr, pixbuf_contour, x, y,
+   gse_cairo_render_pixbuf (target->cr, pixbuf_contour, x, y,
 			    GSE_ANCHOR_SOUTH_WEST);
    
    

@@ -86,13 +86,13 @@ DrawText (struct target *target, const struct gse_ctx *context)
 	return;
 
       /* Draw text on a background of translucent rectangles */
-      background_text (context, ts->text, xanchor, yanchor,
+      background_text (target, context, ts->text, xanchor, yanchor,
 		       ts->anchor);
     }
 }
 
 void
-background_text (const struct gse_ctx *context, const char *text_str,
+background_text (struct target *target, const struct gse_ctx *context, const char *text_str,
 		 double x1, double y1, enum GseAnchorType anchor)
 {
   const char *start = text_str;
@@ -103,7 +103,7 @@ background_text (const struct gse_ctx *context, const char *text_str,
 
       PangoRectangle rect;
       PangoLayout *layout =
-	gse_cairo_create_layout (context->target.cr,
+	gse_cairo_create_layout (target->cr,
 				 start, end-start, context->font_text,
 				 &rect);
       double x1rec = rect.x / PANGO_SCALE;
@@ -123,7 +123,7 @@ background_text (const struct gse_ctx *context, const char *text_str,
 				&xshift, &yshift);
 
       
-	  gse_cairo_render_rectangle (context->target.cr,
+	  gse_cairo_render_rectangle (target->cr,
 				      x1 + x11 + xshift,
 				      y1 + y11 + yshift,
 				      x22 - x11,
@@ -132,7 +132,7 @@ background_text (const struct gse_ctx *context, const char *text_str,
 				      context->canvas_bg_color & 0xFFFFFFC0,
 				      context->canvas_bg_color & 0xFFFFFFC0);
 
-	  gse_cairo_render_layout (context->target.cr, layout,
+	  gse_cairo_render_layout (target->cr, layout,
 				   &rect, x1 + x11, y1 + y11,
 				   anchor, context->canvas_fg_color);
 	}

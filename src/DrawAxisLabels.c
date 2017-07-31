@@ -46,7 +46,7 @@ DrawAxisLabels (struct target *target, const struct gse_ctx *context, const stru
    /* Draw plot box rectangle */
    if (context->plot_param.draw_box)
      {
-       gse_cairo_render_rectangle (context->target.cr,
+       gse_cairo_render_rectangle (target->cr,
 				   box.x, box.y,
 				   box.width,
 				   box.height,
@@ -66,7 +66,7 @@ DrawAxisLabels (struct target *target, const struct gse_ctx *context, const stru
       else
          y = (box.y + box.height) + 8.0;
       g_print ("X pos is %g\n", x);
-      gse_cairo_render_text (context->target.cr, context->xlabel,
+      gse_cairo_render_text (target->cr, context->xlabel,
 			     x, y,
 			     GSE_ANCHOR_NORTH,
 			     context->canvas_fg_color,
@@ -86,7 +86,7 @@ DrawAxisLabels (struct target *target, const struct gse_ctx *context, const stru
       y = box.y + box.height/2.0;
 
 
-      gse_cairo_render_text_with_extents (context->target.cr, context->ylabel, x, y,
+      gse_cairo_render_text_with_extents (target->cr, context->ylabel, x, y,
 			     GSE_ANCHOR_WEST,
 			     context->canvas_fg_color,
 			     context->font_axis_labels,
@@ -100,7 +100,7 @@ DrawAxisLabels (struct target *target, const struct gse_ctx *context, const stru
       {
       x = box.x + box.width/2.0;
       y = box.y - 8.0;
-      gse_cairo_render_text (context->target.cr, context->title,
+      gse_cairo_render_text (target->cr, context->title,
 			     x, y,
 			     GSE_ANCHOR_SOUTH,
 			     context->canvas_fg_color,

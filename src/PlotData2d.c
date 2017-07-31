@@ -173,7 +173,7 @@ PlotData2d (struct target *target, const struct gse_ctx *context)
 		      points->coords[2] = x;
 		      points->coords[3] = y;
 
-		      DrawLine (context, points, the_plot->outline_colors_rgba, 1, SOLID);
+		      DrawLine (target, context, points, the_plot->outline_colors_rgba, 1, SOLID);
 		    }
 		}
 	      it_destroy (it);
@@ -233,7 +233,7 @@ PlotData2d (struct target *target, const struct gse_ctx *context)
 
       else if ( the_plot->plot_type == PLOT_histogram )
 	{
-	  PlotHistogram (context, iplot);
+	  PlotHistogram (target, context, iplot);
 	}
 
       else if ( the_plot->plot_type == PLOT_contour )
@@ -241,7 +241,7 @@ PlotData2d (struct target *target, const struct gse_ctx *context)
 	  icontour++;
 	  int nxcontourplot = the_plot->samples3d.nx;
 	  int nycontourplot = the_plot->samples3d.ny;
-	  ContourPlot2d(context, iplot, icontour, nxcontourplot, nycontourplot);
+	  ContourPlot2d (target, context, iplot, icontour, nxcontourplot, nycontourplot);
 	}
 
       else if ( the_plot->plot_type == PLOT_color )

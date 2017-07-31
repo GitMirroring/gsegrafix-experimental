@@ -36,36 +36,36 @@
 
 #include "gsegraf.h"
 
-typedef void fill_surface_func (const struct gse_ctx *context, int icontour,
+typedef void fill_surface_func (struct target *, const struct gse_ctx *context, int icontour,
 				  const double *xpoints, const double *ypoints,
 				  const double *zpoints);
 
 
 static void
-no_fill (const struct gse_ctx *context, int icontour,
+no_fill (struct target *target, const struct gse_ctx *context, int icontour,
 	 const double *xpoints, const double *ypoints, const double *zpoints)
 {
   /* Do nothing */
 }
 
 
-void SurfacePlot (const struct gse_ctx *context, int iplot, int nx, int ny, fill_surface_func *fill);
+void SurfacePlot (struct target *, const struct gse_ctx *context, int iplot, int nx, int ny, fill_surface_func *fill);
 
 void
-ContourPlot3d (const struct gse_ctx *context, int iplot, int nx, int ny)
+ContourPlot3d (struct target *target, const struct gse_ctx *context, int iplot, int nx, int ny)
 {
-  SurfacePlot (context, iplot, nx, ny, DrawContours3d);
+  SurfacePlot (target, context, iplot, nx, ny, DrawContours3d);
 }
 
 void
-MeshPlot3d (const struct gse_ctx *context, int iplot, int nx, int ny)
+MeshPlot3d (struct target *target, const struct gse_ctx *context, int iplot, int nx, int ny)
 {
-  SurfacePlot (context, iplot, nx, ny, no_fill);
+  SurfacePlot (target, context, iplot, nx, ny, no_fill);
 }
 
 
 void
-SurfacePlot (const struct gse_ctx *context, int iplot, int nx, int ny, fill_surface_func *fill)
+SurfacePlot (struct target *target, const struct gse_ctx *context, int iplot, int nx, int ny, fill_surface_func *fill)
 {
   /* Declare variables */
   int i, j, nxvalues, nyvalues, nzvalues;
@@ -173,19 +173,19 @@ SurfacePlot (const struct gse_ctx *context, int iplot, int nx, int ny, fill_surf
 			   (zmin <= zpoints[2] && zpoints[2] <= zmax) &&
 			   (zmin <= zpoints[3] && zpoints[3] <= zmax) )
 			{
-			  PlotNormal3d(context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+			  PlotNormal3d (target, context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
 				       &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
 				       &xpoints[0], &ypoints[0], &zpoints[0]);
-			  fill(context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
+			  fill (target, context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
 			}
 
 		      /* Not all z coordinates within range */
 		      else
 			{
-			  PlotInterp3d (context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+			  PlotInterp3d (target, context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
 				       &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
 				       &xpoints[0], &ypoints[0], &zpoints[0]);
-			  fill (context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
+			  fill (target, context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
 			}
 		    }
 		}
@@ -228,19 +228,19 @@ SurfacePlot (const struct gse_ctx *context, int iplot, int nx, int ny, fill_surf
 			   (zmin <= zpoints[2] && zpoints[2] <= zmax) &&
 			   (zmin <= zpoints[3] && zpoints[3] <= zmax) )
 			{
-			  PlotNormal3d(context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+			  PlotNormal3d (target, context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
 				       &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
 				       &xpoints[0], &ypoints[0], &zpoints[0]);
-			  fill(context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
+			  fill (target, context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
 			}
 
 		      /* Not all z coordinates within range */
 		      else
 			{
-			  PlotInterp3d(context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+			  PlotInterp3d (target, context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
 				       &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
 				       &xpoints[0], &ypoints[0], &zpoints[0]);
-			  fill(context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
+			  fill (target, context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
 			}
 		    }
 		}
@@ -283,19 +283,19 @@ SurfacePlot (const struct gse_ctx *context, int iplot, int nx, int ny, fill_surf
 			   (zmin <= zpoints[2] && zpoints[2] <= zmax) &&
 			   (zmin <= zpoints[3] && zpoints[3] <= zmax) )
 			{
-			  PlotNormal3d(context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+			  PlotNormal3d (target, context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
 				       &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
 				       &xpoints[0], &ypoints[0], &zpoints[0]);
-			  fill(context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
+			  fill (target, context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
 			}
 
 		      /* Not all z coordinates within range */
 		      else
 			{
-			  PlotInterp3d(context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+			  PlotInterp3d (target, context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
 				       &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
 				       &xpoints[0], &ypoints[0], &zpoints[0]);
-			  fill(context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
+			  fill (target, context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
 			}
 		    }
 		}
@@ -338,19 +338,19 @@ SurfacePlot (const struct gse_ctx *context, int iplot, int nx, int ny, fill_surf
 			   (zmin <= zpoints[2] && zpoints[2] <= zmax) &&
 			   (zmin <= zpoints[3] && zpoints[3] <= zmax) )
 			{
-			  PlotNormal3d(context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+			  PlotNormal3d (target, context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
 				       &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
 				       &xpoints[0], &ypoints[0], &zpoints[0]);
-			  fill(context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
+			  fill (target, context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
 			}
 
 		      /* Not all z coordinates within range */
 		      else
 			{
-			  PlotInterp3d(context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+			  PlotInterp3d (target, context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
 				       &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
 				       &xpoints[0], &ypoints[0], &zpoints[0]);
-			  fill(context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
+			  fill (target, context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
 			}
 		    }
 		}

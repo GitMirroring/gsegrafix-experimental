@@ -111,8 +111,8 @@ DrawPolar (struct target *target, struct gse_ctx *context)
 void
 DrawGraph (struct target *target, struct gse_ctx *context)
 {
-  cairo_set_source_rgb (context->target.cr, 1.0, 1.0, 1.0);
-  cairo_paint (context->target.cr);
+  cairo_set_source_rgb (target->cr, 1.0, 1.0, 1.0);
+  cairo_paint (target->cr);
 
   /* Draw graph */
   if (context->plot_param.axes_type == AXES_linear ||

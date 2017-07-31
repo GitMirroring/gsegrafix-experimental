@@ -53,7 +53,7 @@ DrawTickLabels2d (struct target *target, const struct gse_ctx *context, struct t
       if (context->plot_param.axes_type == AXES_linear ||
 	  context->plot_param.axes_type == AXES_semilogy)
 	{
-	  DrawTickLabels(context, "linear",
+	  DrawTickLabels (target, context, "linear",
 			  box.x, box.width, box.y + box.height, 0,
 			  context->xtick_labels.nvalues, &context->xtick_labels.values[0],
 			  context->xtick_labels.offset1, context->xtick_labels.offset2,
@@ -63,7 +63,7 @@ DrawTickLabels2d (struct target *target, const struct gse_ctx *context, struct t
       if (context->plot_param.axes_type == AXES_semilogx ||
 	  context->plot_param.axes_type == AXES_loglog)
 	{
-	  DrawTickLabels(context, "log",
+	  DrawTickLabels (target, context, "log",
 			  box.x, box.width, box.y + box.height, 0,
 			  context->xtick_labels.nvalues, &context->xtick_labels.values[0],
 			  context->xtick_labels.offset1, context->xtick_labels.offset2,
@@ -79,7 +79,7 @@ DrawTickLabels2d (struct target *target, const struct gse_ctx *context, struct t
 	  context->plot_param.axes_type == AXES_semilogx)
 	{
 	  tlw->width_ytick_labels =
-	    DrawTickLabels (context, "linear",
+	    DrawTickLabels (target, context, "linear",
 			    box.x, 0, box.y + box.height, -box.height,
 			    context->ytick_labels.nvalues, &context->ytick_labels.values[0],
 			    context->ytick_labels.offset1, context->ytick_labels.offset2,
@@ -92,7 +92,7 @@ DrawTickLabels2d (struct target *target, const struct gse_ctx *context, struct t
 	  context->plot_param.axes_type == AXES_loglog)
 	{
 	  tlw->width_ytick_labels =
-	    DrawTickLabels (context, "log",
+	    DrawTickLabels (target, context, "log",
 			    box.x, 0, box.y + box.height, -box.height,
 			    context->ytick_labels.nvalues, &context->ytick_labels.values[0],
 			    context->ytick_labels.offset1, context->ytick_labels.offset2,

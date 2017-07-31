@@ -31,7 +31,7 @@ struct gse_ctx;
 void texture_to_dash (const struct gse_ctx *context, enum line_texture texture,
 		      double *dash, int *n_dash);
 
-void DrawLine (const struct gse_ctx *context, GseCairoPoints *points, guint32 color,
+void DrawLine (struct target *, const struct gse_ctx *context, GseCairoPoints *points, guint32 color,
 	       unsigned int line_width, enum line_texture texture);
 
 
@@ -53,5 +53,5 @@ void     DrawMesh (const struct target *,  double x1, double y1, double x2, doub
                     guint32 fill_color_rgba, guint32 outline_color_rgba, int flag );
 void     DrawContour (const struct gse_ctx *, double x1, double y1, double x2, double y2,
                        guint32 fill_color_rgba, guint32 outline_color_rgba, int flag );
-void     DrawColorPlot (const struct gse_ctx *, double x1, double y1, double x2, double y2 );
+void     DrawColorPlot (struct target *, const struct gse_ctx *, double x1, double y1, double x2, double y2 );
 

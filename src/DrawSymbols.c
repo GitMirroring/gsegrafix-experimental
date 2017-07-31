@@ -85,7 +85,7 @@ texture_to_dash (const struct gse_ctx *context, enum line_texture texture,
 #define SQR(X) ((X)*(X))
 
 void
-DrawLine (const struct gse_ctx *context, GseCairoPoints *points, guint32 color,
+DrawLine (struct target *target, const struct gse_ctx *context, GseCairoPoints *points, guint32 color,
 	  unsigned int line_width, enum line_texture texture)
 {
   double dashes[4];
@@ -123,11 +123,11 @@ DrawLine (const struct gse_ctx *context, GseCairoPoints *points, guint32 color,
     }
   else
     {
-      cairo_save (context->target.cr);
-      cairo_set_dash (context->target.cr, dashes, n, 0);
-      gse_cairo_render_line (context->target.cr, points, points->num_points, line_width,
+      cairo_save (target->cr);
+      cairo_set_dash (target->cr, dashes, n, 0);
+      gse_cairo_render_line (target->cr, points, points->num_points, line_width,
 			     color);
-      cairo_restore (context->target.cr);
+      cairo_restore (target->cr);
     }
 }
 
@@ -557,7 +557,8 @@ DrawContour (const struct gse_ctx *context,
    }
 
 
-void DrawColorPlot (const struct gse_ctx *context, double x1, double y1, double x2, double y2 )
+void
+DrawColorPlot (struct target *target, const struct gse_ctx *context, double x1, double y1, double x2, double y2 )
    {
    int i, j, nx = 11, ny = 3;
    guint32 color;
@@ -615,7 +616,7 @@ void DrawColorPlot (const struct gse_ctx *context, double x1, double y1, double 
          }
 
    
-   gse_cairo_render_pixbuf (context->target.cr, pixbuf, 
+   gse_cairo_render_pixbuf (target->cr, pixbuf, 
 			   (x1 + x2)/2.0,
 			   (y1 + y2)/2.0,
 			   GSE_ANCHOR_CENTER);

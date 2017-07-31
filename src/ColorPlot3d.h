@@ -21,5 +21,6 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void     ColorPlot3d (const struct gse_ctx *, int iplot, int nx, int ny );
+struct target;
+void     ColorPlot3d (struct target *, const struct gse_ctx *, int iplot, int nx, int ny );
 

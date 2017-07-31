@@ -196,7 +196,7 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
 }
 
 void
-PlotHistogram (const struct gse_ctx *context, int iplot)
+PlotHistogram (struct target *target, const struct gse_ctx *context, int iplot)
 {
   struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
@@ -275,7 +275,7 @@ PlotHistogram (const struct gse_ctx *context, int iplot)
 	      points->coords[1] = y1;
 	      points->coords[2] = points->coords[0];
 	      points->coords[3] = y2;
-	      DrawLine (context, points, the_plot->fill_colors_rgba, the_plot->stylesizes, SOLID);
+	      DrawLine (target, context, points, the_plot->fill_colors_rgba, the_plot->stylesizes, SOLID);
 	      gse_cairo_points_unref(points);
             }
 	}

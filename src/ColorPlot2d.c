@@ -104,7 +104,7 @@ ColorPlot2d (struct target *target, const struct gse_ctx *context, int iplot, in
                put_pixel(pixbuf_colorbar, i-1, height-j, color);
             }
 
-	 gse_cairo_render_pixbuf (context->target.cr, pixbuf_colorbar,
+	 gse_cairo_render_pixbuf (target->cr, pixbuf_colorbar,
 				  x1_bar, y1_bar, GSE_ANCHOR_SOUTH_WEST);
 
          g_object_unref(pixbuf_colorbar);
@@ -120,7 +120,7 @@ ColorPlot2d (struct target *target, const struct gse_ctx *context, int iplot, in
          points->coords[6] = x2_bar + 8.0;
          points->coords[7] = y2_bar;
 
-	 gse_cairo_render_line (context->target.cr, points, 4, 2, context->canvas_fg_color);
+	 gse_cairo_render_line (target->cr, points, 4, 2, context->canvas_fg_color);
 				
 	 
          gse_cairo_points_unref(points);
@@ -128,7 +128,7 @@ ColorPlot2d (struct target *target, const struct gse_ctx *context, int iplot, in
          /* Draw tick marks and tick-mark labels */
          if ( context->plot_param.z_tick_marks )
             {
-	      DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
+	      DrawTickMarks (target, context, "linear", context->minor_ticks_flag, 0,
 			    x2_bar + 8.0 + context->tick_major, 0, y1_bar, y2_bar - y1_bar,
                           context->ztick_labels.nvalues, &context->ztick_labels.values[0],
                           context->ztick_labels.offset1, context->ztick_labels.offset2,
@@ -147,7 +147,7 @@ ColorPlot2d (struct target *target, const struct gse_ctx *context, int iplot, in
                   else
                      snprintf(string, sizeof(string), "%g", context->ztick_labels.values[i-1]);
 
-		  gse_cairo_render_text_with_extents (context->target.cr, string,
+		  gse_cairo_render_text_with_extents (target->cr, string,
 						      x2_bar + 8.0 + context->tick_major + 8.0,
 						      y1_bar - (context->ztick_labels.values[i-1] - zmin)*zscale,
 						      GSE_ANCHOR_WEST,
@@ -179,14 +179,14 @@ ColorPlot2d (struct target *target, const struct gse_ctx *context, int iplot, in
 
 
 
-      cairo_save (context->target.cr);
-      cairo_translate (context->target.cr, x, y);
-      cairo_rotate (context->target.cr, -M_PI / 2.0);
-      gse_cairo_render_text (context->target.cr, context->zlabel, 0, 0,
+      cairo_save (target->cr);
+      cairo_translate (target->cr, x, y);
+      cairo_rotate (target->cr, -M_PI / 2.0);
+      gse_cairo_render_text (target->cr, context->zlabel, 0, 0,
 			     GSE_ANCHOR_WEST,
 			     context->canvas_fg_color,
 			     context->font_axis_labels);
-      cairo_restore (context->target.cr);
+      cairo_restore (target->cr);
       }
 
 
@@ -320,7 +320,7 @@ ColorPlot2d (struct target *target, const struct gse_ctx *context, int iplot, in
          }
    
 
-   gse_cairo_render_pixbuf (context->target.cr, pixbuf_color,
+   gse_cairo_render_pixbuf (target->cr, pixbuf_color,
 		     (box.x + (box.x + box.width) + (dx1 - dx2)*xscale)/2.0,
 		     ((box.y + box.height) + box.y + (dy2 - dy1)*yscale)/2.0,
 		     GSE_ANCHOR_CENTER);
