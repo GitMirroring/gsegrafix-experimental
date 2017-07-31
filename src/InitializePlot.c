@@ -138,6 +138,9 @@ InitializePlot (struct gse_ctx *context, const char *filename,
    context->dash = context->tick_major;
    context->space_dash = 0.5*context->dash;
    context->space_dot = context->space_dash - 1.0;
+   g_assert (context->space_dot > 0);
+   g_assert (context->space_dash > 0);
+   g_assert (context->dash > 0);
 
    /* Analyze plot data */
    if (flag_2d_rect == 1 || flag_polar == 1 || flag_3d == 1)
