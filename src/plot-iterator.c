@@ -166,8 +166,8 @@ plot_next (struct sample_iterator *it_)
       double mean = it->bytes / (double) it->records;
       if (fabs (log10 (mean/(double)len)) > 0.2)
 	{
-	  g_warning ("%s:%d  Line length differs greatly from hitherto average. (%g) (Input error?)\n",
-		     it->plot->filename, it->line, mean);
+	  g_warning ("%s:%d  Line length differs greatly from average (corrupt file?)\n",
+		     it->plot->filename, it->line);
 	}
     }
   
