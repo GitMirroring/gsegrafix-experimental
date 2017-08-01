@@ -155,8 +155,8 @@ Initialize3d (const struct target *target, struct gse_ctx *context)
       double plot_width  = axis2[1] - axis1[1];
       double plot_height = axis3[2] - axis1[2] - axis2[2];
       origin[0] = 0.0;
-      origin[1] = (context->target.window_width - plot_width)/2.0 - axis1[1];
-      origin[2] = (context->target.window_height - 30 - plot_height)/2.0 + axis3[2];
+      origin[1] = (target->window_width - plot_width)/2.0 - axis1[1];
+      origin[2] = (target->window_height - 30 - plot_height)/2.0 + axis3[2];
 
       /* Save axis and origin */
       for ( i=1; i<=3; i++ )

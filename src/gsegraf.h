@@ -294,7 +294,6 @@ struct target
 
 struct gse_ctx
 {
-  struct target target;
   plot_param_type    plot_param;
 
   struct tick_labels xtick_labels;

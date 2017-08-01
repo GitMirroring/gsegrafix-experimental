@@ -41,8 +41,6 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
   target.window_height = gtk_widget_get_allocated_height (w);
   target.window_width = gtk_widget_get_allocated_width (w);
 
-  context->target = target;
-  
   DrawGraph (&target, context);
 
   if (test_mode)

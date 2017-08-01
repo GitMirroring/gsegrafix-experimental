@@ -266,7 +266,6 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
   target.cr = cr;
   target.window_height = gtk_widget_get_allocated_height (w);
   target.window_width = gtk_widget_get_allocated_width (w);
-  gse->context->target = target;
 
   DrawGraph (&target, gse->context);
   
@@ -399,7 +398,6 @@ draw_page (GtkPrintOperation *operation,
   target.cr = cr;
   target.window_height = height;
   target.window_width = width;
-  gse->context->target = target;
 
   DrawGraph (&target, gse->context);
 }
@@ -471,7 +469,6 @@ on_save (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
       target.cr = cr;
       target.window_height = height;
       target.window_width = width;
-      gse->context->target = target;
       
       DrawGraph (&target, gse->context);
       cairo_surface_write_to_png (surface,
