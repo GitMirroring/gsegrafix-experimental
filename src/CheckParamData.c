@@ -360,15 +360,6 @@ CheckParamData (struct gse_ctx *context, struct data_parser *parser, GError **er
       }
 
 
-   /* Check axis_scale parameter */
-   if ( strcmp(context->plot_param.axis_scale, "auto")  != 0 &&
-        strcmp(context->plot_param.axis_scale, "equal") != 0 )
-      {
-      g_set_error_literal (err, parser->domain, 0, error_str[10]);
-      return FALSE;
-      }
-
-
    /* Check grid parameters */
    if ( strcmp(context->plot_param.grid, "on1") != 0 &&
         strcmp(context->plot_param.grid, "on2") != 0 &&

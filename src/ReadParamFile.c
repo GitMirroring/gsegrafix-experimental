@@ -844,7 +844,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser,
          {
          size = strlen(&parser->line[10]);
          if ( (string = get_string (parser, &parser->line[10], NULL, NULL, &size, 0)) != NULL )
-            strncpy(&context->plot_param.axis_scale[0], string, 5);
+	   context->plot_param.equal_axes = (strcmp (string, "equal") == 0);
          }
 
       else if ( strncmp(parser->line, "axis_limits", 11) == 0 )

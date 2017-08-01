@@ -66,7 +66,7 @@ gse_context_create (const char *param_file_name)
 	   "%d-%b-%Y %H:%M:%S",
 	   localtime(&time_current));
 
-  strcpy(context->plot_param.axis_scale,       "auto");
+  context->plot_param.equal_axes = FALSE;
   strcpy(context->plot_param.grid,             "off");
   strcpy(context->plot_param.minor_ticks,      "off");
   context->plot_param.page_note_anchor = GSE_ANCHOR_NONE;

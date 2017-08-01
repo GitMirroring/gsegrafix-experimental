@@ -148,7 +148,7 @@ InitializePlot (struct gse_ctx *context, const char *filename,
 
    /* Adjust axes */
    if ( context->plot_param.axes_type == AXES_linear &&
-	strcmp(context->plot_param.axis_scale, "equal") == 0 )
+	context->plot_param.equal_axes)
      AxesEqual(context);
 
    return parser;

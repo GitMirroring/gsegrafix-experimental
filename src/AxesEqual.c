@@ -40,8 +40,7 @@
 void AxesEqual (struct gse_ctx *context)
 {
   /* Return if equal axes not requested */
-  if ( strcmp(context->plot_param.axis_scale, "equal") != 0 )
-    return;
+  g_return_if_fail (context->plot_param.equal_axes);
 
   /* Get initial tick-mark label values */
   int nx = context->xtick_labels.nvalues;

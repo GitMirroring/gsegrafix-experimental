@@ -111,7 +111,7 @@ typedef struct
   enum axes_type axes_type;
   char grid[4];
   char minor_ticks[4];
-  char axis_scale[6];
+  gboolean equal_axes;
   double axis_limits[6];
   enum GseAnchorType page_note_anchor;
   gboolean draw_box;
