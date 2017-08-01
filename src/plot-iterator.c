@@ -41,7 +41,7 @@ struct plot_sample_iterator
   struct sample_iterator base;
   
   FILE *fp;
-  struct datum current_sample;
+  struct gse_datum current_sample;
 
   const struct plot_parameters *plot;
   bool end_of_data;
@@ -125,7 +125,7 @@ plot_last (const struct sample_iterator *it_)
 
 
 static void
-output_transformation (struct datum *d, const struct gse_ctx *context)
+output_transformation (struct gse_datum *d, const struct gse_ctx *context)
 {
   /* Modify data for logarithmic axes */
   if  (context->plot_param.axes_type == AXES_semilogx ||
@@ -152,7 +152,7 @@ plot_next (struct sample_iterator *it_)
 {
   struct plot_sample_iterator *it = (struct plot_sample_iterator *) it_;
 
-  struct datum d;
+  struct gse_datum d;
 
   int len = getline (&it->buffer, &it->bufsize, it->fp);
   if (len < 0)
@@ -221,7 +221,7 @@ plot_next_segment (struct sample_iterator *in_)
   return (struct sample_iterator *) it;
 }
 
-const struct datum *
+const struct gse_datum *
 plot_get (const struct sample_iterator *it_)
 {
   const struct plot_sample_iterator *it = (const struct plot_sample_iterator *) it_;

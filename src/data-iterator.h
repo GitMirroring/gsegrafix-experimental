@@ -27,12 +27,12 @@
 #include <stdbool.h>
 #include "data-iterator-private.h"
 
-struct datum;
+struct gse_datum;
 struct gse_ctx;
 struct plot_parameters;
 
 struct sample_iterator *it_create (const struct gse_ctx *, const struct plot_parameters *plot, bool segmented);
-struct sample_iterator *it_create_from_data (const struct datum *data, int ndata);
+struct sample_iterator *it_create_from_data (const struct gse_datum *data, int ndata);
 struct sample_iterator *it_create_from_file (const char *filename, const char *template, int dimensions);
 
 static inline struct sample_iterator *
@@ -67,7 +67,7 @@ it_next (struct sample_iterator *it)
   it->next (it);
 }
 
-static inline const struct datum *
+static inline const struct gse_datum *
 it_get (const struct sample_iterator *it)
 {
   return it->get (it);

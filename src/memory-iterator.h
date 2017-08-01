@@ -23,6 +23,6 @@
 
 
 struct sample_iterator;
-struct datum;
-struct sample_iterator * it_create_from_data (const struct datum *data, int ndata);
+struct gse_datum;
+struct sample_iterator * it_create_from_data (const struct gse_datum *data, int ndata);
 

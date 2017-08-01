@@ -66,7 +66,7 @@ PlotRectangles (struct target *target, const struct gse_ctx *context)
     {
       const struct shape_spec *rs = context->rectangles + i;
       double R[4];
-      struct datum data[5];
+      struct gse_datum data[5];
 	      
       /* Calculate rectangle centered at offset point */
       double a = rs->width/2.0;    /* half long dimension */

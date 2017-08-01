@@ -159,7 +159,7 @@ PlotData2d (struct target *target, const struct gse_ctx *context)
 	      struct sample_iterator *it = it_create (context, the_plot, false);
 	      for (; ! it_last(it); it_next (it))
 		{
-		  const struct datum *sample = it_get (it);
+		  const struct gse_datum *sample = it_get (it);
 		  if ( lower[0] <= sample->x && sample->x <= upper[0] &&
 		       lower[1] <= sample->y && sample->y <= upper[1] )
 		    {
@@ -195,7 +195,7 @@ PlotData2d (struct target *target, const struct gse_ctx *context)
 	      struct sample_iterator *it = it_create (context, the_plot, false);
 	      for (; ! it_last(it); it_next (it))
 		{
-		  const struct datum *sample = it_get (it);
+		  const struct gse_datum *sample = it_get (it);
 		  if ( lower[0] <= sample->x && sample->x <= upper[0] &&
 		       lower[1] <= sample->y && sample->y <= upper[1] )
 		    {
@@ -216,7 +216,7 @@ PlotData2d (struct target *target, const struct gse_ctx *context)
 	      struct sample_iterator *it = it_create (context, the_plot, false);
 	      for (; ! it_last(it); it_next (it))
 		{
-		  const struct datum *sample = it_get (it);
+		  const struct gse_datum *sample = it_get (it);
 		  if ( lower[0] <= sample->x && sample->x <= upper[0] &&
 		       lower[1] <= sample->y && sample->y <= upper[1] )
 		    {

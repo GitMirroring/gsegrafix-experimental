@@ -1,4 +1,4 @@
-struct datum
+struct gse_datum
 {
   double x;
   double y;

@@ -96,7 +96,6 @@ main (int argc, char **argv)
   gtk_container_add (GTK_CONTAINER (window), drawing_area);
 
   struct gse_ctx *context = gse_context_create ();
-
   struct data_parser *p = InitializePlot (context, filename, rudimentary_message_handler, NULL);
   destroy_parser (p);
   

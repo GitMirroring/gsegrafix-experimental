@@ -12,8 +12,8 @@
 static int
 cmp (const void *d0_, const void *d1_)
 {
-  const struct datum *d0 = d0_;
-  const struct datum *d1 = d1_;
+  const struct gse_datum *d0 = d0_;
+  const struct gse_datum *d1 = d1_;
 
   if (d0->x < d1->x)
     return -1;
@@ -22,7 +22,7 @@ cmp (const void *d0_, const void *d1_)
 }
 
 static void
-shipout (FILE *fp, const struct datum *d, const char *template)
+shipout (FILE *fp, const struct gse_datum *d, const char *template)
 {
   fprintf (fp, template, d->x, d->y, d->z);
   fprintf (fp, "\n");
@@ -56,8 +56,8 @@ merge_pair (const char *f0, const char *f1, const char *output,
   
   for (;;)
     {
-      const struct datum *s0 = it_get (i0);
-      const struct datum *s1 = it_get (i1);
+      const struct gse_datum *s0 = it_get (i0);
+      const struct gse_datum *s1 = it_get (i1);
 
       if (s1 && s0)
 	{
@@ -143,9 +143,9 @@ merge_step (char ***in, int *n, const char *template, int dimensions)
 
 
 static char *
-save_chunk (struct datum *chunk, size_t n, const char *template)
+save_chunk (struct gse_datum *chunk, size_t n, const char *template)
 {
-  qsort (chunk, n, sizeof (struct datum), cmp);
+  qsort (chunk, n, sizeof (struct gse_datum), cmp);
   char *name = strdup (P_tmpdir "/outXXXXXX");
   int fd = mkstemp (name);
   if (fd < 0)
@@ -161,7 +161,7 @@ save_chunk (struct datum *chunk, size_t n, const char *template)
     }
   for (int i = 0; i < n; ++i)
     {
-      const struct datum *d = chunk + i;
+      const struct gse_datum *d = chunk + i;
       fprintf (fp, template, d->x, d->y, d->z);
       fprintf (fp, "\n");
     }
@@ -176,7 +176,7 @@ char *
 merge_sort (const char *input_file, const char *template, int dimensions)
 {
   const size_t CHUNKSIZE = 256;
-  struct datum *chunk = calloc (CHUNKSIZE, sizeof (*chunk));
+  struct gse_datum *chunk = calloc (CHUNKSIZE, sizeof (*chunk));
   if (chunk == NULL)
     return NULL;
 
@@ -199,7 +199,7 @@ merge_sort (const char *input_file, const char *template, int dimensions)
       if (len <= 0)
 	continue;
 
-      struct datum d;
+      struct gse_datum d;
       if (dimensions != sscanf (lineptr, template, &d.x, &d.y, &d.z))
 	{
 	  continue;

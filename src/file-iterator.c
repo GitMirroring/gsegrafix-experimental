@@ -41,7 +41,7 @@ struct file_sample_iterator
   struct sample_iterator base;
   
   FILE *fp;
-  struct datum current_sample;
+  struct gse_datum current_sample;
 
   char *filename;
   char *template;
@@ -130,7 +130,7 @@ file_next (struct sample_iterator *it_)
 {
   struct file_sample_iterator *it = (struct file_sample_iterator *) it_;
 
-  struct datum d;
+  struct gse_datum d;
 
   int len = getline (&it->buffer, &it->bufsize, it->fp);
   if (len < 0)
@@ -197,7 +197,7 @@ file_next_segment (struct sample_iterator *in_)
   return (struct sample_iterator *) it;
 }
 
-const struct datum *
+const struct gse_datum *
 file_get (const struct sample_iterator *it_)
 {
   const struct file_sample_iterator *it = (const struct file_sample_iterator *) it_;

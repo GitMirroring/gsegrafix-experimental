@@ -423,7 +423,7 @@ PolarPlot (struct target *target, struct gse_ctx *context)
 	 struct sample_iterator *it = it_create (context, the_plot, false);
 	 for (; ! it_last(it); it_next (it))
 	   {
-	     const struct datum *sample = it_get (it);
+	     const struct gse_datum *sample = it_get (it);
 	     theta = sample->x;
 	     r     = sample->y;
 	     if ( r <= rmax )
@@ -460,7 +460,7 @@ PolarPlot (struct target *target, struct gse_ctx *context)
 	  struct sample_iterator *it = it_create (context, the_plot, false);
 	  for (; ! it_last(it); it_next (it))
 	    {
-	      const struct datum *sample = it_get (it);
+	      const struct gse_datum *sample = it_get (it);
 	      theta = sample->x;
 	      r     = sample->y;
 	      if ( rmin <= r && r <= rmax )
@@ -483,7 +483,7 @@ PolarPlot (struct target *target, struct gse_ctx *context)
 	  struct sample_iterator *it = it_create (context, the_plot, false);
 	  for (; ! it_last(it); it_next (it))
 	    {
-	      const struct datum *sample = it_get (it);
+	      const struct gse_datum *sample = it_get (it);
 	      theta = sample->x;
 	      r     = sample->y;
 	      if ( rmin <= r && r <= rmax )

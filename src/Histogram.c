@@ -64,7 +64,7 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
     struct sample_iterator *it = it_create (context, plot, false);
     for (; ! it_last(it); it_next (it))
       {
-	const struct datum *sample = it_get (it);
+	const struct gse_datum *sample = it_get (it);
 	sum += sample->x;
 	ndata++;
       }
