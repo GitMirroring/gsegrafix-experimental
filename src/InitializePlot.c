@@ -208,8 +208,8 @@ get_box_from_coords (const struct gse_ctx *context, double width, double height,
 void
 get_box (const struct target *target, const struct gse_ctx *context, cairo_rectangle_t *rect)
 {
-  double w = context->target.window_width;
-  double h = context->target.window_height;
+  double w = target->window_width;
+  double h = target->window_height;
   
   get_box_from_coords (context, w, h, rect);
 }

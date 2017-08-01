@@ -57,12 +57,9 @@ polar_get_geometry (const struct gse_ctx *context,
   /* Specify plot-circle location and radius */
   double window_width  = context->target.window_width;
   double window_height = context->target.window_height;
-  *xorigin = 0.375*window_width;
-  *yorigin = 0.500*window_height;
-  if ( window_width >= window_height )
-    *radius  = 0.375*window_height;
-  else
-    *radius  = 0.375*window_width;
+  *xorigin = 0.375 * window_width;
+  *yorigin = 0.500 * window_height;
+  *radius = 0.375 * MIN (window_width, window_height);
 }
 
 static void
