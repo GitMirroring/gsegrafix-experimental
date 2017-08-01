@@ -28,7 +28,6 @@
 *
 *******************************************************************************/
 
-#include "DrawGraph.h"
 #include "PolarPlot.h"
 #include "PlotData3d.h"
 #include "DrawLabels3d.h"
@@ -52,6 +51,7 @@
 #include "InitializePlot.h"
 
 #include "gsegraf.h"
+#include "gsegrafix.h"
 
 #define _(X) X
 

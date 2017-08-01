@@ -23,8 +23,6 @@
 */
 #include "gsegraf.h"
 
-#include "gse-context.h"
-
 #include <Misc.h>
 #include "DrawSymbols.h"
 

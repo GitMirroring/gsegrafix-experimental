@@ -27,12 +27,10 @@
 
 #include <gtk/gtk.h>
 #include <cairo.h>
-#include "gse-context.h"
 
 #include "gsegraf.h"
 #include "AxisLimits.h"
 #include "InitializePlot.h"
-#include "DrawGraph.h"
 #include "ZoomIn.h"
 #include "ZoomOut.h"
 #include "gse-cairo.h"
