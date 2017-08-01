@@ -35,7 +35,7 @@
 #define _GNU_SOURCE
 #include "DrawText.h"
 #include "GetWindowCoords.h"
-
+#include "InitializePlot.h"
 #include "gsegraf.h"
 
 #include "gse-cairo.h"

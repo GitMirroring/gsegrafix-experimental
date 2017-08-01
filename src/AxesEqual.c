@@ -34,6 +34,7 @@
 #include "Misc.h"
 #include <math.h>
 #include "gsegraf.h"
+#include "InitializePlot.h"
 
 #include <string.h> // for strcmp
 

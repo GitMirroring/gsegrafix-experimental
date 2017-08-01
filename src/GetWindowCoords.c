@@ -33,7 +33,7 @@
 
 #include <math.h>
 #include "gsegraf.h"
-
+#include "InitializePlot.h"
 #include "Initialize3d.h"
 #include "PolarPlot.h"
 

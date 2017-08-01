@@ -33,6 +33,7 @@
 #include "data-iterator.h"
 #include <math.h>
 #include "gsegraf.h"
+#include "InitializePlot.h"
 
 void
 PlotRectangles (struct target *target, const struct gse_ctx *context)

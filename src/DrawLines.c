@@ -40,7 +40,7 @@
 
 #include <math.h>
 #include "gsegraf.h"
-
+#include "InitializePlot.h"
 
 #include "data-iterator.h"
 

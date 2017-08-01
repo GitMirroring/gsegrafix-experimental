@@ -29,7 +29,7 @@
  *******************************************************************************/
 
 #include "PlotEllipses.h"
-
+#include "InitializePlot.h"
 #include "DrawLines.h"
 #include <math.h>
 #include "gsegraf.h"

@@ -34,7 +34,7 @@
 #include "DrawTickMarks.h"
 #include <math.h>
 #include "gsegraf.h"
-
+#include "InitializePlot.h"
 #include <string.h> // for strcmp
 #include <stdlib.h> // for free
 

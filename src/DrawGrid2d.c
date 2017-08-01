@@ -31,7 +31,7 @@
 #include "DrawGrid2d.h"
 #include "DrawGrid.h"
 #include "DrawTickMarks.h"
-
+#include "InitializePlot.h"
 #include "gsegraf.h"
 
 #include <string.h> // for strcmp

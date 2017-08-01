@@ -32,7 +32,7 @@
 #include "Misc.h"
 #include <math.h>
 #include "gsegraf.h"
-
+#include "InitializePlot.h"
 #include <stdlib.h>  // for free
 #include "Initialize3d.h"
 #include "gse-cairo.h"

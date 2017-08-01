@@ -35,7 +35,7 @@
 #include "ContourPlot2d.h"
 #include "ColorPlot2d.h"
 #include "DrawLines.h"
-
+#include "InitializePlot.h"
 #include <math.h>
 #include "gsegraf.h"
 

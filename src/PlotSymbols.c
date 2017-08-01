@@ -37,6 +37,7 @@
 #include <string.h>
 #include "Initialize3d.h"
 #include "PolarPlot.h"
+#include "InitializePlot.h"
 
 void
 PlotSymbols (struct target *target, const struct gse_ctx *context)

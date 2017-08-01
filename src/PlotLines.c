@@ -38,6 +38,7 @@
 #include "gsegraf.h"
 #include "PolarPlot.h"
 #include <string.h>
+#include "InitializePlot.h"
 
 void
 PlotLines (struct target *target, const struct gse_ctx *context)

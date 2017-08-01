@@ -31,7 +31,7 @@
 #include "Histogram.h"
 #include "Misc.h"
 #include "DrawSymbols.h"
-
+#include "InitializePlot.h"
 #include "merge-sort.h"
 
 #include <math.h>

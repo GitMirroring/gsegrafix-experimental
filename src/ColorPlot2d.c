@@ -34,7 +34,7 @@
 #include "DrawGrid2d.h"
 #include <math.h>
 #include "gsegraf.h"
-
+#include "InitializePlot.h"
 #include <string.h>
 #include <stdlib.h>  // for free
 

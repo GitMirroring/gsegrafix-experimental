@@ -31,7 +31,7 @@
 #include "DrawTickLabels2d.h"
 #include "DrawTickLabels.h"
 #include "DrawAxisLabels.h"
-
+#include "InitializePlot.h"
 #include <math.h>
 #include "gsegraf.h"
 
