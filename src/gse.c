@@ -345,7 +345,10 @@ de (GtkGestureDrag *gest, gdouble offsetx, gdouble offsety, gpointer ud)
   g_free (g_object_get_data (G_OBJECT (drawing_area), "zoom-area"));
   g_object_set_data (G_OBJECT (drawing_area), "zoom-area", NULL);
 
-  ZoomIn (context, startx, starty, startx + offsetx, starty + offsety,
+  ZoomIn (context,
+	  gtk_widget_get_allocated_width (drawing_area),
+	  gtk_widget_get_allocated_height (drawing_area),
+	  startx, starty, startx + offsetx, starty + offsety,
 	  gse->saved_tick_labels);
   gtk_widget_queue_draw (drawing_area);
 }

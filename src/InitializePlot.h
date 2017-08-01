@@ -62,4 +62,9 @@ struct data_parser * InitializePlot (struct gse_ctx *context, const char *filena
 
 void destroy_parser (struct data_parser *p);
 
+#include <cairo.h>
+
+void get_box_from_coords (const struct gse_ctx *context, double width, double height, cairo_rectangle_t *rect);
+
+
 #endif

@@ -155,7 +155,7 @@ InitializePlot (struct gse_ctx *context, const char *filename,
 }
 
 void
-get_box (const struct gse_ctx *context, cairo_rectangle_t *rect)
+get_box_from_coords (const struct gse_ctx *context, double width, double height, cairo_rectangle_t *rect)
 {
   /* Specify plot box screen coordinates */
   int nplots = context->plot_param.nplots;
@@ -192,20 +192,30 @@ get_box (const struct gse_ctx *context, cairo_rectangle_t *rect)
 	    }
 	}
 
-      rect->y = 0.09375 * context->target.window_height;
-      rect->height = 0.84375 * context->target.window_height - rect->y;
+      rect->y = 0.09375 * height;
+      rect->height = 0.84375 * height - rect->y;
   
       /* Plot types: contour and color */
       if (flag)
 	{
-	  rect->x = 0.18750 * context->target.window_width;
-	  rect->width = 0.75000 * context->target.window_width - rect->x;
+	  rect->x = 0.18750 * width;
+	  rect->width = 0.75000 * width - rect->x;
 	}
-      /* Plot types: Points(2D), Histograms, Polar, and logarithmic plots.*/
+      /* Plot types: Points(2D), Histograms, and logarithmic plots.*/
       else
 	{
-	  rect->x = 0.15625 * context->target.window_width;
-	  rect->width = 0.90625 * context->target.window_width - rect->x;
+	  rect->x = 0.15625 * width;
+	  rect->width = 0.90625 * width - rect->x;
 	}
     }
 }
+
+void
+get_box (const struct gse_ctx *context, cairo_rectangle_t *rect)
+{
+  double w = context->target.window_width;
+  double h = context->target.window_height;
+  
+  get_box_from_coords (context, w, h, rect);
+}
+

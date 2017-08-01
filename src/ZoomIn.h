@@ -23,6 +23,7 @@
 struct gse_ctx;
 struct tick_labels;
 void ZoomIn (struct gse_ctx *context,
+	     double width, double height,
 	     double x1_window, double y1_window,
 	     double x2_window, double y2_window,
 	     struct tick_labels *original_tick_labels);

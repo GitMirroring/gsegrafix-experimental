@@ -31,7 +31,7 @@
 #include "ZoomIn.h"
 #include "AxisLimits.h"
 #include "AxesEqual.h"
-
+#include "InitializePlot.h"
 #include <math.h>
 #include "gsegraf.h"
 
@@ -39,6 +39,7 @@
 
 void
 ZoomIn (struct gse_ctx *context,
+	double width, double height,
 	double x1_window, double y1_window,
 	double x2_window, double y2_window,
 	struct tick_labels *original_tick_labels)
@@ -86,7 +87,7 @@ ZoomIn (struct gse_ctx *context,
 
 
    cairo_rectangle_t box;
-   get_box (context, &box);
+   get_box_from_coords (context, width, height, &box);
    
    /* Calculate new data minimum and maximum values */
    double xscale = box.width/(xmax - xmin);
