@@ -166,7 +166,7 @@ get_box_from_coords (const struct gse_ctx *context, double width, double height,
   else if (context->plot_param.axes_type == AXES_polar)
     {
       double xorigin, yorigin, radius;
-      polar_get_geometry (context, &xorigin, &yorigin, &radius);
+      polar_get_geometry_from_coords (width, height, &xorigin, &yorigin, &radius);
       rect->x = xorigin - radius;
       rect->width = 2 * radius;
       rect->y = yorigin - radius;

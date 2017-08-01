@@ -51,15 +51,22 @@ static void     DrawDottedCircle (struct target *, const struct gse_ctx *context
 
 
 void
-polar_get_geometry (const struct gse_ctx *context,
+polar_get_geometry_from_coords (double window_width, double window_height,
      double *xorigin, double *yorigin, double *radius)
 {
   /* Specify plot-circle location and radius */
-  double window_width  = context->target.window_width;
-  double window_height = context->target.window_height;
   *xorigin = 0.375 * window_width;
   *yorigin = 0.500 * window_height;
   *radius = 0.375 * MIN (window_width, window_height);
+}
+
+void
+polar_get_geometry (const struct gse_ctx *context,
+     double *xorigin, double *yorigin, double *radius)
+{
+  double window_width  = context->target.window_width;
+  double window_height = context->target.window_height;
+  polar_get_geometry_from_coords (window_width, window_height, xorigin, yorigin, radius);
 }
 
 static void
