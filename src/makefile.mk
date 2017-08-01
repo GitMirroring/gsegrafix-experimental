@@ -81,7 +81,6 @@ src/DrawContours3d.h \
 src/DrawDateTime.c \
 src/DrawDateTime.h \
 src/DrawGraph.c \
-src/DrawGraph.h \
 src/DrawGrid.c \
 src/DrawGrid.h \
 src/DrawGrid2d.c \
@@ -151,7 +150,6 @@ src/ZoomOut.h \
 src/gse-cairo.c \
 src/gse-cairo.h \
 src/gse-context.c \
-src/gse-context.h \
 src/merge-sort.c \
 src/merge-sort.h \
 src/gsegraf.h

@@ -11,10 +11,12 @@ file_format             "%lf %lf"
 plot_type               "points"
 plot_style              lk
 
+
 file_name               "coverage/sinc.txt"
 file_format             "%lf %lf"
 plot_type               "points"
 plot_style              rr
+
 
 axis_type               "linear"
 
@@ -41,6 +43,7 @@ grid                    ls
 xlabel                  "x axis"
 ylabel                  "y axis"
 title                   "y = sin(x)/x"
+
 
 legend_string           "sin(x)/x"
 legend_string           "data"
