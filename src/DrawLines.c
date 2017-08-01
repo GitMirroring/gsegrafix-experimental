@@ -64,7 +64,7 @@ DrawLines2d (struct target *target, const struct gse_ctx *context,
   for (; !it_last (it); it_next (it))
     {
       cairo_rectangle_t box;
-      get_box (context, &box);
+      get_box (target, context, &box);
 
       if (it_2)
 	{

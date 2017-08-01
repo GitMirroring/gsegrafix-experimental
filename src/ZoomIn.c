@@ -129,8 +129,5 @@ ZoomIn (struct gse_ctx *context,
         context->plot_param.axes_type == AXES_loglog )
       {
 	AxisLimits (context);
-	if ( context->plot_param.axes_type == AXES_linear &&
-	     context->plot_param.equal_axes)
-	  AxesEqual (context);
       }
 }

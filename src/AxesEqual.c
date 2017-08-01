@@ -37,7 +37,7 @@
 
 #include <string.h> // for strcmp
 
-void AxesEqual (struct gse_ctx *context)
+void AxesEqual (struct target *target, struct gse_ctx *context)
 {
   /* Return if equal axes not requested */
   g_return_if_fail (context->plot_param.equal_axes);
@@ -62,7 +62,7 @@ void AxesEqual (struct gse_ctx *context)
   double ydata_max = context->data_min_max.ymax;
 
   cairo_rectangle_t box;
-  get_box (context, &box);
+  get_box (target, context, &box);
 
   /* Expand x data range if necessary */
   double ratio = box.height/box.width;

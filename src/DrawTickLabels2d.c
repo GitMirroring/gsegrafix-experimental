@@ -43,7 +43,7 @@ DrawTickLabels2d (struct target *target, const struct gse_ctx *context, struct t
     return;
 
   cairo_rectangle_t box;
-  get_box (context, &box);
+  get_box (target, context, &box);
   
   /* Draw x-axis tick-mark labels */
   if ( context->plot_param.x_tick_marks &&

@@ -146,11 +146,6 @@ InitializePlot (struct gse_ctx *context, const char *filename,
        AxisLimits (context);
      }
 
-   /* Adjust axes */
-   if ( context->plot_param.axes_type == AXES_linear &&
-	context->plot_param.equal_axes)
-     AxesEqual(context);
-
    return parser;
 }
 
@@ -211,7 +206,7 @@ get_box_from_coords (const struct gse_ctx *context, double width, double height,
 }
 
 void
-get_box (const struct gse_ctx *context, cairo_rectangle_t *rect)
+get_box (const struct target *target, const struct gse_ctx *context, cairo_rectangle_t *rect)
 {
   double w = context->target.window_width;
   double h = context->target.window_height;

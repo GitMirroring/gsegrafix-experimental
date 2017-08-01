@@ -54,7 +54,7 @@ PlotRectangles (struct target *target, const struct gse_ctx *context)
   upper[1] = upper[1] + context->ytick_labels.offset2;
 
   cairo_rectangle_t box;
-  get_box (context, &box);
+  get_box (target, context, &box);
   
   double xscale = box.width / (upper[0] - lower[0]);
   double yscale = box.height / (upper[1] - lower[1]);

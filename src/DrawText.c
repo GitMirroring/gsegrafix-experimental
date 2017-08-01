@@ -56,7 +56,7 @@ DrawText (struct target *target, const struct gse_ctx *context)
       double yanchor = -1;
 
       cairo_rectangle_t box;
-      get_box (context, &box);
+      get_box (target, context, &box);
       
       switch (ts->coords_ref)
 	{

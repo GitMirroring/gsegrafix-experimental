@@ -388,7 +388,7 @@ axis_length_3d (const struct gse_ctx *context)
 {
   return 0.4375 * context->target.window_height;
 }
-void get_box (const struct gse_ctx *context, cairo_rectangle_t *rect);
+void get_box (const struct target *, const struct gse_ctx *context, cairo_rectangle_t *rect);
 
 
 

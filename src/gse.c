@@ -186,7 +186,9 @@ motion_notify (GtkWidget *widget,
   if (g_variant_get_boolean (coords))
     {
       cairo_rectangle_t box;
-      get_box (ctx, &box);
+      get_box_from_coords (ctx, gtk_widget_get_allocated_width (widget),
+			   gtk_widget_get_allocated_height (widget),
+			   &box);
       double x = event->x - box.x;
       double y = box.y + box.height - event->y;
 

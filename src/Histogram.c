@@ -213,7 +213,7 @@ PlotHistogram (struct target *target, const struct gse_ctx *context, int iplot)
   ymax += context->ytick_labels.offset2;
 
   cairo_rectangle_t box;
-  get_box (context, &box);
+  get_box (target, context, &box);
 
   /* Calculate axis scale factors */
   double xscale = box.width/(xmax - xmin);

@@ -121,7 +121,7 @@ PlotData2d (struct target *target, const struct gse_ctx *context)
     }
 
   cairo_rectangle_t box;
-  get_box (context, &box);
+  get_box (target, context, &box);
 
   /* Calculate axis scale factors */
   double xscale = box.width/(upper[0] - lower[0]);

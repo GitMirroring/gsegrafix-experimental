@@ -41,7 +41,7 @@ DrawAxisLabels (struct target *target, const struct gse_ctx *context, const stru
   double x, y;
 
   cairo_rectangle_t box;
-  get_box (context, &box);
+  get_box (target, context, &box);
      
    /* Draw plot box rectangle */
    if (context->plot_param.draw_box)

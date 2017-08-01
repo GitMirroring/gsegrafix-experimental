@@ -216,7 +216,7 @@ DrawLegend (struct target *target, const struct gse_ctx *context)
    double height_legend = height_text;
 
    cairo_rectangle_t box;
-   get_box (context, &box);
+   get_box (target, context, &box);
 
    switch (context->legend->anchor_text)
      {

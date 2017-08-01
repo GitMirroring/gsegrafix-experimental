@@ -54,7 +54,7 @@ ColorPlot3d (struct target *target, const struct gse_ctx *context, int iplot, in
    const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 	   
    cairo_rectangle_t box;
-   get_box (context, &box);
+   get_box (target, context, &box);
 
    int width  = roundl (box.width);
    int height = roundl (box.height);

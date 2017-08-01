@@ -114,6 +114,12 @@ DrawGraph (struct target *target, struct gse_ctx *context)
   cairo_set_source_rgb (target->cr, 1.0, 1.0, 1.0);
   cairo_paint (target->cr);
 
+
+   /* Adjust axes */
+  if ( context->plot_param.axes_type == AXES_linear &&
+       context->plot_param.equal_axes)
+    AxesEqual (target, context);
+  
   /* Draw graph */
   if (context->plot_param.axes_type == AXES_linear ||
       context->plot_param.axes_type == AXES_semilogx ||

@@ -61,7 +61,7 @@ DrawBackgroundImage (struct target *target, const struct gse_ctx *context, GErro
         context->plot_param.axes_type == AXES_loglog )
       {
 	cairo_rectangle_t box;
-	get_box (context, &box);
+	get_box (target, context, &box);
 	xcenter = box.x +  box.width / 2.0;
 	ycenter = box.y +  box.height / 2.0;
 	width_plot = roundl (box.width);

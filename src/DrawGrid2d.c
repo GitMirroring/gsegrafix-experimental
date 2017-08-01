@@ -46,7 +46,7 @@ DrawGrid2d (struct target *target, const struct gse_ctx *context)
     return;
 
   cairo_rectangle_t box;
-  get_box (context, &box);
+  get_box (target, context, &box);
   
   /* Draw grid lines */
   if ( strcmp(context->plot_param.grid, "on1") == 0 ||
