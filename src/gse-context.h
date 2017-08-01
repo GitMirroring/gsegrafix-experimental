@@ -21,5 +21,3 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void gse_context_destroy (struct gse_ctx *context);
-struct gse_ctx *gse_context_create ();

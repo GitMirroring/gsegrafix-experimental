@@ -56,12 +56,6 @@ struct data_parser
   bool close_after_save;
 };
 
-typedef void (*message_handler) (const char *message, gpointer aux);
-
-struct data_parser * InitializePlot (struct gse_ctx *context, const char *filename,
-				     message_handler msg, gpointer msg_aux);
-
-void destroy_parser (struct data_parser *p);
 
 void get_box_from_coords (const struct gse_ctx *context, double width, double height, cairo_rectangle_t *rect);
 void get_box (const struct target *, const struct gse_ctx *context, cairo_rectangle_t *rect);

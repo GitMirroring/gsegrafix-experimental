@@ -35,11 +35,14 @@ libgsegrafix_la_CFLAGS =  $(PANGO_CAIRO_CFLAGS) $(PANGO_CFLAGS) $(GLIB_CFLAGS) $
 	-I $(top_srcdir)/src
 
 
-include_HEADERS = \
-	src/data.h \
-	src/DrawGraph.h \
-	src/InitializePlot.h \
-	src/gsegraf.h
+include_HEADERS = src/gsegrafix.h
+
+
+# src/data.h \
+# src/DrawGraph.h \
+# src/InitializePlot.h \
+# src/gsegraf.h
+
 
 
 libgsegrafix_la_SOURCES = \

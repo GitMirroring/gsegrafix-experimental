@@ -24,10 +24,7 @@
 #include <gtk/gtk.h>
 #include <cairo.h>
 
-#include "gse-context.h"
-#include "gsegraf.h"
-#include "InitializePlot.h"
-#include "DrawGraph.h"
+#include "gsegrafix.h"
 
 static gboolean version = FALSE;
 static gboolean test_mode = FALSE;

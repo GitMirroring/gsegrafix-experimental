@@ -22,6 +22,5 @@
 */
 struct gse_ctx;
 struct target;
-void     DrawGraph (struct target *, struct gse_ctx *);
 
 

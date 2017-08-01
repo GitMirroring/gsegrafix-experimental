@@ -40,6 +40,9 @@
 
 #include "data.h"
 
+#include "gsegrafix.h"
+
+
 extern const char symbol_string[]  ;
 extern const char symbol_string1[] ;
 extern const char symbol_string2[] ;
@@ -284,13 +287,6 @@ struct plot_parameters
   char *template;
 };
 
-
-struct target
-{
-  cairo_t *cr;
-  int window_height;
-  int window_width;
-};
 
 struct gse_ctx
 {
