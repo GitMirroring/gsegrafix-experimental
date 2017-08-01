@@ -61,11 +61,11 @@ polar_get_geometry_from_coords (double window_width, double window_height,
 }
 
 void
-polar_get_geometry (const struct gse_ctx *context,
+polar_get_geometry (const struct target *target,
      double *xorigin, double *yorigin, double *radius)
 {
-  double window_width  = context->target.window_width;
-  double window_height = context->target.window_height;
+  double window_width  = target->window_width;
+  double window_height = target->window_height;
   polar_get_geometry_from_coords (window_width, window_height, xorigin, yorigin, radius);
 }
 
@@ -99,7 +99,7 @@ PolarPlot (struct target *target, struct gse_ctx *context)
 
    GseCairoPoints *points;
 
-   polar_get_geometry (context, &xorigin, &yorigin, &radius);
+   polar_get_geometry (target, &xorigin, &yorigin, &radius);
 
 
    /* Specify axis minimum and maximum values */

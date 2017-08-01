@@ -145,9 +145,9 @@ PlotLines (struct target *target, const struct gse_ctx *context)
       yscale = box.height/(upper[1] - lower[1]);
     }
 
-  else if ( context->plot_param.axes_type == AXES_polar )
+  else if (context->plot_param.axes_type == AXES_polar )
     {
-      polar_get_geometry (context, &xorigin, &yorigin, &radius);
+      polar_get_geometry (target, &xorigin, &yorigin, &radius);
 	
       rscale = radius/(rmax - rmin);
     }

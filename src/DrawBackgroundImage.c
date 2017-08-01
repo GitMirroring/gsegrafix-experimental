@@ -71,7 +71,7 @@ DrawBackgroundImage (struct target *target, const struct gse_ctx *context, GErro
 
    else if ( context->plot_param.axes_type == AXES_polar )
       {
-	polar_get_geometry (context, &xcenter, &ycenter, &radius);
+	polar_get_geometry (target, &xcenter, &ycenter, &radius);
 	
 	width_plot = roundl(2.0*radius);
 	height_plot = width_plot;
