@@ -173,7 +173,7 @@ GetWindowCoords (const struct target *target, const struct gse_ctx *context, dou
       multiply_mm (Ry, Ryz);
 
       /* Get axis length */
-      axis_length = axis_length_3d (context);
+      axis_length = axis_length_3d (target);
 
       /* Calculate axis scale factors */
       xscale = axis_length/(xmax - xmin);

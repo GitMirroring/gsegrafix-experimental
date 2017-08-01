@@ -94,7 +94,7 @@ SurfacePlot (struct target *target, const struct gse_ctx *context, int iplot, in
 
 
   /* Get axis length */
-  axis_length = axis_length_3d (context);
+  axis_length = axis_length_3d (target);
 
 
   /* Calculate axis scale factors */

@@ -382,14 +382,10 @@ double font_size_date_time,
 				 int size );
 };
 
-
 static inline double
-axis_length_3d (const struct gse_ctx *context)
+axis_length_3d (const struct target *target)
 {
-  return 0.4375 * context->target.window_height;
+  return 0.4375 * target->window_height;
 }
-void get_box (const struct target *, const struct gse_ctx *context, cairo_rectangle_t *rect);
-
-
 
 #endif

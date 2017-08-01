@@ -170,7 +170,7 @@ PlotSymbols (struct target *target, const struct gse_ctx *context)
       multiply_mm (Ry, Ryz);
 
       /* Get axis length */
-      double axis_length = axis_length_3d (context);
+      double axis_length = axis_length_3d (target);
 
       /* Calculate axis scale factors */
       xscale = axis_length/(xmax - xmin);

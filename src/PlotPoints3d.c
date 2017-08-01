@@ -97,7 +97,7 @@ PlotPoints3d (struct target *target, const struct gse_ctx *context, int iplot)
    multiply_mm (Ry, Ryz);
 
    /* Specify axis length */
-   axis_length = axis_length_3d (context);
+   axis_length = axis_length_3d (target);
 
    /* Specify minimum and maximum axis values */
    nxvalues = context->xtick_labels.nvalues;

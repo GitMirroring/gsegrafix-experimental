@@ -27,9 +27,10 @@
 #include <stdbool.h>
 #include <glib.h>
 #include <setjmp.h>
+#include <cairo.h>
 
 struct gse_ctx;
-
+struct target;
 
 struct data_parser
 {
@@ -62,9 +63,8 @@ struct data_parser * InitializePlot (struct gse_ctx *context, const char *filena
 
 void destroy_parser (struct data_parser *p);
 
-#include <cairo.h>
-
 void get_box_from_coords (const struct gse_ctx *context, double width, double height, cairo_rectangle_t *rect);
+void get_box (const struct target *, const struct gse_ctx *context, cairo_rectangle_t *rect);
 
 
 #endif

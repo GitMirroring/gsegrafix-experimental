@@ -35,7 +35,8 @@
 #include <math.h>
 #include "gsegraf.h"
 
-void Initialize3d (struct gse_ctx *context)
+void
+Initialize3d (const struct target *target, struct gse_ctx *context)
 {
   {
     double Ry[9];
@@ -132,7 +133,7 @@ void Initialize3d (struct gse_ctx *context)
 
     {
       double axis1[3], axis2[3], axis3[3];
-      double axis_length = axis_length_3d (context);
+      double axis_length = axis_length_3d (target);
       double origin[3];
       /* Calculate axes */
       axis1[0] = axis_length;

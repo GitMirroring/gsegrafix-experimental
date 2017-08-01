@@ -83,7 +83,7 @@ DrawCartesian (struct target *target, struct gse_ctx *context)
 static void
 DrawCartesian3d (struct target *target, struct gse_ctx *context)
 {
-  Initialize3d(context);
+  Initialize3d (target, context);
   DrawGrid3d (target, context);
   struct tick_label_widths tlw;
   DrawTickMarks3d (target, context, &tlw);

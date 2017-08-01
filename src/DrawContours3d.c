@@ -58,7 +58,7 @@ DrawContours3d (struct target *target, const struct gse_ctx *context, int iconto
       Ryz[i-1] = context->plot_param_3d.Ryz[i-1];
 
    /* Get axis length */
-   axis_length = axis_length_3d (context);
+   axis_length = axis_length_3d (target);
 
    /* Get minimum and maximum axis values */
    nxvalues = context->xtick_labels.nvalues;
