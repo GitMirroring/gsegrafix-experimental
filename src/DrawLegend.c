@@ -285,10 +285,7 @@ DrawLegend (struct target *target, const struct gse_ctx *context)
    /* Check legend is within plot box for absolute coordinates */
    if (context->legend->coords_ref == GSE_COORDS_ABS &&
         (xanchor < 0 || yanchor < 0) )
-      {
-      free(context->legend->legend_str);
-      return;
-      }
+     return;
 
    xanchor_text = xanchor + dx_text;
    yanchor_text = yanchor;
