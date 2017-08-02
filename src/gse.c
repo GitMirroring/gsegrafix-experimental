@@ -55,6 +55,8 @@ struct _GseApp
 
   GSimpleAction *coords_action;
   GSimpleAction *view_action;
+
+  gboolean zoomed;
   
   struct gse_ctx *context;
   char coords_string[256];
@@ -340,11 +342,12 @@ de (GtkGestureDrag *gest, gdouble offsetx, gdouble offsety, gpointer ud)
   g_free (g_object_get_data (G_OBJECT (drawing_area), "zoom-area"));
   g_object_set_data (G_OBJECT (drawing_area), "zoom-area", NULL);
 
-  ZoomIn (context,
-	  gtk_widget_get_allocated_width (drawing_area),
-	  gtk_widget_get_allocated_height (drawing_area),
-	  startx, starty, startx + offsetx, starty + offsety,
-	  gse->saved_tick_labels);
+  gse->zoomed = ZoomIn (context,
+			gtk_widget_get_allocated_width (drawing_area),
+			gtk_widget_get_allocated_height (drawing_area),
+			startx, starty, startx + offsetx, starty + offsety,
+			gse->zoomed ? NULL : gse->saved_tick_labels);
+  
   gtk_widget_queue_draw (drawing_area);
 }
 
@@ -356,8 +359,12 @@ released (GtkWidget *drawing_area, GdkEventButton *event, gpointer ud)
 
   if (event->button != 3)
     return FALSE;
-  ZoomOut (context, gse->saved_tick_labels);
-  gtk_widget_queue_draw (drawing_area);
+  if (gse->zoomed)
+    {
+    ZoomOut (context, gse->saved_tick_labels);
+    gtk_widget_queue_draw (drawing_area);
+    gse->zoomed = FALSE;
+    }
 
   return FALSE;
 }

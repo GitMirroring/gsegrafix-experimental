@@ -35,9 +35,7 @@
 #include <math.h>
 #include "gsegraf.h"
 
-#include <string.h>
-
-void
+gboolean 
 ZoomIn (struct gse_ctx *context,
 	double width, double height,
 	double x1_window, double y1_window,
@@ -45,10 +43,10 @@ ZoomIn (struct gse_ctx *context,
 	struct tick_labels *original_tick_labels)
 {
   if (x1_window == x2_window)
-    return;
+    return FALSE;
   
   if (y1_window == y2_window)
-    return;
+    return FALSE;
      
    /* Get axis minimum and maximum values */
    int nxvalues = context->xtick_labels.nvalues;
@@ -67,9 +65,12 @@ ZoomIn (struct gse_ctx *context,
    zmin -= context->ztick_labels.offset1;
    zmax += context->ztick_labels.offset2;
 
-   original_tick_labels[0] = context->xtick_labels;
-   original_tick_labels[1] = context->ytick_labels;
-   original_tick_labels[2] = context->ztick_labels;
+   if (original_tick_labels)
+   {
+     original_tick_labels[0] = context->xtick_labels;
+     original_tick_labels[1] = context->ytick_labels;
+     original_tick_labels[2] = context->ztick_labels;
+   }
    
    if ( context->plot_param.axes_type == AXES_semilogx ||
         context->plot_param.axes_type == AXES_loglog )
@@ -130,4 +131,6 @@ ZoomIn (struct gse_ctx *context,
       {
 	AxisLimits (context);
       }
+
+   return TRUE;
 }
