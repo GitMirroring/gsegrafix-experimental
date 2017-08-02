@@ -54,6 +54,9 @@ struct data_parser
 
   char *save_filename;
   bool close_after_save;
+
+  int window_width;
+  int window_height;
 };
 
 

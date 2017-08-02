@@ -1139,16 +1139,14 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser,
 	      parser->close_after_save = false;
             }
          }
-#if 0
       else if ( strncmp(parser->line, "window_size", 11) == 0 )
          {
-         if ( sscanf(&parser->line[11], "%d %d", &context->target.window_width, &context->target.window_height ) != 2 )
+         if ( sscanf(&parser->line[11], "%d %d", &parser->window_width, &parser->window_height ) != 2 )
             {
             g_set_error_literal (err, parser->domain, 0, error_str[12]);
             return FALSE;
             }
          }
-#endif
       else if ( strncmp(parser->line, "plot_box", 8) == 0 )
          {
          size = strlen(&parser->line[8]);
