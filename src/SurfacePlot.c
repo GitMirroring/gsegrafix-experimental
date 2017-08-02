@@ -33,8 +33,33 @@
 #include "PlotInterp3d.h"
 #include "Initialize3d.h"
 #include <string.h> //for strchr
-
+#include <stdbool.h>
 #include "gsegraf.h"
+#include <math.h>
+
+static inline void
+qq_begin (int *i, int limit, bool descending)
+{
+  if (descending)
+    *i = limit - 1;
+  else
+    *i = 1;
+}
+
+static inline bool
+qq_last (const int *i, int limit, bool descending)
+{
+  return descending ? (*i <= 0) : (*i >= limit);
+}
+
+static inline void
+qq_next (int *i, bool descending)
+{
+  if (descending)
+    (*i)--;
+  else
+    (*i)++;
+}
 
 typedef void fill_surface_func (struct target *, const struct gse_ctx *context, int icontour,
 				  const double *xpoints, const double *ypoints,
@@ -92,10 +117,12 @@ SurfacePlot (struct target *target, const struct gse_ctx *context, int iplot, in
   zmin = zmin - context->ztick_labels.offset1;
   zmax = zmax + context->ztick_labels.offset2;
 
+  double phi = context->plot_param_3d.phi;
+  if (phi >= 180.0)
+    phi -= 360.0;
 
   /* Get axis length */
   axis_length = axis_length_3d (target);
-
 
   /* Calculate axis scale factors */
   xscale = axis_length/(xmax - xmin);
@@ -136,225 +163,57 @@ SurfacePlot (struct target *target, const struct gse_ctx *context, int iplot, in
       fill_color[1] = the_plot->stylecolor2;
     }
 
-
   /* Plot data */
-  if ( context->plot_param_3d.quadrant == 1 )
+  for (qq_begin (&i, nx, (fabs(phi) > 90)); !qq_last (&i, nx, (fabs(phi) > 90)); qq_next (&i, (fabs(phi) > 90)))
     {
-      for ( i=1; i<nx; i++ )
+      xpoints[0] = the_plot->samples3d.x[i-1];
+      xpoints[1] = the_plot->samples3d.x[i];
+      xpoints[2] = the_plot->samples3d.x[i];
+      xpoints[3] = the_plot->samples3d.x[i-1];
+
+      /* All x coordinates within range */
+      if ( (xmin <= xpoints[0] && xpoints[0] <= xmax) &&
+	   (xmin <= xpoints[1] && xpoints[1] <= xmax) )
 	{
-	  xpoints[0] = the_plot->samples3d.x[i-1];
-	  xpoints[1] = the_plot->samples3d.x[i];
-	  xpoints[2] = the_plot->samples3d.x[i];
-	  xpoints[3] = the_plot->samples3d.x[i-1];
-	 
-	  /* All x coordinates within range */
-	  if ( (xmin <= xpoints[0] && xpoints[0] <= xmax) &&
-	       (xmin <= xpoints[1] && xpoints[1] <= xmax) )
-            {
-	      for ( j=1; j<ny; j++ )
+	  for (qq_begin (&j, ny, (phi < 0)); !qq_last (&j, ny, (phi < 0)); qq_next (&j, (phi < 0)))
+	    {
+	      ypoints[0] = the_plot->samples3d.y[j-1];
+	      ypoints[1] = the_plot->samples3d.y[j-1];
+	      ypoints[2] = the_plot->samples3d.y[j];
+	      ypoints[3] = the_plot->samples3d.y[j];
+
+	      /* All y coordinates within range */
+	      if ( (ymin <= ypoints[1] && ypoints[1] <= ymax) &&
+		   (ymin <= ypoints[2] && ypoints[2] <= ymax) )
 		{
-		  ypoints[0] = the_plot->samples3d.y[j-1];
-		  ypoints[1] = the_plot->samples3d.y[j-1];
-		  ypoints[2] = the_plot->samples3d.y[j];
-		  ypoints[3] = the_plot->samples3d.y[j];
+		  zpoints[0] = the_plot->samples3d.z[ny*(i-1)+j-1];
+		  zpoints[1] = the_plot->samples3d.z[ny*i+j-1];
+		  zpoints[2] = the_plot->samples3d.z[ny*i+j];
+		  zpoints[3] = the_plot->samples3d.z[ny*(i-1)+j];
 
-		  /* All y coordinates within range */
-		  if ( (ymin <= ypoints[1] && ypoints[1] <= ymax) &&
-		       (ymin <= ypoints[2] && ypoints[2] <= ymax) )
+		  /* All z coordinates within range */
+		  if ( (zmin <= zpoints[0] && zpoints[0] <= zmax) &&
+		       (zmin <= zpoints[1] && zpoints[1] <= zmax) &&
+		       (zmin <= zpoints[2] && zpoints[2] <= zmax) &&
+		       (zmin <= zpoints[3] && zpoints[3] <= zmax) )
 		    {
-		      zpoints[0] = the_plot->samples3d.z[ny*(i-1)+j-1];
-		      zpoints[1] = the_plot->samples3d.z[ny*i+j-1];
-		      zpoints[2] = the_plot->samples3d.z[ny*i+j];
-		      zpoints[3] = the_plot->samples3d.z[ny*(i-1)+j];
+		      PlotNormal3d (target, context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+				    &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
+				    &xpoints[0], &ypoints[0], &zpoints[0]);
+		      fill (target, context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
+		    }
 
-		      /* All z coordinates within range */
-		      if ( (zmin <= zpoints[0] && zpoints[0] <= zmax) &&
-			   (zmin <= zpoints[1] && zpoints[1] <= zmax) &&
-			   (zmin <= zpoints[2] && zpoints[2] <= zmax) &&
-			   (zmin <= zpoints[3] && zpoints[3] <= zmax) )
-			{
-			  PlotNormal3d (target, context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
-				       &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
-				       &xpoints[0], &ypoints[0], &zpoints[0]);
-			  fill (target, context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
-			}
-
-		      /* Not all z coordinates within range */
-		      else
-			{
-			  PlotInterp3d (target, context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
-				       &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
-				       &xpoints[0], &ypoints[0], &zpoints[0]);
-			  fill (target, context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
-			}
+		  /* Not all z coordinates within range */
+		  else
+		    {
+		      PlotInterp3d (target, context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
+				    &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
+				    &xpoints[0], &ypoints[0], &zpoints[0]);
+		      fill (target, context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
 		    }
 		}
-            }
+	    }
 	}
-    }
 
-  else if ( context->plot_param_3d.quadrant == 2 )
-    {
-      for ( i=nx-1; i>0; i-- )
-	{
-	  xpoints[0] = the_plot->samples3d.x[i-1];
-	  xpoints[1] = the_plot->samples3d.x[i];
-	  xpoints[2] = the_plot->samples3d.x[i];
-	  xpoints[3] = the_plot->samples3d.x[i-1];
-
-	  /* All x coordinates within range */
-	  if ( (xmin <= xpoints[0] && xpoints[0] <= xmax) &&
-	       (xmin <= xpoints[1] && xpoints[1] <= xmax) )
-            {
-	      for ( j=1; j<ny; j++ )
-		{
-		  ypoints[0] = the_plot->samples3d.y[j-1];
-		  ypoints[1] = the_plot->samples3d.y[j-1];
-		  ypoints[2] = the_plot->samples3d.y[j];
-		  ypoints[3] = the_plot->samples3d.y[j];
-
-		  /* All y coordinates within range */
-		  if ( (ymin <= ypoints[1] && ypoints[1] <= ymax) &&
-		       (ymin <= ypoints[2] && ypoints[2] <= ymax) )
-		    {
-		      zpoints[0] = the_plot->samples3d.z[ny*(i-1)+j-1];
-		      zpoints[1] = the_plot->samples3d.z[ny*i+j-1];
-		      zpoints[2] = the_plot->samples3d.z[ny*i+j];
-		      zpoints[3] = the_plot->samples3d.z[ny*(i-1)+j];
-
-		      /* All z coordinates within range */
-		      if ( (zmin <= zpoints[0] && zpoints[0] <= zmax) &&
-			   (zmin <= zpoints[1] && zpoints[1] <= zmax) &&
-			   (zmin <= zpoints[2] && zpoints[2] <= zmax) &&
-			   (zmin <= zpoints[3] && zpoints[3] <= zmax) )
-			{
-			  PlotNormal3d (target, context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
-				       &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
-				       &xpoints[0], &ypoints[0], &zpoints[0]);
-			  fill (target, context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
-			}
-
-		      /* Not all z coordinates within range */
-		      else
-			{
-			  PlotInterp3d (target, context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
-				       &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
-				       &xpoints[0], &ypoints[0], &zpoints[0]);
-			  fill (target, context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
-			}
-		    }
-		}
-            }
-	}
-    }
-
-  else if ( context->plot_param_3d.quadrant == 3 )
-    {
-      for ( i=nx-1; i>0; i-- )
-	{
-	  xpoints[0] = the_plot->samples3d.x[i-1];
-	  xpoints[1] = the_plot->samples3d.x[i];
-	  xpoints[2] = the_plot->samples3d.x[i];
-	  xpoints[3] = the_plot->samples3d.x[i-1];
-
-	  /* All x coordinates within range */
-	  if ( (xmin <= xpoints[0] && xpoints[0] <= xmax) &&
-	       (xmin <= xpoints[1] && xpoints[1] <= xmax) )
-            {
-	      for ( j=ny-1; j>0; j-- )
-		{
-		  ypoints[0] = the_plot->samples3d.y[j-1];
-		  ypoints[1] = the_plot->samples3d.y[j-1];
-		  ypoints[2] = the_plot->samples3d.y[j];
-		  ypoints[3] = the_plot->samples3d.y[j];
-
-		  /* All y coordinates within range */
-		  if ( (ymin <= ypoints[1] && ypoints[1] <= ymax) &&
-		       (ymin <= ypoints[2] && ypoints[2] <= ymax) )
-		    {
-		      zpoints[0] = the_plot->samples3d.z[ny*(i-1)+j-1];
-		      zpoints[1] = the_plot->samples3d.z[ny*i+j-1];
-		      zpoints[2] = the_plot->samples3d.z[ny*i+j];
-		      zpoints[3] = the_plot->samples3d.z[ny*(i-1)+j];
-
-		      /* All z coordinates within range */
-		      if ( (zmin <= zpoints[0] && zpoints[0] <= zmax) &&
-			   (zmin <= zpoints[1] && zpoints[1] <= zmax) &&
-			   (zmin <= zpoints[2] && zpoints[2] <= zmax) &&
-			   (zmin <= zpoints[3] && zpoints[3] <= zmax) )
-			{
-			  PlotNormal3d (target, context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
-				       &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
-				       &xpoints[0], &ypoints[0], &zpoints[0]);
-			  fill (target, context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
-			}
-
-		      /* Not all z coordinates within range */
-		      else
-			{
-			  PlotInterp3d (target, context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
-				       &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
-				       &xpoints[0], &ypoints[0], &zpoints[0]);
-			  fill (target, context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
-			}
-		    }
-		}
-            }
-	}
-    }
-
-  else if ( context->plot_param_3d.quadrant == 4 )
-    {
-      for ( i=1; i<nx; i++ )
-	{
-	  xpoints[0] = the_plot->samples3d.x[i-1];
-	  xpoints[1] = the_plot->samples3d.x[i];
-	  xpoints[2] = the_plot->samples3d.x[i];
-	  xpoints[3] = the_plot->samples3d.x[i-1];
-
-	  /* All x coordinates within range */
-	  if ( (xmin <= xpoints[0] && xpoints[0] <= xmax) &&
-	       (xmin <= xpoints[1] && xpoints[1] <= xmax) )
-            {
-	      for ( j=ny-1; j>0; j-- )
-		{
-		  ypoints[0] = the_plot->samples3d.y[j-1];
-		  ypoints[1] = the_plot->samples3d.y[j-1];
-		  ypoints[2] = the_plot->samples3d.y[j];
-		  ypoints[3] = the_plot->samples3d.y[j];
-
-		  /* All y coordinates within range */
-		  if ( (ymin <= ypoints[1] && ypoints[1] <= ymax) &&
-		       (ymin <= ypoints[2] && ypoints[2] <= ymax) )
-		    {
-		      zpoints[0] = the_plot->samples3d.z[ny*(i-1)+j-1];
-		      zpoints[1] = the_plot->samples3d.z[ny*i+j-1];
-		      zpoints[2] = the_plot->samples3d.z[ny*i+j];
-		      zpoints[3] = the_plot->samples3d.z[ny*(i-1)+j];
-
-		      /* All z coordinates within range */
-		      if ( (zmin <= zpoints[0] && zpoints[0] <= zmax) &&
-			   (zmin <= zpoints[1] && zpoints[1] <= zmax) &&
-			   (zmin <= zpoints[2] && zpoints[2] <= zmax) &&
-			   (zmin <= zpoints[3] && zpoints[3] <= zmax) )
-			{
-			  PlotNormal3d (target, context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
-				       &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
-				       &xpoints[0], &ypoints[0], &zpoints[0]);
-			  fill (target, context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
-			}
-
-		      /* Not all z coordinates within range */
-		      else
-			{
-			  PlotInterp3d (target, context, iplot, xmin, ymin, zmin, zmax, xscale, yscale, zscale,
-				       &origin[0], &context->plot_param_3d.Ryz[0], &fill_color[0],
-				       &xpoints[0], &ypoints[0], &zpoints[0]);
-			  fill (target, context, iplot, &xpoints[0], &ypoints[0], &zpoints[0]);
-			}
-		    }
-		}
-            }
-	}
     }
 }
