@@ -150,10 +150,12 @@ InitializePlot (const char *filename, struct data_parser **p,
        AxisLimits (context);
      }
 
-   *p = parser;
+   if (p)
+     *p = parser;
    return context;
  error:
    free (context);
+   free (parser);
    return NULL;
 }
 
