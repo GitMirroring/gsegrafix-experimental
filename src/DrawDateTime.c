@@ -34,14 +34,10 @@
 #include "gse-cairo.h"
 
 void
-DrawDateTime (const struct gse_ctx *context)
+DrawDateTime (struct target *target, const struct gse_ctx *context)
 {
   if (context->plot_param.page_note_anchor == GSE_ANCHOR_NONE)
     return;
-
-  /* Specify window minimum and maximum values */
-  double width = context->window_width;
-  double height = context->window_height;
 
   double xposition = 0;
   double yposition = 0;
@@ -50,12 +46,12 @@ DrawDateTime (const struct gse_ctx *context)
   double yshift = 0;
   
   get_shift_for_anchor (context->plot_param.page_note_anchor,
-			width, height, &xshift, &yshift);
+			target->window_width, target->window_height, &xshift, &yshift);
   
   xposition -= xshift;
   yposition -= yshift;
   
-  gse_cairo_render_text (context->cr, context->date_time,
+  gse_cairo_render_text (target->cr, context->date_time,
 			 xposition, yposition,
 			 context->plot_param.page_note_anchor,
 			 context->canvas_fg_color,

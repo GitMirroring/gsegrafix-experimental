@@ -34,18 +34,18 @@
 #include "DrawTickMarks.h"
 #include <math.h>
 #include "gsegraf.h"
-
+#include "InitializePlot.h"
 #include <string.h> // for strcmp
 #include <stdlib.h> // for free
 
 #include "gse-cairo.h"
 
-void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int nx, int ny )
-   {
-   /* Declare variables */
+void
+ContourPlot2d (struct target *target, const struct gse_ctx *context, int iplot, int icontour, int nx, int ny )
+{
    int i, j, k, nxvalues, nyvalues, nzvalues, width, height, nc, linewidth;
    guint32 color, *color0 = NULL;
-   double x1_box, x2_box, y1_box, y2_box, xmin, xmax, ymin, ymax, zmin, zmax,
+     double xmin, xmax, ymin, ymax, zmin, zmax,
           xscale, yscale, zscale, dz, width_bar, height_bar,
           x1_bar, x2_bar, y1_bar, y2_bar,
           width_ztick_labels, x1, x2, y1, y2, fraction,
@@ -55,14 +55,6 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int nx, in
    GseCairoPoints *points;
 
    const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-
-
-   /* Get plot box minimum and maximum values */
-   x1_box = context->plot_box_data.xmin;
-   x2_box = context->plot_box_data.xmax;
-   y1_box = context->plot_box_data.ymin;
-   y2_box = context->plot_box_data.ymax;
-
 
    /* Get minimum and maximum axis values */
    nxvalues = context->xtick_labels.nvalues;
@@ -81,10 +73,12 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int nx, in
    zmin = zmin - context->ztick_labels.offset1;
    zmax = zmax + context->ztick_labels.offset2;
 
-
+   cairo_rectangle_t box;
+   get_box (target, context, &box);
+   
    /* Calculate axis scale factors */
-   xscale = (x2_box - x1_box)/(xmax - xmin);
-   yscale = (y2_box - y1_box)/(ymax - ymin);
+   xscale = box.width/(xmax - xmin);
+   yscale = box.height/(ymax - ymin);
 
 
    /* Get number of contour lines */
@@ -116,11 +110,11 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int nx, in
       if ( icontour == 1 )
          {
          width_bar = 20.0;
-         height_bar = 0.875*(y2_box - y1_box);
-         x1_bar = x2_box + 20.0;
+         height_bar = 0.875*box.height;
+         x1_bar = (box.x + box.width) + 20.0;
          x2_bar = x1_bar + width_bar;
-         y1_bar = (y1_box + y2_box)/2.0 + height_bar/2.0;
-         y2_bar = (y1_box + y2_box)/2.0 - height_bar/2.0;
+         y1_bar = (box.y + (box.y + box.height))/2.0 + height_bar/2.0;
+         y2_bar = (box.y + (box.y + box.height))/2.0 - height_bar/2.0;
          if (context->plot_param.draw_box)
             {
             points = gse_cairo_points_new(2);
@@ -130,7 +124,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int nx, in
                points->coords[1] = y1_bar + (i - 1.0)*(y2_bar - y1_bar)/(nc - 1.0);
                points->coords[2] = x2_bar;
                points->coords[3] = points->coords[1];
-	       gse_cairo_render_line (context->cr, points, 2, 2, color0[i-1]);
+	       gse_cairo_render_line (target->cr, points, 2, 2, color0[i-1]);
                }
             gse_cairo_points_unref(points);
             }
@@ -149,15 +143,15 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int nx, in
             points->coords[5] = y2_bar;
             points->coords[6] = x2_bar + 8.0;
             points->coords[7] = y2_bar;
-	    gse_cairo_render_line (context->cr, points, 4, 2, context->canvas_fg_color);
+	    gse_cairo_render_line (target->cr, points, 4, 2, context->canvas_fg_color);
             gse_cairo_points_unref(points);
 
             /* Draw tick marks and tick-mark labels */
             if ( context->plot_param.z_tick_marks )
                {
-		 DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
-                             x2_bar + 8.0 + context->tick_major, y1_bar, x2_bar + 8.0 + context->tick_major, y2_bar,
-                             context->ztick_labels.nvalues, &context->ztick_labels.values[0],
+		 DrawTickMarks (target, context, "linear", context->minor_ticks_flag, 0,
+			       x2_bar + 8.0 + context->tick_major, 0, y1_bar, y2_bar - y1_bar,
+			       context->ztick_labels.nvalues, &context->ztick_labels.values[0],
                              context->ztick_labels.offset1, context->ztick_labels.offset2,
                              180*deg2rad);
 
@@ -174,7 +168,7 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int nx, in
                      else
                         snprintf(string, sizeof(string), "%g", context->ztick_labels.values[i-1]);
 		     
-		     gse_cairo_render_text_with_extents (context->cr, string, 
+		     gse_cairo_render_text_with_extents (target->cr, string, 
 							 x2_bar + 8.0 + context->tick_major + 8.0,
 							 y1_bar - (context->ztick_labels.values[i-1] - zmin)*zscale,
 							 GSE_ANCHOR_WEST,
@@ -195,12 +189,12 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int nx, in
            icontour == 1 && context->zlabel != NULL)
          {
          /* Draw z-axis label */
-         y = (y1_box + y2_box)/2.0;
+         y = (box.y + (box.y + box.height))/2.0;
 	 x = x2_bar + 8.0 + context->tick_major + 8.0;
          if ( context->plot_param.z_tick_marks &&
               context->plot_param.z_tick_labels )
 	   x += width_ztick_labels + 8.0;
-	 gse_cairo_render_text_with_extents (context->cr, context->zlabel,
+	 gse_cairo_render_text_with_extents (target->cr, context->zlabel,
 					     x, y, GSE_ANCHOR_WEST,
 					     context->canvas_fg_color,
 					     context->font_axis_labels,
@@ -248,8 +242,8 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int nx, in
       dy2 = ymax - the_plot->samples3d.y[ny-1];
       }
 
-   width  = roundl(x2_box - x1_box + 1.0 - (dx1 + dx2)*xscale);
-   height = roundl(y2_box - y1_box + 1.0 - (dy1 + dy2)*yscale);
+   width  = roundl((box.x + box.width) - box.x + 1.0 - (dx1 + dx2)*xscale);
+   height = roundl((box.y + box.height) - box.y + 1.0 - (dy1 + dy2)*yscale);
 
 
    /* Check pixbuf width and height */
@@ -342,10 +336,10 @@ void ContourPlot2d (struct gse_ctx *context, int iplot, int icontour, int nx, in
 
 
    /* Draw pixbuf on canvas */
-   x = x1_box + dx1*xscale;
-   y = y2_box - dy1*yscale;
+   x = box.x + dx1*xscale;
+   y = (box.y + box.height) - dy1*yscale;
 
-   gse_cairo_render_pixbuf (context->cr, pixbuf_contour, x, y,
+   gse_cairo_render_pixbuf (target->cr, pixbuf_contour, x, y,
 			    GSE_ANCHOR_SOUTH_WEST);
    
    

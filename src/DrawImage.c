@@ -37,7 +37,7 @@
 #include "ReadParamFile.h"
 
 void
-DrawImage (const struct gse_ctx *context)
+DrawImage (struct target *target, const struct gse_ctx *context)
 {
   for (int i = 0; i < context->n_images; ++i)
     {
@@ -46,13 +46,10 @@ DrawImage (const struct gse_ctx *context)
       if (is->pixbuf == NULL)
 	continue;
 
-      /* Get plot box minimum and maximum values */
-      double   x1_box = context->plot_box_data.xmin;
-      double   x2_box = context->plot_box_data.xmax;
-      double   y1_box = context->plot_box_data.ymin;
-      double   y2_box = context->plot_box_data.ymax;
       double xanchor = -1;
       double yanchor = -1;
+      cairo_rectangle_t box;
+      get_box (target, context, &box);
   
       switch (is->coords_ref)
 	{
@@ -63,14 +60,14 @@ DrawImage (const struct gse_ctx *context)
 	    plot_coords[0] = is->x;
 	    plot_coords[1] = is->y;
 	    plot_coords[2] = is->z;
-	    GetWindowCoords(context, plot_coords, window_coords);
+	    GetWindowCoords (target, context, plot_coords, window_coords);
 	    xanchor = window_coords[0];
 	    yanchor = window_coords[1];
 	  }
 	  break;
 	case GSE_COORDS_REL:
-	  xanchor = (1.0 - is->x)*x1_box + is->x*x2_box;
-	  yanchor = (1.0 - is->y)*y2_box + is->y*y1_box;
+	  xanchor = (1.0 - is->x)*box.x + is->x*(box.x + box.width);
+	  yanchor = (1.0 - is->y)*(box.y + box.height) + is->y*box.y;
 	  break;
 	default:
 	  g_assert_not_reached ();
@@ -81,6 +78,6 @@ DrawImage (const struct gse_ctx *context)
 	   (xanchor < 0 || yanchor < 0) )
 	return;
 
-      gse_cairo_render_pixbuf (context->cr, is->pixbuf, xanchor, yanchor, is->anchor);
+      gse_cairo_render_pixbuf (target->cr, is->pixbuf, xanchor, yanchor, is->anchor);
     }
 }

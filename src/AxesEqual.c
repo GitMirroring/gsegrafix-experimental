@@ -34,21 +34,14 @@
 #include "Misc.h"
 #include <math.h>
 #include "gsegraf.h"
+#include "InitializePlot.h"
 
 #include <string.h> // for strcmp
 
-void AxesEqual (struct gse_ctx *context, int flag_ref )
+void AxesEqual (struct target *target, struct gse_ctx *context)
 {
   /* Return if equal axes not requested */
-  if ( strcmp(context->plot_param.axis_scale, "equal") != 0 )
-    return;
-
-  /* Get plot box minimum and maximum values */
-  double x1_box = context->plot_box_data.xmin;
-  double x2_box = context->plot_box_data.xmax;
-  double y1_box = context->plot_box_data.ymin;
-  double y2_box = context->plot_box_data.ymax;
-
+  g_return_if_fail (context->plot_param.equal_axes);
 
   /* Get initial tick-mark label values */
   int nx = context->xtick_labels.nvalues;
@@ -69,9 +62,11 @@ void AxesEqual (struct gse_ctx *context, int flag_ref )
   double ydata_min = context->data_min_max.ymin;
   double ydata_max = context->data_min_max.ymax;
 
+  cairo_rectangle_t box;
+  get_box (target, context, &box);
 
   /* Expand x data range if necessary */
-  double ratio = (y2_box - y1_box) / (x2_box - x1_box);
+  double ratio = box.height/box.width;
   if ( ratio*(xmax - xmin) < (ymax - ymin) )
     {
       double xmid = (xdata_min + xdata_max)/2.0;
@@ -81,7 +76,7 @@ void AxesEqual (struct gse_ctx *context, int flag_ref )
       context->axis_limits[1] = TRUE;
       context->plot_param.axis_limits[0] = x1;
       context->plot_param.axis_limits[1] = x2;
-      AxisLimits(context, 0);
+      AxisLimits(context);
       nx = context->xtick_labels.nvalues;
       xmin = context->xtick_labels.values[0];
       xmax = context->xtick_labels.values[nx-1];
@@ -99,5 +94,5 @@ void AxesEqual (struct gse_ctx *context, int flag_ref )
   context->plot_param.axis_limits[3] = y2;
 
   /* Calculate new tick-mark label values */
-  AxisLimits(context,flag_ref);
+  AxisLimits(context);
 }

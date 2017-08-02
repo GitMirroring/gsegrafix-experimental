@@ -31,67 +31,47 @@
 #include "ZoomIn.h"
 #include "AxisLimits.h"
 #include "AxesEqual.h"
-#include "DrawBackgroundImage.h"
-#include "DrawGrid2d.h"
-#include "PlotRectangles.h"
-#include "PlotEllipses.h"
-#include "DrawLegend.h"
-#include "DrawImage.h"
-#include "DrawDateTime.h"
-#include "DrawText.h"
-#include "PlotLines.h"
-#include "PlotSymbols.h"
-#include "PlotData2d.h"
-#include "DrawTickLabels2d.h"
-#include "DrawAxisLabels.h"
-#include "DrawGraph.h"
-
+#include "InitializePlot.h"
 #include <math.h>
 #include "gsegraf.h"
 
-#include <string.h>
-
-void
-ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double x2_window, double y2_window )
-   {
-     if (x1_window == x2_window)
-       return;
-
-     if (y1_window == y2_window)
-       return;
+gboolean 
+ZoomIn (struct gse_ctx *context,
+	double width, double height,
+	double x1_window, double y1_window,
+	double x2_window, double y2_window,
+	struct tick_labels *original_tick_labels)
+{
+  if (x1_window == x2_window)
+    return FALSE;
+  
+  if (y1_window == y2_window)
+    return FALSE;
      
-   /* Declare variables */
-   int i, nxvalues, nyvalues, nzvalues;
-   double x1_box, y1_box, x2_box, y2_box,
-          xmin, xmax, ymin, ymax, zmin, zmax,
-          xscale, yscale,
-          x1, y1, x2, y2;
-
-
-   /* Get plot box minimum and maximum values */
-   x1_box = context->plot_box_data.xmin;
-   x2_box = context->plot_box_data.xmax;
-   y1_box = context->plot_box_data.ymin;
-   y2_box = context->plot_box_data.ymax;
-
-
    /* Get axis minimum and maximum values */
-   nxvalues = context->xtick_labels.nvalues;
-   nyvalues = context->ytick_labels.nvalues;
-   nzvalues = context->ztick_labels.nvalues;
-   xmin = context->xtick_labels.values[0];
-   xmax = context->xtick_labels.values[nxvalues-1];
-   ymin = context->ytick_labels.values[0];
-   ymax = context->ytick_labels.values[nyvalues-1];
-   zmin = context->ztick_labels.values[0];
-   zmax = context->ztick_labels.values[nzvalues-1];
-   xmin = xmin - context->xtick_labels.offset1;
-   xmax = xmax + context->xtick_labels.offset2;
-   ymin = ymin - context->ytick_labels.offset1;
-   ymax = ymax + context->ytick_labels.offset2;
-   zmin = zmin - context->ztick_labels.offset1;
-   zmax = zmax + context->ztick_labels.offset2;
+   int nxvalues = context->xtick_labels.nvalues;
+   int nyvalues = context->ytick_labels.nvalues;
+   int nzvalues = context->ztick_labels.nvalues;
+   double xmin = context->xtick_labels.values[0];
+   double xmax = context->xtick_labels.values[nxvalues-1];
+   double ymin = context->ytick_labels.values[0];
+   double ymax = context->ytick_labels.values[nyvalues-1];
+   double zmin = context->ztick_labels.values[0];
+   double zmax = context->ztick_labels.values[nzvalues-1];
+   xmin -= context->xtick_labels.offset1;
+   xmax += context->xtick_labels.offset2;
+   ymin -= context->ytick_labels.offset1;
+   ymax += context->ytick_labels.offset2;
+   zmin -= context->ztick_labels.offset1;
+   zmax += context->ztick_labels.offset2;
 
+   if (original_tick_labels)
+   {
+     original_tick_labels[0] = context->xtick_labels;
+     original_tick_labels[1] = context->ytick_labels;
+     original_tick_labels[2] = context->ztick_labels;
+   }
+   
    if ( context->plot_param.axes_type == AXES_semilogx ||
         context->plot_param.axes_type == AXES_loglog )
       {
@@ -107,41 +87,26 @@ ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double x2_w
       }
 
 
+   cairo_rectangle_t box;
+   get_box_from_coords (context, width, height, &box);
+   
    /* Calculate new data minimum and maximum values */
-   xscale = (x2_box - x1_box)/(xmax - xmin);
-   yscale = (y2_box - y1_box)/(ymax - ymin);
-   x1 = xmin + (x1_window - x1_box)/xscale;
-   x2 = xmin + (x2_window - x1_box)/xscale;
-   y1 = ymin - (y1_window - y2_box)/yscale;
-   y2 = ymin - (y2_window - y2_box)/yscale;
-
+   double xscale = box.width/(xmax - xmin);
+   double yscale = box.height/(ymax - ymin);
+   double x1 = xmin + (x1_window - box.x)/xscale;
+   double x2 = xmin + (x2_window - box.x)/xscale;
+   double y1 = ymin - (y1_window - (box.y + box.height))/yscale;
+   double y2 = ymin - (y2_window - (box.y + box.height))/yscale;
 
    /* Save new data minimum and maximum values */
-   if ( x1 < x2 )
-      {
-      context->data_min_max.xmin = x1;
-      context->data_min_max.xmax = x2;
-      }
-   else
-      {
-      context->data_min_max.xmin = x2;
-      context->data_min_max.xmax = x1;
-      }
+   context->data_min_max.xmin = MIN (x1, x2);
+   context->data_min_max.xmax = MAX (x1, x2);
 
-   if ( y1 < y2 )
-      {
-      context->data_min_max.ymin = y1;
-      context->data_min_max.ymax = y2;
-      }
-   else
-      {
-      context->data_min_max.ymin = y2;
-      context->data_min_max.ymax = y1;
-      }
+   context->data_min_max.ymin = MIN (y1, y2);
+   context->data_min_max.ymax = MAX (y1, y2);
 
    context->data_min_max.zmin = zmin;
    context->data_min_max.zmax = zmax;
-
 
    /* Set tick-label offsets to zero */
    context->xtick_labels.offset1 = 0.0;
@@ -149,7 +114,7 @@ ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double x2_w
    context->ytick_labels.offset1 = 0.0;
    context->ytick_labels.offset2 = 0.0;
 
-
+   int i;
    /* Turn axis limits off */
    for ( i=1; i<=4; i++ )
       context->axis_limits[i-1] = FALSE;
@@ -158,16 +123,14 @@ ZoomIn (struct gse_ctx *context, double x1_window, double y1_window, double x2_w
    context->plot_param.axis_limits[4] = zmin;
    context->plot_param.axis_limits[5] = zmax;
 
-
    /* Draw plot */
    if ( context->plot_param.axes_type == AXES_linear ||
         context->plot_param.axes_type == AXES_semilogx ||
         context->plot_param.axes_type == AXES_semilogy ||
         context->plot_param.axes_type == AXES_loglog )
       {
-	AxisLimits(context, 0);
-	if ( context->plot_param.axes_type == AXES_linear &&
-	     strcmp(context->plot_param.axis_scale, "equal") == 0 )
-	  AxesEqual(context, 0);
+	AxisLimits (context);
       }
-   }
+
+   return TRUE;
+}

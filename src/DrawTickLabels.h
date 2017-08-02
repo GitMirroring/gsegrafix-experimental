@@ -21,8 +21,10 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-double   DrawTickLabels (const struct gse_ctx *context, const char *axis_type,
-                          double x1_screen, double y1_screen, double x2_screen, double y2_screen,
-                          int nticks, const double *tick_values, double offset1, double offset2,
-                          double xoffset, double yoffset, int anchor );
+struct target;
+
+double   DrawTickLabels (struct target *, const struct gse_ctx *context, const char *axis_type,
+			 double x1_screen, double y1_screen, double x2_screen, double y2_screen,
+			 int nticks, const double *tick_values, double offset1, double offset2,
+			 double xoffset, double yoffset, int anchor );
 

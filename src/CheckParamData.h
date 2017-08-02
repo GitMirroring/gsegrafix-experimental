@@ -22,4 +22,5 @@
 */
 struct gse_ctx;
 struct data_parser;
-void     CheckParamData (struct gse_ctx *, struct data_parser *);
+#include "glib.h"
+gboolean CheckParamData (struct gse_ctx *, struct data_parser *, GError **err);

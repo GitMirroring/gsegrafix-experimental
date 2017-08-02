@@ -35,7 +35,7 @@
 #include <string.h> // for strcmp
 
 
-void DrawGrid3d (const struct gse_ctx *context)
+void DrawGrid3d (struct target *target, const struct gse_ctx *context)
    {
    /* Declare variables */
    int quadrant, i, nticks;
@@ -130,7 +130,7 @@ void DrawGrid3d (const struct gse_ctx *context)
       y22 = y2;
       x33 = x1 - axis2[1];
       y33 = y1 + axis2[2];
-      DrawGrid(context, "linear",
+      DrawGrid (target, context, "linear",
                x11, y11, x22, y22, x33, y33,
                nticks, tickvalues, offset1, offset2);
 
@@ -140,7 +140,7 @@ void DrawGrid3d (const struct gse_ctx *context)
       y22 = y2 + axis2[2];
       x33 = x1 - axis2[1] - axis3[1];
       y33 = y1 + axis2[2] - axis3[2];
-      DrawGrid(context, "linear",
+      DrawGrid (target, context, "linear",
                x11, y11, x22, y22, x33, y33,
                nticks, tickvalues, offset1, offset2);
       }
@@ -206,7 +206,7 @@ void DrawGrid3d (const struct gse_ctx *context)
       y22 = y2;
       x33 = x1 - axis1[1];
       y33 = y1 + axis1[2];
-      DrawGrid(context, "linear",
+      DrawGrid (target, context, "linear",
                x11, y11, x22, y22, x33, y33,
                nticks, tickvalues, offset1, offset2);
 
@@ -216,7 +216,7 @@ void DrawGrid3d (const struct gse_ctx *context)
       y22 = y2 + axis1[2];
       x33 = x1 - axis1[1] + axis3[1];
       y33 = y1 + axis1[2] - axis3[2];
-      DrawGrid(context, "linear",
+      DrawGrid (target, context, "linear",
                x11, y11, x22, y22, x33, y33,
                nticks, tickvalues, offset1, offset2);
       }
@@ -231,7 +231,7 @@ void DrawGrid3d (const struct gse_ctx *context)
       y2 = origin[2] - axis3[2];
       x3 = origin[1] + axis1[1];
       y3 = origin[2] - axis1[2];
-      DrawGrid(context, "linear",
+      DrawGrid (target, context, "linear",
                x1, y1, x2, y2, x3, y3,
                context->ztick_labels.nvalues, &context->ztick_labels.values[0],
                context->ztick_labels.offset1, context->ztick_labels.offset2);
@@ -242,7 +242,7 @@ void DrawGrid3d (const struct gse_ctx *context)
       y2 = origin[2] - axis3[2];
       x3 = origin[1] + axis2[1];
       y3 = origin[2] - axis2[2];
-      DrawGrid(context, "linear",
+      DrawGrid (target, context, "linear",
                x1, y1, x2, y2, x3, y3,
                context->ztick_labels.nvalues, &context->ztick_labels.values[0],
                context->ztick_labels.offset1, context->ztick_labels.offset2);

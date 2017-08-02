@@ -37,7 +37,7 @@
 
 
 void
-PlotData3d (struct gse_ctx *context)
+PlotData3d (struct target *target, const struct gse_ctx *context)
 {
   int iplot, nplots;
   /* Plot data */
@@ -48,14 +48,14 @@ PlotData3d (struct gse_ctx *context)
       if ( the_plot->plot_type == PLOT_points )
 	{
 	  /* Plot 3d line data */
-	  PlotPoints3d(context, iplot);
+	  PlotPoints3d (target, context, iplot);
 	}
       else if ( the_plot->plot_type == PLOT_mesh )
 	{
 	  /* Plot 3d mesh data */
 	  int nx = the_plot->samples3d.nx;
 	  int ny = the_plot->samples3d.ny;
-	  MeshPlot3d(context, iplot, nx, ny);
+	  MeshPlot3d (target, context, iplot, nx, ny);
 	}
 
       else if ( the_plot->plot_type == PLOT_contour )
@@ -63,7 +63,7 @@ PlotData3d (struct gse_ctx *context)
 	  /* Plot 3d contour data */
 	  int nx = the_plot->samples3d.nx;
 	  int ny = the_plot->samples3d.ny;
-	  ContourPlot3d(context, iplot, nx, ny);
+	  ContourPlot3d (target, context, iplot, nx, ny);
 	}
 
 
@@ -72,7 +72,7 @@ PlotData3d (struct gse_ctx *context)
 	  /* Plot 3d color data */
 	  int nx = the_plot->samples3d.nx;
 	  int ny = the_plot->samples3d.ny;
-	  ColorPlot3d(context, iplot, nx, ny);
+	  ColorPlot3d (target, context, iplot, nx, ny);
 	}
     }
 }

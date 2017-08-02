@@ -37,12 +37,12 @@
 
 #include <string.h> 
 
-double DrawTickLabels (const struct gse_ctx *context, const char *axis_type,
-                        double x1_screen, double y1_screen, double x2_screen, double y2_screen,
-                        int nticks, const double *tick_values, double offset1, double offset2,
-                        double xoffset, double yoffset, int anchor )
-   {
-   /* Declare variables */
+double
+DrawTickLabels (struct target *target, const struct gse_ctx *context, const char *axis_type,
+		       double x1_screen , double x_range, double y1_screen, double y_range,
+		       int nticks, const double *tick_values, double offset1, double offset2,
+		       double xoffset, double yoffset, int anchor )
+{
    int i, ndecades, logtickvalue;
    double axis_min, axis_max, xscale, yscale,
           increment, xtick, ytick, tickvalue,
@@ -55,8 +55,8 @@ double DrawTickLabels (const struct gse_ctx *context, const char *axis_type,
       {
       axis_min = tick_values[0] - offset1;
       axis_max = tick_values[nticks-1] + offset2;
-      xscale = (x2_screen - x1_screen)/(axis_max - axis_min);
-      yscale = (y2_screen - y1_screen)/(axis_max - axis_min);
+      xscale = x_range/(axis_max - axis_min);
+      yscale = y_range/(axis_max - axis_min);
 
       increment = (tick_values[nticks-1] - tick_values[0])/(nticks - 1);
       for ( i=1; i<=nticks; i++ )
@@ -70,7 +70,7 @@ double DrawTickLabels (const struct gse_ctx *context, const char *axis_type,
          else
             snprintf(string, sizeof(string), "%g", tick_values[i-1]);
 
-	 gse_cairo_render_text_with_extents (context->cr,
+	 gse_cairo_render_text_with_extents (target->cr,
 					     string,
 					     xtick + xoffset,
 					     ytick + yoffset,
@@ -98,8 +98,8 @@ double DrawTickLabels (const struct gse_ctx *context, const char *axis_type,
          axis_max = tick_values[nticks-1];
          }
 
-      xscale = (x2_screen - x1_screen)/(nticks - 1);
-      yscale = (y2_screen - y1_screen)/(nticks - 1);
+      xscale = x_range/(nticks - 1);
+      yscale = y_range/(nticks - 1);
 
       increment = (tick_values[nticks-1] - tick_values[0])/(nticks - 1);
       for ( i=1; i<=nticks; i++ )
@@ -112,7 +112,7 @@ double DrawTickLabels (const struct gse_ctx *context, const char *axis_type,
          memset(string, 0, sizeof(string));
          snprintf(string, sizeof(string), "%g", tickvalue);
 
-	 gse_cairo_render_text_with_extents (context->cr, string,
+	 gse_cairo_render_text_with_extents (target->cr, string,
 					     xtick + xoffset,
 					     ytick + yoffset,
 					     anchor,

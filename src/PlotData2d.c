@@ -35,7 +35,7 @@
 #include "ContourPlot2d.h"
 #include "ColorPlot2d.h"
 #include "DrawLines.h"
-
+#include "InitializePlot.h"
 #include <math.h>
 #include "gsegraf.h"
 
@@ -44,7 +44,7 @@
 #include "data-iterator.h"
 
 static void
-DrawLineSegments (struct gse_ctx *context, const struct plot_parameters *the_plot,
+DrawLineSegments (struct target *target, const struct gse_ctx *context, const struct plot_parameters *the_plot,
 		  const double *lower, const double *upper,
 		  double xscale, double yscale, enum line_texture texture)
 {
@@ -53,7 +53,7 @@ DrawLineSegments (struct gse_ctx *context, const struct plot_parameters *the_plo
   struct sample_iterator *it = it_create (context, the_plot, true);
   for (; it; ++iseg)
     {
-      DrawLines2d(context,
+      DrawLines2d(target, context,
 		  it,
 		  lower, upper,
 		  xscale, yscale, the_plot->fill_colors_rgba,
@@ -65,18 +65,12 @@ DrawLineSegments (struct gse_ctx *context, const struct plot_parameters *the_plo
 
 
 void
-PlotData2d (struct gse_ctx *context)
+PlotData2d (struct target *target, const struct gse_ctx *context)
 {
   int iplot;
   double lower[3], upper[3];
   char *pchar;
    
-  /* Get plot box minimum and maximum values */
-  double x1_box = context->plot_box_data.xmin;
-  double x2_box = context->plot_box_data.xmax;
-  double y1_box = context->plot_box_data.ymin;
-  double y2_box = context->plot_box_data.ymax;
-
   /* Get minimum and maximum axis values */
   if ( context->plot_param.axes_type == AXES_linear )
     {
@@ -126,9 +120,12 @@ PlotData2d (struct gse_ctx *context)
       upper[1] = ceil(context->ytick_labels.values[ny-1]);
     }
 
+  cairo_rectangle_t box;
+  get_box (target, context, &box);
+
   /* Calculate axis scale factors */
-  double xscale = (x2_box - x1_box)/(upper[0] - lower[0]);
-  double yscale = (y2_box - y1_box)/(upper[1] - lower[1]);
+  double xscale = box.width/(upper[0] - lower[0]);
+  double yscale = box.height/(upper[1] - lower[1]);
 
   /* Plot data */
   int icontour = 0;
@@ -149,34 +146,34 @@ PlotData2d (struct gse_ctx *context)
 	      if (the_plot->stem_type == STEM_VALUE)
 		{
 		  if ( lower[1] <= the_plot->stemvalues && the_plot->stemvalues <= upper[1] )
-		    y = y2_box - (the_plot->stemvalues - lower[1])*yscale;
+		    y = (box.y + box.height) - (the_plot->stemvalues - lower[1])*yscale;
 		  else if ( the_plot->stemvalues < lower[1] )
-		    y = y2_box;
+		    y = (box.y + box.height);
 		  else if ( the_plot->stemvalues > upper[1] )
-		    y = y1_box;
+		    y = box.y;
 		}
 	      else
-		y = y2_box;
+		y = (box.y + box.height);
 	      points->coords[1] = y;
 
 	      struct sample_iterator *it = it_create (context, the_plot, false);
 	      for (; ! it_last(it); it_next (it))
 		{
-		  const struct datum *sample = it_get (it);
+		  const struct gse_datum *sample = it_get (it);
 		  if ( lower[0] <= sample->x && sample->x <= upper[0] &&
 		       lower[1] <= sample->y && sample->y <= upper[1] )
 		    {
 		      /* Calculate x coordinate of stem point 1 */
-		      double x = x1_box + (sample->x - lower[0])*xscale;
+		      double x = box.x + (sample->x - lower[0])*xscale;
 		      points->coords[0] = x;
 
 		      /* Calculate x and y coordinates of stem point 2 */
-		      x = x1_box + (sample->x - lower[0])*xscale;
-		      y = y2_box - (sample->y - lower[1])*yscale;
+		      x = box.x + (sample->x - lower[0])*xscale;
+		      y = (box.y + box.height) - (sample->y - lower[1])*yscale;
 		      points->coords[2] = x;
 		      points->coords[3] = y;
 
-		      DrawLine (context, points, the_plot->outline_colors_rgba, 1, SOLID);
+		      DrawLine (target, context, points, the_plot->outline_colors_rgba, 1, SOLID);
 		    }
 		}
 	      it_destroy (it);
@@ -187,7 +184,7 @@ PlotData2d (struct gse_ctx *context)
 
 	  /* Draw lines */
 	  if (the_plot->texture != NONE)
-	    DrawLineSegments(context, the_plot,
+	    DrawLineSegments (target, context, the_plot,
 			     lower, upper,
                              xscale, yscale, the_plot->texture);
 
@@ -198,13 +195,13 @@ PlotData2d (struct gse_ctx *context)
 	      struct sample_iterator *it = it_create (context, the_plot, false);
 	      for (; ! it_last(it); it_next (it))
 		{
-		  const struct datum *sample = it_get (it);
+		  const struct gse_datum *sample = it_get (it);
 		  if ( lower[0] <= sample->x && sample->x <= upper[0] &&
 		       lower[1] <= sample->y && sample->y <= upper[1] )
 		    {
-		      double x = x1_box + (sample->x - lower[0])*xscale;
-		      double y = y2_box - (sample->y - lower[1])*yscale;
-		      context->symbol_func1[ifunc](context, x, y, the_plot->fill_colors_rgba,
+		      double x = box.x + (sample->x - lower[0])*xscale;
+		      double y = (box.y + box.height) - (sample->y - lower[1])*yscale;
+		      context->symbol_func1[ifunc](target, x, y, the_plot->fill_colors_rgba,
 						   the_plot->outline_colors_rgba,
 						   the_plot->stylesizes);
 		    }
@@ -219,13 +216,13 @@ PlotData2d (struct gse_ctx *context)
 	      struct sample_iterator *it = it_create (context, the_plot, false);
 	      for (; ! it_last(it); it_next (it))
 		{
-		  const struct datum *sample = it_get (it);
+		  const struct gse_datum *sample = it_get (it);
 		  if ( lower[0] <= sample->x && sample->x <= upper[0] &&
 		       lower[1] <= sample->y && sample->y <= upper[1] )
 		    {
-		      double x = x1_box + (sample->x - lower[0])*xscale;
-		      double y = y2_box - (sample->y - lower[1])*yscale;
-		      context->symbol_func2[ifunc](context, x, y, the_plot->fill_colors_rgba,
+		      double x = box.x + (sample->x - lower[0])*xscale;
+		      double y = (box.y + box.height) - (sample->y - lower[1])*yscale;
+		      context->symbol_func2[ifunc](target, x, y, the_plot->fill_colors_rgba,
 						   the_plot->outline_colors_rgba,
 						   the_plot->stylesizes);
 		    }
@@ -236,7 +233,7 @@ PlotData2d (struct gse_ctx *context)
 
       else if ( the_plot->plot_type == PLOT_histogram )
 	{
-	  PlotHistogram (context, iplot);
+	  PlotHistogram (target, context, iplot);
 	}
 
       else if ( the_plot->plot_type == PLOT_contour )
@@ -244,7 +241,7 @@ PlotData2d (struct gse_ctx *context)
 	  icontour++;
 	  int nxcontourplot = the_plot->samples3d.nx;
 	  int nycontourplot = the_plot->samples3d.ny;
-	  ContourPlot2d(context, iplot, icontour, nxcontourplot, nycontourplot);
+	  ContourPlot2d (target, context, iplot, icontour, nxcontourplot, nycontourplot);
 	}
 
       else if ( the_plot->plot_type == PLOT_color )
@@ -252,7 +249,7 @@ PlotData2d (struct gse_ctx *context)
 	  icolor++;
 	  int nxcolorplot = the_plot->samples3d.nx;
 	  int nycolorplot = the_plot->samples3d.ny;
-	  ColorPlot2d(context, iplot, icolor, nxcolorplot, nycolorplot);
+	  ColorPlot2d (target, context, iplot, icolor, nxcolorplot, nycolorplot);
 	}
     }
 }

@@ -43,7 +43,8 @@
 
 #define _(X) X
 
-void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
+gboolean
+CheckParamData (struct gse_ctx *context, struct data_parser *parser, GError **err)
    {
    /* Declare variables */
    int iplot, nplots, iformat, index_formats,
@@ -91,10 +92,10 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
       if ( (fptr = fopen(the_plot->filename, "r")) == NULL )
          {
 	   const char *why = strerror (errno);
-	   g_set_error (&context->err, context->domain, 0,
+	   g_set_error (err, parser->domain, 0,
 			_("Cannot open data file \"%s\": %s"),
 			the_plot->filename, why);
-	   longjmp (context->finish, 1);
+	   return FALSE;
          }
       else
          {
@@ -111,8 +112,8 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
         context->plot_param.axes_type != AXES_polar &&
         context->plot_param.axes_type != AXES_3d )
       {
-      g_set_error_literal (&context->err, context->domain, 0, error_str[1]);
-      longjmp (context->finish, 1);
+      g_set_error_literal (err, parser->domain, 0, error_str[1]);
+      return FALSE;
       }
 
 
@@ -128,8 +129,8 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
            the_plot->plot_type != PLOT_contour &&
            the_plot->plot_type != PLOT_color )
          {
-         g_set_error_literal (&context->err, context->domain, 0, error_str[2]);
-         longjmp (context->finish, 1);
+         g_set_error_literal (err, parser->domain, 0, error_str[2]);
+         return FALSE;
          }
       }
 
@@ -145,36 +146,36 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
            the_plot->plot_type != PLOT_contour &&
            the_plot->plot_type != PLOT_color )
          {
-         g_set_error_literal (&context->err, context->domain, 0, error_str[3]);
-         longjmp (context->finish, 1);
+         g_set_error_literal (err, parser->domain, 0, error_str[3]);
+         return FALSE;
          }
 
       else if ( context->plot_param.axes_type == AXES_semilogx &&
                 the_plot->plot_type != PLOT_points )
          {
-         g_set_error_literal (&context->err, context->domain, 0, error_str[4]);
-         longjmp (context->finish, 1);
+         g_set_error_literal (err, parser->domain, 0, error_str[4]);
+         return FALSE;
          }
 
       else if ( context->plot_param.axes_type == AXES_semilogy &&
                 the_plot->plot_type != PLOT_points )
          {
-         g_set_error_literal (&context->err, context->domain, 0, error_str[5]);
-         longjmp (context->finish, 1);
+         g_set_error_literal (err, parser->domain, 0, error_str[5]);
+         return FALSE;
          }
 
       else if ( context->plot_param.axes_type == AXES_loglog &&
                 the_plot->plot_type != PLOT_points )
          {
-         g_set_error_literal (&context->err, context->domain, 0, error_str[6]);
-         longjmp (context->finish, 1);
+         g_set_error_literal (err, parser->domain, 0, error_str[6]);
+         return FALSE;
          }
 
       else if ( context->plot_param.axes_type == AXES_polar &&
                 the_plot->plot_type != PLOT_points )
          {
-         g_set_error_literal (&context->err, context->domain, 0, error_str[7]);
-         longjmp (context->finish, 1);
+         g_set_error_literal (err, parser->domain, 0, error_str[7]);
+         return FALSE;
          }
 
       else if ( context->plot_param.axes_type == AXES_3d &&
@@ -183,8 +184,8 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
                 the_plot->plot_type != PLOT_contour &&
                 the_plot->plot_type != PLOT_color )
          {
-         g_set_error_literal (&context->err, context->domain, 0, error_str[8]);
-         longjmp (context->finish, 1);
+         g_set_error_literal (err, parser->domain, 0, error_str[8]);
+         return FALSE;
          }
       }
 
@@ -199,8 +200,8 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
          if ( the_plot->styleflags != STYLE_CHAR_CHAR &&
               the_plot->styleflags != STYLE_CHAR_HEX )
             {
-            g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
-            longjmp (context->finish, 1);
+            g_set_error_literal (err, parser->domain, 0, error_str[9]);
+            return FALSE;
             }
          }
 
@@ -209,8 +210,8 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
          if ( the_plot->styleflags != STYLE_CHAR_CHAR &&
               the_plot->styleflags != STYLE_CHAR_HEX )
             {
-            g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
-            longjmp (context->finish, 1);
+            g_set_error_literal (err, parser->domain, 0, error_str[9]);
+            return FALSE;
             }
          }
 
@@ -221,8 +222,8 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
               the_plot->styleflags != STYLE_HEX &&
               the_plot->styleflags != STYLE_AUTO )
             {
-            g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
-            longjmp (context->finish, 1);
+            g_set_error_literal (err, parser->domain, 0, error_str[9]);
+            return FALSE;
             }
          }
 
@@ -232,8 +233,8 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
          if ( the_plot->styleflags != STYLE_BILINEAR &&
               the_plot->styleflags != STYLE_NEAREST )
             {
-            g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
-            longjmp (context->finish, 1);
+            g_set_error_literal (err, parser->domain, 0, error_str[9]);
+            return FALSE;
             }
          }
 
@@ -245,8 +246,8 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
               the_plot->styleflags != STYLE_HEX_HEX &&
               the_plot->styleflags != STYLE_AUTO )
             {
-            g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
-            longjmp (context->finish, 1);
+            g_set_error_literal (err, parser->domain, 0, error_str[9]);
+            return FALSE;
             }
          }
 
@@ -258,8 +259,8 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
               the_plot->styleflags != STYLE_HEX_CHAR &&
               the_plot->styleflags != STYLE_HEX_HEX )
             {
-            g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
-            longjmp (context->finish, 1);
+            g_set_error_literal (err, parser->domain, 0, error_str[9]);
+            return FALSE;
             }
          }
 
@@ -268,8 +269,8 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
          {
          if ( the_plot->styleflags != STYLE_AUTO )
             {
-            g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
-            longjmp (context->finish, 1);
+            g_set_error_literal (err, parser->domain, 0, error_str[9]);
+            return FALSE;
             }
          }
       }
@@ -284,10 +285,10 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
          {
          if ( (pchar = strchr(symbol_string, the_plot->stylechar1)) == NULL )
             {
-	      g_set_error (&context->err, context->domain, 0,
+	      g_set_error (err, parser->domain, 0,
 			   _("Invalid or missing plot symbol for file \"%s\""),
 			   the_plot->filename);
-	      longjmp (context->finish, 1);
+	      return FALSE;
             }
          }
 
@@ -295,11 +296,11 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
          {
          if ( (pchar = strchr("lbB", the_plot->stylechar1)) == NULL )
             {
-	      g_set_error (&context->err, context->domain, 0,
+	      g_set_error (err, parser->domain, 0,
 			   _("Invalid or missing plot symbol for file \"%s\""),
 			   the_plot->filename);
 	      
-	      longjmp (context->finish, 1);
+	      return FALSE;
             }
          }
 
@@ -310,10 +311,10 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
             {
             if ( (pchar = strchr(color_string, the_plot->stylechar1)) == NULL )
                {
-               g_set_error (&context->err, context->domain, 0,
+               g_set_error (err, parser->domain, 0,
 			    _("Invalid or missing plot color for file \"%s\""),
 			    the_plot->filename);
-               longjmp (context->finish, 1);
+               return FALSE;
                }
             }
          }
@@ -326,10 +327,10 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
             {
             if ( (pchar = strchr(color_string, the_plot->stylechar1)) == NULL )
                {
-		 g_set_error (&context->err, context->domain, 0,
+		 g_set_error (err, parser->domain, 0,
 			      _("Invalid or missing plot color for file \"%s\""),
 			      the_plot->filename);
-		 longjmp (context->finish, 1);
+		 return FALSE;
                }
             }
          }
@@ -350,21 +351,12 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
               the_plot->styleflags == STYLE_HEX_CHAR )
             if ( (pchar = strchr(color_string, the_plot->stylechar2)) == NULL )
                {
-               g_set_error (&context->err, context->domain, 0,
+               g_set_error (err, parser->domain, 0,
 			    _("Invalid or missing plot color for file \"%s\""),
 			    the_plot->filename);
-	       longjmp (context->finish, 1);
+	       return FALSE;
                }
          }
-      }
-
-
-   /* Check axis_scale parameter */
-   if ( strcmp(context->plot_param.axis_scale, "auto")  != 0 &&
-        strcmp(context->plot_param.axis_scale, "equal") != 0 )
-      {
-      g_set_error_literal (&context->err, context->domain, 0, error_str[10]);
-      longjmp (context->finish, 1);
       }
 
 
@@ -373,8 +365,8 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
         strcmp(context->plot_param.grid, "on2") != 0 &&
         strcmp(context->plot_param.grid, "off") != 0 )
       {
-      g_set_error_literal (&context->err, context->domain, 0, error_str[11]);
-      longjmp (context->finish, 1);
+      g_set_error_literal (err, parser->domain, 0, error_str[11]);
+      return FALSE;
       }
 
    if ( strcmp(context->plot_param.grid, "on1") == 0 )
@@ -382,16 +374,16 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
       if ( (context->gridchar1 != 'l' && context->gridchar1 != 'd' && context->gridchar1 != '.') ||
            (pchar = strchr(color_string, context->gridchar2)) == NULL )
          {
-         g_set_error_literal (&context->err, context->domain, 0, error_str[11]);
-         longjmp (context->finish, 1);
+         g_set_error_literal (err, parser->domain, 0, error_str[11]);
+         return FALSE;
          }
       }
    else if ( strcmp(context->plot_param.grid, "on2") == 0 )
       {
       if ( context->gridchar1 != 'l' && context->gridchar1 != 'd' )
          {
-         g_set_error_literal (&context->err, context->domain, 0, error_str[11]);
-         longjmp (context->finish, 1);
+         g_set_error_literal (err, parser->domain, 0, error_str[11]);
+         return FALSE;
          }
       }
 
@@ -400,45 +392,10 @@ void CheckParamData (struct gse_ctx *context, struct data_parser *parser)
       if ( context->plot_param_3d.theta <  0.0 ||
            context->plot_param_3d.theta > 90.0 )
          {
-         g_set_error_literal (&context->err, context->domain, 0, error_str[14]);
-         longjmp (context->finish, 1);
+         g_set_error_literal (err, parser->domain, 0, error_str[14]);
+         return FALSE;
          }
 
 
-   /* Create modified data formats to read asterisks instead of numbers for points plot types */
-   index_formats = 0;
-   iformat = 0;
-   for ( iplot=1; iplot<=nplots; iplot++ )
-      {
-		   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-
-      if ( the_plot->plot_type == PLOT_points ||
-           the_plot->plot_type == PLOT_histogram )
-         {
-         iformat++;
-
-         strcpy(&parser->formats_mod[index_formats], &parser->formats[index_formats]);
-
-         i = 0;
-         while ( (pchar = strchr(&parser->formats[index_formats+i], '%')) != NULL )
-            {
-            if ( *(pchar+1) != '*' )
-               {
-               j = pchar - &parser->formats[index_formats+i];
-               k = 0;
-               while ( isdigit(*(pchar+k+1)) != 0 )
-                  {
-                  parser->formats_mod[index_formats+i+j+k+1] = ' ';
-                  k++;
-                  }
-               parser->formats_mod[index_formats+i+j+k+1] = ' ';
-               parser->formats_mod[index_formats+i+j+k+2] = ' ';
-               parser->formats_mod[index_formats+i+j+1] = 'c';
-               }
-            i = i + j + k + 3;
-            }
-
-         index_formats = index_formats + parser->nformats[iformat-1];
-         }
-      }
+   return TRUE;
    }

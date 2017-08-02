@@ -23,23 +23,8 @@
 #include <config.h>
 #include <gtk/gtk.h>
 #include <cairo.h>
-#include "gse-context.h"
 
-#include "gsegraf.h"
-
-#include "InitializePlot.h"
-#include "DrawGraph.h"
-
-gboolean
-on_configure (GtkWidget *w, GdkEventConfigure *e, gpointer ud)
-{
-  struct gse_ctx *context = ud;
-
-  context->window_width = e->width;
-  context->window_height = e->height;
-  
-  return TRUE;
-}
+#include "gsegrafix.h"
 
 static gboolean version = FALSE;
 static gboolean test_mode = FALSE;
@@ -49,9 +34,10 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
 {
   struct gse_ctx *context = ud;
 
-  context->cr = cr;
-
-  DrawGraph(context);
+  DrawGraph (cr,
+	     gtk_widget_get_allocated_width (w),
+	     gtk_widget_get_allocated_height (w),
+	     context);
 
   if (test_mode)
     {
@@ -105,21 +91,10 @@ main (int argc, char **argv)
 
   gtk_container_add (GTK_CONTAINER (window), drawing_area);
 
-  struct gse_ctx *context = gse_context_create ();
-
-  GError **err = &context->err;
-  if (setjmp (context->finish))
-    {
-      g_print ("%s\n", (*err)->message);
-      return 1;
-    }
-  struct data_parser *p = InitializePlot (context, filename, rudimentary_message_handler, NULL);
-  destroy_parser (p);
+  struct gse_ctx *context =
+    InitializePlot (filename, NULL, rudimentary_message_handler, NULL);
   
   g_signal_connect (drawing_area, "draw", G_CALLBACK (draw), context);
-  g_signal_connect (drawing_area, "configure-event",
-		    G_CALLBACK (on_configure), context);
-
   
   gtk_widget_show_all (window);
   

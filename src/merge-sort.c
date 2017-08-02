@@ -1,3 +1,26 @@
+/* This is an experimental fork of GNU GSEGrafix.  It is NOT the original work
+   which can be found at http://www.gnu.org/software/gsegrafix */
+
+/*
+  This file is part of GSEGrafix, a scientific and engineering plotting 
+  program.
+
+  Copyright (C) 2017 John Darrington
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
 #include <stdio.h>
 #include "data-iterator.h"
 #include "data.h"
@@ -12,8 +35,8 @@
 static int
 cmp (const void *d0_, const void *d1_)
 {
-  const struct datum *d0 = d0_;
-  const struct datum *d1 = d1_;
+  const struct gse_datum *d0 = d0_;
+  const struct gse_datum *d1 = d1_;
 
   if (d0->x < d1->x)
     return -1;
@@ -22,7 +45,7 @@ cmp (const void *d0_, const void *d1_)
 }
 
 static void
-shipout (FILE *fp, const struct datum *d, const char *template)
+shipout (FILE *fp, const struct gse_datum *d, const char *template)
 {
   fprintf (fp, template, d->x, d->y, d->z);
   fprintf (fp, "\n");
@@ -56,8 +79,8 @@ merge_pair (const char *f0, const char *f1, const char *output,
   
   for (;;)
     {
-      const struct datum *s0 = it_get (i0);
-      const struct datum *s1 = it_get (i1);
+      const struct gse_datum *s0 = it_get (i0);
+      const struct gse_datum *s1 = it_get (i1);
 
       if (s1 && s0)
 	{
@@ -110,7 +133,10 @@ merge_step (char ***in, int *n, const char *template, int dimensions)
       if (fd >= 0)
 	close (fd);
       if (!merge_pair ((*in)[i], (*in)[i+1], out[x], template, dimensions))
-	return false;
+	{
+	  free (out);
+	  return false;
+	}
       ++x;
     }
 
@@ -140,9 +166,9 @@ merge_step (char ***in, int *n, const char *template, int dimensions)
 
 
 static char *
-save_chunk (struct datum *chunk, size_t n, const char *template)
+save_chunk (struct gse_datum *chunk, size_t n, const char *template)
 {
-  qsort (chunk, n, sizeof (struct datum), cmp);
+  qsort (chunk, n, sizeof (struct gse_datum), cmp);
   char *name = strdup (P_tmpdir "/outXXXXXX");
   int fd = mkstemp (name);
   if (fd < 0)
@@ -158,7 +184,7 @@ save_chunk (struct datum *chunk, size_t n, const char *template)
     }
   for (int i = 0; i < n; ++i)
     {
-      const struct datum *d = chunk + i;
+      const struct gse_datum *d = chunk + i;
       fprintf (fp, template, d->x, d->y, d->z);
       fprintf (fp, "\n");
     }
@@ -173,7 +199,7 @@ char *
 merge_sort (const char *input_file, const char *template, int dimensions)
 {
   const size_t CHUNKSIZE = 256;
-  struct datum *chunk = calloc (CHUNKSIZE, sizeof (*chunk));
+  struct gse_datum *chunk = calloc (CHUNKSIZE, sizeof (*chunk));
   if (chunk == NULL)
     return NULL;
 
@@ -181,6 +207,7 @@ merge_sort (const char *input_file, const char *template, int dimensions)
   if (!fp)
     {
       perror ("fopen");
+      free (chunk);
       return NULL;
     }
 
@@ -195,7 +222,7 @@ merge_sort (const char *input_file, const char *template, int dimensions)
       if (len <= 0)
 	continue;
 
-      struct datum d;
+      struct gse_datum d;
       if (dimensions != sscanf (lineptr, template, &d.x, &d.y, &d.z))
 	{
 	  continue;

@@ -33,20 +33,15 @@
 #include "data-iterator.h"
 #include <math.h>
 #include "gsegraf.h"
+#include "InitializePlot.h"
 
 void
-PlotRectangles (const struct gse_ctx *context)
+PlotRectangles (struct target *target, const struct gse_ctx *context)
 {
   if (context->plot_param.axes_type != AXES_linear)
     return;
 
   double lower[3], upper[3];
-
-  /* Get plot box minimum and maximum values */
-  double x1_box = context->plot_box_data.xmin;
-  double x2_box = context->plot_box_data.xmax;
-  double y1_box = context->plot_box_data.ymin;
-  double y2_box = context->plot_box_data.ymax;
 
   int nx = context->xtick_labels.nvalues;
   lower[0] = context->xtick_labels.values[0];
@@ -59,8 +54,11 @@ PlotRectangles (const struct gse_ctx *context)
   lower[1] = lower[1] - context->ytick_labels.offset1;
   upper[1] = upper[1] + context->ytick_labels.offset2;
 
-  double xscale = (x2_box - x1_box)/(upper[0] - lower[0]);
-  double yscale = (y2_box - y1_box)/(upper[1] - lower[1]);
+  cairo_rectangle_t box;
+  get_box (target, context, &box);
+  
+  double xscale = box.width / (upper[0] - lower[0]);
+  double yscale = box.height / (upper[1] - lower[1]);
 
   /* Draw rectangles */
   int i;
@@ -68,7 +66,7 @@ PlotRectangles (const struct gse_ctx *context)
     {
       const struct shape_spec *rs = context->rectangles + i;
       double R[4];
-      struct datum data[5];
+      struct gse_datum data[5];
 	      
       /* Calculate rectangle centered at offset point */
       double a = rs->width/2.0;    /* half long dimension */
@@ -94,7 +92,7 @@ PlotRectangles (const struct gse_ctx *context)
       data[4].y = data[0].y;
 
       struct sample_iterator *it = it_create_from_data (data, 5);
-      DrawLines2d(context, 
+      DrawLines2d (target, context, 
 		  it,
 		  lower, upper,
 		  xscale, yscale,

@@ -31,7 +31,7 @@
 #include "Histogram.h"
 #include "Misc.h"
 #include "DrawSymbols.h"
-
+#include "InitializePlot.h"
 #include "merge-sort.h"
 
 #include <math.h>
@@ -40,8 +40,6 @@
 #include <stdlib.h>
 
 #include "data-iterator.h"
-
-#define _(X) X
 
 static inline void
 advance_by (struct sample_iterator *it, int diff)
@@ -66,7 +64,7 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
     struct sample_iterator *it = it_create (context, plot, false);
     for (; ! it_last(it); it_next (it))
       {
-	const struct datum *sample = it_get (it);
+	const struct gse_datum *sample = it_get (it);
 	sum += sample->x;
 	ndata++;
       }
@@ -94,8 +92,7 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
     {
       if (q[i-1] > q[i])
   	{
-  	  g_set_error_literal (&context->err, context->domain, 0, _("Histogram data are not sorted."));
-  	  longjmp (context->finish, 1);
+  	  g_return_if_fail ("Histogram data are not sorted.");
   	}
     }
 
@@ -153,8 +150,7 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
       double this_sample = it_get(it)->x;
       if (this_sample < prev_sample)
 	{
-	  g_set_error_literal (&context->err, context->domain, 0, _("Histogram data are not sorted."));
-	  longjmp (context->finish, 1);
+	  g_return_if_fail ("Histogram data are not sorted.");
 	}
       prev_j = j;
       while ( (j < ndata) && (bin1 <= this_sample) && (this_sample < bin2) )
@@ -163,8 +159,7 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
 	  this_sample = it_get(it)->x;
 	  if (this_sample < prev_sample)
 	    {
-	      g_set_error_literal (&context->err, context->domain, 0, _("Histogram data are not sorted."));
-	      longjmp (context->finish, 1);
+	      g_return_if_fail ("Histogram data are not sorted.");
 	    }
 	  plot->yhist[i-1] = plot->yhist[i-1] + 1.0;
 	  prev_j = j;
@@ -201,7 +196,7 @@ HistogramCalculate (struct gse_ctx *context, struct plot_parameters *plot)
 }
 
 void
-PlotHistogram (const struct gse_ctx *context, int iplot)
+PlotHistogram (struct target *target, const struct gse_ctx *context, int iplot)
 {
   struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
 
@@ -217,17 +212,12 @@ PlotHistogram (const struct gse_ctx *context, int iplot)
   ymin -= context->ytick_labels.offset1;
   ymax += context->ytick_labels.offset2;
 
-
-  /* Get plot box minimum and maximum values */
-  double x1_box = context->plot_box_data.xmin;
-  double x2_box = context->plot_box_data.xmax;
-  double y1_box = context->plot_box_data.ymin;
-  double y2_box = context->plot_box_data.ymax;
-
+  cairo_rectangle_t box;
+  get_box (target, context, &box);
 
   /* Calculate axis scale factors */
-  double xscale = (x2_box - x1_box)/(xmax - xmin);
-  double yscale = (y2_box - y1_box)/(ymax - ymin);
+  double xscale = box.width/(xmax - xmin);
+  double yscale = box.height/(ymax - ymin);
 
   int i;
   /* Plot histogram */
@@ -254,8 +244,8 @@ PlotHistogram (const struct gse_ctx *context, int iplot)
       minimize (&ymin, y1_bar);
       maximize (&ymax, y2_bar);
 
-      double y1 = y2_box - (y1_bar - ymin)*yscale;
-      double y2 = y2_box - (y2_bar - ymin)*yscale;
+      double y1 = (box.y + box.height) - (y1_bar - ymin) * yscale;
+      double y2 = (box.y + box.height) - (y2_bar - ymin) * yscale;
 
       if ( the_plot->stylechar1 == 'b' || the_plot->stylechar1 == 'B' )
 	{
@@ -268,11 +258,11 @@ PlotHistogram (const struct gse_ctx *context, int iplot)
 	  minimize (&xmin, x1_bar);
 	  maximize (&xmax, x2_bar);
 
-	  double x1 = x1_box + (x1_bar - xmin)*xscale;
-	  double x2 = x1_box + (x2_bar - xmin)*xscale;
+	  double x1 = box.x + (x1_bar - xmin)*xscale;
+	  double x2 = box.x + (x2_bar - xmin)*xscale;
 
-	  DrawBar(context, x1+1.0, y1, x2-1.0, y2, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba);
-	  DrawBar(context, x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, context->canvas_bg_color);
+	  DrawBar (target, x1+1.0, y1, x2-1.0, y2, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba);
+	  DrawBar (target, x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, context->canvas_bg_color);
 	}
       else if ( the_plot->texture == SOLID )
 	{
@@ -281,11 +271,11 @@ PlotHistogram (const struct gse_ctx *context, int iplot)
 	  if ( xmin < xline && xline < xmax )
             {
 	      GseCairoPoints *points = gse_cairo_points_new(2);
-	      points->coords[0] = x1_box + (xline - xmin)*xscale;
+	      points->coords[0] = box.x + (xline - xmin)*xscale;
 	      points->coords[1] = y1;
 	      points->coords[2] = points->coords[0];
 	      points->coords[3] = y2;
-	      DrawLine (context, points, the_plot->fill_colors_rgba, the_plot->stylesizes, SOLID);
+	      DrawLine (target, context, points, the_plot->fill_colors_rgba, the_plot->stylesizes, SOLID);
 	      gse_cairo_points_unref(points);
             }
 	}

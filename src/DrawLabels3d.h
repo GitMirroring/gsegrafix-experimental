@@ -21,4 +21,6 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void     DrawLabels3d (struct gse_ctx *);
+struct tick_label_widths;
+struct target;
+void DrawLabels3d (struct target *, const struct gse_ctx *, const struct tick_label_widths *);

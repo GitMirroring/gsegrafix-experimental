@@ -34,10 +34,13 @@
 
 #include "gse-cairo.h"
 
-void DrawLabels3d (struct gse_ctx *context)
-   {
-   /* Declare variables */
-   int i, quadrant;
+#include "DrawLabels3d.h"
+#include "DrawAxisLabels.h"
+
+void
+DrawLabels3d (struct target *target, const struct gse_ctx *context, const struct tick_label_widths *tlw)
+{
+  int i;
    double axis1[3], axis2[3], axis3[3], origin[3],
           x, y, x0, y0, x1, y1, x2, y2,
           angle1, angle2, phi, theta;
@@ -45,7 +48,7 @@ void DrawLabels3d (struct gse_ctx *context)
    GseCairoPoints *points;
 
    /* Get quadrant */
-   quadrant = context->plot_param_3d.quadrant;
+   int quadrant = context->plot_param_3d.quadrant;
    
    /* Get azimuth and elevation */
    phi   = context->plot_param_3d.phi;
@@ -101,7 +104,7 @@ void DrawLabels3d (struct gse_ctx *context)
             points->coords[3] = origin[2] - axis3[2];
             }
 
-	 gse_cairo_render_line (context->cr, points, 2, 2, context->canvas_fg_color);
+	 gse_cairo_render_line (target->cr, points, 2, 2, context->canvas_fg_color);
          }
 
       gse_cairo_points_unref(points);
@@ -125,7 +128,7 @@ void DrawLabels3d (struct gse_ctx *context)
       points->coords[10] = origin[1] + axis1[1] + axis2[1];
       points->coords[11] = origin[2] - axis1[2] - axis2[2];
 
-      gse_cairo_render_polygon (context->cr, points, 6, 2,
+      gse_cairo_render_polygon (target->cr, points, 6, 2,
 				context->canvas_fg_color,
 				0xFFFFFF00);
       
@@ -149,12 +152,12 @@ void DrawLabels3d (struct gse_ctx *context)
       y0 = (y1 + y2)/2.0;
       angle2 = atan2(axis2[2], axis2[1]);
 
-      x = x0 + (8.0 + context->width_axis1_tick_labels + 8.0)*fabs(cos(angle2))*sin(phi)*sin(theta)
-             + (8.0 + context->width_axis1_tick_labels + 8.0)*cos(phi);
-      y = y0 + (8.0 + context->width_axis1_tick_labels + 8.0)*fabs(sin(angle2))*sin(phi)*sin(theta)
+      x = x0 + (8.0 + tlw->width_axis1_tick_labels + 8.0)*fabs(cos(angle2))*sin(phi)*sin(theta)
+             + (8.0 + tlw->width_axis1_tick_labels + 8.0)*cos(phi);
+      y = y0 + (8.0 + tlw->width_axis1_tick_labels + 8.0)*fabs(sin(angle2))*sin(phi)*sin(theta)
              + (8.0 + context->font_size_tick_labels + 8.0)*sin(phi)*cos(theta);
                       
-      gse_cairo_render_text (context->cr, label, x, y,
+      gse_cairo_render_text (target->cr, label, x, y,
 			     GSE_ANCHOR_NORTH_WEST,
 			     context->canvas_fg_color,
 			     context->font_axis_labels);
@@ -177,12 +180,12 @@ void DrawLabels3d (struct gse_ctx *context)
       y0 = (y1 + y2)/2.0;
       angle1 = atan2(axis1[2], axis1[1]);
 
-      x = x0 - (8.0 + context->width_axis2_tick_labels + 8.0)*fabs(cos(angle1))*cos(phi)*sin(theta)
-             - (8.0 + context->width_axis2_tick_labels + 8.0)*sin(phi);
-      y = y0 + (8.0 + context->width_axis2_tick_labels + 8.0)*fabs(sin(angle1))*cos(phi)*sin(theta)
+      x = x0 - (8.0 + tlw->width_axis2_tick_labels + 8.0)*fabs(cos(angle1))*cos(phi)*sin(theta)
+             - (8.0 + tlw->width_axis2_tick_labels + 8.0)*sin(phi);
+      y = y0 + (8.0 + tlw->width_axis2_tick_labels + 8.0)*fabs(sin(angle1))*cos(phi)*sin(theta)
              + (8.0 + context->font_size_tick_labels + 8.0)*cos(phi)*cos(theta);
 
-      gse_cairo_render_text (context->cr, label, x, y,
+      gse_cairo_render_text (target->cr, label, x, y,
 			     GSE_ANCHOR_NORTH_EAST,
 			     context->canvas_fg_color,
 			     context->font_axis_labels);
@@ -197,17 +200,17 @@ void DrawLabels3d (struct gse_ctx *context)
       x2 = origin[1] + axis1[1] + axis3[1];
       y2 = origin[2] - axis1[2] - axis3[2];
       y = -(y1 + y2)/2.0;
-      x = x1 - 8.0 - context->width_axis3_tick_labels - 8.0;
+      x = x1 - 8.0 - tlw->width_axis3_tick_labels - 8.0;
       y = (y1 + y2)/2.0;
 
-      cairo_save (context->cr);
-      cairo_translate (context->cr, x, y);
-      cairo_rotate (context->cr, -M_PI / 2.0);
-      gse_cairo_render_text (context->cr, context->zlabel, 0, 0,
+      cairo_save (target->cr);
+      cairo_translate (target->cr, x, y);
+      cairo_rotate (target->cr, -M_PI / 2.0);
+      gse_cairo_render_text (target->cr, context->zlabel, 0, 0,
 			     GSE_ANCHOR_EAST,
 			     context->canvas_fg_color,
 			     context->font_axis_labels);
-      cairo_restore (context->cr);
+      cairo_restore (target->cr);
       }
 
 
@@ -218,7 +221,7 @@ void DrawLabels3d (struct gse_ctx *context)
       y = origin[2] - axis3[2] - 8.0;
 
 
-      gse_cairo_render_text (context->cr, context->title, x, y,
+      gse_cairo_render_text (target->cr, context->title, x, y,
 			     GSE_ANCHOR_SOUTH,
 			     context->canvas_fg_color,
 			     context->font_title);

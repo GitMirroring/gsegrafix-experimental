@@ -37,13 +37,13 @@
 #include <string.h>
 #include "Initialize3d.h"
 #include "PolarPlot.h"
+#include "InitializePlot.h"
 
 void
-PlotSymbols (const struct gse_ctx *context)
+PlotSymbols (struct target *target, const struct gse_ctx *context)
 {
   int nx, ny, nz;
   double origin[3], Ry[9], Ryz[9], r[3];
-  double x1_box, x2_box, y1_box, y2_box;
   double xmin, xmax, ymin, ymax, zmin, zmax, rmin, rmax;
   double xscale, yscale, zscale;
   double rscale, xorigin, yorigin, radius;
@@ -129,6 +129,8 @@ PlotSymbols (const struct gse_ctx *context)
       zmax = zmax + context->ztick_labels.offset2;
     }
 
+  cairo_rectangle_t box;
+  get_box (target, context, &box);
 
   /* Calculate axis scale factors */
   if ( context->plot_param.axes_type == AXES_linear ||
@@ -136,17 +138,13 @@ PlotSymbols (const struct gse_ctx *context)
        context->plot_param.axes_type == AXES_semilogy ||
        context->plot_param.axes_type == AXES_loglog )
     {
-      x1_box = context->plot_box_data.xmin;
-      x2_box = context->plot_box_data.xmax;
-      y1_box = context->plot_box_data.ymin;
-      y2_box = context->plot_box_data.ymax;
-      xscale = (x2_box - x1_box)/(xmax - xmin);
-      yscale = (y2_box - y1_box)/(ymax - ymin);
+      xscale = box.width/(xmax - xmin);
+      yscale = box.height/(ymax - ymin);
     }
 
   else if ( context->plot_param.axes_type == AXES_polar )
     {
-      polar_get_geometry (context, &xorigin, &yorigin, &radius);
+      polar_get_geometry (target, &xorigin, &yorigin, &radius);
       rscale = radius/(rmax - rmin);
     }
 
@@ -173,7 +171,7 @@ PlotSymbols (const struct gse_ctx *context)
       multiply_mm (Ry, Ryz);
 
       /* Get axis length */
-      double axis_length = axis_length_3d (context);
+      double axis_length = axis_length_3d (target);
 
       /* Calculate axis scale factors */
       xscale = axis_length/(xmax - xmin);
@@ -196,8 +194,8 @@ PlotSymbols (const struct gse_ctx *context)
 	  if ( xmin <= ss->symbol_coords[0] && ss->symbol_coords[0] <= xmax &&
 	       ymin <= ss->symbol_coords[1] && ss->symbol_coords[1] <= ymax )
 	    {
-	      x = x1_box + (ss->symbol_coords[0] - xmin)*xscale;
-	      y = y2_box - (ss->symbol_coords[1] - ymin)*yscale;
+	      x = box.x + (ss->symbol_coords[0] - xmin)*xscale;
+	      y = box.y + box.height - (ss->symbol_coords[1] - ymin)*yscale;
 	    }
 	  else
 	    continue;
@@ -238,16 +236,16 @@ PlotSymbols (const struct gse_ctx *context)
 	{
 	  int ifunc = pchar - symbol_string1;
 	  if ( isupper(*pchar) == 0 )
-	    context->symbol_func1[ifunc](context, x, y, context->color_rgba[3], ss->symbol_color, ss->symbol_size);
+	    context->symbol_func1[ifunc](target, x, y, context->color_rgba[3], ss->symbol_color, ss->symbol_size);
 	  else
-	    context->symbol_func1[ifunc](context, x, y, ss->symbol_color, ss->symbol_color, ss->symbol_size);
+	    context->symbol_func1[ifunc](target, x, y, ss->symbol_color, ss->symbol_color, ss->symbol_size);
 	}
 
       /* Draw symbols in symbol_string2 ("+xra") */
       else if ( (pchar = strchr(symbol_string2, ss->symbol_char)) != NULL )
 	{
 	  int ifunc = pchar - symbol_string2;
-	  context->symbol_func2[ifunc](context, x, y, ss->symbol_color,
+	  context->symbol_func2[ifunc](target, x, y, ss->symbol_color,
 				       ss->symbol_color, ss->symbol_size);
 	}
     }

@@ -28,7 +28,6 @@
 *
 *******************************************************************************/
 
-#include "DrawGraph.h"
 #include "PolarPlot.h"
 #include "PlotData3d.h"
 #include "DrawLabels3d.h"
@@ -52,87 +51,99 @@
 #include "InitializePlot.h"
 
 #include "gsegraf.h"
+#include "gsegrafix.h"
 
 #define _(X) X
 
-void
-DrawCartesian (struct gse_ctx *context)
+static void
+DrawCartesian (struct target *target, struct gse_ctx *context)
 {
   GError *err = NULL;
-  if (!DrawBackgroundImage (context, &err))
+  if (!DrawBackgroundImage (target, context, &err))
     {
       g_message (_("Cannot render background image: %s"), err->message);
       g_clear_error (&err);
     }
   
-  DrawGrid2d(context);
-  PlotData2d(context);
+  DrawGrid2d (target, context);
+  PlotData2d (target, context);
   if ( context->plot_param.axes_type == AXES_linear )
     {
-      PlotRectangles(context);
-      PlotEllipses(context);
+      PlotRectangles (target, context);
+      PlotEllipses (target, context);
     }
-  PlotLines(context);
-  PlotSymbols(context);
-  DrawTickLabels2d(context);
-  DrawAxisLabels(context);
+  PlotLines (target, context);
+  PlotSymbols (target, context);
+
+  struct tick_label_widths tlw;
+  DrawTickLabels2d (target, context, &tlw);
+  DrawAxisLabels (target, context, &tlw);
 }
 
-void
-DrawCartesian3d (struct gse_ctx *context)
+static void
+DrawCartesian3d (struct target *target, struct gse_ctx *context)
 {
-  Initialize3d(context);
-  DrawGrid3d(context);
-  DrawTickMarks3d(context);
-  DrawLabels3d(context);
-  PlotData3d(context);
-  PlotLines(context);
-  PlotSymbols(context);
+  Initialize3d (target, context);
+  DrawGrid3d (target, context);
+  struct tick_label_widths tlw;
+  DrawTickMarks3d (target, context, &tlw);
+  DrawLabels3d (target, context, &tlw);
+  PlotData3d (target, context);
+  PlotLines (target, context);
+  PlotSymbols (target, context);
 }
 
 
-void
-DrawPolar (struct gse_ctx *context)
+static void
+DrawPolar (struct target *target, struct gse_ctx *context)
 {
   /* Draw Plot */
   GError *err = NULL;
-  if (!DrawBackgroundImage (context, &err))
+  if (!DrawBackgroundImage (target, context, &err))
     {
       g_message (_("Cannot render background image: %s"), err->message);
       g_clear_error (&err);
     }
 
-  PolarPlot(context);
+  PolarPlot (target, context);
 }
 
 void
-DrawGraph (struct gse_ctx *context)
+DrawGraph (cairo_t *cr, int width, int height, struct gse_ctx *context)
 {
-  cairo_set_source_rgb (context->cr, 1.0, 1.0, 1.0);
-  cairo_paint (context->cr);
+  struct target target;
+  target.cr = cr;
+  target.window_width = width;
+  target.window_height = height;
 
+  cairo_set_source_rgb (cr, 1.0, 1.0, 1.0);
+  cairo_paint (cr);
+
+   /* Adjust axes */
+  if ( context->plot_param.axes_type == AXES_linear &&
+       context->plot_param.equal_axes)
+    AxesEqual (&target, context);
+  
   /* Draw graph */
-  if ( context->plot_param.axes_type == AXES_linear ||
-       context->plot_param.axes_type == AXES_semilogx ||
-       context->plot_param.axes_type == AXES_semilogy ||
-       context->plot_param.axes_type == AXES_loglog )
+  if (context->plot_param.axes_type == AXES_linear ||
+      context->plot_param.axes_type == AXES_semilogx ||
+      context->plot_param.axes_type == AXES_semilogy ||
+      context->plot_param.axes_type == AXES_loglog)
     {
-      PlotBox (context);
-      /* Draw Plot */
-      DrawCartesian (context);
+      DrawCartesian (&target, context);
     }
-  else if ( context->plot_param.axes_type == AXES_polar )
+  else if (context->plot_param.axes_type == AXES_polar)
     {
-      DrawPolar (context);
+      DrawPolar (&target, context);
     }
-  else if ( context->plot_param.axes_type == AXES_3d )
+  else if (context->plot_param.axes_type == AXES_3d)
     {
       /* Draw Plot */
-      DrawCartesian3d (context);
+      DrawCartesian3d (&target, context);
     }
-  DrawLegend(context);
-  DrawText(context);
-  DrawImage(context);
-  DrawDateTime(context);
+  DrawLegend(&target, context);
+  DrawText (&target, context);
+  DrawImage(&target, context);
+  DrawDateTime (&target, context);
 }
 

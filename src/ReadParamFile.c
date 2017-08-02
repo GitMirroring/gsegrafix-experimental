@@ -32,7 +32,6 @@
 #include "InitializePlot.h"
 #include "Misc.h"
 
-#include <glib/gprintf.h>
 #include <ctype.h>
 #include <locale.h>
 #include <math.h>
@@ -60,10 +59,10 @@ char_to_texture (char c)
 }
 
 
-const char *
+static const char *
 get_string (struct data_parser *parser, const char *string,
 	    unsigned int *i1_str, unsigned int *i2_str,
-	    unsigned int *size, int flag )
+	    unsigned int *size, int flag, GError **err)
    {
    /* Declare variables */
    int i, i1, i2, j;
@@ -140,15 +139,15 @@ get_string (struct data_parser *parser, const char *string,
 
             else
                {
-               g_set_error_literal (&parser->err, parser->domain, 0, error_str[0]);
-               longjmp (parser->finish, 1);
+               g_set_error_literal (err, parser->domain, 0, error_str[0]);
+               return NULL;
                }
 
             /* Check Unicode value */
             if ( strvalue > 255 )
                {
-               g_set_error_literal (&parser->err, parser->domain, 0, error_str[1]);
-               longjmp (parser->finish, 1);
+               g_set_error_literal (err, parser->domain, 0, error_str[1]);
+               return NULL;
                }
 
             /* Modify string */
@@ -207,27 +206,10 @@ anchor_from_string (const char *str)
   return anchor;
 }
 
-
-static void
-emit_warning (message_handler hdlr, gpointer aux, const char *fmt, ...)
+gboolean 
+ReadParamFile (struct gse_ctx *context, struct data_parser *parser,
+	       GError **err)
 {
-  va_list args;
-  va_start (args, fmt);
-
-  gchar *string = NULL;
-  g_vasprintf (&string, fmt, args);
-
-  if (hdlr)
-    hdlr (string, aux);
-
-  g_free (string);
-  
-  va_end (args);
-}
-
-void
-ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_handler mhandler, gpointer mh_aux)
-   {
      int locale = 0;
      double legend_font_size = 14;
    /* Declare variables */
@@ -285,10 +267,10 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
    if ( (fptr = fopen(parser->param_file, "r")) == NULL )
      {
        const char *diag = strerror (errno);
-       g_set_error (&context->err, context->domain, 0,
+       g_set_error (err, parser->domain, 0,
 		    _("Cannot open plot-parameter file \"%s\": %s"),
 		    parser->param_file, diag);
-       longjmp (context->finish, 1);
+       return FALSE;
      }
 
 
@@ -327,10 +309,10 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
          {
 	   if ( sscanf(&parser->line[6], "%d", &locale) != 1 )
             {
-	      g_set_error (&context->err, context->domain, 0,
+	      g_set_error (err, parser->domain, 0,
 			   "Unable to read locale integer at position %ld.",
 			   ftell (fptr));
-	      longjmp (context->finish, 1);
+	      return FALSE;
             }
          }
       }
@@ -339,28 +321,28 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
    if ( locale == 1 )
       {
       if ( setlocale(LC_NUMERIC, "C" ) == NULL )
-         g_set_error_literal (&context->err, context->domain, 0, "Error setting \"C\" locale.");
+         g_set_error_literal (err, parser->domain, 0, "Error setting \"C\" locale.");
       }
 
    /* native locale */
    else if ( locale == 2 )
       {
       if ( setlocale(LC_NUMERIC, "" ) == NULL )
-         g_set_error_literal (&context->err, context->domain, 0, "Error setting \"\" locale.");
+         g_set_error_literal (err, parser->domain, 0, "Error setting \"\" locale.");
       }
 
    /* french locale */
    else if ( locale == 3 )
       {
       if ( setlocale(LC_NUMERIC, "french" ) == NULL )
-         g_set_error_literal (&context->err, context->domain, 0, "Error setting \"french\" locale.");
+         g_set_error_literal (err, parser->domain, 0, "Error setting \"french\" locale.");
       }
 
    /* german locale */
    else if ( locale == 4 )
       {
       if ( setlocale(LC_NUMERIC, "german" ) == NULL )
-         g_set_error_literal (&context->err, context->domain, 0, "Error setting \"german\" locale.");
+         g_set_error_literal (err, parser->domain, 0, "Error setting \"german\" locale.");
       }
 
 
@@ -377,58 +359,6 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
    nplots = iplot;
    context->plot_param.nplots = nplots;
 
-   /* Get number of file_format entries */
-   nformat = 0;
-   if ( nplots > 0 )
-      {
-      iformat = 0;
-      rewind(fptr);
-      while ( fgets(parser->line, parser->maxline, fptr) != NULL )
-         {
-         if ( strncmp(parser->line, "file_format", 11) == 0 )
-            iformat++;
-         else if ( strncmp(parser->line, "#####", 5) == 0 )
-            break;
-         }
-      nformat = iformat;
-      if ( nformat > 0 )
-	{
-         parser->nformats = xmalloc(nformat*sizeof(int));
-
-	}
-      }
-
-   /* Get format sizes */
-   nformats_total = 0;
-   iformat = 0;
-   rewind(fptr);
-   if ( nformat > 0 )
-      {
-      while ( fgets(parser->line, parser->maxline, fptr) != NULL )
-         {
-         if ( strncmp(parser->line, "file_format", 11) == 0 )
-            {
-            iformat++;
-            size = strlen(&parser->line[11]);
-            if ( (string = get_string (parser, &parser->line[11], NULL, NULL, &size, 0)) != NULL )
-               parser->nformats[iformat-1] = size + 1;
-            else
-               {
-               g_set_error (&context->err, context->domain, 0,
-			    _("Expecting a scanf format string at position %ld"),
-			    ftell (fptr));
-               longjmp (context->finish, 1);
-               }
-
-            nformats_total = nformats_total + parser->nformats[iformat-1];
-            }
-
-         else if ( strncmp(parser->line, "#####", 5) == 0 )
-            break;
-         }
-      }
-
-
    /* Get background color */
    rewind(fptr);
    while ( fgets(parser->line, parser->maxline, fptr) != NULL )
@@ -436,7 +366,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
       if ( strncmp(parser->line, "background_color", 16) == 0 )
          {
          size = strlen(&parser->line[16]);
-         if ( (string = get_string (parser, &parser->line[16], NULL, NULL, &size, 0)) != NULL )
+         if ( (string = get_string (parser, &parser->line[16], NULL, NULL, &size, 0, err)) != NULL)
             if ( strcmp(string, "black") == 0 )
                {
                context->canvas_bg_color = 0x000000FF;   /* black */
@@ -448,13 +378,13 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
          {
 	   unsigned int i2_str;
          size = strlen(&parser->line[16]);
-         if ( (string = get_string (parser, &parser->line[16], NULL, &i2_str, &size, 0)) != NULL )
+         if ( (string = get_string (parser, &parser->line[16], NULL, &i2_str, &size, 0, err)) != NULL)
             {
 	      context->background_image_file = strdup (string);
             }
          index = 16 + i2_str + 2;
          size = strlen(&parser->line[index]);
-         if ( (string = get_string (parser, &parser->line[index], NULL, NULL, &size, 0)) != NULL )
+         if ( (string = get_string (parser, &parser->line[index], NULL, NULL, &size, 0, err)) != NULL)
             {
             if ( strcmp(string, "center") == 0 )
                context->background_image_style = CENTER;
@@ -472,14 +402,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
       }
 
 
-   /* Allocate memory for plot parameters */
-   parser->formats             = xmalloc(nformats_total*sizeof(char));
-   parser->formats_mod         = xmalloc(nformats_total*sizeof(char));
-
    context->plot_parameters  = xzalloc (nplots * sizeof (*context->plot_parameters));
-
-   memset(parser->formats,     0, nformats_total*sizeof(char));
-   memset(parser->formats_mod, 0, nformats_total*sizeof(char));
 
    /* Set default number of contours */
    /* (2d and 3d contour plots) */
@@ -517,7 +440,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
             iplot++;
 	    struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
             size = strlen(&parser->line[9]);
-            if ( (string = get_string (parser, &parser->line[9], NULL, NULL, &size, 0)) != NULL )
+            if ( (string = get_string (parser, &parser->line[9], NULL, NULL, &size, 0, err)) != NULL)
                {
 		 the_plot->filename = strdup (string);
                }
@@ -525,7 +448,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
          else if ( strncmp(parser->line, "file_format", 11) == 0 )
             {
             size = strlen(&parser->line[11]);
-            if ( (string = get_string (parser, &parser->line[11], NULL, NULL, &size, 0)) != NULL )
+            if ( (string = get_string (parser, &parser->line[11], NULL, NULL, &size, 0, err)) != NULL)
                {
 	       context->plot_parameters [iplot-1].template = strdup (string);
 	       }
@@ -543,7 +466,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
       if ( strncmp(parser->line, "axis_type", 9) == 0 )
          {
          size = strlen(&parser->line[9]);
-         if ( (string = get_string (parser, &parser->line[9], NULL, NULL, &size, 0)) != NULL )
+         if ( (string = get_string (parser, &parser->line[9], NULL, NULL, &size, 0, err)) != NULL)
 	   {
 	     if (strcmp (string, "semilogy") == 0)
 	       context->plot_param.axes_type = AXES_semilogy;
@@ -559,10 +482,10 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 	       context->plot_param.axes_type = AXES_3d;
 	     else
 	       {
-		 g_set_error (&context->err, context->domain, 0,
+		 g_set_error (err, parser->domain, 0,
 			      _("Invalid or missing axis_type parameter at position %ld"),
 			      ftell (fptr));
-		 longjmp (context->finish, 1);
+		 return FALSE;
 	       }
 	   }
          }
@@ -583,7 +506,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
             {
             iplot++;
             size = strlen(&parser->line[9]);
-            if ( (string = get_string (parser, &parser->line[9], NULL, NULL, &size, 0)) != NULL )
+            if ( (string = get_string (parser, &parser->line[9], NULL, NULL, &size, 0, err)) != NULL)
                {
 		 if (strcmp (string, "points") == 0)
 		   context->plot_parameters[idx].plot_type = PLOT_points;
@@ -597,9 +520,9 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 		   context->plot_parameters[idx].plot_type = PLOT_mesh;
 		 else
 		   {
-		     g_set_error (&context->err, context->domain, 0,
+		     g_set_error (err, parser->domain, 0,
 				  _("Unknown plot type: %s"), string);
-		     longjmp (context->finish, 1);
+		     return FALSE;
 		   }
 	       idx++;
                }
@@ -683,7 +606,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
                       context->plot_param.axes_type == AXES_linear )
                {
                size = strlen(&parser->line[10]);
-               if ( (string = get_string (parser, &parser->line[10], NULL, NULL, &size, 0)) != NULL )
+               if ( (string = get_string (parser, &parser->line[10], NULL, NULL, &size, 0, err)) != NULL)
                   {
                   /************************************************************
                   *
@@ -708,7 +631,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
                       context->plot_param.axes_type == AXES_linear )
                {
                size = strlen(&parser->line[10]);
-               if ( (string = get_string (parser, &parser->line[10], NULL, NULL, &size, 0)) != NULL )
+               if ( (string = get_string (parser, &parser->line[10], NULL, NULL, &size, 0, err)) != NULL)
                   {
                   /************************************************************
                   *
@@ -763,7 +686,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
                size = strlen(&parser->line[10]);
                if ( (context->plot_parameters[idx].plot_type == PLOT_color ||
                      context->plot_parameters[idx].plot_type == PLOT_mesh) &&
-                    (string = get_string (parser, &parser->line[10], NULL, NULL, &size, 0)) != NULL )
+                    (string = get_string (parser, &parser->line[10], NULL, NULL, &size, 0, err)) != NULL)
                   {
                   /************************************************************
                   *
@@ -861,8 +784,8 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
       if ( strncmp(parser->line, "axis_scale", 10) == 0 )
          {
          size = strlen(&parser->line[10]);
-         if ( (string = get_string (parser, &parser->line[10], NULL, NULL, &size, 0)) != NULL )
-            strncpy(&context->plot_param.axis_scale[0], string, 5);
+         if ( (string = get_string (parser, &parser->line[10], NULL, NULL, &size, 0, err)) != NULL)
+	   context->plot_param.equal_axes = (strcmp (string, "equal") == 0);
          }
 
       else if ( strncmp(parser->line, "axis_limits", 11) == 0 )
@@ -882,8 +805,8 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
                   break;
                else if ( character != '*' )
                   {
-                  g_set_error_literal (&context->err, context->domain, 0, error_str[4]);
-                  longjmp (context->finish, 1);
+                  g_set_error_literal (err, parser->domain, 0, error_str[4]);
+                  return FALSE;
                   }
                }
 
@@ -898,15 +821,15 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
          {
          if ( sscanf(&parser->line[6], "%lf %lf", &context->plot_param_3d.phi, &context->plot_param_3d.theta) != 2 )
             {
-            g_set_error_literal (&context->err, context->domain, 0, error_str[5]);
-            longjmp (context->finish, 1);
+            g_set_error_literal (err, parser->domain, 0, error_str[5]);
+            return FALSE;
             }
          }
 
       else if ( strncmp(parser->line, "minor_ticks", 11) == 0 )
          {
          size = strlen(&parser->line[11]);
-         if ( (string = get_string (parser, &parser->line[11], NULL, NULL, &size, 0)) != NULL )
+         if ( (string = get_string (parser, &parser->line[11], NULL, NULL, &size, 0, err)) != NULL)
             {
             strncpy(&context->plot_param.minor_ticks[0], string, 3);
             if ( strcmp(string, "on") == 0 )
@@ -917,7 +840,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
       else if ( strncmp(parser->line, "grid", 4) == 0 )
          {
          size = strlen(&parser->line[4]);
-         if ( (string = get_string (parser, &parser->line[4], NULL, NULL, &size, 0)) != NULL &&
+         if ( (string = get_string (parser, &parser->line[4], NULL, NULL, &size, 0, err)) != NULL &&
               strcmp(string, "off") == 0 )
             {
             strncpy(&context->plot_param.grid[0], string, 3);
@@ -936,15 +859,15 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
             }
          else
             {
-            g_set_error_literal (&context->err, context->domain, 0, error_str[6]);
-            longjmp (context->finish, 1);
+            g_set_error_literal (err, parser->domain, 0, error_str[6]);
+            return FALSE;
             }
          }
 
       else if ( strncmp(parser->line, "xlabel", 6) == 0 )
          {
          size = strlen(&parser->line[6]);
-         if ( (string = get_string (parser, &parser->line[6], NULL, NULL, &size, 1)) != NULL )
+         if ( (string = get_string (parser, &parser->line[6], NULL, NULL, &size, 1, err)) != NULL)
             {
 	    context->xlabel = strdup (string);
             }
@@ -953,7 +876,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
       else if ( strncmp(parser->line, "ylabel", 6) == 0 )
          {
          size = strlen(&parser->line[6]);
-         if ( (string = get_string (parser, &parser->line[6], NULL, NULL, &size, 1)) != NULL )
+         if ( (string = get_string (parser, &parser->line[6], NULL, NULL, &size, 1, err)) != NULL)
             {
 	      context->ylabel = xmalloc(size + 1);
             strcpy(context->ylabel, string);
@@ -963,7 +886,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
       else if ( strncmp(parser->line, "zlabel", 6) == 0 )
          {
          size = strlen(&parser->line[6]);
-         if ( (string = get_string (parser, &parser->line[6], NULL, NULL, &size, 1)) != NULL )
+         if ( (string = get_string (parser, &parser->line[6], NULL, NULL, &size, 1, err)) != NULL)
             {
 	      context->zlabel = xmalloc(size + 1);
             strcpy(context->zlabel, string);
@@ -973,7 +896,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
       else if ( strncmp(parser->line, "title", 5) == 0 )
          {
          size = strlen(&parser->line[5]);
-         if ( (string = get_string (parser, &parser->line[5], NULL, NULL, &size, 1)) != NULL )
+         if ( (string = get_string (parser, &parser->line[5], NULL, NULL, &size, 1, err)) != NULL)
             {
             context->title = xmalloc(size + 1);
             strcpy(context->title, string);
@@ -986,8 +909,8 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
          if ( ibinwidth <= nplots )
             if ( sscanf(&parser->line[9], "%lf", &context->plot_parameters[ibinwidth-1].bin_widths) != 1 )
                {
-               g_set_error_literal (&context->err, context->domain, 0, error_str[7]);
-               longjmp (context->finish, 1);
+               g_set_error_literal (err, parser->domain, 0, error_str[7]);
+               return FALSE;
                }
          }
 
@@ -997,7 +920,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
          if ( ibinvalue <= nplots )
             {
             size = strlen(&parser->line[9]);
-            if ( (string = get_string (parser, &parser->line[9], NULL, NULL, &size, 0)) != NULL )
+            if ( (string = get_string (parser, &parser->line[9], NULL, NULL, &size, 0, err)) != NULL)
                {
 		 if (strcmp (string, "number") == 0)
 		   context->plot_parameters[index_bin_values++].bin_value = BIN_number;
@@ -1015,7 +938,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
          if ( ibinref <= nplots )
             {
             size = strlen(&parser->line[7]);
-            if ( (string = get_string (parser, &parser->line[7], NULL, NULL, &size, 0)) != NULL )
+            if ( (string = get_string (parser, &parser->line[7], NULL, NULL, &size, 0, err)) != NULL)
                {
 		 if (strcmp (string, "mean") == 0)
 		   context->plot_parameters[index_bin_refs].bin_ref = REF_mean;
@@ -1035,8 +958,8 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
          if ( ininterp <= nplots )
             if ( sscanf(&parser->line[7], "%d", &context->plot_parameters[ininterp-1].ninterp) != 1 )
                {
-               g_set_error_literal (&context->err, context->domain, 0, error_str[8]);
-               longjmp (context->finish, 1);
+               g_set_error_literal (err, parser->domain, 0, error_str[8]);
+               return FALSE;
                }
          }
 
@@ -1044,8 +967,8 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
          {
          if ( sscanf(&parser->line[8], "%d", &context->ncontours) != 1 )
             {
-            g_set_error_literal (&context->err, context->domain, 0, error_str[9]);
-            longjmp (context->finish, 1);
+            g_set_error_literal (err, parser->domain, 0, error_str[9]);
+            return FALSE;
             }
          }
 
@@ -1065,8 +988,8 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
                   }
                else
                   {
-                  g_set_error_literal (&context->err, context->domain, 0, error_str[10]);
-                  longjmp (context->finish, 1);
+                  g_set_error_literal (err, parser->domain, 0, error_str[10]);
+                  return FALSE;
                   }
                }
             }
@@ -1088,8 +1011,8 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
                   }
                else
                   {
-                  g_set_error_literal (&context->err, context->domain, 0, error_str[11]);
-                  longjmp (context->finish, 1);
+                  g_set_error_literal (err, parser->domain, 0, error_str[11]);
+                  return FALSE;
                   }
                }
             }
@@ -1116,7 +1039,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
             else
                {
                size = strlen(&parser->line[5]);
-               if ( (string = get_string (parser, &parser->line[5], NULL, NULL, &size, 0)) != NULL )
+               if ( (string = get_string (parser, &parser->line[5], NULL, NULL, &size, 0, err)) != NULL)
                   {
 		    if (strcmp (string, "num") == 0)
 		      context->plot_parameters[index_stemflags].stem_type = STEM_VALUE;
@@ -1134,14 +1057,14 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
       else if ( strncmp(parser->line, "date_time", 9) == 0 )
          {
          size = strlen(&parser->line[9]);
-         if ( (string = get_string (parser, &parser->line[9], NULL, NULL, &size, 0)) != NULL )
+         if ( (string = get_string (parser, &parser->line[9], NULL, NULL, &size, 0, err)) != NULL)
 	   context->plot_param.page_note_anchor = anchor_from_string (string);
          }
 
       else if ( strncmp(parser->line, "save_close", 10) == 0 )
          {
          size = strlen(&parser->line[10]);
-         if ( (string = get_string (parser, &parser->line[10], NULL, NULL, &size, 0)) != NULL )
+         if ( (string = get_string (parser, &parser->line[10], NULL, NULL, &size, 0, err)) != NULL)
             {
 	      parser->save_filename  = strdup (string);
 	      parser->close_after_save = true;
@@ -1151,75 +1074,73 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
       else if ( strncmp(parser->line, "save", 4) == 0 )
          {
          size = strlen(&parser->line[4]);
-         if ( (string = get_string (parser, &parser->line[4], NULL, NULL, &size, 0)) != NULL )
+         if ( (string = get_string (parser, &parser->line[4], NULL, NULL, &size, 0, err)) != NULL)
             {
 	      parser->save_filename  = strdup (string);
 	      parser->close_after_save = false;
             }
          }
-
       else if ( strncmp(parser->line, "window_size", 11) == 0 )
          {
-         if ( sscanf(&parser->line[11], "%d %d", &context->window_width, &context->window_height ) != 2 )
+         if ( sscanf(&parser->line[11], "%d %d", &parser->window_width, &parser->window_height ) != 2 )
             {
-            g_set_error_literal (&context->err, context->domain, 0, error_str[12]);
-            longjmp (context->finish, 1);
+            g_set_error_literal (err, parser->domain, 0, error_str[12]);
+            return FALSE;
             }
          }
-
       else if ( strncmp(parser->line, "plot_box", 8) == 0 )
          {
          size = strlen(&parser->line[8]);
-         if ( (string = get_string (parser, &parser->line[8], NULL, NULL, &size, 0)) != NULL )
+         if ( (string = get_string (parser, &parser->line[8], NULL, NULL, &size, 0, err)) != NULL)
 	   context->plot_param.draw_box = (strcmp (string, "on") == 0);
          }
 
       else if ( strncmp(parser->line, "x_tick_marks", 12) == 0 )
          {
          size = strlen(&parser->line[12]);
-         if ( (string = get_string (parser, &parser->line[12], NULL, NULL, &size, 0)) != NULL )
+         if ( (string = get_string (parser, &parser->line[12], NULL, NULL, &size, 0, err)) != NULL)
 	   context->plot_param.x_tick_marks = (strcmp (string, "on") == 0);
          }
 
       else if ( strncmp(parser->line, "y_tick_marks", 12) == 0 )
          {
          size = strlen(&parser->line[12]);
-         if ( (string = get_string (parser, &parser->line[12], NULL, NULL, &size, 0)) != NULL )
+         if ( (string = get_string (parser, &parser->line[12], NULL, NULL, &size, 0, err)) != NULL)
 	   context->plot_param.y_tick_marks = (strcmp (string, "on") == 0);
          }
 
       else if ( strncmp(parser->line, "z_tick_marks", 12) == 0 )
          {
          size = strlen(&parser->line[12]);
-         if ( (string = get_string (parser, &parser->line[12], NULL, NULL, &size, 0)) != NULL )
+         if ( (string = get_string (parser, &parser->line[12], NULL, NULL, &size, 0, err)) != NULL)
 	   context->plot_param.z_tick_marks = (strcmp (string, "on") == 0);
          }
 
       else if ( strncmp(parser->line, "x_tick_labels", 13) == 0 )
          {
          size = strlen(&parser->line[13]);
-         if ( (string = get_string (parser, &parser->line[13], NULL, NULL, &size, 0)) != NULL )
+         if ( (string = get_string (parser, &parser->line[13], NULL, NULL, &size, 0, err)) != NULL)
 	   context->plot_param.x_tick_labels = (strcmp (string, "on") == 0);
          }
 
       else if ( strncmp(parser->line, "y_tick_labels", 13) == 0 )
          {
          size = strlen(&parser->line[13]);
-         if ( (string = get_string (parser, &parser->line[13], NULL, NULL, &size, 0)) != NULL )
+         if ( (string = get_string (parser, &parser->line[13], NULL, NULL, &size, 0, err)) != NULL)
 	   context->plot_param.y_tick_labels = (strcmp (string, "on") == 0);
          }
 
       else if ( strncmp(parser->line, "z_tick_labels", 13) == 0 )
          {
          size = strlen(&parser->line[13]);
-         if ( (string = get_string (parser, &parser->line[13], NULL, NULL, &size, 0)) != NULL )
+         if ( (string = get_string (parser, &parser->line[13], NULL, NULL, &size, 0, err)) != NULL)
 	   context->plot_param.z_tick_labels = (strcmp (string, "on") == 0);
          }
 
       else if ( strncmp(parser->line, "font_name", 9) == 0 )
          {
          size = strlen(&parser->line[9]);
-         if ( (string = get_string (parser, &parser->line[9], NULL, NULL, &size, 0)) != NULL )
+         if ( (string = get_string (parser, &parser->line[9], NULL, NULL, &size, 0, err)) != NULL)
             {
             free(context->font_name);
             context->font_name = xmalloc(size + 1);
@@ -1231,8 +1152,8 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
          {
          if ( sscanf(&parser->line[19], "%lf", &context->font_size_date_time) != 1 )
             {
-            g_set_error_literal (&context->err, context->domain, 0, error_str[13]);
-            longjmp (context->finish, 1);
+            g_set_error_literal (err, parser->domain, 0, error_str[13]);
+            return FALSE;
             }
          }
 
@@ -1240,8 +1161,8 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
          {
 	   if ( sscanf(&parser->line[16], "%lf", &legend_font_size) != 1 )
 	     {
-	       g_set_error_literal (&context->err, context->domain, 0, error_str[14]);
-	       longjmp (context->finish, 1);
+	       g_set_error_literal (err, parser->domain, 0, error_str[14]);
+	       return FALSE;
 	     }
          }
 
@@ -1249,8 +1170,8 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
          {
          if ( sscanf(&parser->line[14], "%lf", &context->font_size_text) != 1 )
             {
-            g_set_error_literal (&context->err, context->domain, 0, error_str[15]);
-            longjmp (context->finish, 1);
+            g_set_error_literal (err, parser->domain, 0, error_str[15]);
+            return FALSE;
             }
          }
 
@@ -1258,8 +1179,8 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
          {
          if ( sscanf(&parser->line[21], "%lf", &context->font_size_tick_labels) != 1 )
             {
-            g_set_error_literal (&context->err, context->domain, 0, error_str[16]);
-            longjmp (context->finish, 1);
+            g_set_error_literal (err, parser->domain, 0, error_str[16]);
+            return FALSE;
             }
          }
 
@@ -1267,8 +1188,8 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
          {
          if ( sscanf(&parser->line[21], "%lf", &context->font_size_axis_labels) != 1 )
             {
-            g_set_error_literal (&context->err, context->domain, 0, error_str[17]);
-            longjmp (context->finish, 1);
+            g_set_error_literal (err, parser->domain, 0, error_str[17]);
+            return FALSE;
             }
          }
 
@@ -1276,8 +1197,8 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
          {
          if ( sscanf(&parser->line[15], "%lf", &context->font_size_title) != 1 )
             {
-            g_set_error_literal (&context->err, context->domain, 0, error_str[18]);
-            longjmp (context->finish, 1);
+            g_set_error_literal (err, parser->domain, 0, error_str[18]);
+            return FALSE;
             }
          }
 
@@ -1295,7 +1216,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
       while (strncmp(parser->line, "text_string", 11) == 0)
 	{
 	  unsigned int size = strlen (parser->line + 11);
-	  const char *string = get_string (parser, parser->line + 11, NULL, NULL, &size, 1);
+	  const char *string = get_string (parser, parser->line + 11, NULL, NULL, &size, 1, err);
 
 	  if (string)
 	    {
@@ -1352,10 +1273,10 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 			    sscanf(&parser->line[15], "%lf %lf", &ts->x, &ts->y) == 2)
 			  )
 			{
-			  g_set_error (&context->err, context->domain, 0,
+			  g_set_error (err, parser->domain, 0,
 				       _("Invalid or incomplete text coordinates for text \"%s\""), text_str);
 			  free(text_str);
-			  longjmp (context->finish, 1);
+			  return FALSE;
 			}
 		    }
 		}
@@ -1363,22 +1284,22 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 	      else if ( strncmp(parser->line, "text_anchor", 11) == 0 )
 		{
                   unsigned int size = strlen(&parser->line[12]);
-                  if ( (string = get_string (parser, &parser->line[11], NULL, NULL, &size, 0)) != NULL )
+                  if ( (string = get_string (parser, &parser->line[11], NULL, NULL, &size, 0, err)) != NULL)
 		    ts->anchor = anchor_from_string (string);
 		  else
 		    {
-		      g_set_error (&context->err, context->domain, 0,
+		      g_set_error (err, parser->domain, 0,
 				   _("Invalid text anchor: %s"), string);
 		      free(text_str);
-		      longjmp (context->finish, 1);
+		      return FALSE;
 		    }
 		}
 	      else
 		{
-		  g_set_error (&context->err, context->domain, 0,
+		  g_set_error (err, parser->domain, 0,
 			       _("Text coordinates or text anchor not found for text \"%s\""), text_str);
 		  free(text_str);
-		  longjmp (context->finish, 1);
+		  return FALSE;
 		}
 	      fgets(parser->line, parser->maxline, fptr);
 	    }
@@ -1397,7 +1318,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 	  char *image_file = NULL;
 	  const char *string;
 	  unsigned int size = strlen(&parser->line[14]);
-	  if ( (string = get_string (parser, &parser->line[14], NULL, NULL, &size, 0)) != NULL )
+	  if ( (string = get_string (parser, &parser->line[14], NULL, NULL, &size, 0, err)) != NULL)
 	    {
 	      image_file = strdup (string);
 	      fgets(parser->line, parser->maxline, fptr);
@@ -1408,13 +1329,10 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 	    
 	  context->images = realloc (context->images, sizeof *context->images * ++context->n_images);
 	  struct image_spec *is = context->images + context->n_images - 1;
-	  GError *err = NULL;
-	  is->pixbuf = gdk_pixbuf_new_from_file (image_file, &err);
+	  is->pixbuf = gdk_pixbuf_new_from_file (image_file, err);
 	  if (!is->pixbuf)
 	    {
-	      emit_warning (mhandler, mh_aux,
-			    _("Cannot create pixbuf: %s.  Image will not be displayed."), err->message);
-	      g_clear_error (&err);
+	      return FALSE;
 	    }
 	    
 	  
@@ -1448,33 +1366,33 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 			    sscanf(&parser->line[16], "%lf %lf", &is->x, &is->y) == 2)
 			  )
 			{
-			  g_set_error (&context->err, context->domain, 0,
+			  g_set_error (err, parser->domain, 0,
 				       _("Invalid or incomplete image coordinates for image \"%s\""),
 				       image_file);
 			  free(image_file);
-			  longjmp (context->finish, 1);
+			  return FALSE;
 			}
 		    }
 		}
 		else if ( strncmp(parser->line, "image_anchor", 12) == 0 )
                   {
 		    unsigned int size = strlen(&parser->line[12]);
-		    if ( (string = get_string (parser, &parser->line[12], NULL, NULL, &size, 0)) != NULL )
+		    if ( (string = get_string (parser, &parser->line[12], NULL, NULL, &size, 0, err)) != NULL)
 		      is->anchor = anchor_from_string (string);
 		    else
 		      {
-			g_set_error (&context->err, context->domain, 0, _("Invalid image anchor: %s"), string);
+			g_set_error (err, parser->domain, 0, _("Invalid image anchor: %s"), string);
 			free(image_file);
-			longjmp (context->finish, 1);
+			return FALSE;
 		      }
                   }
 
 		else
                   {
-		    g_set_error (&context->err, context->domain, 0,
+		    g_set_error (err, parser->domain, 0,
 				 _("Image coordinates or image anchor not found for image file \"%s\""), image_file);
 		    free(image_file);
-		    longjmp (context->finish, 1);
+		    return FALSE;
                   }
 	      fgets(parser->line, parser->maxline, fptr);
 	    }
@@ -1535,7 +1453,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
        {
 	 fgets(parser->line, parser->maxline, fptr);
 	 size = strlen(&parser->line[13]);
-	 if ( (string = get_string (parser, &parser->line[13], NULL, NULL, &size, 1)) != NULL )
+	 if ( (string = get_string (parser, &parser->line[13], NULL, NULL, &size, 1, err)) != NULL)
 	   nchar = nchar + size + 1;
        }
 
@@ -1547,7 +1465,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
        {
 	 fgets(parser->line, parser->maxline, fptr);
 	 size = strlen(&parser->line[13]);
-	 if ( (string = get_string (parser, &parser->line[13], NULL, NULL, &size, 1)) != NULL )
+	 if ( (string = get_string (parser, &parser->line[13], NULL, NULL, &size, 1, err)) != NULL)
 	   {
 	     strcpy(context->legend->legend_str + index, string);
 	     index = index + size + 1;
@@ -1582,44 +1500,44 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 		   }
 		 else
 		   {
-		     g_set_error_literal (&context->err, context->domain, 0,
+		     g_set_error_literal (err, parser->domain, 0,
 					  _("Invalid or incomplete legend coordinates"));
 		     free(context->legend->legend_str);
 		     fclose(fptr);
-		     longjmp (context->finish, 1);
+		     return FALSE;
 		   }
 	       }
 
 	     else if ( strncmp(parser->line, "legend_anchor", 13) == 0 )
 	       {
 		 size = strlen(&parser->line[13]);
-		 if ( (string = get_string (parser, &parser->line[13], NULL, NULL, &size, 0)) != NULL )
+		 if ( (string = get_string (parser, &parser->line[13], NULL, NULL, &size, 0, err)) != NULL)
 		   {
 		     context->legend->anchor_text = anchor_from_string (string);
 		     if (context->legend->anchor_text <= GSE_ANCHOR_NONE)
 		       {
-			 g_set_error (&context->err, context->domain, 0, _("Invalid legend anchor: %s"), string);
+			 g_set_error (err, parser->domain, 0, _("Invalid legend anchor: %s"), string);
 			 free(context->legend->legend_str);
 			 fclose(fptr);
-			 longjmp (context->finish, 1);
+			 return FALSE;
 		       }
 		   }
 		 else
 		   {
-		     g_set_error_literal (&context->err, context->domain, 0,  _("Legend anchor not found."));
+		     g_set_error_literal (err, parser->domain, 0,  _("Legend anchor not found."));
 		     free(context->legend->legend_str);
 		     fclose(fptr);
-		     longjmp (context->finish, 1);
+		     return FALSE;
 		   }
 	       }
 
 	     else
 	       {
-		 g_set_error_literal (&context->err, context->domain, 0,
+		 g_set_error_literal (err, parser->domain, 0,
 				      _("Legend coordinates or legend anchor not found"));
 		 free(context->legend->legend_str);
 		 fclose(fptr);
-		 longjmp (context->finish, 1);
+		 return FALSE;
 	       }
 	   }
        }
@@ -1637,8 +1555,8 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
             {
             if ( context->plot_param.axis_limits[i-1] <= 0.0 )
                {
-               g_set_error_literal (&context->err, context->domain, 0, error_str[19]);
-               longjmp (context->finish, 1);
+               g_set_error_literal (err, parser->domain, 0, error_str[19]);
+               return FALSE;
                }
             context->plot_param.axis_limits[i-1] = log10(fabs(context->plot_param.axis_limits[i-1]));
             }
@@ -1651,8 +1569,8 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
             {
             if ( context->plot_param.axis_limits[i-1] <= 0.0 )
                {
-               g_set_error_literal (&context->err, context->domain, 0, error_str[20]);
-               longjmp (context->finish, 1);
+               g_set_error_literal (err, parser->domain, 0, error_str[20]);
+               return FALSE;
                }
             context->plot_param.axis_limits[i-1] = log10(fabs(context->plot_param.axis_limits[i-1]));
             }
@@ -1665,8 +1583,8 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
             {
             if ( context->plot_param.axis_limits[i-1] <= 0.0 )
                {
-               g_set_error_literal (&context->err, context->domain, 0, error_str[21]);
-               longjmp (context->finish, 1);
+               g_set_error_literal (err, parser->domain, 0, error_str[21]);
+               return FALSE;
                }
             context->plot_param.axis_limits[i-1] = log10(fabs(context->plot_param.axis_limits[i-1]));
             }
@@ -1688,9 +1606,9 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 		if ( sscanf(&parser->line[13], " %lf %lf",
 			    &ss->symbol_coords[0], &ss->symbol_coords[1]) != 2 )
 		  {
-		    g_set_error_literal (&context->err, context->domain, 0,
+		    g_set_error_literal (err, parser->domain, 0,
 					 _("Invalid or missing symbol coordinates"));
-		    longjmp (context->finish, 1);
+		    return FALSE;
 		  }
 	      }
 
@@ -1699,9 +1617,9 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 		if ( sscanf(&parser->line[13], " %lf %lf %lf",
 			    &ss->symbol_coords[0], &ss->symbol_coords[1], &ss->symbol_coords[2]) != 3 )
 		  {
-		    g_set_error_literal (&context->err, context->domain, 0,
+		    g_set_error_literal (err, parser->domain, 0,
 					 _("Invalid or missing symbol coordinates"));
-		    longjmp (context->finish, 1);
+		    return FALSE;
 		  }
 	      }
 
@@ -1739,9 +1657,9 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 
 		      if ( (pchar = strchr(color_string, color_char)) == NULL )
 			{
-			  g_set_error_literal (&context->err, context->domain, 0,
+			  g_set_error_literal (err, parser->domain, 0,
 					       _("Invalid symbol color character"));
-			  longjmp (context->finish, 1);
+			  return FALSE;
 			}
 
 		      else
@@ -1754,17 +1672,17 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 
 		  else
 		    {
-		      g_set_error_literal (&context->err, context->domain, 0,
+		      g_set_error_literal (err, parser->domain, 0,
 					   _("Invalid or missing symbol or color specification"));
-		      longjmp (context->finish, 1);
+		      return FALSE;
 		    }
 
 		  /* Check symbol type */
 		  if ( (pchar = strchr("cCtTsSiIpPhH+xra", ss->symbol_char)) == NULL )
 		    {
-		      g_set_error_literal (&context->err, context->domain, 0,
+		      g_set_error_literal (err, parser->domain, 0,
 					   _("Invalid symbol character"));
-		      longjmp (context->finish, 1);
+		      return FALSE;
 		    }
 		}
 	      
@@ -1792,9 +1710,9 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 			     &ls->coords[0], &ls->coords[2],
 			     &ls->coords[1], &ls->coords[3]) != 4 )
 		   {
-		     g_set_error_literal (&context->err, context->domain, 0,
+		     g_set_error_literal (err, parser->domain, 0,
 					  _("Invalid or missing line coordinates"));
-		     longjmp (context->finish, 1);
+		     return FALSE;
 		   }
 	       }
 
@@ -1805,9 +1723,9 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 			     &ls->coords[1], &ls->coords[4],
 			     &ls->coords[2], &ls->coords[5]) != 6 )
 		   {
-		     g_set_error_literal (&context->err, context->domain, 0,
+		     g_set_error_literal (err, parser->domain, 0,
 					  _("Invalid line color character"));
-		     longjmp (context->finish, 1);
+		     return FALSE;
 		   }
 	       }
 
@@ -1845,9 +1763,9 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 		     {
 		       if ( (pchar = strchr(color_string, color_char)) == NULL )
 			 {
-			   g_set_error_literal (&context->err, context->domain, 0,
+			   g_set_error_literal (err, parser->domain, 0,
 						_("Invalid line color character."));
-			   longjmp (context->finish, 1);
+			   return FALSE;
 			 }
 
 		       else
@@ -1859,17 +1777,17 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 		     }
 		   else
 		     {
-		       g_set_error_literal (&context->err, context->domain, 0,
+		       g_set_error_literal (err, parser->domain, 0,
 					    _("Invalid or missing line or color specification"));
-		       longjmp (context->finish, 1);
+		       return FALSE;
 		     }
 
 		   /* Check line type */
 		   if ( line_char != 'l' && line_char != 'd' && line_char != '.' )
 		     {
-		       g_set_error_literal (&context->err, context->domain, 0,
+		       g_set_error_literal (err, parser->domain, 0,
 					    _("Invalid line character"));
-		       longjmp (context->finish, 1);
+		       return FALSE;
 		     }
 		 }
 
@@ -1898,9 +1816,9 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 	    if ( sscanf(&parser->line[14], "%lf %lf %lf %lf %lf",
 			&es->x0, &es->y0, &es->width, &es->height, &es->angle) != 5 )
 	      {
-		g_set_error_literal (&context->err, context->domain, 0,
+		g_set_error_literal (err, parser->domain, 0,
 				     _("Invalid or missing ellipse coordinates"));
-		longjmp (context->finish, 1);
+		return FALSE;
 	      }
 	    es->angle *= deg2rad;
 	    es->line_width = 1;
@@ -1917,8 +1835,8 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 		      const char *pchar;
 		      if ( (pchar = strchr(color_string, color_char)) == NULL )
 			{
-			  g_set_error_literal (&context->err, context->domain, 0, _("Invalid ellipse color character"));
-			  longjmp (context->finish, 1);
+			  g_set_error_literal (err, parser->domain, 0, _("Invalid ellipse color character"));
+			  return FALSE;
 			}
 		      else
 			{
@@ -1930,15 +1848,15 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 
 		  else
 		    {
-		      g_set_error_literal (&context->err, context->domain, 0, _("Invalid or missing ellipse line or color specification"));
-		      longjmp (context->finish, 1);
+		      g_set_error_literal (err, parser->domain, 0, _("Invalid or missing ellipse line or color specification"));
+		      return FALSE;
 		    }
 
 		  /* Check line character */
 		  if ( line_char != 'l' && line_char != 'd' && line_char != '.' )
 		    {
-		      g_set_error_literal (&context->err, context->domain, 0, _("Invalid ellipse line character"));
-		      longjmp (context->finish, 1);
+		      g_set_error_literal (err, parser->domain, 0, _("Invalid ellipse line character"));
+		      return FALSE;
 		    }
 		  es->texture = char_to_texture (line_char);
 		}
@@ -1964,9 +1882,9 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 	    if ( sscanf(&parser->line[11], "%lf %lf %lf %lf %lf",
 			&rs->x0, &rs->y0, &rs->width, &rs->height, &rs->angle) != 5 )
 	      {
-		g_set_error_literal (&context->err, context->domain, 0,
+		g_set_error_literal (err, parser->domain, 0,
 				     _("Invalid or missing rectangle coordinates."));
-		longjmp (context->finish, 1);
+		return FALSE;
 	      }
 	    rs->angle *= deg2rad;
 	    char line_char = '?';
@@ -1985,9 +1903,9 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 		      char *pchar;
 		      if ( (pchar = strchr(color_string, color_char)) == NULL )
 			{
-			  g_set_error_literal (&context->err, context->domain, 0,
+			  g_set_error_literal (err, parser->domain, 0,
 					       _("Invalid rectanle color character"));
-			  longjmp (context->finish, 1);
+			  return FALSE;
 			}
 
 		      else
@@ -2000,17 +1918,17 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 
 		  else
 		    {
-		      g_set_error_literal (&context->err, context->domain, 0,
+		      g_set_error_literal (err, parser->domain, 0,
 					   _("Invalid or missing rectangle line or color specification"));
-		      longjmp (context->finish, 1);
+		      return FALSE;
 		    }
 
 		  /* Check line character */
 		  if ( line_char != 'l' && line_char != 'd' && line_char != '.' )
 		    {
-		      g_set_error_literal (&context->err, context->domain, 0,
+		      g_set_error_literal (err, parser->domain, 0,
 					   _("Invalid rectangle line character"));
-		      longjmp (context->finish, 1);
+		      return FALSE;
 		    }
 		}
 
@@ -2044,9 +1962,9 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 			&line_coords[2], &line_coords[3],
 			&line_coords[4], &line_coords[5]) != DIM * 2)
 	      {
-		g_set_error_literal (&context->err, context->domain, 0,
+		g_set_error_literal (err, parser->domain, 0,
 				     _("Invalid line coordinates"));
-		longjmp (context->finish, 1);
+		return FALSE;
 	      }
 
 	    /* Modify line coordinates for logarithmic and polar axes */
@@ -2106,9 +2024,9 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
 	    if ( sscanf(parser->line, "%*s %lf %lf %lf",
 			&symbol_coords[0], &symbol_coords[1], &symbol_coords[2]) != DIM)
 	      {
-		g_set_error_literal (&context->err, context->domain, 0,
+		g_set_error_literal (err, parser->domain, 0,
 				     _("Invalid symbol coordinates"));
-		longjmp (context->finish, 1);
+		return FALSE;
 	      }
 
 	    /* Modify symbol coordinates for logarithmic and polar axes */
@@ -2141,4 +2059,5 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser, message_hand
       }
     fclose(fptr);
   }
+  return TRUE;
    }

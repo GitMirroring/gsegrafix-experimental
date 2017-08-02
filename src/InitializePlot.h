@@ -26,42 +26,30 @@
 
 #include <stdbool.h>
 #include <glib.h>
-#include <setjmp.h>
+#include <cairo.h>
 
 struct gse_ctx;
-
+struct target;
 
 struct data_parser
 {
-  GError *err;
   GQuark domain;
-  jmp_buf finish;
 
   int maxline;
   char *line;
   char *string_get;
-
   char *param_file;
-  
-  /* A scanf format string to parse numeric data */
-  char  *formats;
 
-  /* A scanf format string to parse modifiers (typicaly asterisks) */
-  char  *formats_mod;
-
-  int *nformats;
-
-  char *save_filename;
   bool close_after_save;
+  char *save_filename;
+  
+  int window_width;
+  int window_height;
 };
 
-typedef void (*message_handler) (const char *message, gpointer aux);
 
-struct data_parser * InitializePlot (struct gse_ctx *context, const char *filename,
-				     message_handler msg, gpointer msg_aux);
+void get_box_from_coords (const struct gse_ctx *context, double width, double height, cairo_rectangle_t *rect);
+void get_box (const struct target *, const struct gse_ctx *context, cairo_rectangle_t *rect);
 
-void destroy_parser (struct data_parser *p);
-
-void PlotBox (struct gse_ctx *context);
 
 #endif

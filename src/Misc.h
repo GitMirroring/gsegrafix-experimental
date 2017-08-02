@@ -24,6 +24,7 @@
 #include <stddef.h>
 #include <glib.h>
 #include <gdk-pixbuf/gdk-pixbuf.h>
+#include <cairo.h>
 
 struct gse_ctx;
 

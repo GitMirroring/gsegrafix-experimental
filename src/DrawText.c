@@ -35,14 +35,14 @@
 #define _GNU_SOURCE
 #include "DrawText.h"
 #include "GetWindowCoords.h"
-
+#include "InitializePlot.h"
 #include "gsegraf.h"
 
 #include "gse-cairo.h"
 #include <string.h>
 
 void
-DrawText (const struct gse_ctx *context)
+DrawText (struct target *target, const struct gse_ctx *context)
 {
   /* Draw texts */
   for (int i = 0; i < context->n_texts; ++i)
@@ -54,12 +54,10 @@ DrawText (const struct gse_ctx *context)
 
       double xanchor = -1;
       double yanchor = -1;
-      /* Get plot box minimum and maximum values */
-      double x1_box = context->plot_box_data.xmin;
-      double x2_box = context->plot_box_data.xmax;
-      double y1_box = context->plot_box_data.ymin;
-      double y2_box = context->plot_box_data.ymax;
 
+      cairo_rectangle_t box;
+      get_box (target, context, &box);
+      
       switch (ts->coords_ref)
 	{
 	case GSE_COORDS_ABS:
@@ -69,14 +67,14 @@ DrawText (const struct gse_ctx *context)
 	    plot_coords[0] = ts->x;
 	    plot_coords[1] = ts->y;
 	    plot_coords[2] = ts->z;
-	    GetWindowCoords(context, plot_coords, window_coords);
+	    GetWindowCoords (target, context, plot_coords, window_coords);
 	    xanchor = window_coords[0];
 	    yanchor = window_coords[1];
 	  }
 	  break;
 	case GSE_COORDS_REL:
-	  xanchor = (1.0 - ts->x)*x1_box + ts->x*x2_box;
-	  yanchor = (1.0 - ts->y)*y2_box + ts->y*y1_box;
+	  xanchor = box.x + ts->x * box.width;
+	  yanchor = box.y + box.height * (1.0 - ts->y);
 	  break;
 	default:
 	  g_assert_not_reached ();
@@ -88,13 +86,13 @@ DrawText (const struct gse_ctx *context)
 	return;
 
       /* Draw text on a background of translucent rectangles */
-      background_text (context, ts->text, xanchor, yanchor,
+      background_text (target, context, ts->text, xanchor, yanchor,
 		       ts->anchor);
     }
 }
 
 void
-background_text (const struct gse_ctx *context, const char *text_str,
+background_text (struct target *target, const struct gse_ctx *context, const char *text_str,
 		 double x1, double y1, enum GseAnchorType anchor)
 {
   const char *start = text_str;
@@ -105,7 +103,7 @@ background_text (const struct gse_ctx *context, const char *text_str,
 
       PangoRectangle rect;
       PangoLayout *layout =
-	gse_cairo_create_layout (context->cr,
+	gse_cairo_create_layout (target->cr,
 				 start, end-start, context->font_text,
 				 &rect);
       double x1rec = rect.x / PANGO_SCALE;
@@ -125,7 +123,7 @@ background_text (const struct gse_ctx *context, const char *text_str,
 				&xshift, &yshift);
 
       
-	  gse_cairo_render_rectangle (context->cr,
+	  gse_cairo_render_rectangle (target->cr,
 				      x1 + x11 + xshift,
 				      y1 + y11 + yshift,
 				      x22 - x11,
@@ -134,7 +132,7 @@ background_text (const struct gse_ctx *context, const char *text_str,
 				      context->canvas_bg_color & 0xFFFFFFC0,
 				      context->canvas_bg_color & 0xFFFFFFC0);
 
-	  gse_cairo_render_layout (context->cr, layout,
+	  gse_cairo_render_layout (target->cr, layout,
 				   &rect, x1 + x11, y1 + y11,
 				   anchor, context->canvas_fg_color);
 	}

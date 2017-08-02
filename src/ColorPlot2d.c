@@ -34,18 +34,18 @@
 #include "DrawGrid2d.h"
 #include <math.h>
 #include "gsegraf.h"
-
+#include "InitializePlot.h"
 #include <string.h>
 #include <stdlib.h>  // for free
 
 #include "gse-cairo.h"
 
-void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny )
-   {
-   /* Declare variables */
+void
+ColorPlot2d (struct target *target, const struct gse_ctx *context, int iplot, int icolor, int nx, int ny )
+{
    int i, j, i1, j1, in, jn, nxvalues, nyvalues, nzvalues, width, height;
    guint32 color;
-   double x1_box, x2_box, y1_box, y2_box, xmin, xmax, ymin, ymax, zmin, zmax,
+   double xmin, xmax, ymin, ymax, zmin, zmax,
           xscale, yscale, zscale, dz, width_bar, height_bar,
           x1_bar, x2_bar, y1_bar, y2_bar, width_ztick_labels,
           x1, x2, y1, y2, fraction, dx1, dx2, dy1, dy2,
@@ -55,14 +55,6 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
    GseCairoPoints *points;
 
    const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-
-
-   /* Get plot box minimum and maximum values */
-   x1_box = context->plot_box_data.xmin;
-   x2_box = context->plot_box_data.xmax;
-   y1_box = context->plot_box_data.ymin;
-   y2_box = context->plot_box_data.ymax;
-
 
    /* Get minimum and maximum axis values */
    nxvalues = context->xtick_labels.nvalues;
@@ -81,21 +73,22 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
    zmin = zmin - context->ztick_labels.offset1;
    zmax = zmax + context->ztick_labels.offset2;
 
+   cairo_rectangle_t box;
+   get_box (target, context, &box);
 
    /* Calculate axis scale factors */
-   xscale = (x2_box - x1_box)/(xmax - xmin);
-   yscale = (y2_box - y1_box)/(ymax - ymin);
-
+   xscale = box.width/(xmax - xmin);
+   yscale = box.height/(ymax - ymin);
 
    /* Draw color-bar pixbuf */
    if ( icolor == 1 )
       {
       width_bar = 20.0;
-      height_bar = 0.875*(y2_box - y1_box);
-      x1_bar = x2_box + 20.0;
+      height_bar = 0.875*box.height;
+      x1_bar = (box.x + box.width) + 20.0;
       x2_bar = x1_bar + width_bar;
-      y1_bar = (y1_box + y2_box)/2.0 + height_bar/2.0;
-      y2_bar = (y1_box + y2_box)/2.0 - height_bar/2.0;
+      y1_bar = (box.y + (box.y + box.height))/2.0 + height_bar/2.0;
+      y2_bar = (box.y + (box.y + box.height))/2.0 - height_bar/2.0;
       if (context->plot_param.draw_box)
          {
          width  = roundl(width_bar);
@@ -111,7 +104,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
                put_pixel(pixbuf_colorbar, i-1, height-j, color);
             }
 
-	 gse_cairo_render_pixbuf (context->cr, pixbuf_colorbar,
+	 gse_cairo_render_pixbuf (target->cr, pixbuf_colorbar,
 				  x1_bar, y1_bar, GSE_ANCHOR_SOUTH_WEST);
 
          g_object_unref(pixbuf_colorbar);
@@ -127,7 +120,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
          points->coords[6] = x2_bar + 8.0;
          points->coords[7] = y2_bar;
 
-	 gse_cairo_render_line (context->cr, points, 4, 2, context->canvas_fg_color);
+	 gse_cairo_render_line (target->cr, points, 4, 2, context->canvas_fg_color);
 				
 	 
          gse_cairo_points_unref(points);
@@ -135,8 +128,8 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
          /* Draw tick marks and tick-mark labels */
          if ( context->plot_param.z_tick_marks )
             {
-	      DrawTickMarks(context, "linear", context->minor_ticks_flag, 0,
-                          x2_bar + 8.0 + context->tick_major, y1_bar, x2_bar + 8.0 + context->tick_major, y2_bar,
+	      DrawTickMarks (target, context, "linear", context->minor_ticks_flag, 0,
+			    x2_bar + 8.0 + context->tick_major, 0, y1_bar, y2_bar - y1_bar,
                           context->ztick_labels.nvalues, &context->ztick_labels.values[0],
                           context->ztick_labels.offset1, context->ztick_labels.offset2,
                           180*deg2rad);
@@ -154,7 +147,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
                   else
                      snprintf(string, sizeof(string), "%g", context->ztick_labels.values[i-1]);
 
-		  gse_cairo_render_text_with_extents (context->cr, string,
+		  gse_cairo_render_text_with_extents (target->cr, string,
 						      x2_bar + 8.0 + context->tick_major + 8.0,
 						      y1_bar - (context->ztick_labels.values[i-1] - zmin)*zscale,
 						      GSE_ANCHOR_WEST,
@@ -177,7 +170,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
         icolor == 1 && context->zlabel != NULL)
       {
       /* Draw z-axis label */
-      y = (y1_box + y2_box)/2.0;
+      y = (box.y + (box.y + box.height))/2.0;
       if ( context->plot_param.z_tick_marks &&
            context->plot_param.z_tick_labels )
          x = x2_bar + 8.0 + context->tick_major + 8.0 + width_ztick_labels + 8.0;
@@ -186,14 +179,14 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
 
 
 
-      cairo_save (context->cr);
-      cairo_translate (context->cr, x, y);
-      cairo_rotate (context->cr, -M_PI / 2.0);
-      gse_cairo_render_text (context->cr, context->zlabel, 0, 0,
+      cairo_save (target->cr);
+      cairo_translate (target->cr, x, y);
+      cairo_rotate (target->cr, -M_PI / 2.0);
+      gse_cairo_render_text (target->cr, context->zlabel, 0, 0,
 			     GSE_ANCHOR_WEST,
 			     context->canvas_fg_color,
 			     context->font_axis_labels);
-      cairo_restore (context->cr);
+      cairo_restore (target->cr);
       }
 
 
@@ -235,8 +228,8 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
       dy2 = ymax - the_plot->samples3d.y[ny-1];
       }
 
-   width  = roundl(x2_box - x1_box - (dx1 + dx2)*xscale);
-   height = roundl(y2_box - y1_box - (dy1 + dy2)*yscale);
+   width  = roundl((box.x + box.width) - box.x - (dx1 + dx2)*xscale);
+   height = roundl((box.y + box.height) - box.y - (dy1 + dy2)*yscale);
 
 
    /* Check pixbuf width and height */
@@ -327,9 +320,9 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
          }
    
 
-   gse_cairo_render_pixbuf (context->cr, pixbuf_color,
-		     (x1_box + x2_box + (dx1 - dx2)*xscale)/2.0,
-		     (y2_box + y1_box + (dy2 - dy1)*yscale)/2.0,
+   gse_cairo_render_pixbuf (target->cr, pixbuf_color,
+		     (box.x + (box.x + box.width) + (dx1 - dx2)*xscale)/2.0,
+		     ((box.y + box.height) + box.y + (dy2 - dy1)*yscale)/2.0,
 		     GSE_ANCHOR_CENTER);
 		     
    
@@ -337,7 +330,7 @@ void ColorPlot2d (struct gse_ctx *context, int iplot, int icolor, int nx, int ny
 
 
    /* Draw grid */
-   DrawGrid2d(context);
+   DrawGrid2d (target, context);
 
    /* Free memory */
    free(xi);

@@ -27,12 +27,10 @@
 
 #include <gtk/gtk.h>
 #include <cairo.h>
-#include "gse-context.h"
 
 #include "gsegraf.h"
 #include "AxisLimits.h"
 #include "InitializePlot.h"
-#include "DrawGraph.h"
 #include "ZoomIn.h"
 #include "ZoomOut.h"
 #include "gse-cairo.h"
@@ -57,10 +55,15 @@ struct _GseApp
 
   GSimpleAction *coords_action;
   GSimpleAction *view_action;
+
+  gboolean zoomed;
   
   struct gse_ctx *context;
   char coords_string[256];
   struct data_parser *parser;
+
+  /* Saved tick labels when zooming */
+  struct tick_labels saved_tick_labels[3];
 
   GtkWidget *sb[6];
 };
@@ -169,20 +172,6 @@ create_menu ()
   return menu;
 }
 
-gboolean
-on_configure (GtkWidget *w, GdkEventConfigure *e, gpointer ud)
-{
-  GseApp *gse = GSE_APP (ud);
-  struct gse_ctx *ctx = gse->context;
-  if (ctx == NULL)
-    return TRUE;
-
-  ctx->window_width = e->width;
-  ctx->window_height = e->height;
-  
-  return TRUE;
-}
-
 static gboolean version = FALSE;
 
 
@@ -196,22 +185,20 @@ motion_notify (GtkWidget *widget,
   GVariant *coords = g_action_get_state (G_ACTION (gse->coords_action));
   if (g_variant_get_boolean (coords))
     {
-      double x = event->x - ctx->plot_box_data.xmin;
-      double y = ctx->plot_box_data.ymax - event->y;
-
-      /* Get plot box minimum and maximum values */
-      double x1_box = ctx->plot_box_data.xmin;
-      double x2_box = ctx->plot_box_data.xmax;
-      double y1_box = ctx->plot_box_data.ymin;
-      double y2_box = ctx->plot_box_data.ymax;
+      cairo_rectangle_t box;
+      get_box_from_coords (ctx, gtk_widget_get_allocated_width (widget),
+			   gtk_widget_get_allocated_height (widget),
+			   &box);
+      double x = event->x - box.x;
+      double y = box.y + box.height - event->y;
 
       if ((x < 0)
 	  ||
 	  (y < 0)
 	  ||
-	  (x > x2_box - x1_box)
+	  (x > (box.x + box.width) - box.x)
 	  ||
-	  (y > y2_box - y1_box))
+	  (y > (box.y + box.height) - box.y))
 	{
 	  gse->coords_string[0] = '\0';
 	  goto done;
@@ -235,8 +222,8 @@ motion_notify (GtkWidget *widget,
       zmax +=  ctx->ztick_labels.offset2;
 
       /* Calculate axis scale factors */
-      double xscale = (x2_box - x1_box) / (xmax - xmin);
-      double yscale = (y2_box - y1_box) / (ymax - ymin);
+      double xscale = box.width / (xmax - xmin);
+      double yscale = box.height / (ymax - ymin);
 
       snprintf (gse->coords_string, 256, _("%g, %g"), x/xscale + xmin,
 		y/yscale + ymin);
@@ -274,10 +261,9 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
   gtk_style_context_add_provider (sc, GTK_STYLE_PROVIDER (cp),
 				  GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
 
-  gse->context->cr = cr;
-
-  DrawGraph (gse->context);
-
+  DrawGraph (cr, gtk_widget_get_allocated_width (w),
+	     gtk_widget_get_allocated_height (w),
+	     gse->context);
   
   cairo_rectangle_t *zoom = g_object_get_data (G_OBJECT (w), "zoom-area");
 
@@ -292,7 +278,7 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
       gse_cairo_render_text (cr,
 			     gse->coords_string,
 			     10.0,
-			     gse->context->window_height  - 10.0,
+			     gtk_widget_get_allocated_height (w) - 10.0,
 			     GSE_ANCHOR_SOUTH_WEST,
 			     gse->context->canvas_fg_color,
 			     gse->context->font_text
@@ -318,7 +304,6 @@ du (GtkGestureDrag *gest, gdouble offsetx, gdouble offsety, gpointer ud)
 {
   GseApp *gse = GSE_APP (ud);
   GtkWidget *drawing_area = gse->drawing_area;
-  //  struct gse_ctx *context = gse->context;
 
   gdouble startx, starty;
   gtk_gesture_drag_get_start_point (gest, &startx, &starty);
@@ -357,7 +342,12 @@ de (GtkGestureDrag *gest, gdouble offsetx, gdouble offsety, gpointer ud)
   g_free (g_object_get_data (G_OBJECT (drawing_area), "zoom-area"));
   g_object_set_data (G_OBJECT (drawing_area), "zoom-area", NULL);
 
-  ZoomIn (context, startx, starty, startx + offsetx, starty + offsety);
+  gse->zoomed = ZoomIn (context,
+			gtk_widget_get_allocated_width (drawing_area),
+			gtk_widget_get_allocated_height (drawing_area),
+			startx, starty, startx + offsetx, starty + offsety,
+			gse->zoomed ? NULL : gse->saved_tick_labels);
+  
   gtk_widget_queue_draw (drawing_area);
 }
 
@@ -369,8 +359,12 @@ released (GtkWidget *drawing_area, GdkEventButton *event, gpointer ud)
 
   if (event->button != 3)
     return FALSE;
-  ZoomOut (context);
-  gtk_widget_queue_draw (drawing_area);
+  if (gse->zoomed)
+    {
+    ZoomOut (context, gse->saved_tick_labels);
+    gtk_widget_queue_draw (drawing_area);
+    gse->zoomed = FALSE;
+    }
 
   return FALSE;
 }
@@ -401,12 +395,7 @@ draw_page (GtkPrintOperation *operation,
   gdouble width = gtk_print_context_get_width (context);
   gdouble height = gtk_print_context_get_height (context);
 
-
-  gse->context->window_width = width;
-  gse->context->window_height = height;
-  gse->context->cr = cr;
-  
-  DrawGraph (gse->context);
+  DrawGraph (cr, width, height, gse->context);
 }
 
 
@@ -470,10 +459,8 @@ on_save (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
       cairo_t *cr = cairo_create (surface);
       cairo_set_source_rgb (cr, 1.0, 1.0, 1.0);
       cairo_paint (cr);
-      
-      gse->context->cr = cr;
 
-      DrawGraph (gse->context);
+      DrawGraph (cr, width, height, gse->context);
       cairo_surface_write_to_png (surface,
 				  gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (dialog)));
     }
@@ -512,23 +499,11 @@ on_open (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 	{
 	  if (gse->context)
 	    gse_context_destroy (gse->context);
-	  gse->context = gse_context_create (filename);
-	  gse->context->window_height = gtk_widget_get_allocated_height (gse->drawing_area);
-	  gse->context->window_width = gtk_widget_get_allocated_width (gse->drawing_area);
 
-	  GError **err = &gse->context->err;
-	  if (setjmp (gse->context->finish))
-	    {
-	      gse_message_handler ((*err)->message, gse);
-	      g_clear_error (err);
-	    }
-	  else
-	    {
-	      destroy_parser (gse->parser);
-	      gse->parser = InitializePlot(gse->context, filename, gse_message_handler, gse);
-	      g_simple_action_set_enabled (gse->save_action, TRUE);
-	      g_simple_action_set_enabled (gse->print_action, TRUE);
-	    }
+	  destroy_parser (gse->parser);
+	  gse->context = InitializePlot (filename, &gse->parser, gse_message_handler, gse);
+	  g_simple_action_set_enabled (gse->save_action, TRUE);
+	  g_simple_action_set_enabled (gse->print_action, TRUE);
 	  gtk_widget_queue_draw (gse->drawing_area);
 	}
     }
@@ -565,7 +540,7 @@ on_limit_change (GtkSpinButton *sb, GseApp *gse)
       gse->context->axis_limits[i] = TRUE;
     }
 
-  AxisLimits (gse->context, 1);
+  AxisLimits (gse->context);
   gtk_widget_queue_draw (gse->drawing_area);
 }
 
@@ -776,19 +751,9 @@ gse_app_activate (GApplication *app)
 
   if (gse->filename)
     {
-      gse->context = gse_context_create ();
-      GError **err = &gse->context->err;
-      if (setjmp (gse->context->finish))
-	{
-	  gse_message_handler ((*err)->message, gse);
-	  g_clear_error (err);
-	}
-      else
-	{
-	  gse->parser = InitializePlot(gse->context, gse->filename, gse_message_handler, gse);
-	  g_simple_action_set_enabled (gse->save_action, TRUE);
-	  g_simple_action_set_enabled (gse->print_action, TRUE);
-	}
+      gse->context = InitializePlot(gse->filename, &gse->parser, gse_message_handler, gse);
+      g_simple_action_set_enabled (gse->save_action, TRUE);
+      g_simple_action_set_enabled (gse->print_action, TRUE);
     }
 
   GtkGesture *drag = gtk_gesture_drag_new (gse->drawing_area);
@@ -803,9 +768,6 @@ gse_app_activate (GApplication *app)
   g_signal_connect (gse->drawing_area, "motion-notify-event",
 		    G_CALLBACK (motion_notify), gse);
   gtk_widget_add_events (gse->drawing_area, GDK_POINTER_MOTION_MASK);
-
-  g_signal_connect (gse->drawing_area, "configure-event",
-		    G_CALLBACK (on_configure), gse);
 
   gtk_widget_show_all (gse->window);
 }

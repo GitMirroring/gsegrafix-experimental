@@ -45,7 +45,7 @@
 #include <stdlib.h>
 
 static void
-draw_legend_symbol (const struct gse_ctx *context, const struct plot_parameters *the_plot,
+draw_legend_symbol (struct target *target, const struct gse_ctx *context, const struct plot_parameters *the_plot,
       double yoffset,
       double xanchor_symbol, double yanchor_symbol)
 {
@@ -64,7 +64,7 @@ draw_legend_symbol (const struct gse_ctx *context, const struct plot_parameters 
 	  points->coords[1] = yanchor_symbol + yoffset;
 	  points->coords[2] = xanchor_symbol + 60.0;
 	  points->coords[3] = yanchor_symbol + yoffset;
-	  DrawLine (context, points, the_plot->fill_colors_rgba, the_plot->stylesizes, the_plot->texture);
+	  DrawLine (target, context, points, the_plot->fill_colors_rgba, the_plot->stylesizes, the_plot->texture);
 	  gse_cairo_points_unref(points);
 	}
 
@@ -76,7 +76,7 @@ draw_legend_symbol (const struct gse_ctx *context, const struct plot_parameters 
 	    {
 	      x = xanchor_symbol + 10.0 + (i-1)*20.0;
 	      y = yanchor_symbol + yoffset;
-	      context->symbol_func1[ifunc](context, x, y, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba,
+	      context->symbol_func1[ifunc](target, x, y, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba,
 					   the_plot->stylesizes);
 	    }
 	}
@@ -89,7 +89,7 @@ draw_legend_symbol (const struct gse_ctx *context, const struct plot_parameters 
 	    {
 	      x = xanchor_symbol + 10.0 + (i-1)*20.0;
 	      y = yanchor_symbol + yoffset;
-	      context->symbol_func2[ifunc](context, x, y, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba,
+	      context->symbol_func2[ifunc](target, x, y, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba,
 					   the_plot->stylesizes);
 	    }
 	}
@@ -107,8 +107,8 @@ draw_legend_symbol (const struct gse_ctx *context, const struct plot_parameters 
 	      y1 = y + 6.0;
 	      y2 = y - dy_bar[i-1];
 
-	      DrawBar(context, x1+1.0, y1, x2-1.0, y2, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba);
-	      DrawBar(context, x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, context->canvas_bg_color);
+	      DrawBar (target, x1+1.0, y1, x2-1.0, y2, the_plot->fill_colors_rgba, the_plot->outline_colors_rgba);
+	      DrawBar (target, x1, y1+1.0, x2, y2-1.0, 0xFFFFFF00, context->canvas_bg_color);
 	    }
 	}
     }
@@ -120,20 +120,20 @@ draw_legend_symbol (const struct gse_ctx *context, const struct plot_parameters 
       x2 = xanchor_symbol + 60.0;
       y2 = yanchor_symbol + yoffset;
 
-      if ( the_plot->styleflags == STYLE_CHAR_CHAR || the_plot->styleflags == STYLE_CHAR_HEX )
+      if (the_plot->styleflags == STYLE_CHAR_CHAR ||
+	  the_plot->styleflags == STYLE_CHAR_HEX)
 	{
 	  if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )
 	    {
 	      index = pchar - &color_string[0];
-	      DrawMesh(context, x1, y1, x2, y2, context->color_rgba[index], the_plot->meshcolors, the_plot->styleflags);
+	      DrawMesh (target, x1, y1, x2, y2, context->color_rgba[index], the_plot->meshcolors, the_plot->styleflags);
 	    }
 	}
-
       else if ( the_plot->styleflags == STYLE_HEX_CHAR || the_plot->styleflags == STYLE_HEX_HEX )
-	DrawMesh(context, x1, y1, x2, y2, the_plot->stylecolor1, the_plot->meshcolors, the_plot->styleflags);
+	DrawMesh(target, x1, y1, x2, y2, the_plot->stylecolor1, the_plot->meshcolors, the_plot->styleflags);
 
       else if ( the_plot->styleflags == STYLE_AUTO )
-	DrawMesh(context, x1, y1, x2, y2, the_plot->alphacolor, the_plot->meshcolors, the_plot->styleflags);
+	DrawMesh(target, x1, y1, x2, y2, the_plot->alphacolor, the_plot->meshcolors, the_plot->styleflags);
     }
 
   else if ( the_plot->plot_type == PLOT_contour )
@@ -149,20 +149,20 @@ draw_legend_symbol (const struct gse_ctx *context, const struct plot_parameters 
 	  if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )
 	    {
 	      index = pchar - &color_string[0];
-	      DrawContour(context, x1, y1, x2, y2, context->color_rgba[index], 0xFFFFFF00, the_plot->styleflags);
+	      DrawContour (target, context,  x1, y1, x2, y2, context->color_rgba[index], 0xFFFFFF00, the_plot->styleflags);
 	    }
 	}
 
       else if ( the_plot->styleflags == STYLE_HEX )
 	{
 	  /* 2d contour plot */
-	  DrawContour(context, x1, y1, x2, y2, the_plot->stylecolor1, 0xFFFFFF00, the_plot->styleflags);
+	  DrawContour (target, context,  x1, y1, x2, y2, the_plot->stylecolor1, 0xFFFFFF00, the_plot->styleflags);
 	}
 
       else if ( the_plot->styleflags == STYLE_AUTO )
 	{
 	  /* 2d contour plot */
-	  DrawContour(context, x1, y1, x2, y2, context->color_rgba[3], 0xFFFFFF00, the_plot->styleflags);
+	  DrawContour (target, context,  x1, y1, x2, y2, context->color_rgba[3], 0xFFFFFF00, the_plot->styleflags);
 	}
 
       else if ( the_plot->styleflags == STYLE_CHAR_CHAR || the_plot->styleflags == STYLE_CHAR_HEX )
@@ -171,14 +171,14 @@ draw_legend_symbol (const struct gse_ctx *context, const struct plot_parameters 
 	  if ( (pchar = strchr(color_string, the_plot->stylechar1)) != NULL )
 	    {
 	      index = pchar - &color_string[0];
-	      DrawContour(context, x1, y1, x2, y2, context->color_rgba[index], the_plot->contourcolors, the_plot->styleflags);
+	      DrawContour (target, context,  x1, y1, x2, y2, context->color_rgba[index], the_plot->contourcolors, the_plot->styleflags);
 	    }
 	}
 
       else if ( the_plot->styleflags == STYLE_HEX_CHAR || the_plot->styleflags == STYLE_HEX_HEX )
 	{
 	  /* 3d contour plot */
-	  DrawContour(context, x1, y1, x2, y2, the_plot->stylecolor1, the_plot->contourcolors, the_plot->styleflags);
+	  DrawContour (target, context,  x1, y1, x2, y2, the_plot->stylecolor1, the_plot->contourcolors, the_plot->styleflags);
 	}
     }
 
@@ -189,21 +189,16 @@ draw_legend_symbol (const struct gse_ctx *context, const struct plot_parameters 
       y1 = yanchor_symbol + yoffset;
       x2 = xanchor_symbol + 60.0;
       y2 = yanchor_symbol + yoffset;
-      DrawColorPlot(context, x1, y1, x2, y2);                                            /* 2d color plot */
+      DrawColorPlot (target, context, x1, y1, x2, y2);                                            /* 2d color plot */
     }
 }
 
 void
-DrawLegend (const struct gse_ctx *context)
+DrawLegend (struct target *target, const struct gse_ctx *context)
 {
   if (context->legend == NULL)
     return;
   
-   /* Get plot box minimum and maximum values */
-   double x1_box = context->plot_box_data.xmin;
-   double x2_box = context->plot_box_data.xmax;
-   double y1_box = context->plot_box_data.ymin;
-   double y2_box = context->plot_box_data.ymax;
    double dx_text, dx_symbol, dy_symbol;
    double plot_coords[3], window_coords[2];
    double xanchor_text, yanchor_text;
@@ -212,13 +207,16 @@ DrawLegend (const struct gse_ctx *context)
    
    PangoRectangle rect;
    PangoLayout *layout =
-     gse_cairo_create_layout (context->cr, context->legend->legend_str, -1, context->legend->font,
+     gse_cairo_create_layout (target->cr, context->legend->legend_str, -1, context->legend->font,
 			      &rect);
 
    double width_text = rect.width / PANGO_SCALE;
    double height_text = rect.height / PANGO_SCALE;
    double width_legend = 70.0 + width_text;
    double height_legend = height_text;
+
+   cairo_rectangle_t box;
+   get_box (target, context, &box);
 
    switch (context->legend->anchor_text)
      {
@@ -274,30 +272,27 @@ DrawLegend (const struct gse_ctx *context)
 	plot_coords[0] = context->legend->xlegend;
 	plot_coords[1] = context->legend->ylegend;
 	plot_coords[2] = context->legend->zlegend;
-	GetWindowCoords(context, plot_coords, window_coords);
+	GetWindowCoords (target, context, plot_coords, window_coords);
 	xanchor = window_coords[0];
 	yanchor = window_coords[1];
       }
    else if (context->legend->coords_ref == GSE_COORDS_REL)
      {
-       xanchor = (1.0 - context->legend->xlegend)*x1_box + context->legend->xlegend*x2_box;
-       yanchor = (1.0 - context->legend->ylegend)*y2_box + context->legend->ylegend*y1_box;
+       xanchor = (1.0 - context->legend->xlegend)*box.x + context->legend->xlegend*(box.x + box.width);
+       yanchor = (1.0 - context->legend->ylegend)*(box.y + box.height) + context->legend->ylegend*box.y;
       }
 
    /* Check legend is within plot box for absolute coordinates */
    if (context->legend->coords_ref == GSE_COORDS_ABS &&
         (xanchor < 0 || yanchor < 0) )
-      {
-      free(context->legend->legend_str);
-      return;
-      }
+     return;
 
    xanchor_text = xanchor + dx_text;
    yanchor_text = yanchor;
 
    g_object_unref (layout);
 
-   background_text (context, context->legend->legend_str,
+   background_text (target, context, context->legend->legend_str,
 		    xanchor_text, yanchor_text,
 		    context->legend->anchor_text);
 
@@ -310,8 +305,8 @@ DrawLegend (const struct gse_ctx *context)
    for ( iplot=1; iplot <= context->plot_param.nplots; iplot++ )
       {
 	const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-	draw_legend_symbol (context, the_plot,
+	draw_legend_symbol (target, context, the_plot,
 	      yinc1*(iplot - 1) + yinc2,
 	      xanchor_symbol, yanchor_symbol);
       }
-   }
+}

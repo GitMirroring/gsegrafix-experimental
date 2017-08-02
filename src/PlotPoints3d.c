@@ -41,7 +41,7 @@
 #include "data-iterator.h"
 
 static void
-DrawLineSegments3d (struct gse_ctx *context,
+DrawLineSegments3d (struct target *target, const struct gse_ctx *context,
 		    const struct plot_parameters *the_plot,
 		    double *origin, double *Ryz,
 		    const double *lower, const double *upper,
@@ -52,7 +52,7 @@ DrawLineSegments3d (struct gse_ctx *context,
   struct sample_iterator *it = it_create (context, the_plot, true);
   for (; it; ++iseg)
     {
-      DrawLines3d (context, 
+      DrawLines3d (target, context, 
 		   it,
 		   origin, Ryz,
 		   lower, upper,
@@ -63,7 +63,7 @@ DrawLineSegments3d (struct gse_ctx *context,
 }
 
 void
-PlotPoints3d (struct gse_ctx *context, int iplot)
+PlotPoints3d (struct target *target, const struct gse_ctx *context, int iplot)
 {
    /* Declare variables */
      int ifunc, nxvalues, nyvalues, nzvalues;
@@ -97,8 +97,7 @@ PlotPoints3d (struct gse_ctx *context, int iplot)
    multiply_mm (Ry, Ryz);
 
    /* Specify axis length */
-   axis_length = axis_length_3d (context);
-
+   axis_length = axis_length_3d (target);
 
    /* Specify minimum and maximum axis values */
    nxvalues = context->xtick_labels.nvalues;
@@ -145,7 +144,7 @@ PlotPoints3d (struct gse_ctx *context, int iplot)
       struct sample_iterator *it = it_create (context, the_plot, false);
       for (; ! it_last(it); it_next (it))
 	{
-	  const struct datum *sample = it_get(it);
+	  const struct gse_datum *sample = it_get(it);
 
 	  if ( lower[0] <= sample->x && sample->x <= upper[0] &&
 	       lower[1] <= sample->y && sample->y <= upper[1] &&
@@ -178,7 +177,7 @@ PlotPoints3d (struct gse_ctx *context, int iplot)
 	      points->coords[2] = x;
 	      points->coords[3] = y;
 
-	      DrawLine (context, points, the_plot->outline_colors_rgba, 1, SOLID);
+	      DrawLine (target, context, points, the_plot->outline_colors_rgba, 1, SOLID);
 	      gse_cairo_points_unref(points);
             }
 	}
@@ -187,7 +186,7 @@ PlotPoints3d (struct gse_ctx *context, int iplot)
 
    /* Draw lines */
    if ( the_plot->texture != NONE)
-     DrawLineSegments3d (context, the_plot, &origin[0], &Ryz[0],
+     DrawLineSegments3d (target, context, the_plot, &origin[0], &Ryz[0],
 			 lower, upper,
                          xscale, yscale, zscale, the_plot->texture);
 
@@ -199,7 +198,7 @@ PlotPoints3d (struct gse_ctx *context, int iplot)
       struct sample_iterator *it = it_create (context, the_plot, false);
       for (; ! it_last(it); it_next (it))
 	{
-	  const struct datum *sample = it_get(it);
+	  const struct gse_datum *sample = it_get(it);
 	  if ( lower[0] <= sample->x && sample->x <= upper[0] &&
 	       lower[1] <= sample->y && sample->y <= upper[1] &&
 	       lower[2] <= sample->z && sample->z <= upper[2] )
@@ -213,7 +212,7 @@ PlotPoints3d (struct gse_ctx *context, int iplot)
 
 	      x = origin[1] + r[1];
 	      y = origin[2] - r[2];
-	      context->symbol_func1[ifunc](context, x, y, the_plot->fill_colors_rgba,
+	      context->symbol_func1[ifunc](target, x, y, the_plot->fill_colors_rgba,
 					   the_plot->outline_colors_rgba,
 					   the_plot->stylesizes);
             }
@@ -228,7 +227,7 @@ PlotPoints3d (struct gse_ctx *context, int iplot)
        struct sample_iterator *it = it_create (context, the_plot, false);
        for (; ! it_last(it); it_next (it))
 	 {
-	   const struct datum *sample = it_get(it);
+	   const struct gse_datum *sample = it_get(it);
 
 	   if ( lower[0] <= sample->x && sample->x <= upper[0] &&
 		lower[1] <= sample->y && sample->y <= upper[1] &&
@@ -243,7 +242,7 @@ PlotPoints3d (struct gse_ctx *context, int iplot)
 
 	       x = origin[1] + r[1];
 	       y = origin[2] - r[2];
-	       context->symbol_func2[ifunc](context, x, y,
+	       context->symbol_func2[ifunc](target, x, y,
 					    the_plot->fill_colors_rgba,
 					    the_plot->outline_colors_rgba,
 					    the_plot->stylesizes);

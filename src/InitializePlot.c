@@ -43,7 +43,7 @@
 #include "AxisLimits.h"
 #include "AxesEqual.h"
 #include "Misc.h"
-
+#include "PolarPlot.h"
 
 #include <math.h>
 #include "gsegraf.h"
@@ -51,162 +51,176 @@
 #include <string.h>
 #include <stdlib.h>
 
+struct gse_ctx *gse_context_create (void);
 
 void
 destroy_parser (struct data_parser *p)
 {
   if (!p)
     return;
-  free (p->formats);
-  free (p->formats_mod);
-  free (p->nformats);
   free (p->save_filename);
   free (p);
 }
 
-struct data_parser *
-InitializePlot (struct gse_ctx *context, const char *filename, message_handler msg, gpointer msg_aux)
-{
-   /* Declare variables */
-   double window_width, window_height, max_dimension;
-  /* Declare axis_type flags */
-  int flag_linear, flag_logx, flag_logy, flag_loglog, flag_polar, flag_3d,
-    flag_2d_rect;
+#include <glib/gprintf.h>
 
+static void
+emit_warning (message_handler hdlr, gpointer aux, const char *fmt, ...)
+{
+  va_list args;
+  va_start (args, fmt);
+  
+  gchar *string = NULL;
+  g_vasprintf (&string, fmt, args);
+  
+  if (hdlr)
+    hdlr (string, aux);
+  
+  g_free (string);
+  
+  va_end (args);
+}
+
+struct gse_ctx *
+InitializePlot (const char *filename, struct data_parser **p,
+		message_handler msg, gpointer msg_aux)
+{
+  struct gse_ctx *context = gse_context_create ();
   struct data_parser *parser = xzalloc (sizeof *parser);
 
   parser->param_file = g_strdup (filename);
+  parser->domain = g_quark_from_string ("GSE");
 
   /* Read plot-parameter file */
-  ReadParamFile(context, parser, msg, msg_aux);
+  GError *err = NULL;
+  if (! ReadParamFile (context, parser, &err))
+    {
+      emit_warning (msg, msg_aux, "%s", err->message);
+      g_clear_error (&err);
+    }
 
    /* Check plot-parameter values */
-  CheckParamData(context, parser);
+  if (! CheckParamData (context, parser, &err))
+    {
+      emit_warning (msg, msg_aux, "%s", err->message);
+      g_clear_error (&err);
+    }
 
    /* Set axis_type flags */
-   flag_linear = 0;
-   flag_logx = 0;
-   flag_logy = 0;
-   flag_loglog = 0;
-   flag_polar = 0;
-   flag_3d = 0;
-   flag_2d_rect = 0;
+   int flag_polar = 0;
+   int flag_3d = 0;
+   int flag_2d_rect = 0;
    if ( context->plot_param.axes_type == AXES_linear )
-      flag_linear = 1;
+      flag_2d_rect = 1;
    else if ( context->plot_param.axes_type == AXES_semilogx )
-      flag_logx = 1;
+      flag_2d_rect = 1;
    else if ( context->plot_param.axes_type == AXES_semilogy )
-      flag_logy = 1;
+      flag_2d_rect = 1;
    else if ( context->plot_param.axes_type == AXES_loglog )
-      flag_loglog = 1;
+      flag_2d_rect = 1;
    else if ( context->plot_param.axes_type == AXES_polar )
       flag_polar = 1;
    else if ( context->plot_param.axes_type == AXES_3d )
       flag_3d = 1;
 
-   if ( flag_linear == 1 ||
-        flag_logx   == 1 ||
-        flag_logy   == 1 ||
-        flag_loglog == 1 )
-      flag_2d_rect = 1;
-
-
-   /* Calculate tick-mark and dashed-line variables */
-   window_width  = context->window_width;
-   window_height = context->window_height;
-   if ( window_width >= window_height )
-      max_dimension = window_width;
-   else
-      max_dimension = window_height;
-   context->tick_major = (8.0/768.0)*max_dimension;
+   context->tick_major = 9;
    context->tick_minor = 0.5*context->tick_major;
    context->dash = context->tick_major;
    context->space_dash = 0.5*context->dash;
    context->space_dot = context->space_dash - 1.0;
-
+   g_assert (context->space_dot > 0);
+   g_assert (context->space_dash > 0);
+   g_assert (context->dash > 0);
 
    /* Analyze plot data */
-   if ( flag_2d_rect == 1 )
-      {
-      /* Read plot data files */
-	FileRead(context, parser);
+   if (flag_2d_rect == 1 || flag_polar == 1 || flag_3d == 1)
+     {
+       /* Read plot data file */
+       if (! FileRead (context, parser, &err))
+	 {
+	   emit_warning (msg, msg_aux, "%s", err->message);
+	   g_clear_error (&err);
+	   goto error;
+	 }
 
-      /* Find minimum and maximum values of plot data */
-      DataMinMax(context);
+       /* Find minimum and maximum values of plot data */
+       DataMinMax(context);
 
-      /* Calculate axes */
-      AxisLimits(context, 1);
-      }
+       /* Adjust axes */
+       AxisLimits (context);
+     }
 
-   else if ( flag_polar == 1 )
-      {
-      /* Read plot data files */
-	FileRead(context, parser);
-
-      /* Find minimum and maximum values of plot data */
-      DataMinMax(context);
-
-      /* Adjust axes */
-      AxisLimits(context, 1);
-      }
-
-   else if ( flag_3d == 1 )
-      {
-      /* Read plot data file */
-	FileRead(context, parser);
-
-      /* Find minimum and maximum values of plot data */
-      DataMinMax(context);
-
-      /* Adjust axes */
-      AxisLimits(context, 1);
-      }
-
-   /* Specify plot-box coordinates */
-   PlotBox(context);
-   
-   /* Adjust axes */
-   if ( context->plot_param.axes_type == AXES_linear &&
-	strcmp(context->plot_param.axis_scale, "equal") == 0 )
-     AxesEqual(context, 1);
-
-   return parser;
+   if (p)
+     *p = parser;
+   return context;
+ error:
+   free (context);
+   free (parser);
+   return NULL;
 }
 
-
 void
-PlotBox (struct gse_ctx *context)
+get_box_from_coords (const struct gse_ctx *context, double width, double height, cairo_rectangle_t *rect)
 {
-   int iplot;
+  /* Specify plot box screen coordinates */
+  int nplots = context->plot_param.nplots;
 
-   /* Specify plot box screen coordinates */
-   int nplots = context->plot_param.nplots;
-   gboolean flag = 0;
-   if ( context->plot_param.axes_type == AXES_linear )
-      for ( iplot=1; iplot<=nplots; iplot++ )
+  if (context->plot_param.axes_type == AXES_3d)
+    {
+      rect->x = context->plot_param_3d.origin[1] + context->plot_param_3d.axis1[1];
+      rect->width = context->plot_param_3d.axis2[1] - context->plot_param_3d.axis1[1];
+      
+      rect->y = context->plot_param_3d.origin[2] - context->plot_param_3d.axis3[2];
+      rect->height = - context->plot_param_3d.axis1[2] - context->plot_param_3d.axis2[2] + context->plot_param_3d.axis3[2];
+    }
+  else if (context->plot_param.axes_type == AXES_polar)
+    {
+      double xorigin, yorigin, radius;
+      polar_get_geometry_from_coords (width, height, &xorigin, &yorigin, &radius);
+      rect->x = xorigin - radius;
+      rect->width = 2 * radius;
+      rect->y = yorigin - radius;
+      rect->height = 2 * radius;
+     }
+  else
+    {
+      gboolean flag = FALSE;
+      if (context->plot_param.axes_type == AXES_linear)
 	{
-	   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-
-         if ( the_plot->plot_type == PLOT_color ||
-              (the_plot->plot_type == PLOT_contour &&
-               the_plot->styleflags == STYLE_AUTO) )
-            flag = 1;
+	  for (int iplot=1; iplot<=nplots; iplot++)
+	    {
+	      const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
+	      if ( the_plot->plot_type == PLOT_color ||
+		   (the_plot->plot_type == PLOT_contour &&
+		    the_plot->styleflags == STYLE_AUTO) )
+		flag = TRUE;
+	    }
 	}
 
-   context->plot_box_data.ymin = 0.09375*context->window_height;
-   context->plot_box_data.ymax = 0.84375*context->window_height;
-   
-   /* Plot types: points, contour, and histogram */
-   if ( flag == 0 )
-      {
-      context->plot_box_data.xmin = 0.15625*context->window_width;
-      context->plot_box_data.xmax = 0.90625*context->window_width;
-      }
+      rect->y = 0.09375 * height;
+      rect->height = 0.84375 * height - rect->y;
+  
+      /* Plot types: contour and color */
+      if (flag)
+	{
+	  rect->x = 0.18750 * width;
+	  rect->width = 0.75000 * width - rect->x;
+	}
+      /* Plot types: Points(2D), Histograms, and logarithmic plots.*/
+      else
+	{
+	  rect->x = 0.15625 * width;
+	  rect->width = 0.90625 * width - rect->x;
+	}
+    }
+}
 
-   /* Plot types: points, contour, histogram, and color */
-   else if ( flag == 1 )
-      {
-      context->plot_box_data.xmin = 0.18750*context->window_width;
-      context->plot_box_data.xmax = 0.75000*context->window_width;
-      }
-   }
+void
+get_box (const struct target *target, const struct gse_ctx *context, cairo_rectangle_t *rect)
+{
+  double w = target->window_width;
+  double h = target->window_height;
+  
+  get_box_from_coords (context, w, h, rect);
+}
+

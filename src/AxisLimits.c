@@ -59,7 +59,7 @@ data_limits_are_sane (const struct gse_ctx *context)
   return TRUE;
 }
 
-void AxisLimits (struct gse_ctx *context, int flag_ref )
+void AxisLimits (struct gse_ctx *context)
    {
    /* Declare variables */
    int i, iplot, nx, ny, nz;
@@ -230,14 +230,4 @@ void AxisLimits (struct gse_ctx *context, int flag_ref )
    for ( i=1; i<=nz; i++ )
       context->ztick_labels.values[i-1] = z1 + (i - 1)*((z2 - z1)/(nz - 1.0));
 
-
-   /* Save tick-mark reference data */
-   if ( flag_ref == 1 )
-      {
-      context->xtick_labels_ref = context->xtick_labels;
-      context->ytick_labels_ref = context->ytick_labels;
-      context->ztick_labels_ref = context->ztick_labels;
-      }
-
-   return;
    }

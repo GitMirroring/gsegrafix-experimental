@@ -31,7 +31,7 @@
 struct mem_sample_iterator
 {
   struct sample_iterator base;
-  const struct datum *data;
+  const struct gse_datum *data;
   int ndata;
   int i;
 };
@@ -75,7 +75,7 @@ mem_next (struct sample_iterator *it_)
   it->i++;
 }
 
-const struct datum *
+const struct gse_datum *
 mem_get (const struct sample_iterator *it_)
 {
   const struct mem_sample_iterator *it = (const struct mem_sample_iterator *) it_;
@@ -87,7 +87,7 @@ mem_get (const struct sample_iterator *it_)
 
 
 struct sample_iterator *
-it_create_from_data (const struct datum *data, int ndata)
+it_create_from_data (const struct gse_datum *data, int ndata)
 {
   struct mem_sample_iterator *it = xzalloc (sizeof *it);
   it->base.clone = mem_clone;

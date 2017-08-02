@@ -21,4 +21,5 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void     PlotEllipses (const struct gse_ctx *);
+struct target;
+void     PlotEllipses (struct target *, const struct gse_ctx *);

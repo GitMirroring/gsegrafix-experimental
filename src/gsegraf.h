@@ -32,7 +32,6 @@
 #define GSEGRAF_H
 
 #include <glib.h>
-#include <setjmp.h>
 
 #include <pango/pango.h>
 #include <gdk-pixbuf/gdk-pixbuf.h>
@@ -40,6 +39,15 @@
 #include <cairo.h>
 
 #include "data.h"
+
+#include "gsegrafix.h"
+
+struct target
+{
+  cairo_t *cr;
+  int window_height;
+  int window_width;
+};
 
 extern const char symbol_string[]  ;
 extern const char symbol_string1[] ;
@@ -96,12 +104,6 @@ enum GseAnchorType
   GSE_ANCHOR_EAST,
 };
 
-typedef struct
-   {
-   double xmin, xmax, ymin, ymax;
-   } plot_box_data_type;
-
-
 enum axes_type
   {
     AXES_semilogx,
@@ -118,7 +120,7 @@ typedef struct
   enum axes_type axes_type;
   char grid[4];
   char minor_ticks[4];
-  char axis_scale[6];
+  gboolean equal_axes;
   double axis_limits[6];
   enum GseAnchorType page_note_anchor;
   gboolean draw_box;
@@ -147,7 +149,6 @@ typedef struct
 {
   int quadrant;
   double phi, theta;
-  double plot_width, plot_height;
   double origin[3], axis1[3], axis2[3], axis3[3], Ryz[9];
 }
 plot_param_3d_type;
@@ -292,30 +293,15 @@ struct plot_parameters
   char *template;
 };
 
+
 struct gse_ctx
 {
-  GError *err;
-  GQuark domain;
-  jmp_buf finish;
-
-  cairo_t *cr;
-
-  int window_height;
-  int window_width;
-  
-  /* Declare structure pointers */
   plot_param_type    plot_param;
-  plot_box_data_type plot_box_data;
 
   struct tick_labels xtick_labels;
   struct tick_labels ytick_labels;
   struct tick_labels ztick_labels;
 
-  struct tick_labels xtick_labels_ref;
-  struct tick_labels ytick_labels_ref;
-  struct tick_labels ztick_labels_ref;
-
-  
   data_min_max_type  data_min_max;
   plot_param_3d_type plot_param_3d;
 
@@ -343,12 +329,6 @@ double font_size_date_time,
        font_size_tick_labels,
        font_size_axis_labels,
        font_size_title;
-
-  /* Declare tick-label size variables */
-  double width_ytick_labels,
-    width_axis1_tick_labels,
-    width_axis2_tick_labels,
-    width_axis3_tick_labels;
 
   /* Declare plot-parameter variables and pointers */
   gboolean axis_limits[6];
@@ -392,22 +372,21 @@ double font_size_date_time,
   
   char *title;
 
-  void     ( *symbol_func1[12] ) (const struct gse_ctx *, double x, double y,
+  void     ( *symbol_func1[12] ) (const struct target *, double x, double y,
 				  guint32 fill_color_rgba,
 				  guint32 outline_color_rgba,
                                  int size );
   
-  void     ( *symbol_func2[4] ) (const struct gse_ctx *, double x, double y,
+  void     ( *symbol_func2[4] ) (const struct target *, double x, double y,
 				 guint32 fill_color_rgba,
 				 guint32 outline_color_rgba,
 				 int size );
 };
 
-
 static inline double
-axis_length_3d (const struct gse_ctx *context)
+axis_length_3d (const struct target *target)
 {
-  return 0.4375 * context->window_height;
+  return 0.4375 * target->window_height;
 }
 
 #endif

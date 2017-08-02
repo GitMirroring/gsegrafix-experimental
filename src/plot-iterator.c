@@ -41,7 +41,7 @@ struct plot_sample_iterator
   struct sample_iterator base;
   
   FILE *fp;
-  struct datum current_sample;
+  struct gse_datum current_sample;
 
   const struct plot_parameters *plot;
   bool end_of_data;
@@ -125,10 +125,8 @@ plot_last (const struct sample_iterator *it_)
 
 
 static void
-output_transformation (struct datum *d, gpointer aux)
+output_transformation (struct gse_datum *d, const struct gse_ctx *context)
 {
-  struct gse_ctx *context = aux;
-
   /* Modify data for logarithmic axes */
   if  (context->plot_param.axes_type == AXES_semilogx ||
        context->plot_param.axes_type == AXES_loglog)
@@ -154,7 +152,7 @@ plot_next (struct sample_iterator *it_)
 {
   struct plot_sample_iterator *it = (struct plot_sample_iterator *) it_;
 
-  struct datum d;
+  struct gse_datum d;
 
   int len = getline (&it->buffer, &it->bufsize, it->fp);
   if (len < 0)
@@ -168,8 +166,8 @@ plot_next (struct sample_iterator *it_)
       double mean = it->bytes / (double) it->records;
       if (fabs (log10 (mean/(double)len)) > 0.2)
 	{
-	  g_warning ("%s:%d  Line length differs greatly from hitherto average. (%g) (Input error?)\n",
-		     it->plot->filename, it->line, mean);
+	  g_warning ("%s:%d  Line length differs greatly from average (corrupt file?)\n",
+		     it->plot->filename, it->line);
 	}
     }
   
@@ -223,7 +221,7 @@ plot_next_segment (struct sample_iterator *in_)
   return (struct sample_iterator *) it;
 }
 
-const struct datum *
+const struct gse_datum *
 plot_get (const struct sample_iterator *it_)
 {
   const struct plot_sample_iterator *it = (const struct plot_sample_iterator *) it_;

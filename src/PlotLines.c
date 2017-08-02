@@ -38,13 +38,13 @@
 #include "gsegraf.h"
 #include "PolarPlot.h"
 #include <string.h>
+#include "InitializePlot.h"
 
 void
-PlotLines (const struct gse_ctx *context)
+PlotLines (struct target *target, const struct gse_ctx *context)
 {
   int i, nx, ny, nz;
   double  lower[3], upper[3];
-  double x1_box, x2_box, y1_box, y2_box;
   double  rmin, rmax;
   double xscale, yscale, zscale;
   double rscale, xorigin, yorigin;
@@ -133,6 +133,8 @@ PlotLines (const struct gse_ctx *context)
       upper[2] = upper[2] + context->ztick_labels.offset2;
     }
 
+  cairo_rectangle_t box;
+  get_box (target, context, &box);
 
   /* Calculate axis scale factors */
   if ( context->plot_param.axes_type == AXES_linear ||
@@ -140,17 +142,13 @@ PlotLines (const struct gse_ctx *context)
        context->plot_param.axes_type == AXES_semilogy ||
        context->plot_param.axes_type == AXES_loglog )
     {
-      x1_box = context->plot_box_data.xmin;
-      x2_box = context->plot_box_data.xmax;
-      y1_box = context->plot_box_data.ymin;
-      y2_box = context->plot_box_data.ymax;
-      xscale = (x2_box - x1_box)/(upper[0] - lower[0]);
-      yscale = (y2_box - y1_box)/(upper[1] - lower[1]);
+      xscale = box.width/(upper[0] - lower[0]);
+      yscale = box.height/(upper[1] - lower[1]);
     }
 
-  else if ( context->plot_param.axes_type == AXES_polar )
+  else if (context->plot_param.axes_type == AXES_polar )
     {
-      polar_get_geometry (context, &xorigin, &yorigin, &radius);
+      polar_get_geometry (target, &xorigin, &yorigin, &radius);
 	
       rscale = radius/(rmax - rmin);
     }
@@ -179,7 +177,7 @@ PlotLines (const struct gse_ctx *context)
       multiply_mm (Ry, Ryz);
 
       /* Get axis length */
-      double axis_length = axis_length_3d (context);
+      double axis_length = axis_length_3d (target);
 
       /* Calculate axis scale factors */
       xscale = axis_length/(upper[0] - lower[0]);
@@ -203,11 +201,11 @@ PlotLines (const struct gse_ctx *context)
 	  if ( Clip2d(lower, upper, coords) == 1 )
 	    {
 	      GseCairoPoints *points = gse_cairo_points_new(2);
-	      points->coords[0] = x1_box + (coords[0] - lower[0])*xscale;
-	      points->coords[1] = y2_box - (coords[1] - lower[1])*yscale;
-	      points->coords[2] = x1_box + (coords[2] - lower[0])*xscale;
-	      points->coords[3] = y2_box - (coords[3] - lower[1])*yscale;
-	      DrawLine (context, points,
+	      points->coords[0] = box.x + (coords[0] - lower[0])*xscale;
+	      points->coords[1] = (box.y + box.height) - (coords[1] - lower[1])*yscale;
+	      points->coords[2] = box.x + (coords[2] - lower[0])*xscale;
+	      points->coords[3] = (box.y + box.height) - (coords[3] - lower[1])*yscale;
+	      DrawLine (target, context, points,
 			ls->line_color, ls->line_width, ls->texture);
 	      gse_cairo_points_unref(points);
 	    }
@@ -222,7 +220,7 @@ PlotLines (const struct gse_ctx *context)
 	      points->coords[1] = yorigin - (coords[1] - rmin)*sin(coords[0])*rscale;
 	      points->coords[2] = xorigin + (coords[3] - rmin)*cos(coords[2])*rscale;
 	      points->coords[3] = yorigin - (coords[3] - rmin)*sin(coords[2])*rscale;
-	      DrawLine (context, points, ls->line_color, ls->line_width, ls->texture);
+	      DrawLine (target, context, points, ls->line_color, ls->line_width, ls->texture);
 	      gse_cairo_points_unref(points);
 	    }
 	}
@@ -248,7 +246,7 @@ PlotLines (const struct gse_ctx *context)
 	      points->coords[1] = origin[2] - r1[2];
 	      points->coords[2] = origin[1] + r2[1];
 	      points->coords[3] = origin[2] - r2[2];
-	      DrawLine (context, points, ls->line_color, ls->line_width, ls->texture);
+	      DrawLine (target, context, points, ls->line_color, ls->line_width, ls->texture);
 	      gse_cairo_points_unref(points);
 	    }
 	}

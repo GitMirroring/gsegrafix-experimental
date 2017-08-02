@@ -35,7 +35,20 @@ libgsegrafix_la_CFLAGS =  $(PANGO_CAIRO_CFLAGS) $(PANGO_CFLAGS) $(GLIB_CFLAGS) $
 	-I $(top_srcdir)/src
 
 
+include_HEADERS = src/gsegrafix.h
+
+
+# src/data.h \
+# src/DrawGraph.h \
+# src/InitializePlot.h \
+# src/gsegraf.h
+
+
+
 libgsegrafix_la_SOURCES = \
+src/data-iterator-private.h \
+src/data.h \
+src/merge-sort.h \
 src/plot-iterator.c \
 src/data-iterator.h \
 src/file-iterator.c \
@@ -68,7 +81,6 @@ src/DrawContours3d.h \
 src/DrawDateTime.c \
 src/DrawDateTime.h \
 src/DrawGraph.c \
-src/DrawGraph.h \
 src/DrawGrid.c \
 src/DrawGrid.h \
 src/DrawGrid2d.c \
@@ -138,7 +150,6 @@ src/ZoomOut.h \
 src/gse-cairo.c \
 src/gse-cairo.h \
 src/gse-context.c \
-src/gse-context.h \
 src/merge-sort.c \
 src/merge-sort.h \
 src/gsegraf.h
@@ -175,3 +186,23 @@ gse_CFLAGS = $(GTK_CFLAGS) \
 gse_LDFLAGS = $(GTK_LIBS) -lm 
 
 gse_SOURCES = src/gse.c
+
+gsegrafix.pc: gsegrafix.pc.in
+	$(SED) -e 's/%glib_dep%/$(GLIB_MODULES)/' \
+	-e 's/%gdk_dep%/$(GDK_MODULES)/' \
+	-e 's/%gdk_pixbuf_dep%/$(GDK_PIXBUF_MODULES)/' \
+	-e 's/%pango_cairo_dep%/$(PANGO_MODULES)/' \
+	-e 's|%prefix%|$(prefix)|' $< > $@
+
+install-exec-local: gsegrafix.pc
+	$(MKDIR_P) $(DESTDIR)$(libdir)
+	chmod u+w $(DESTDIR)$(libdir)
+	$(INSTALL) -D $< $(DESTDIR)$(libdir)/pkgconfig/gsegrafix.pc
+
+uninstall-local:
+	$(RM) $(DESTDIR)$(libdir)/pkgconfig/gsegrafix.pc
+
+EXTRA_DIST+=gsegrafix.pc.in
+
+CLEANFILES = gsegrafix.pc
+

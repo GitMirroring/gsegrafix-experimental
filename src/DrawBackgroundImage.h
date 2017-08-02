@@ -22,4 +22,5 @@
 */
 struct gse_ctx;
 #include <glib.h>
-gboolean DrawBackgroundImage (const struct gse_ctx *context, GError **err);
+struct target;
+gboolean DrawBackgroundImage (struct target *target, const struct gse_ctx *context, GError **err);

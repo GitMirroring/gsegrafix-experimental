@@ -4,6 +4,8 @@ http://www.gnu.org/software/gsegrafix
 
 1.0.7.2:
 
+* A gsegrafix.pc file is installed for the benefix of pkg-config
+
 * The gse utility can now save rendered plots.  It can also print them.
 
 * There is a new menu "Viewpoint" to change the view of 3d plots.

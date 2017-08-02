@@ -22,6 +22,7 @@
 */
 struct gse_ctx;
 struct plot_parameters;
+struct target;
 void HistogramCalculate (struct gse_ctx *context, struct plot_parameters *);
-void PlotHistogram (const struct gse_ctx *context, int iplot);
+void PlotHistogram (struct target *, const struct gse_ctx *context, int iplot);
 

@@ -33,16 +33,16 @@
 
 #include <math.h>
 #include "gsegraf.h"
-
+#include "InitializePlot.h"
 #include "Initialize3d.h"
 #include "PolarPlot.h"
 
 void
-GetWindowCoords (const struct gse_ctx *context, double *plot_coords, double *window_coords )
+GetWindowCoords (const struct target *target, const struct gse_ctx *context, double *plot_coords, double *window_coords )
    {
    /* Declare variables */
      int nx, ny, nz;
-   double x1_box, x2_box, y1_box, y2_box,
+     double
           xmin, xmax, ymin, ymax, zmin, zmax, rmin, rmax,
           xscale, yscale, zscale, 
           rscale, xorigin, yorigin, radius, theta, phi,
@@ -130,24 +130,22 @@ GetWindowCoords (const struct gse_ctx *context, double *plot_coords, double *win
       zmax = zmax + context->ztick_labels.offset2;
       }
 
-
+   cairo_rectangle_t box;
+   get_box (target, context, &box);
+   
    /* Calculate axis scale factors */
    if ( context->plot_param.axes_type == AXES_linear ||
         context->plot_param.axes_type == AXES_semilogx ||
         context->plot_param.axes_type == AXES_semilogy ||
         context->plot_param.axes_type == AXES_loglog )
       {
-      x1_box = context->plot_box_data.xmin;
-      x2_box = context->plot_box_data.xmax;
-      y1_box = context->plot_box_data.ymin;
-      y2_box = context->plot_box_data.ymax;
-      xscale = (x2_box - x1_box)/(xmax - xmin);
-      yscale = (y2_box - y1_box)/(ymax - ymin);
+      xscale = ((box.x + box.width) - box.x) / (xmax - xmin);
+      yscale = ((box.y + box.height) - box.y) / (ymax - ymin);
       }
 
    else if ( context->plot_param.axes_type == AXES_polar )
       {
-      polar_get_geometry (context, &xorigin, &yorigin, &radius);
+      polar_get_geometry (target, &xorigin, &yorigin, &radius);
       
       rscale = radius/(rmax - rmin);
       }
@@ -175,7 +173,7 @@ GetWindowCoords (const struct gse_ctx *context, double *plot_coords, double *win
       multiply_mm (Ry, Ryz);
 
       /* Get axis length */
-      axis_length = axis_length_3d (context);
+      axis_length = axis_length_3d (target);
 
       /* Calculate axis scale factors */
       xscale = axis_length/(xmax - xmin);
@@ -217,8 +215,8 @@ GetWindowCoords (const struct gse_ctx *context, double *plot_coords, double *win
       if ( xmin <= plot_coords[0] && plot_coords[0] <= xmax &&
            ymin <= plot_coords[1] && plot_coords[1] <= ymax )
          {
-         window_coords[0] = x1_box + (plot_coords[0] - xmin)*xscale;
-         window_coords[1] = y2_box - (plot_coords[1] - ymin)*yscale;
+         window_coords[0] = box.x + (plot_coords[0] - xmin)*xscale;
+         window_coords[1] = (box.y + box.height) - (plot_coords[1] - ymin)*yscale;
          }
       }
 

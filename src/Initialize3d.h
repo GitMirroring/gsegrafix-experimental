@@ -21,6 +21,7 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 struct gse_ctx;
-void     Initialize3d (struct gse_ctx *);
+struct target;
+void Initialize3d (const struct target *target, struct gse_ctx *context);
 void get_origin (const struct gse_ctx *context, int quadrant, double *origin);
 

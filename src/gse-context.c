@@ -23,8 +23,6 @@
 */
 #include "gsegraf.h"
 
-#include "gse-context.h"
-
 #include <Misc.h>
 #include "DrawSymbols.h"
 
@@ -32,14 +30,12 @@
 #include <stdlib.h>
 
 struct gse_ctx *
-gse_context_create (const char *param_file_name)
+gse_context_create (void)
 {
   unsigned int size;
   time_t time_current;
 
   struct gse_ctx *context = xzalloc (sizeof *context);
-
-  context->domain = g_quark_from_string ("GSE");
 
   /* Define function arrays */
   context->symbol_func1[0]  = DrawCircle;
@@ -68,11 +64,7 @@ gse_context_create (const char *param_file_name)
 	   "%d-%b-%Y %H:%M:%S",
 	   localtime(&time_current));
 
-  /* Specify default plot parameters */
-  context->window_width  = 768;
-  context->window_height = 1.5 * 576;
-   
-  strcpy(context->plot_param.axis_scale,       "auto");
+  context->plot_param.equal_axes = FALSE;
   strcpy(context->plot_param.grid,             "off");
   strcpy(context->plot_param.minor_ticks,      "off");
   context->plot_param.page_note_anchor = GSE_ANCHOR_NONE;
