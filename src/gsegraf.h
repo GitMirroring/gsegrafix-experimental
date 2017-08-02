@@ -42,6 +42,12 @@
 
 #include "gsegrafix.h"
 
+struct target
+{
+  cairo_t *cr;
+  int window_height;
+  int window_width;
+};
 
 extern const char symbol_string[]  ;
 extern const char symbol_string1[] ;

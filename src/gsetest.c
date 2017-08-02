@@ -32,13 +32,12 @@ static gboolean test_mode = FALSE;
 gboolean
 draw (GtkWidget *w, cairo_t *cr, gpointer ud)
 {
-  struct target target;
   struct gse_ctx *context = ud;
-  target.cr = cr;
-  target.window_height = gtk_widget_get_allocated_height (w);
-  target.window_width = gtk_widget_get_allocated_width (w);
 
-  DrawGraph (&target, context);
+  DrawGraph (cr,
+	     gtk_widget_get_allocated_width (w),
+	     gtk_widget_get_allocated_height (w),
+	     context);
 
   if (test_mode)
     {

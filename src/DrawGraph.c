@@ -109,16 +109,20 @@ DrawPolar (struct target *target, struct gse_ctx *context)
 }
 
 void
-DrawGraph (struct target *target, struct gse_ctx *context)
+DrawGraph (cairo_t *cr, int width, int height, struct gse_ctx *context)
 {
-  cairo_set_source_rgb (target->cr, 1.0, 1.0, 1.0);
-  cairo_paint (target->cr);
+  struct target target;
+  target.cr = cr;
+  target.window_width = width;
+  target.window_height = height;
 
+  cairo_set_source_rgb (cr, 1.0, 1.0, 1.0);
+  cairo_paint (cr);
 
    /* Adjust axes */
   if ( context->plot_param.axes_type == AXES_linear &&
        context->plot_param.equal_axes)
-    AxesEqual (target, context);
+    AxesEqual (&target, context);
   
   /* Draw graph */
   if (context->plot_param.axes_type == AXES_linear ||
@@ -126,20 +130,20 @@ DrawGraph (struct target *target, struct gse_ctx *context)
       context->plot_param.axes_type == AXES_semilogy ||
       context->plot_param.axes_type == AXES_loglog)
     {
-      DrawCartesian (target, context);
+      DrawCartesian (&target, context);
     }
   else if (context->plot_param.axes_type == AXES_polar)
     {
-      DrawPolar (target, context);
+      DrawPolar (&target, context);
     }
   else if (context->plot_param.axes_type == AXES_3d)
     {
       /* Draw Plot */
-      DrawCartesian3d (target, context);
+      DrawCartesian3d (&target, context);
     }
-  DrawLegend(target, context);
-  DrawText (target, context);
-  DrawImage(target, context);
-  DrawDateTime (target, context);
+  DrawLegend(&target, context);
+  DrawText (&target, context);
+  DrawImage(&target, context);
+  DrawDateTime (&target, context);
 }
 

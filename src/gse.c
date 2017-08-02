@@ -259,13 +259,9 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
   gtk_style_context_add_provider (sc, GTK_STYLE_PROVIDER (cp),
 				  GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
 
-
-  struct target target;
-  target.cr = cr;
-  target.window_height = gtk_widget_get_allocated_height (w);
-  target.window_width = gtk_widget_get_allocated_width (w);
-
-  DrawGraph (&target, gse->context);
+  DrawGraph (cr, gtk_widget_get_allocated_width (w),
+	     gtk_widget_get_allocated_height (w),
+	     gse->context);
   
   cairo_rectangle_t *zoom = g_object_get_data (G_OBJECT (w), "zoom-area");
 
@@ -280,7 +276,7 @@ draw (GtkWidget *w, cairo_t *cr, gpointer ud)
       gse_cairo_render_text (cr,
 			     gse->coords_string,
 			     10.0,
-			     target.window_height  - 10.0,
+			     gtk_widget_get_allocated_height (w) - 10.0,
 			     GSE_ANCHOR_SOUTH_WEST,
 			     gse->context->canvas_fg_color,
 			     gse->context->font_text
@@ -392,12 +388,7 @@ draw_page (GtkPrintOperation *operation,
   gdouble width = gtk_print_context_get_width (context);
   gdouble height = gtk_print_context_get_height (context);
 
-  struct target target;
-  target.cr = cr;
-  target.window_height = height;
-  target.window_width = width;
-
-  DrawGraph (&target, gse->context);
+  DrawGraph (cr, width, height, gse->context);
 }
 
 
@@ -462,13 +453,7 @@ on_save (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
       cairo_set_source_rgb (cr, 1.0, 1.0, 1.0);
       cairo_paint (cr);
 
-
-      struct target target;
-      target.cr = cr;
-      target.window_height = height;
-      target.window_width = width;
-      
-      DrawGraph (&target, gse->context);
+      DrawGraph (cr, width, height, gse->context);
       cairo_surface_write_to_png (surface,
 				  gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (dialog)));
     }
@@ -507,7 +492,7 @@ on_open (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 	{
 	  if (gse->context)
 	    gse_context_destroy (gse->context);
-	  gse->context = gse_context_create (filename);
+	  gse->context = gse_context_create ();
 
 	  destroy_parser (gse->parser);
 	  gse->parser = InitializePlot(gse->context, filename, gse_message_handler, gse);

@@ -30,7 +30,7 @@
 #include <stdlib.h>
 
 struct gse_ctx *
-gse_context_create (const char *param_file_name)
+gse_context_create (void)
 {
   unsigned int size;
   time_t time_current;
