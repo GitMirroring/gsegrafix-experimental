@@ -25,17 +25,15 @@
 #define GSEGRAFIX_H 1
 
 struct gse_ctx;
+struct data_parser;
 
 typedef void (*message_handler) (const char *message, void *aux);
 
-struct data_parser * InitializePlot (struct gse_ctx *context, const char *filename,
-				     message_handler msg, gpointer msg_aux);
+struct gse_ctx * InitializePlot (const char *filename, struct data_parser **p,
+				 message_handler msg, gpointer msg_aux);
 
 void destroy_parser (struct data_parser *p);
-
-
 void gse_context_destroy (struct gse_ctx *context);
-struct gse_ctx *gse_context_create (void);
 
 void DrawGraph (cairo_t *cr, int width, int height, struct gse_ctx *context);
 

@@ -492,10 +492,9 @@ on_open (GSimpleAction *sa, GVariant *parameter, gpointer user_data)
 	{
 	  if (gse->context)
 	    gse_context_destroy (gse->context);
-	  gse->context = gse_context_create ();
 
 	  destroy_parser (gse->parser);
-	  gse->parser = InitializePlot(gse->context, filename, gse_message_handler, gse);
+	  gse->context = InitializePlot (filename, &gse->parser, gse_message_handler, gse);
 	  g_simple_action_set_enabled (gse->save_action, TRUE);
 	  g_simple_action_set_enabled (gse->print_action, TRUE);
 	  gtk_widget_queue_draw (gse->drawing_area);
@@ -745,8 +744,7 @@ gse_app_activate (GApplication *app)
 
   if (gse->filename)
     {
-      gse->context = gse_context_create ();
-      gse->parser = InitializePlot(gse->context, gse->filename, gse_message_handler, gse);
+      gse->context = InitializePlot(gse->filename, &gse->parser, gse_message_handler, gse);
       g_simple_action_set_enabled (gse->save_action, TRUE);
       g_simple_action_set_enabled (gse->print_action, TRUE);
     }

@@ -51,6 +51,7 @@
 #include <string.h>
 #include <stdlib.h>
 
+struct gse_ctx *gse_context_create (void);
 
 void
 destroy_parser (struct data_parser *p)
@@ -80,10 +81,11 @@ emit_warning (message_handler hdlr, gpointer aux, const char *fmt, ...)
   va_end (args);
 }
 
-struct data_parser *
-InitializePlot (struct gse_ctx *context, const char *filename,
+struct gse_ctx *
+InitializePlot (const char *filename, struct data_parser **p,
 		message_handler msg, gpointer msg_aux)
 {
+  struct gse_ctx *context = gse_context_create ();
   struct data_parser *parser = xzalloc (sizeof *parser);
 
   parser->param_file = g_strdup (filename);
@@ -91,14 +93,14 @@ InitializePlot (struct gse_ctx *context, const char *filename,
 
   /* Read plot-parameter file */
   GError *err = NULL;
-  if (! ReadParamFile(context, parser, &err))
+  if (! ReadParamFile (context, parser, &err))
     {
       emit_warning (msg, msg_aux, "%s", err->message);
       g_clear_error (&err);
     }
 
    /* Check plot-parameter values */
-  if (! CheckParamData(context, parser, &err))
+  if (! CheckParamData (context, parser, &err))
     {
       emit_warning (msg, msg_aux, "%s", err->message);
       g_clear_error (&err);
@@ -138,7 +140,7 @@ InitializePlot (struct gse_ctx *context, const char *filename,
 	 {
 	   emit_warning (msg, msg_aux, "%s", err->message);
 	   g_clear_error (&err);
-	   return NULL;
+	   goto error;
 	 }
 
        /* Find minimum and maximum values of plot data */
@@ -148,7 +150,11 @@ InitializePlot (struct gse_ctx *context, const char *filename,
        AxisLimits (context);
      }
 
-   return parser;
+   *p = parser;
+   return context;
+ error:
+   free (context);
+   return NULL;
 }
 
 void
