@@ -92,7 +92,7 @@ CheckParamData (struct gse_ctx *context, struct data_parser *parser, GError **er
       if ( (fptr = fopen(the_plot->filename, "r")) == NULL )
          {
 	   const char *why = strerror (errno);
-	   g_set_error (&parser->err, parser->domain, 0,
+	   g_set_error (err, parser->domain, 0,
 			_("Cannot open data file \"%s\": %s"),
 			the_plot->filename, why);
 	   return FALSE;

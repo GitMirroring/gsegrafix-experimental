@@ -26,7 +26,6 @@
 
 #include <stdbool.h>
 #include <glib.h>
-#include <setjmp.h>
 #include <cairo.h>
 
 struct gse_ctx;
@@ -34,9 +33,7 @@ struct target;
 
 struct data_parser
 {
-  GError *err;
   GQuark domain;
-  jmp_buf finish;
 
   int maxline;
   char *line;

@@ -21,7 +21,9 @@
   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 /* FileRead.c */
+#include <glib.h>
 struct gse_ctx;
 struct data_parser;
-void     FileRead (struct gse_ctx *, struct data_parser *);
+gboolean FileRead (struct gse_ctx *context, struct data_parser *parser, GError **err);
+
 

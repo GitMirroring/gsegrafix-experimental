@@ -134,7 +134,12 @@ InitializePlot (struct gse_ctx *context, const char *filename,
    if (flag_2d_rect == 1 || flag_polar == 1 || flag_3d == 1)
      {
        /* Read plot data file */
-       FileRead (context, parser);
+       if (! FileRead (context, parser, &err))
+	 {
+	   emit_warning (msg, msg_aux, "%s", err->message);
+	   g_clear_error (&err);
+	   return NULL;
+	 }
 
        /* Find minimum and maximum values of plot data */
        DataMinMax(context);
