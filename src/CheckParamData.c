@@ -397,41 +397,5 @@ CheckParamData (struct gse_ctx *context, struct data_parser *parser, GError **er
          }
 
 
-   /* Create modified data formats to read asterisks instead of numbers for points plot types */
-   index_formats = 0;
-   iformat = 0;
-   for ( iplot=1; iplot<=nplots; iplot++ )
-      {
-		   const struct plot_parameters *the_plot = &context->plot_parameters[iplot-1];
-
-      if ( the_plot->plot_type == PLOT_points ||
-           the_plot->plot_type == PLOT_histogram )
-         {
-         iformat++;
-
-         strcpy(&parser->formats_mod[index_formats], &parser->formats[index_formats]);
-
-         i = 0;
-         while ( (pchar = strchr(&parser->formats[index_formats+i], '%')) != NULL )
-            {
-            if ( *(pchar+1) != '*' )
-               {
-               j = pchar - &parser->formats[index_formats+i];
-               k = 0;
-               while ( isdigit(*(pchar+k+1)) != 0 )
-                  {
-                  parser->formats_mod[index_formats+i+j+k+1] = ' ';
-                  k++;
-                  }
-               parser->formats_mod[index_formats+i+j+k+1] = ' ';
-               parser->formats_mod[index_formats+i+j+k+2] = ' ';
-               parser->formats_mod[index_formats+i+j+1] = 'c';
-               }
-            i = i + j + k + 3;
-            }
-
-         index_formats = index_formats + parser->nformats[iformat-1];
-         }
-      }
    return TRUE;
    }

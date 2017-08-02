@@ -57,9 +57,6 @@ destroy_parser (struct data_parser *p)
 {
   if (!p)
     return;
-  free (p->formats);
-  free (p->formats_mod);
-  free (p->nformats);
   free (p->save_filename);
   free (p);
 }

@@ -41,20 +41,11 @@ struct data_parser
   int maxline;
   char *line;
   char *string_get;
-
   char *param_file;
-  
-  /* A scanf format string to parse numeric data */
-  char  *formats;
 
-  /* A scanf format string to parse modifiers (typicaly asterisks) */
-  char  *formats_mod;
-
-  int *nformats;
-
-  char *save_filename;
   bool close_after_save;
-
+  char *save_filename;
+  
   int window_width;
   int window_height;
 };

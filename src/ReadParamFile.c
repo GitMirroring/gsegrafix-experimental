@@ -359,58 +359,6 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser,
    nplots = iplot;
    context->plot_param.nplots = nplots;
 
-   /* Get number of file_format entries */
-   nformat = 0;
-   if ( nplots > 0 )
-      {
-      iformat = 0;
-      rewind(fptr);
-      while ( fgets(parser->line, parser->maxline, fptr) != NULL )
-         {
-         if ( strncmp(parser->line, "file_format", 11) == 0 )
-            iformat++;
-         else if ( strncmp(parser->line, "#####", 5) == 0 )
-            break;
-         }
-      nformat = iformat;
-      if ( nformat > 0 )
-	{
-         parser->nformats = xmalloc(nformat*sizeof(int));
-
-	}
-      }
-
-   /* Get format sizes */
-   nformats_total = 0;
-   iformat = 0;
-   rewind(fptr);
-   if ( nformat > 0 )
-      {
-      while ( fgets(parser->line, parser->maxline, fptr) != NULL )
-         {
-         if ( strncmp(parser->line, "file_format", 11) == 0 )
-            {
-            iformat++;
-            size = strlen(&parser->line[11]);
-            if ( (string = get_string (parser, &parser->line[11], NULL, NULL, &size, 0)) != NULL )
-               parser->nformats[iformat-1] = size + 1;
-            else
-               {
-               g_set_error (err, parser->domain, 0,
-			    _("Expecting a scanf format string at position %ld"),
-			    ftell (fptr));
-               return FALSE;
-               }
-
-            nformats_total = nformats_total + parser->nformats[iformat-1];
-            }
-
-         else if ( strncmp(parser->line, "#####", 5) == 0 )
-            break;
-         }
-      }
-
-
    /* Get background color */
    rewind(fptr);
    while ( fgets(parser->line, parser->maxline, fptr) != NULL )
@@ -454,14 +402,7 @@ ReadParamFile (struct gse_ctx *context, struct data_parser *parser,
       }
 
 
-   /* Allocate memory for plot parameters */
-   parser->formats             = xmalloc(nformats_total*sizeof(char));
-   parser->formats_mod         = xmalloc(nformats_total*sizeof(char));
-
    context->plot_parameters  = xzalloc (nplots * sizeof (*context->plot_parameters));
-
-   memset(parser->formats,     0, nformats_total*sizeof(char));
-   memset(parser->formats_mod, 0, nformats_total*sizeof(char));
 
    /* Set default number of contours */
    /* (2d and 3d contour plots) */
